@@ -1,0 +1,102 @@
+{
+  "version": "2026.12",
+  "chatModels": [
+    {
+      "id": "gemini-3.5-flash-lite",
+      "label": "Gemini 3.5 Flash-Lite (Free Tier • Hızlı)",
+      "tier": "lite"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "label": "Gemini 3.8 Flash (Yeni Nesil Flash)",
+      "tier": "flash"
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "label": "Gemini 4 Hydrogen (En Gerçekçi)",
+      "tier": "pro"
+    },
+    {
+      "id": "gemini-3-flash-preview",
+      "label": "Gemini 3 Flash Preview",
+      "tier": "flash"
+    }
+  ],
+  "ttsModels": [
+    "gemini-3.8-flash-tts",
+    "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-pro-preview-tts"
+  ],
+  "ttsVoices": [
+    {
+      "id": "Puck",
+      "label": "Puck — Enerjik & Samimi (Erkek)",
+      "short": "Puck (Erkek)"
+    },
+    {
+      "id": "Fenrir",
+      "label": "Fenrir — Doğal & Tok (Erkek)",
+      "short": "Fenrir (Erkek)"
+    },
+    {
+      "id": "Charon",
+      "label": "Charon — Sakin & Bilge (Erkek)",
+      "short": "Charon (Erkek)"
+    },
+    {
+      "id": "Orus",
+      "label": "Orus — Kararlı & Karizmatik (Erkek)",
+      "short": "Orus (Erkek)"
+    },
+    {
+      "id": "Enceladus",
+      "label": "Enceladus — Yumuşak & İçten (Erkek)",
+      "short": "Enceladus (Erkek)"
+    },
+    {
+      "id": "Iapetus",
+      "label": "Iapetus — Net & Profesyonel (Erkek)",
+      "short": "Iapetus (Erkek)"
+    },
+    {
+      "id": "Umbriel",
+      "label": "Umbriel — Rahat & Sohbetçi (Erkek)",
+      "short": "Umbriel (Erkek)"
+    },
+    {
+      "id": "Aoede",
+      "label": "Aoede — Sıcak & Akıcı (Kadın)",
+      "short": "Aoede (Kadın)"
+    },
+    {
+      "id": "Kore",
+      "label": "Kore — Net & Modern (Kadın)",
+      "short": "Kore (Kadın)"
+    },
+    {
+      "id": "Zephyr",
+      "label": "Zephyr — Neşeli & Parlak (Kadın)",
+      "short": "Zephyr (Kadın)"
+    },
+    {
+      "id": "Leda",
+      "label": "Leda — Zarif & Genç (Kadın)",
+      "short": "Leda (Kadın)"
+    },
+    {
+      "id": "Callirrhoe",
+      "label": "Callirrhoe — Rahat & Doğal (Kadın)",
+      "short": "Callirrhoe (Kadın)"
+    },
+    {
+      "id": "Autonoe",
+      "label": "Autonoe — Canlı & İfade Güçlü (Kadın)",
+      "short": "Autonoe (Kadın)"
+    },
+    {
+      "id": "Despina",
+      "label": "Despina — Yumuşak & Samimi (Kadın)",
+      "short": "Despina (Kadın)"
+    }
+  ]
+}
