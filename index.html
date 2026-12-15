@@ -695,8 +695,7 @@
     }
     html, body {
       height: 100%;
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
+      height: 100dvh;
       width: 100%;
       margin: 0;
       padding: 0;
@@ -707,22 +706,165 @@
     }
     #novmaAppRoot {
       height: 100%;
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
+      height: 100dvh;
     }
     input, textarea, select {
       font-size: 16px !important;
       font-family: var(--app-font);
     }
     .safe-top {
-      padding-top: max(12px, env(safe-area-inset-top));
+      padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 12px));
     }
     .safe-bottom {
-      padding-bottom: 10px;
+      padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.42));
     }
     @media all and (display-mode: standalone) {
+      .safe-top {
+        padding-top: max(22px, calc(env(safe-area-inset-top, 0px) + 14px));
+      }
       .safe-bottom {
-        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.35));
+      }
+    }
+    @media (min-width: 768px) {
+      .safe-top {
+        padding-top: 14px;
+      }
+      .safe-bottom {
+        padding-bottom: 10px;
+      }
+      .chat-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      #sidebarPanel.desktop-sidebar-collapsed {
+        display: none !important;
+      }
+      #sidebarPanel.desktop-sidebar-floating {
+        position: absolute;
+        left: 72px;
+        top: 10px;
+        bottom: 10px;
+        height: auto;
+        z-index: 30;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.28);
+      }
+      /* Tablet & Desktop Readability + Tactile Icon Scaling (mobile <768px untouched) */
+      #chatHeaderName {
+        font-size: 16px;
+      }
+      #chatHeaderSub {
+        font-size: 12px;
+      }
+      #chatPanel header button[id^="header"] {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+      #chatPanel header button[id^="header"] svg {
+        width: 19px;
+        height: 19px;
+      }
+      #messagesContainer {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      #messagesContainer .rounded-2xl.shadow-sm.msg-wrap-safe {
+        font-size: 15.5px;
+        line-height: 1.52;
+        padding: 0.68rem 1rem;
+      }
+      #chatInputForm > button {
+        width: 2.75rem;
+        height: 2.75rem;
+      }
+      #chatInputForm > button svg {
+        width: 20px;
+        height: 20px;
+      }
+      #toggleQuickEmojiBtn {
+        width: 2rem;
+        height: 2rem;
+      }
+      #toggleQuickEmojiBtn svg {
+        width: 20px;
+        height: 20px;
+      }
+      #chatsListContainer p,
+      #friendsListContainer .text-\[11px\],
+      #tickerSub {
+        font-size: 12.5px;
+      }
+      #tickerText {
+        font-size: 13px;
+      }
+      #settingsModal > div,
+      #friendModal > div,
+      #groupModal > div,
+      #contactProfileCardModal > div,
+      #wordPopoverModal > div {
+        max-width: 29rem;
+      }
+      #settingsModal .text-xs,
+      #friendModal .text-xs,
+      #groupModal .text-xs,
+      #contactProfileCardModal .text-xs {
+        font-size: 13px;
+      }
+    }
+    @media (min-width: 1024px) {
+      #desktopMiniRail {
+        width: 72px;
+      }
+      #desktopMiniRail .desktop-rail-nav-btn {
+        width: 3rem;
+        height: 3rem;
+      }
+      #desktopMiniRail .desktop-rail-nav-btn svg {
+        width: 19px;
+        height: 19px;
+      }
+      #desktopMiniRail .desktop-rail-nav-btn span:not(#railLibBadge) {
+        font-size: 10px;
+      }
+      #sidebarPanel.desktop-sidebar-floating {
+        left: 80px;
+      }
+      #chatHeaderAvatar,
+      #chatHeaderAvatar img {
+        width: 2.75rem;
+        height: 2.75rem;
+      }
+      #chatHeaderName {
+        font-size: 17px;
+      }
+      #chatHeaderSub {
+        font-size: 12.5px;
+      }
+      #messagesContainer {
+        padding-left: 2rem;
+        padding-right: 2rem;
+      }
+      #messagesContainer .rounded-2xl.shadow-sm.msg-wrap-safe {
+        font-size: 16px;
+        line-height: 1.56;
+        padding: 0.75rem 1.05rem;
+      }
+      #messagesContainer .text-xs.msg-wrap-safe {
+        font-size: 13px;
+      }
+      #tutorHistoryContainer,
+      #newsFullBody,
+      #dailyFeedBody {
+        max-width: 56rem;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+      }
+      #articleReaderBody {
+        font-size: 17px;
+        line-height: 1.75;
       }
     }
     .chat-scroll {
@@ -828,11 +970,41 @@
   <div id="toastBox" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-white shadow-xl text-center"></div>
 
   <!-- MAIN APP SHELL -->
-  <div id="novmaAppRoot" class="h-full w-full max-w-5xl mx-auto md:py-3 md:px-3 flex">
+  <div id="novmaAppRoot" class="h-full w-full max-w-7xl mx-auto md:py-3 md:px-3 flex">
     <div class="w-full h-full bg-white dark:bg-[#0f172a] md:rounded-3xl md:border md:border-slate-200/80 dark:md:border-slate-800 shadow-2xl overflow-hidden flex relative">
 
+      <!-- DESKTOP & TABLET MINI RAIL (md+ ONLY) -->
+      <nav id="desktopMiniRail" aria-label="Desktop & Tablet Menü" class="hidden md:flex w-[64px] h-full flex-col items-center justify-between py-3.5 px-2 border-r border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95 flex-shrink-0 z-20">
+        <div class="flex flex-col items-center gap-2">
+          <button id="desktopRailToggleBtn" type="button" title="Paneli Aç / Yana Küçült" class="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 flex items-center justify-center shadow-2xs transition">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+          </button>
+          <div class="w-7 h-px bg-slate-200 dark:bg-slate-800 my-0.5"></div>
+          <button type="button" data-rail-nav="chats" title="Chats" class="desktop-rail-nav-btn w-11 h-11 rounded-2xl bg-indigo-600 text-white flex flex-col items-center justify-center gap-0.5 shadow-sm transition">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span class="text-[9px] font-bold leading-none">Chats</span>
+          </button>
+          <button type="button" data-rail-nav="friends" title="Friends" class="desktop-rail-nav-btn w-11 h-11 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 flex flex-col items-center justify-center gap-0.5 transition">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="text-[9px] font-bold leading-none">Friends</span>
+          </button>
+          <button type="button" data-rail-nav="library" title="Library" class="desktop-rail-nav-btn relative w-11 h-11 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 flex flex-col items-center justify-center gap-0.5 transition">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span class="text-[9px] font-bold leading-none">Library</span>
+            <span id="railLibBadge" class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-indigo-600 text-white text-[9px] font-extrabold flex items-center justify-center">2</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+          <button id="desktopFloatModeBtn" type="button" title="Yüzen Pencere / Sabit Panel Geçişi" class="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-600 flex items-center justify-center transition">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"></rect><path d="M7 20h12a2 2 0 0 0 2-2V8"></path></svg>
+          </button>
+          <button id="desktopRailTutorBtn" type="button" title="Tutor Koçunu Aç" class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900 flex items-center justify-center text-base transition">🤖</button>
+        </div>
+      </nav>
+
       <!-- LEFT SIDEBAR PANEL (LOCKED CLEAN UX/UI DESIGN) -->
-      <aside id="sidebarPanel" class="w-full md:w-[370px] lg:w-[390px] h-full flex flex-col border-r border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-[#0f172a] flex-shrink-0">
+      <aside id="sidebarPanel" class="w-full md:w-[355px] lg:w-[385px] h-full flex flex-col border-r border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-[#0f172a] flex-shrink-0 transition-all">
 
         <!-- Top Brand & Utility Bar -->
         <header class="px-4 safe-top pb-2.5 flex items-center justify-between gap-2">
@@ -861,6 +1033,9 @@
             </button>
             <button id="openSettingsBtn" type="button" title="Ayarlar" class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 flex items-center justify-center transition">
               <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+            <button id="desktopCollapseSidebarBtn" type="button" title="Paneli Yana Küçült / Kapat" class="hidden md:flex w-9 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 items-center justify-center transition">
+              <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
           </div>
         </header>
@@ -1099,7 +1274,7 @@
         </div>
 
         <!-- Bottom Mini Tutor Bar (Locked Centered 3D Mascot Home Button) -->
-        <div class="relative px-3.5 pt-7 pb-3 safe-bottom border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95">
+        <div class="relative px-3.5 pt-7 safe-bottom border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95">
           <button id="openTutorAvatarBtn" type="button" title="Tutor Koçunu Aç" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 flex items-center justify-center shadow-xl shadow-indigo-500/35 ring-4 ring-white dark:ring-[#0f172a] active:scale-95 transition z-10">
             <svg class="w-10 h-10" viewBox="0 0 44 44" fill="none">
               <defs>
@@ -1243,10 +1418,24 @@
           </div>
           <div id="drawerGifPane" class="hidden space-y-2">
             <div class="flex items-center gap-1.5">
-              <input id="gifSearchInput" type="text" placeholder="GIF ara (ör: laughing, shocked, cheers, facepalm)..." class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none">
+              <input id="gifSearchInput" type="text" placeholder="GIF ara (ör: laughing, love, shocked, hello, cheers)..." class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs outline-none">
               <button id="gifSearchBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Ara</button>
             </div>
-            <div id="gifResultsGrid" class="grid grid-cols-3 gap-1.5 max-h-40 overflow-y-auto chat-scroll"></div>
+            <div id="gifCategoryChips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 chat-scroll">
+              <button type="button" data-gif-cat="" class="gif-cat-chip px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap flex-shrink-0">🔥 Trend</button>
+              <button type="button" data-gif-cat="laughing funny" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">😂 Komik</button>
+              <button type="button" data-gif-cat="love heart hug" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">❤️ Sevgi</button>
+              <button type="button" data-gif-cat="shocked omg wow" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">😱 Şok</button>
+              <button type="button" data-gif-cat="applause congrats cheers" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">👏 Tebrik</button>
+              <button type="button" data-gif-cat="hello hi wave" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">👋 Selam</button>
+              <button type="button" data-gif-cat="yes ok thumbs up" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">👍 Evet</button>
+              <button type="button" data-gif-cat="no nope facepalm" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">🤦 Hayır</button>
+              <button type="button" data-gif-cat="thinking confused" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">🤔 Düşün</button>
+              <button type="button" data-gif-cat="dance party hype" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">💃 Parti</button>
+              <button type="button" data-gif-cat="coffee tired mood" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">☕ Mood</button>
+              <button type="button" data-gif-cat="sad crying sorry" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">😭 Üzgün</button>
+            </div>
+            <div id="gifResultsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-56 sm:max-h-64 overflow-y-auto chat-scroll"></div>
           </div>
         </div>
 
@@ -1674,6 +1863,19 @@
           </div>
         </div>
 
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Chat Limits</span>
+            <span class="text-[10px] text-slate-400">Kesintisiz sohbet</span>
+          </div>
+          <input id="groupChatLimitInput" type="hidden" value="8">
+          <div id="groupChatLimitPicker" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-chat-limit="8" class="group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-indigo-600 text-white border-indigo-600">Low · 8</button>
+            <button type="button" data-chat-limit="15" class="group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">Mid · 15</button>
+            <button type="button" data-chat-limit="20" class="group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">High · 20</button>
+          </div>
+        </div>
+
         <div id="groupMembersChecklist" class="space-y-1.5 max-h-40 overflow-y-auto chat-scroll"></div>
       </div>
       <div class="p-4 border-t border-slate-100 dark:border-slate-800">
@@ -1911,15 +2113,39 @@
     ];
 
     const CURATED_GIFS = [
-      { label: 'Laughing hard', tags: 'laugh funny lol haha', url: 'https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif' },
-      { label: 'Shocked', tags: 'shocked omg what surprised', url: 'https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif' },
-      { label: 'Applause cheers', tags: 'clap bravo congrats cheers', url: 'https://media.giphy.com/media/l4q8cJzGdR9J8w3hS/giphy.gif' },
-      { label: 'Facepalm', tags: 'facepalm oh no bruh', url: 'https://media.giphy.com/media/6yRVg0HWzgS88/giphy.gif' },
-      { label: 'Coffee sip', tags: 'coffee tea morning mood', url: 'https://media.giphy.com/media/3oriO04qxVReM5rJEA/giphy.gif' },
-      { label: 'Mind blown', tags: 'mind blown crazy wild', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
-      { label: 'Thumbs up', tags: 'yes ok nice deal', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif' },
-      { label: 'Crying laughing', tags: 'cry tears sad dramatic', url: 'https://media.giphy.com/media/OPU6wzx8JrHna/giphy.gif' },
-      { label: 'Dance hype', tags: 'dance party weekend hype', url: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif' }
+      { label: 'Laughing hard', tags: 'laugh laughing funny lol haha hilarious', url: 'https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif' },
+      { label: 'Shocked', tags: 'shocked omg what surprised blink', url: 'https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif' },
+      { label: 'Applause cheers', tags: 'clap applause bravo congrats cheers', url: 'https://media.giphy.com/media/l4q8cJzGdR9J8w3hS/giphy.gif' },
+      { label: 'Facepalm', tags: 'facepalm oh no bruh nope', url: 'https://media.giphy.com/media/6yRVg0HWzgS88/giphy.gif' },
+      { label: 'Coffee sip', tags: 'coffee tea morning mood chill', url: 'https://media.giphy.com/media/3oriO04qxVReM5rJEA/giphy.gif' },
+      { label: 'Mind blown', tags: 'mind blown crazy wild wow shocked', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
+      { label: 'Thumbs up', tags: 'yes ok nice deal thumbs up agree', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif' },
+      { label: 'Crying dramatic', tags: 'cry crying tears sad dramatic sorry', url: 'https://media.giphy.com/media/OPU6wzx8JrHna/giphy.gif' },
+      { label: 'Dance hype', tags: 'dance party weekend hype celebrate', url: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif' },
+      { label: 'Hello wave', tags: 'hello hi hey wave greeting welcome', url: 'https://media.giphy.com/media/ASd0Ukj0y3qMM/giphy.gif' },
+      { label: 'Sending love', tags: 'love heart kiss cute hug', url: 'https://media.giphy.com/media/3oriO6qJiXajN0TyDu/giphy.gif' },
+      { label: 'Big hug', tags: 'hug love sweet care friend', url: 'https://media.giphy.com/media/3M4NpbLCTxBqU/giphy.gif' },
+      { label: 'Thinking hard', tags: 'thinking hmm confused math wonder', url: 'https://media.giphy.com/media/3o7btPCcdNniyf0ArS/giphy.gif' },
+      { label: 'No way', tags: 'no nope never reject deny', url: 'https://media.giphy.com/media/12XMGIWtrHBl5e/giphy.gif' },
+      { label: 'Yes excited', tags: 'yes yay excited awesome celebration', url: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif' },
+      { label: 'Popcorn drama', tags: 'popcorn drama watching tea gossip', url: 'https://media.giphy.com/media/uWzS6ZLs0AaVOJlgRd/giphy.gif' },
+      { label: 'Eye roll', tags: 'eyeroll whatever sarcastic annoyed bruh', url: 'https://media.giphy.com/media/qmfpjpAT2fJRK/giphy.gif' },
+      { label: 'Mic drop', tags: 'mic drop cool boss win savage', url: 'https://media.giphy.com/media/15BuyagtKucHm/giphy.gif' },
+      { label: 'High five', tags: 'high five congrats team cheers yes', url: 'https://media.giphy.com/media/3oEjHV0z8S7WM4MwnK/giphy.gif' },
+      { label: 'Cat laughing', tags: 'laugh funny cat cute lol', url: 'https://media.giphy.com/media/mlvseq9yvZhba/giphy.gif' },
+      { label: 'Thank you', tags: 'thanks thank you grateful bow love', url: 'https://media.giphy.com/media/3oEdva9BUHPIs2SkGk/giphy.gif' },
+      { label: 'Sorry oops', tags: 'sorry oops awkward my bad sad', url: 'https://media.giphy.com/media/3ohA2ZD9EkeK2AyfdK/giphy.gif' },
+      { label: 'Sleepy tired', tags: 'tired sleepy mood exhausted bed', url: 'https://media.giphy.com/media/Z5xk7fGO5FjjTElnpT/giphy.gif' },
+      { label: 'Cool sunglasses', tags: 'cool sunglasses deal with it vibe', url: 'https://media.giphy.com/media/xoHntNXFYkfzGAftEv/giphy.gif' },
+      { label: 'Wink flirty', tags: 'wink smile cute nice love', url: 'https://media.giphy.com/media/6ra84Uso2hoir3YCgb/giphy.gif' },
+      { label: 'Cheers toast', tags: 'cheers toast party congrats drink', url: 'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif' },
+      { label: 'Celebration confetti', tags: 'party celebrate confetti win bravo', url: 'https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif' },
+      { label: 'Awkward stare', tags: 'awkward side eye nervous mood confused', url: 'https://media.giphy.com/media/H5C8CevNMbpBqNqFjl/giphy.gif' },
+      { label: 'Chef kiss', tags: 'perfect chef kiss delicious nice bravo', url: 'https://media.giphy.com/media/3o8doT9BL7dgtolp7O/giphy.gif' },
+      { label: 'Fire lit', tags: 'fire lit hype hot awesome excited', url: 'https://media.giphy.com/media/nrXif9YExO9EI/giphy.gif' },
+      { label: 'Angry frustrated', tags: 'angry mad frustrated annoyed no', url: 'https://media.giphy.com/media/11tTNkNy1SdXGg/giphy.gif' },
+      { label: 'Shrug dunno', tags: 'shrug dunno whatever thinking bye', url: 'https://media.giphy.com/media/ChmEWOL7Vaz5u/giphy.gif' },
+      { label: 'Heart eyes', tags: 'love heart eyes obsessed cute', url: 'https://media.giphy.com/media/26FLdmIp6wJr91JAI/giphy.gif' }
     ];
 
     const TTS_VOICE_CHARACTERS = [
@@ -2525,29 +2751,48 @@
 
     async function searchReactionGifs(query) {
       const q = (query || '').trim().toLowerCase();
-      if (!q) return CURATED_GIFS;
+      const words = q.split(/\s+/).filter(Boolean);
 
-      const localMatches = CURATED_GIFS.filter(g =>
-        g.label.toLowerCase().includes(q) || g.tags.toLowerCase().includes(q)
-      );
+      const localMatches = q
+        ? CURATED_GIFS.filter(g => {
+            const hay = `${g.label} ${g.tags}`.toLowerCase();
+            return hay.includes(q) || words.some(w => w.length >= 2 && hay.includes(w));
+          })
+        : CURATED_GIFS;
 
+      let remote = [];
       try {
-        const res = await fetch(`https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=9&media_filter=minimal`);
+        const endpoint = q
+          ? `https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=24&media_filter=minimal`
+          : `https://g.tenor.com/v1/trending?key=LIVDSRZULELA&limit=24&media_filter=minimal`;
+        const res = await fetch(endpoint);
         if (res.ok) {
           const data = await res.json();
-          const remote = (data.results || []).map(item => {
+          remote = (data.results || []).map(item => {
             const gifObj = item.media?.[0]?.tinygif || item.media?.[0]?.gif;
             return gifObj?.url ? {
-              label: item.content_description || q,
-              tags: q,
+              label: item.content_description || q || 'Trending GIF',
+              tags: q || 'trending',
               url: gifObj.url
             } : null;
           }).filter(Boolean);
-          if (remote.length) return remote;
         }
       } catch {}
 
-      return localMatches.length ? localMatches : CURATED_GIFS;
+      const merged = [];
+      const seen = new Set();
+      const pushUnique = arr => {
+        for (const item of arr) {
+          if (!item?.url || seen.has(item.url)) continue;
+          seen.add(item.url);
+          merged.push(item);
+        }
+      };
+
+      pushUnique(remote);
+      pushUnique(localMatches);
+      if (!merged.length) pushUnique(CURATED_GIFS);
+      return merged.slice(0, 40);
     }
 
     // =========================================================================
@@ -4147,6 +4392,30 @@ Return ONLY valid JSON:
     // =========================================================================
     // NAVIGATION & RENDERING: CHATS, FRIENDS, LIBRARY
     // =========================================================================
+    function syncDesktopRailNav() {
+      const collapsed = Boolean(state.desktopSidebarCollapsed);
+      const floating = Boolean(state.desktopSidebarFloating);
+      const sidebar = document.getElementById('sidebarPanel');
+      if (sidebar) {
+        sidebar.classList.toggle('desktop-sidebar-collapsed', collapsed);
+        sidebar.classList.toggle('desktop-sidebar-floating', !collapsed && floating);
+      }
+      document.querySelectorAll('.desktop-rail-nav-btn').forEach(btn => {
+        const active = !collapsed && btn.dataset.railNav === state.activeNav;
+        btn.className = `desktop-rail-nav-btn relative w-11 h-11 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+        }`;
+      });
+      const floatBtn = document.getElementById('desktopFloatModeBtn');
+      if (floatBtn) {
+        floatBtn.className = floating
+          ? 'w-10 h-10 rounded-2xl bg-indigo-600 text-white border border-indigo-600 flex items-center justify-center shadow-sm transition'
+          : 'w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-indigo-600 flex items-center justify-center transition';
+      }
+    }
+
     function switchSidebarNav(nav) {
       state.activeNav = nav;
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
@@ -4160,6 +4429,7 @@ Return ONLY valid JSON:
       document.getElementById('tabChats').classList.toggle('hidden', nav !== 'chats');
       document.getElementById('tabFriends').classList.toggle('hidden', nav !== 'friends');
       document.getElementById('tabLibrary').classList.toggle('hidden', nav !== 'library');
+      syncDesktopRailNav();
 
       if (nav === 'chats') renderChatsList();
       if (nav === 'friends') renderFriendsContacts();
@@ -4289,8 +4559,11 @@ Return ONLY valid JSON:
     }
 
     function updateLibBadge() {
+      const countStr = String(state.library.words.length);
       const badge = document.getElementById('libCountBadge');
-      if (badge) badge.textContent = String(state.library.words.length);
+      if (badge) badge.textContent = countStr;
+      const railBadge = document.getElementById('railLibBadge');
+      if (railBadge) railBadge.textContent = countStr;
     }
 
     function renderLibrary() {
@@ -5613,20 +5886,52 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
       if (state.activeChatId === groupId) renderMessages();
 
       const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      const shuffled = [...onlineMembers].sort(() => Math.random() - 0.5);
-      const turns = Math.min(GROUP_AUTO_BANTER_LIMIT, shuffled.length);
+      const chatLimit = [8, 15, 20].includes(Number(group.chatLimit)) ? Number(group.chatLimit) : GROUP_AUTO_BANTER_LIMIT;
       const linkInfo = await enrichSocialLinksContext(userMsg.text);
       const userSentVoice = Boolean(options.isVoice || options.audioBase64);
-      const usedSpeakerIds = new Set();
+
+      // Detect if the user quoted a specific member's message so that exact member responds first
+      let quotedFriend = null;
+      if (userMsg.replyTo) {
+        const allGroupMsgs = state.messages[groupId] || [];
+        const targetMsg = userMsg.replyTo.id ? allGroupMsgs.find(m => m.id === userMsg.replyTo.id) : null;
+        if (targetMsg && targetMsg.sender !== 'user' && targetMsg.senderId) {
+          quotedFriend = allMembers.find(m => m.id === targetMsg.senderId) || null;
+        }
+        if (!quotedFriend && userMsg.replyTo.senderName) {
+          const qName = userMsg.replyTo.senderName.trim().toLowerCase();
+          quotedFriend = allMembers.find(m => m.name.toLowerCase() === qName) || null;
+        }
+      }
+
+      const activePool = [...onlineMembers];
+      if (quotedFriend && !activePool.some(m => m.id === quotedFriend.id)) {
+        activePool.unshift(quotedFriend);
+      }
+
+      const turns = activePool.length <= 1 ? 1 : chatLimit;
+      const speakCounts = {};
+      activePool.forEach(m => { speakCounts[m.id] = 0; });
+      let lastSpeakerId = null;
 
       for (let t = 0; t < turns; t++) {
         if (state.groupBanterSession !== sessionId) break;
         if (t > 0) await sleep(2200 + Math.random() * 1800);
         if (state.groupBanterSession !== sessionId) break;
 
-        const speaker = shuffled.find(m => !usedSpeakerIds.has(m.id));
+        let speaker = null;
+        if (t === 0 && quotedFriend) {
+          speaker = quotedFriend;
+        } else {
+          const candidates = activePool.filter(m => m.id !== lastSpeakerId);
+          const pool = candidates.length ? candidates : activePool;
+          const minCount = Math.min(...pool.map(m => speakCounts[m.id] || 0));
+          const leastSpoken = pool.filter(m => (speakCounts[m.id] || 0) === minCount);
+          speaker = leastSpoken[Math.floor(Math.random() * leastSpoken.length)];
+        }
         if (!speaker) break;
-        usedSpeakerIds.add(speaker.id);
+        lastSpeakerId = speaker.id;
+        speakCounts[speaker.id] = (speakCounts[speaker.id] || 0) + 1;
 
         const typingBar = document.getElementById('typingIndicatorBar');
         if (state.activeChatId === groupId) {
@@ -5639,22 +5944,25 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
           break;
         }
 
-        const recentMsgs = (state.messages[groupId] || []).slice(-14);
+        const recentMsgs = (state.messages[groupId] || []).slice(-16);
         const recent = recentMsgs.map((m, idx) => {
           const who = m.sender === 'user' ? (state.myProfile.name || 'User') : (getFriend(m.senderId)?.name || 'Friend');
           const age = recentMsgs.length - 1 - idx;
+          const replyTag = m.replyTo?.text ? `[Replying to ${m.replyTo.senderName}: "${m.replyTo.text}"] ` : '';
           const gifTag = m.gifUrl ? `[GIF: ${m.gifLabel || 'reaction'}] ` : '';
-          return `[id:${m.id} | ${age === 0 ? 'LATEST' : age + ' msgs ago'}] ${who}: ${gifTag}${m.text || (m.isAudio ? '(voice message)' : (m.gifUrl ? '' : '(photo)'))}`;
+          return `[id:${m.id} | ${age === 0 ? 'LATEST' : age + ' msgs ago'}] ${who}: ${replyTag}${gifTag}${m.text || (m.isAudio ? '(voice message)' : (m.gifUrl ? '' : '(photo)'))}`;
         }).join('\n');
 
+        const isDirectQuotedTarget = Boolean(t === 0 && quotedFriend && speaker.id === quotedFriend.id);
         const memCtx = getFriendMemoryContext(speaker.id);
-        const prompt = `You are ${speaker.name} (${speaker.role || 'Friend'}) in a casual group chat "${group.name}" with ${onlineMembers.map(m => m.name).join(', ')} and the user.
+        const prompt = `You are ${speaker.name} (${speaker.role || 'Friend'}) in a casual group chat "${group.name}" with ${activePool.map(m => m.name).join(', ')} and the user.
 Persona: ${speaker.city}. ${speaker.persona}
 ${getCountryCultureContext(speaker)}
 ${getUserProfileContext()}
 ${memCtx}${getFriendRuleContext(groupId, speaker.id)}
 Today is ${todayStr}.
 ${linkInfo.metaText}
+${isDirectQuotedTarget ? `\nDIRECT INTERACTION: The user just QUOTED YOUR message to ask or talk directly to YOU! Reply directly and engagingly to the user, and start your reply with [QUOTE:${userMsg.id}] so your answer appears as a direct quoted reply to them.` : ''}
 
 Recent group messages:
 ${recent}
@@ -5663,8 +5971,8 @@ RULES:
 1. Reply ONLY as ${speaker.name}. Do NOT write your name prefix.
 2. For normal text messages, keep it SHORT and punchy (1–2 sentences) and naturally include expressive human emojis (~55% of the time, like 😀😀, 😂, 😭, 🔥, 😅, 👀) to support your reaction!
 3. If sending a VOICE NOTE ([VOICE]), speak naturally like a real friend leaving a voice memo: 3–4 relaxed, conversational sentences (30–50 words) with natural transitions and NO emojis.
-4. Add a fresh, distinct angle—NEVER repeat or paraphrase what another member already said!
-5. Normally do NOT quote/reply-tag the LATEST message—use [QUOTE:message_id] when clarifying an older message (3+ msgs ago), OR whenever the user themselves quoted a message to ask/say something (then you may quote-reply to them with [QUOTE:message_id]).
+4. Add a fresh, distinct angle—NEVER repeat or paraphrase what another member already said! React naturally to what other members or the user just said so the group chat flows like real friends.
+5. ${isDirectQuotedTarget ? `Start with [QUOTE:${userMsg.id}] to directly quote-reply to the user's quoted message.` : 'Normally do NOT quote/reply-tag the LATEST message—use [QUOTE:message_id] when clarifying an older message (3+ msgs ago), OR whenever the user themselves quoted a message to ask/say something.'}
 6. Sparingly (~10% chance), you may include [GIF:2-word keyword] when a reaction GIF really fits.
 7. Optional: ~20% of the time, react to the user's message bubble with [REACT]😂[/REACT].
 8. Optional: ${userSentVoice && t === 0 ? 'Include [VOICE] at the start to reply with a voice note.' : '~12% of the time include [VOICE] at the start if a voice note fits.'}${t === 0 ? `
@@ -5743,6 +6051,13 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
             };
           }
           rawReply = rawReply.replace(/\[QUOTE:[^\]]+\]/ig, '').trim();
+        }
+        if (!aiReplyTo && isDirectQuotedTarget) {
+          aiReplyTo = {
+            id: userMsg.id,
+            senderName: state.myProfile.name || 'Sen',
+            text: decodeHtmlEntities(userMsg.text || (userMsg.isAudio ? '🎤 Sesli mesaj' : (userMsg.gifUrl ? '🎬 GIF' : '📷 Fotoğraf')))
+          };
         }
 
         let resolvedGrpGif = '';
@@ -6235,20 +6550,28 @@ Student question: ${q}`;
     }
 
     async function exportToSheet(payload) {
-      if (!state.webhookUrl) {
+      const url = (state.webhookUrl || '').trim();
+      if (!url) {
         showToast('Önce Ayarlar\'dan Google Sheets Webhook URL ekle.', 'info');
-        return;
+        return false;
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        showToast('Geçersiz Webhook URL (https:// ile başlamalı).', 'error');
+        return false;
       }
       try {
-        await fetch(state.webhookUrl, {
+        const bodyData = JSON.stringify({ ...payload, sentAt: new Date().toISOString() });
+        await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyData
         });
         showToast('Google Sheets\'e gönderildi!', 'success');
+        return true;
       } catch {
         showToast('Sheet gönderim hatası.', 'error');
+        return false;
       }
     }
 
@@ -6322,6 +6645,7 @@ Student question: ${q}`;
         tutorHistory: state.tutorHistory,
         myProfile: state.myProfile,
         friendMemories: state.friendMemories,
+        friendRules: state.friendRules,
         topics: state.topics,
         pinned: state.pinned,
         appearance: state.appearance,
@@ -6348,21 +6672,50 @@ Student question: ${q}`;
       }
     }
 
-    function requestGoogleDriveToken(clientId) {
+    let cachedDriveAccessToken = '';
+    let cachedDriveTokenExp = 0;
+
+    function requestGoogleDriveToken(clientId, silent = false) {
+      if (cachedDriveAccessToken && Date.now() < cachedDriveTokenExp - 30000) {
+        return Promise.resolve(cachedDriveAccessToken);
+      }
       return new Promise((resolve, reject) => {
         if (!window.google?.accounts?.oauth2) {
           reject(new Error('Google Identity servisi henüz yüklenmedi'));
           return;
         }
-        const tokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: 'https://www.googleapis.com/auth/drive.file',
-          callback: resp => {
-            if (resp && resp.access_token) resolve(resp.access_token);
-            else reject(new Error(resp?.error || 'Google Drive yetkilendirme iptal edildi'));
-          }
-        });
-        tokenClient.requestAccessToken({ prompt: '' });
+        let settled = false;
+        const done = (ok, val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          ok ? resolve(val) : reject(val);
+        };
+        const timer = setTimeout(() => {
+          done(false, new Error(silent ? 'Arka plan izni zaman aşımına uğradı' : 'Google oturum penceresi yanıt vermedi'));
+        }, silent ? 8000 : 45000);
+
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: resp => {
+              if (resp && resp.access_token) {
+                cachedDriveAccessToken = resp.access_token;
+                cachedDriveTokenExp = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+                done(true, resp.access_token);
+              } else {
+                done(false, new Error(resp?.error || 'Google Drive yetkilendirme iptal edildi'));
+              }
+            },
+            error_callback: err => {
+              done(false, new Error(err?.message || err?.type || 'Google penceresi kapatıldı veya engellendi'));
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: silent ? 'none' : '' });
+        } catch (e) {
+          done(false, e);
+        }
       });
     }
 
@@ -6371,6 +6724,11 @@ Student question: ${q}`;
       const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
         headers: { Authorization: `Bearer ${accessToken}` }
       });
+      if (searchRes.status === 401) {
+        cachedDriveAccessToken = '';
+        cachedDriveTokenExp = 0;
+        throw new Error('Google Drive oturumu yenilenmeli');
+      }
       if (searchRes.ok) {
         const searchData = await searchRes.json();
         if (searchData.files?.length) return searchData.files[0].id;
@@ -6415,7 +6773,7 @@ Student question: ${q}`;
       }
 
       try {
-        const token = await requestGoogleDriveToken(clientId);
+        const token = await requestGoogleDriveToken(clientId, silent);
         const folderId = await ensureNovmaDriveFolder(token);
         const fileName = `novma-backup-${getTodayDateKey()}.json`;
         const metadata = {
@@ -6427,7 +6785,7 @@ Student question: ${q}`;
         const multipartBody =
           `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
           `${JSON.stringify(metadata)}\r\n` +
-          `--${boundary}\r\nContent-Type: application/json\r\n\r\n` +
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
           `${JSON.stringify(payload, null, 2)}\r\n` +
           `--${boundary}--`;
 
@@ -6462,11 +6820,15 @@ Student question: ${q}`;
       }
     }
 
-    function maybeRunWeeklyDriveBackup() {
+    async function maybeRunWeeklyDriveBackup() {
       if (!state.driveBackup?.weeklyAuto || !state.driveBackup?.clientId) return;
       const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
       if (Date.now() - (state.driveBackup.lastBackupTs || 0) >= sevenDaysMs) {
-        uploadBackupToGoogleDrive(true).catch(() => {});
+        const ok = await uploadBackupToGoogleDrive(true).catch(() => false);
+        if (!ok) {
+          const infoEl = document.getElementById('lastDriveBackupInfo');
+          if (infoEl) infoEl.textContent = '⏰ Haftalık yedek zamanı geldi • Ayarlar > ☁️ Yedekle ile onayla';
+        }
       }
     }
 
@@ -6484,6 +6846,9 @@ Student question: ${q}`;
         if (!g) return;
         applyCoverStyle(banner, g.coverImage || '');
         const members = g.memberIds.map(getFriend).filter(Boolean);
+        const grpRules = Array.isArray(state.friendRules?.[g.id]) ? state.friendRules[g.id] : [];
+        const grpLimit = [8, 15, 20].includes(Number(g.chatLimit)) ? Number(g.chatLimit) : GROUP_AUTO_BANTER_LIMIT;
+        const grpLimitLabel = grpLimit === 20 ? 'High (20)' : (grpLimit === 15 ? 'Mid (15)' : 'Low (8)');
         const grpAvatar = g.coverImage
           ? `<img src="${escapeHtml(g.coverImage)}" alt="${escapeHtml(g.name)}" class="w-20 h-20 rounded-full object-cover ring-4 ring-white dark:ring-slate-900 shadow-lg" />`
           : `<div class="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl ring-4 ring-white dark:ring-slate-900 shadow-lg">${escapeHtml(g.emoji || '🌍')}</div>`;
@@ -6492,7 +6857,7 @@ Student question: ${q}`;
           <div class="flex flex-col items-center text-center">
             ${grpAvatar}
             <h3 class="font-extrabold text-base text-slate-900 dark:text-white mt-2.5">${escapeHtml(g.name)}</h3>
-            <p class="text-xs text-slate-400">Grup • ${members.length} Üye</p>
+            <p class="text-xs text-slate-400">Grup • ${members.length} Üye • Chat Limits: ${grpLimitLabel}</p>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="cardActionMsgBtn" class="py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">Mesaj Yaz</button>
@@ -6514,17 +6879,52 @@ Student question: ${q}`;
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.online ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">${st.online ? 'Online' : 'Offline'}</span>
                 </button>`;
             }).join('')}
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">📌 Rules (${grpRules.length})</span>
+              ${grpRules.length ? `<button type="button" id="clearTargetRulesBtn" class="text-[10px] font-bold text-rose-500 hover:underline">Clear All</button>` : ''}
+            </div>
+            ${grpRules.length ? `
+              <div class="space-y-1.5">
+                ${grpRules.map((r, i) => `
+                  <div class="flex items-start justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-amber-100 dark:border-amber-900/40 text-xs">
+                    <span class="text-slate-700 dark:text-slate-200 leading-snug msg-wrap-safe flex-1">${escapeHtml(r)}</span>
+                    <button type="button" data-del-rule-idx="${i}" title="Kuralı Sil" class="text-slate-400 hover:text-rose-500 font-bold text-xs flex-shrink-0 px-1">✕</button>
+                  </div>`).join('')}
+              </div>` : `<p class="text-[11px] text-slate-500 dark:text-slate-400">Henüz kural yok. Grupta <code>@rule ...</code> yazarak kural ekleyebilirsin.</p>`}
           </div>`;
 
         body.querySelector('#cardActionMsgBtn').addEventListener('click', () => { modal.classList.add('hidden'); openChat(g.id); });
         body.querySelector('#cardActionEditBtn').addEventListener('click', () => { modal.classList.add('hidden'); openGroupModal(g.id); });
         body.querySelectorAll('[data-card-member]').forEach(b => b.addEventListener('click', () => openContactProfileCard(b.dataset.cardMember)));
+        body.querySelectorAll('[data-del-rule-idx]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.delRuleIdx);
+            if (Array.isArray(state.friendRules?.[g.id])) {
+              state.friendRules[g.id].splice(idx, 1);
+              saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
+              openContactProfileCard(g.id);
+              showToast('Kural silindi.', 'info');
+            }
+          });
+        });
+        const clearGrpRules = body.querySelector('#clearTargetRulesBtn');
+        if (clearGrpRules) {
+          clearGrpRules.addEventListener('click', () => {
+            state.friendRules[g.id] = [];
+            saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
+            openContactProfileCard(g.id);
+            showToast('Grup kuralları temizlendi.', 'info');
+          });
+        }
       } else {
         const f = getFriend(targetId);
         if (!f) return;
         applyCoverStyle(banner, f.coverImage || '');
         const st = getFriendOnlineStatus(f);
         const mems = state.friendMemories?.[f.id] || [];
+        const rules = Array.isArray(state.friendRules?.[f.id]) ? state.friendRules[f.id] : [];
         const voiceObj = TTS_VOICE_CHARACTERS.find(v => v.id === f.voice);
 
         body.innerHTML = `
@@ -6561,6 +6961,20 @@ Student question: ${q}`;
               <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(f.persona)}</p>
             </div>
           </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">📌 Rules (${rules.length})</span>
+              ${rules.length ? `<button type="button" id="clearTargetRulesBtn" class="text-[10px] font-bold text-rose-500 hover:underline">Clear All</button>` : ''}
+            </div>
+            ${rules.length ? `
+              <div class="space-y-1.5">
+                ${rules.map((r, i) => `
+                  <div class="flex items-start justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/70 border border-amber-100 dark:border-amber-900/40 text-xs">
+                    <span class="text-slate-700 dark:text-slate-200 leading-snug msg-wrap-safe flex-1">${escapeHtml(r)}</span>
+                    <button type="button" data-del-rule-idx="${i}" title="Kuralı Sil" class="text-slate-400 hover:text-rose-500 font-bold text-xs flex-shrink-0 px-1">✕</button>
+                  </div>`).join('')}
+              </div>` : `<p class="text-[11px] text-slate-500 dark:text-slate-400">Henüz kural yok. Sohbette <code>@rule ...</code> yazarak ekleyebilirsin.</p>`}
+          </div>
           ${mems.length ? `
             <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -6574,6 +6988,26 @@ Student question: ${q}`;
 
         body.querySelector('#cardActionMsgBtn').addEventListener('click', () => { modal.classList.add('hidden'); openChat(f.id); });
         body.querySelector('#cardActionEditBtn').addEventListener('click', () => { modal.classList.add('hidden'); openFriendModal(f.id); });
+        body.querySelectorAll('[data-del-rule-idx]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.delRuleIdx);
+            if (Array.isArray(state.friendRules?.[f.id])) {
+              state.friendRules[f.id].splice(idx, 1);
+              saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
+              openContactProfileCard(f.id);
+              showToast('Kural silindi.', 'info');
+            }
+          });
+        });
+        const clearRulesBtn = body.querySelector('#clearTargetRulesBtn');
+        if (clearRulesBtn) {
+          clearRulesBtn.addEventListener('click', () => {
+            state.friendRules[f.id] = [];
+            saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
+            openContactProfileCard(f.id);
+            showToast(`${f.name} kuralları temizlendi.`, 'info');
+          });
+        }
         const clearMem = body.querySelector('#clearFriendMemBtn');
         if (clearMem) {
           clearMem.addEventListener('click', () => {
@@ -6620,12 +7054,25 @@ Student question: ${q}`;
       document.getElementById('friendModal').classList.remove('hidden');
     }
 
+    function setGroupChatLimitUI(limitVal) {
+      const val = [8, 15, 20].includes(Number(limitVal)) ? Number(limitVal) : 8;
+      const inp = document.getElementById('groupChatLimitInput');
+      if (inp) inp.value = String(val);
+      document.querySelectorAll('.group-limit-btn').forEach(btn => {
+        const active = Number(btn.dataset.chatLimit) === val;
+        btn.className = active
+          ? 'group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-indigo-600 text-white border-indigo-600'
+          : 'group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      });
+    }
+
     function openGroupModal(groupId = null) {
       const g = groupId ? getGroup(groupId) : null;
       document.getElementById('groupModalTitle').textContent = g ? 'Grubu Düzenle' : 'Yeni Grup Oluştur';
       document.getElementById('editGroupId').value = g?.id || '';
       document.getElementById('groupEmojiInput').value = g?.emoji || '🌍';
       document.getElementById('groupNameInput').value = g?.name || '';
+      setGroupChatLimitUI(g?.chatLimit || GROUP_AUTO_BANTER_LIMIT);
 
       const cov = g?.coverImage || '';
       document.getElementById('groupCoverUrlInput').value = cov.startsWith('data:') ? '' : cov;
@@ -6776,11 +7223,11 @@ self.addEventListener('fetch', event => {
     async function renderGifGrid(query = '') {
       const grid = document.getElementById('gifResultsGrid');
       if (!grid) return;
-      grid.innerHTML = `<div class="col-span-3 py-4 text-center text-[11px] text-slate-400">GIF'ler yükleniyor...</div>`;
+      grid.innerHTML = `<div class="col-span-3 sm:col-span-4 py-4 text-center text-[11px] text-slate-400">GIF'ler yükleniyor...</div>`;
       const list = await searchReactionGifs(query);
       grid.innerHTML = list.map((g, i) => `
         <button type="button" data-pick-gif="${i}" class="relative h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 group">
-          <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.label)}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy" />
+          <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.label)}" class="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy" onerror="this.closest('button')?.remove()" />
         </button>`).join('');
       grid.querySelectorAll('[data-pick-gif]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -7045,6 +7492,44 @@ self.addEventListener('fetch', event => {
         document.getElementById('sidebarPanel').classList.add('flex');
       });
 
+      // Desktop & Tablet collapsible / floating sidebar controls
+      state.desktopSidebarCollapsed = localStorage.getItem('novma_desktop_sidebar_collapsed_v1') === '1';
+      state.desktopSidebarFloating = localStorage.getItem('novma_desktop_sidebar_floating_v1') === '1';
+      const saveDesktopSidebarPrefs = () => {
+        localStorage.setItem('novma_desktop_sidebar_collapsed_v1', state.desktopSidebarCollapsed ? '1' : '0');
+        localStorage.setItem('novma_desktop_sidebar_floating_v1', state.desktopSidebarFloating ? '1' : '0');
+        syncDesktopRailNav();
+      };
+      document.getElementById('desktopCollapseSidebarBtn')?.addEventListener('click', () => {
+        state.desktopSidebarCollapsed = true;
+        saveDesktopSidebarPrefs();
+      });
+      document.getElementById('desktopRailToggleBtn')?.addEventListener('click', () => {
+        state.desktopSidebarCollapsed = !state.desktopSidebarCollapsed;
+        saveDesktopSidebarPrefs();
+      });
+      document.getElementById('desktopFloatModeBtn')?.addEventListener('click', () => {
+        state.desktopSidebarFloating = !state.desktopSidebarFloating;
+        if (state.desktopSidebarCollapsed) state.desktopSidebarCollapsed = false;
+        saveDesktopSidebarPrefs();
+        showToast(state.desktopSidebarFloating ? '🪟 Panel pencere modunda açıldı' : '📌 Panel sabit yan moda alındı', 'info');
+      });
+      document.querySelectorAll('.desktop-rail-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetNav = btn.dataset.railNav;
+          if (!state.desktopSidebarCollapsed && state.activeNav === targetNav) {
+            state.desktopSidebarCollapsed = true;
+            saveDesktopSidebarPrefs();
+          } else {
+            state.desktopSidebarCollapsed = false;
+            switchSidebarNav(targetNav);
+            saveDesktopSidebarPrefs();
+          }
+        });
+      });
+      document.getElementById('desktopRailTutorBtn')?.addEventListener('click', () => openTutorFullPage());
+      syncDesktopRailNav();
+
       // Profile card, Pin & Reply cancel
       document.getElementById('openChatProfileCardBtn').addEventListener('click', () => openContactProfileCard(state.activeChatId));
       document.getElementById('closeContactProfileCardBtn').addEventListener('click', () => document.getElementById('contactProfileCardModal').classList.add('hidden'));
@@ -7131,11 +7616,30 @@ self.addEventListener('fetch', event => {
       document.getElementById('gifSearchBtn').addEventListener('click', () => {
         renderGifGrid(document.getElementById('gifSearchInput').value);
       });
+      let gifSearchTimer = null;
+      document.getElementById('gifSearchInput').addEventListener('input', e => {
+        clearTimeout(gifSearchTimer);
+        gifSearchTimer = setTimeout(() => renderGifGrid(e.target.value), 320);
+      });
       document.getElementById('gifSearchInput').addEventListener('keydown', e => {
         if (e.key === 'Enter') {
           e.preventDefault();
+          clearTimeout(gifSearchTimer);
           renderGifGrid(e.target.value);
         }
+      });
+      document.querySelectorAll('.gif-cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.gifCat || '';
+          document.getElementById('gifSearchInput').value = cat;
+          document.querySelectorAll('.gif-cat-chip').forEach(c => {
+            const on = c === btn;
+            c.className = on
+              ? 'gif-cat-chip px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap flex-shrink-0'
+              : 'gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0';
+          });
+          renderGifGrid(cat);
+        });
       });
       document.querySelectorAll('.quick-emoji-item').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -7380,6 +7884,10 @@ self.addEventListener('fetch', event => {
         applyCoverStyle(box, '');
       });
 
+      document.querySelectorAll('.group-limit-btn').forEach(btn => {
+        btn.addEventListener('click', () => setGroupChatLimitUI(btn.dataset.chatLimit));
+      });
+
       document.getElementById('saveGroupBtn').addEventListener('click', () => {
         const editId = document.getElementById('editGroupId').value;
         const name = document.getElementById('groupNameInput').value.trim();
@@ -7388,11 +7896,13 @@ self.addEventListener('fetch', event => {
           showToast('Grup adı ve en az 2 arkadaş seçmelisin.', 'error');
           return;
         }
+        const chatLimitVal = Number(document.getElementById('groupChatLimitInput')?.value || GROUP_AUTO_BANTER_LIMIT);
         const grp = {
           id: editId || 'group_' + Date.now(),
           name,
           emoji: document.getElementById('groupEmojiInput').value.trim() || '🌍',
           coverImage: document.getElementById('groupCoverPreviewBox').dataset.currentCover || '',
+          chatLimit: [8, 15, 20].includes(chatLimitVal) ? chatLimitVal : GROUP_AUTO_BANTER_LIMIT,
           memberIds
         };
         if (editId) {
@@ -7576,8 +8086,13 @@ self.addEventListener('fetch', event => {
           state.tutorHistory = data.tutorHistory || state.tutorHistory;
           state.myProfile = data.myProfile || state.myProfile;
           state.friendMemories = data.friendMemories || {};
+          if (data.friendRules) state.friendRules = data.friendRules;
           if (data.topics) state.topics = data.topics;
           if (data.pinned) state.pinned = data.pinned;
+          if (typeof data.webhookUrl === 'string') {
+            state.webhookUrl = data.webhookUrl;
+            localStorage.setItem(STORAGE_KEYS.WEBHOOK, state.webhookUrl);
+          }
           saveJSON(STORAGE_KEYS.FRIENDS, state.friends);
           saveJSON(STORAGE_KEYS.GROUPS, state.groups);
           saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
@@ -7585,6 +8100,7 @@ self.addEventListener('fetch', event => {
           saveJSON(STORAGE_KEYS.TUTOR_HISTORY, state.tutorHistory);
           saveJSON(STORAGE_KEYS.MY_PROFILE, state.myProfile);
           saveJSON(STORAGE_KEYS.FRIEND_MEMORIES, state.friendMemories);
+          saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
           saveJSON(STORAGE_KEYS.PINNED, state.pinned);
           renderChatsList();
