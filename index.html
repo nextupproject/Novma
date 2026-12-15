@@ -1,669 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr" style="--app-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;"><head>
-<script data-gemini-client-app-runtime="true" data-bard-client-injected="true">(function() {
-  // Rate limit: cap messages per 1000ms window to avoid freezing parent window on infinite log loops
-  var MAX_MESSAGES_PER_SEC = 100;
-  var windowStart = Date.now();
-  var sentCount = 0;
-  function postToParent(msg) {
-    var now = Date.now();
-    if (now - windowStart >= 1000) {
-      windowStart = now;
-      sentCount = 0;
-    }
-    if (sentCount >= MAX_MESSAGES_PER_SEC) {
-      return;
-    }
-    sentCount++;
-    window.parent.postMessage(msg, '*');
-  }
-
-  // 1. Console & Error Interception
-  var originalConsoleLog = console.log;
-  var originalConsoleWarn = console.warn;
-  var originalConsoleError = console.error;
-
-  function stringifyArg(arg) {
-    if (arg instanceof Error) {
-      return arg.message || String(arg);
-    }
-    if (typeof arg === 'object' && arg !== null) {
-      try {
-        return JSON.stringify(arg);
-      } catch (e) {
-        return '[Circular Object]';
-      }
-    }
-    return String(arg);
-  }
-
-  function stringifyArgs(args) {
-    var parts = [];
-    for (var i = 0; i < args.length; i++) {
-      parts.push(stringifyArg(args[i]));
-    }
-    return parts.join(' ');
-  }
-
-  function getErrorDetails(err) {
-    if (err instanceof Error) {
-      return {
-        message: err.message || String(err),
-        name: err.name || 'Error',
-        stack: err.stack || null
-      };
-    }
-    try {
-      return {
-        message: typeof err === 'string' ? err : JSON.stringify(err),
-        name: 'UnknownErrorType',
-        stack: null
-      };
-    } catch (e) {
-      return {
-        message: String(err),
-        name: 'UnknownErrorType',
-        stack: null
-      };
-    }
-  }
-
-  console.log = function() {
-    var args = Array.prototype.slice.call(arguments);
-    var message = stringifyArgs(args);
-    postToParent({
-      type: 'log',
-      level: 'log',
-      message: message,
-      timestamp: Date.now()
-    });
-    if (originalConsoleLog) {
-      originalConsoleLog.apply(console, args);
-    }
-  };
-
-  console.warn = function() {
-    var args = Array.prototype.slice.call(arguments);
-    var message = stringifyArgs(args);
-    postToParent({
-      type: 'log',
-      level: 'warn',
-      message: message,
-      timestamp: Date.now()
-    });
-    if (originalConsoleWarn) {
-      originalConsoleWarn.apply(console, args);
-    }
-  };
-
-  console.error = function() {
-    var args = Array.prototype.slice.call(arguments);
-    var errArg = null;
-    for (var i = 0; i < args.length; i++) {
-      if (args[i] instanceof Error || (args[i] && typeof args[i] === 'object' && 'stack' in args[i])) {
-        errArg = args[i];
-        break;
-      }
-    }
-    var first = args[0];
-    var details = getErrorDetails(errArg || first);
-    var name = first instanceof Error ? getErrorDetails(first).name : 'ConsoleLoggedError';
-    var message = args.length > 1 ? stringifyArgs(args) : details.message;
-    postToParent({
-      type: 'error',
-      source: 'CONSOLE_ERROR',
-      message: message,
-      name: name,
-      stack: details.stack,
-      timestamp: Date.now()
-    });
-    if (originalConsoleError) {
-      originalConsoleError.apply(console, args);
-    }
-  };
-
-  window.addEventListener('error', function(event) {
-    var details = event.error ? getErrorDetails(event.error) : {
-      message: event.message || 'Script error',
-      name: 'GlobalError',
-      stack: null
-    };
-    postToParent({
-      type: 'error',
-      source: 'global',
-      message: details.message,
-      name: details.name,
-      stack: details.stack,
-      timestamp: Date.now()
-    });
-  });
-
-  window.addEventListener('unhandledrejection', function(event) {
-    var details = getErrorDetails(event.reason);
-    postToParent({
-      type: 'error',
-      source: 'unhandledrejection',
-      message: details.message || 'Unhandled Promise Rejection',
-      name: details.name || 'UnhandledRejection',
-      stack: details.stack,
-      timestamp: Date.now()
-    });
-  });
-
-  // 2. Prevent Scroll Chaining
-(function() {
-  if (window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__) {
-    return;
-  }
-  window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__ = true;
-
-  var SCROLL_KEYS = {
-    'ArrowUp': 1, 'ArrowDown': 1, 'ArrowLeft': 1, 'ArrowRight': 1,
-    ' ': 1, 'Spacebar': 1, 'PageUp': 1, 'PageDown': 1, 'Home': 1, 'End': 1
-  };
-  var HORIZONTAL_KEYS = { 'ArrowLeft': 1, 'ArrowRight': 1 };
-  var SPACE_KEYS = { ' ': 1, 'Spacebar': 1 };
-  var INTERACTIVE_SPACE_SELECTOR =
-    "button, a, summary, [role='button'], [role='checkbox'], [role='tab'], [role='switch'], [role='menuitem'], [role='option'], [role='radio'], [role='slider']";
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    var tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-      tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  function isInteractiveSpaceTarget(target) {
-    if (!target) return false;
-    var tagName = target.tagName;
-    if (tagName === 'BUTTON' || tagName === 'A' || tagName === 'SUMMARY') {
-      return true;
-    }
-    return typeof target.closest === 'function' && Boolean(target.closest(INTERACTIVE_SPACE_SELECTOR));
-  }
-
-  function canScroll(node, horizontal) {
-    var overflows = horizontal ? node.scrollWidth > node.clientWidth
-                               : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    var style = window.getComputedStyle(node);
-    var overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  function hasScrollableAncestor(target, horizontal) {
-    var node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    var scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS[event.key]) return;
-    if (event.defaultPrevented) return;
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-    if (isTextEntryTarget(event.target)) return;
-    if (SPACE_KEYS[event.key] && isInteractiveSpaceTarget(event.target)) return;
-
-    var horizontal = !!HORIZONTAL_KEYS[event.key];
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(event.target, horizontal)) return;
-
-    event.preventDefault();
-  }, { passive: false });
-})();
-})();</script>
-<script data-bard-client-injected="true">(function() {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    return;
-  }
-  var SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-  var PROTOCOL_RELATIVE_RE = /^\/\/[^/\s\\]/;
-
-  function postBlocked(href) {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage(
-        {
-          type: 'blockedRelativeNavigation',
-          href: typeof href === 'string' ? href.slice(0, 200) : ''
-        },
-        '*'
-      );
-    }
-  }
-
-  function parseHttpUrl(raw) {
-    try {
-      var parsed = new URL(raw);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return parsed;
-      }
-    } catch (err) {}
-    return null;
-  }
-
-  // SafeContentFrame runs on protocol 'blob:' with origin 'https://<hash>.scf.usercontent.goog'
-  // (or on 'https:' under unsafeDocumentWrite), so compare origin regardless of loc.protocol.
-  function isSameSandboxOriginHttpUrl(parsed) {
-    var loc = window.location;
-    return Boolean(loc && loc.origin && loc.origin !== 'null' && parsed.origin === loc.origin);
-  }
-
-  function isSameDocumentHashUrl(parsed) {
-    var loc = window.location;
-    if (!loc || !parsed.hash) {
-      return false;
-    }
-    return (
-      parsed.protocol === loc.protocol &&
-      parsed.origin === loc.origin &&
-      parsed.pathname === loc.pathname &&
-      parsed.search === loc.search
-    );
-  }
-
-  // Action-less forms and href="" resolve to the current blob: URL (plus a query string for GET),
-  // which cannot be re-fetched and lands on an error page instead of reloading the preview.
-  function isCurrentBlobDocumentUrl(parsed) {
-    var loc = window.location;
-    if (!loc || loc.protocol !== 'blob:' || parsed.protocol !== 'blob:') {
-      return false;
-    }
-    var currentHref = typeof loc.href === 'string' ? loc.href : '';
-    return parsed.href.split(/[?#]/)[0] === currentHref.split(/[?#]/)[0];
-  }
-
-  function getExternalBaseUrl() {
-    var baseEl = document.querySelector('base[href]');
-    if (!baseEl) {
-      return null;
-    }
-    var rawBase = (baseEl.getAttribute('href') || '').trim();
-    if (!rawBase) {
-      return null;
-    }
-    var candidate = PROTOCOL_RELATIVE_RE.test(rawBase) ? 'https:' + rawBase : rawBase;
-    var parsed = parseHttpUrl(candidate);
-    if (!parsed || isSameSandboxOriginHttpUrl(parsed)) {
-      return null;
-    }
-    return parsed;
-  }
-
-  function getTargetElement(target) {
-    if (!target) {
-      return null;
-    }
-    return target.nodeType === 1 ? target : target.parentElement || null;
-  }
-
-  function isPrimaryUnmodifiedClick(event) {
-    return (
-      (typeof event.button !== 'number' || event.button === 0) &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey
-    );
-  }
-
-  function openExternalUrl(url) {
-    if (typeof window.open === 'function') {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-  }
-
-  function handleExternalOrSameOriginHttp(event, rawHref, parsed, targetAttr, forceOpenInNewTab) {
-    if (isSameDocumentHashUrl(parsed)) {
-      return;
-    }
-    if (isSameSandboxOriginHttpUrl(parsed)) {
-      event.preventDefault();
-      postBlocked(rawHref);
-      return;
-    }
-    if ((forceOpenInNewTab || targetAttr !== '_blank') && isPrimaryUnmodifiedClick(event)) {
-      event.preventDefault();
-      openExternalUrl(parsed.href);
-    }
-  }
-
-  // Bubble phase on window so guest SPA routers and document click listeners that call
-  // event.preventDefault() run before this fallback intercepts the navigation.
-  window.addEventListener('click', function(event) {
-    if (event.defaultPrevented) {
-      return;
-    }
-    var element = getTargetElement(event.target);
-    if (!element || typeof element.closest !== 'function') {
-      return;
-    }
-    var anchor = element.closest('a[href], area[href]');
-    if (!anchor || anchor.hasAttribute('download')) {
-      return;
-    }
-    var rawHref = (anchor.getAttribute('href') || '').trim();
-    // Empty href="" is a cross-document navigation to the current document (or <base href>), so it
-    // falls through to the external-base / blocked handling below instead of returning early.
-    if (rawHref.charAt(0) === '#') {
-      return;
-    }
-    var targetAttr = (anchor.getAttribute('target') || '').trim().toLowerCase();
-    var isBlob = Boolean(window.location && window.location.protocol === 'blob:');
-
-    if (PROTOCOL_RELATIVE_RE.test(rawHref)) {
-      var protoUrl = parseHttpUrl('https:' + rawHref);
-      if (protoUrl) {
-        handleExternalOrSameOriginHttp(event, rawHref, protoUrl, targetAttr, isBlob);
-      }
-      return;
-    }
-
-    if (SCHEME_RE.test(rawHref)) {
-      var scheme = rawHref.slice(0, rawHref.indexOf(':') + 1).toLowerCase();
-      if (scheme === 'file:') {
-        event.preventDefault();
-        postBlocked(rawHref);
-        return;
-      }
-      if (scheme !== 'http:' && scheme !== 'https:') {
-        return;
-      }
-      var httpUrl = parseHttpUrl(rawHref);
-      if (httpUrl) {
-        handleExternalOrSameOriginHttp(event, rawHref, httpUrl, targetAttr, false);
-      }
-      return;
-    }
-
-    var externalBase = getExternalBaseUrl();
-    if (externalBase) {
-      try {
-        var resolvedExternal = new URL(rawHref, externalBase.href);
-        if (resolvedExternal.protocol === 'http:' || resolvedExternal.protocol === 'https:') {
-          if (targetAttr !== '_blank' && isPrimaryUnmodifiedClick(event)) {
-            event.preventDefault();
-            openExternalUrl(resolvedExternal.href);
-          }
-          return;
-        }
-      } catch (err) {}
-    }
-
-    event.preventDefault();
-    postBlocked(rawHref);
-  });
-
-  // Bubble-phase submit fallback so relative/same-origin/actionless <form> submissions are blocked
-  // on browsers without Navigation API and on target="_blank" forms while preserving SPA onSubmit
-  // handlers that call event.preventDefault() and in-document method="dialog" forms.
-  window.addEventListener('submit', function(event) {
-    if (event.defaultPrevented) {
-      return;
-    }
-    var element = getTargetElement(event.target);
-    if (!element) {
-      return;
-    }
-    var form =
-      element.tagName && element.tagName.toUpperCase() === 'FORM'
-        ? element
-        : typeof element.closest === 'function'
-          ? element.closest('form')
-          : null;
-    if (!form || typeof form.getAttribute !== 'function') {
-      return;
-    }
-    var submitter = event.submitter;
-    var hasSubmitterMethod = Boolean(
-      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formmethod')
-    );
-    var method = (
-      (hasSubmitterMethod ? submitter.getAttribute('formmethod') : form.getAttribute('method')) || ''
-    )
-      .trim()
-      .toLowerCase();
-    if (method === 'dialog') {
-      return;
-    }
-    var hasSubmitterAction = Boolean(
-      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formaction')
-    );
-    var rawAction = (
-      (hasSubmitterAction ? submitter.getAttribute('formaction') : form.getAttribute('action')) || ''
-    ).trim();
-
-    if (PROTOCOL_RELATIVE_RE.test(rawAction)) {
-      var protoActionUrl = parseHttpUrl('https:' + rawAction);
-      if (protoActionUrl && isSameSandboxOriginHttpUrl(protoActionUrl)) {
-        event.preventDefault();
-        postBlocked(rawAction);
-      }
-      return;
-    }
-
-    if (SCHEME_RE.test(rawAction)) {
-      var actionScheme = rawAction.slice(0, rawAction.indexOf(':') + 1).toLowerCase();
-      if (actionScheme === 'file:') {
-        event.preventDefault();
-        postBlocked(rawAction);
-        return;
-      }
-      if (actionScheme !== 'http:' && actionScheme !== 'https:') {
-        return;
-      }
-      var httpActionUrl = parseHttpUrl(rawAction);
-      if (httpActionUrl && isSameSandboxOriginHttpUrl(httpActionUrl)) {
-        event.preventDefault();
-        postBlocked(rawAction);
-      }
-      return;
-    }
-
-    var externalBase = getExternalBaseUrl();
-    if (externalBase) {
-      try {
-        var resolvedAction = new URL(rawAction, externalBase.href);
-        if (
-          (resolvedAction.protocol === 'http:' || resolvedAction.protocol === 'https:') &&
-          !isSameSandboxOriginHttpUrl(resolvedAction)
-        ) {
-          return;
-        }
-      } catch (err) {}
-    }
-
-    event.preventDefault();
-    postBlocked(rawAction);
-  });
-
-  // Defense-in-depth for cross-document relative navigations that bypass click/submit (for example
-  // programmatic form.submit() or clicks whose propagation was stopped without preventDefault).
-  if (window.navigation && typeof window.navigation.addEventListener === 'function') {
-    window.navigation.addEventListener('navigate', function(event) {
-      if (
-        event.defaultPrevented ||
-        !event.cancelable ||
-        event.hashChange ||
-        event.downloadRequest ||
-        event.navigationType === 'reload'
-      ) {
-        return;
-      }
-      var dest = event.destination;
-      if (!dest || dest.sameDocument) {
-        return;
-      }
-      var destUrl = typeof dest.url === 'string' ? dest.url.trim() : '';
-      var isBlockedDest = false;
-      if (!destUrl || destUrl === 'about:blank' || destUrl === 'about:blank#blocked') {
-        isBlockedDest = true;
-      } else {
-        try {
-          var parsedDest = new URL(destUrl);
-          if (
-            parsedDest.protocol === 'file:' ||
-            ((parsedDest.protocol === 'http:' || parsedDest.protocol === 'https:') &&
-              isSameSandboxOriginHttpUrl(parsedDest)) ||
-            isCurrentBlobDocumentUrl(parsedDest)
-          ) {
-            isBlockedDest = true;
-          }
-        } catch (err) {
-          isBlockedDest = true;
-        }
-      }
-      if (!isBlockedDest) {
-        return;
-      }
-      event.preventDefault();
-      var sourceEl = event.sourceElement;
-      var reportedHref = '';
-      if (sourceEl && typeof sourceEl.getAttribute === 'function') {
-        reportedHref = (
-          sourceEl.getAttribute('formaction') ||
-          sourceEl.getAttribute('href') ||
-          sourceEl.getAttribute('action') ||
-          ''
-        ).trim();
-        if (!reportedHref && sourceEl.form && typeof sourceEl.form.getAttribute === 'function') {
-          reportedHref = (sourceEl.form.getAttribute('action') || '').trim();
-        }
-      }
-      if (
-        !reportedHref &&
-        destUrl &&
-        destUrl.charAt(0) !== ':' &&
-        destUrl.indexOf('blob:') !== 0 &&
-        destUrl !== 'about:blank' &&
-        destUrl !== 'about:blank#blocked'
-      ) {
-        reportedHref = destUrl;
-      }
-      postBlocked(reportedHref);
-    });
-  }
-})();</script>
-<script data-bard-client-injected="true" data-gemini-inline-edit="true">(function() {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    return;
-  }
-  document.addEventListener('input', function(event) {
-    var target = event.target;
-    if (
-      target &&
-      (target.isContentEditable === true ||
-        (typeof target.hasAttribute === 'function' && target.hasAttribute('contenteditable')))
-    ) {
-      if (!document.documentElement) {
-        return;
-      }
-      var clonedDoc = document.cloneNode(true);
-      var injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      for (var i = 0; i < injectedScripts.length; i++) {
-        if (injectedScripts[i].parentNode) {
-          injectedScripts[i].parentNode.removeChild(injectedScripts[i]);
-        }
-      }
-      window.parent.postMessage(
-        {
-          type: 'inlineEdit',
-          html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-        },
-        '*'
-      );
-    }
-  });
-})();</script>
-<script data-bard-client-injected="true">(function() {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    return;
-  }
-  var OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (var cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    var candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (var i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (err) {}
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0;
-  }
-
-  function hasTextSelection() {
-    var selection = typeof window.getSelection === 'function' ? window.getSelection() : null;
-    return Boolean(selection) && !selection.isCollapsed && String(selection.toString()).trim().length > 0;
-  }
-
-  function isPlainEscape(event) {
-    return event.key === 'Escape' &&
-      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
-      !event.isComposing && !event.repeat && event.keyCode !== 229;
-  }
-
-  var blockedOnCapture = false;
-  window.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-      blockedOnCapture =
-        hasOpenOverlay() || isNonEmptySearchInput(event.target) || hasTextSelection();
-    }
-  }, { capture: true });
-
-  window.addEventListener('keydown', function(event) {
-    if (!isPlainEscape(event) || event.defaultPrevented || blockedOnCapture) {
-      return;
-    }
-    setTimeout(function() {
-      if (event.defaultPrevented) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'escapeKey' }, '*');
-      }
-    }, 0);
-  });
-})();</script>
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -812,6 +152,31 @@
       #contactProfileCardModal .text-xs {
         font-size: 13px;
       }
+      /* Full-page Library view on Tablet & Desktop (mirrors Tutor full-page; mobile <768px untouched) */
+      #tabLibrary:not(.hidden) {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background-color: #ffffff;
+      }
+      .dark #tabLibrary:not(.hidden) {
+        background-color: #0f172a;
+      }
+      #tabLibrary:not(.hidden) #librarySubTabsBar {
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        max-width: 60rem;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      #tabLibrary:not(.hidden) #libraryContentContainer {
+        max-width: 60rem;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 1.25rem 1.5rem 2.25rem;
+      }
     }
     @media (min-width: 1024px) {
       #desktopMiniRail {
@@ -945,12 +310,49 @@
     .wave-playing .wave-bar:nth-child(2n) { animation-delay: 0.14s; }
     .wave-playing .wave-bar:nth-child(3n) { animation-delay: 0.28s; }
     .wave-playing .wave-bar:nth-child(4n) { animation-delay: 0.41s; }
+    @keyframes liveRingExpand {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.36); opacity: 0; }
+      100% { transform: scale(1.36); opacity: 0; }
+    }
+    .live-ring-pulse {
+      animation: liveRingExpand 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .live-ring-pulse-delay {
+      animation: liveRingExpand 2s cubic-bezier(0.22, 1, 0.36, 1) 0.8s infinite;
+    }
+    @keyframes liveEqBounce {
+      0%, 100% { transform: scaleY(0.25); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .live-eq-bar {
+      width: 4px;
+      border-radius: 9999px;
+      transform-origin: center;
+      transform: scaleY(0.28);
+      transition: background-color 0.25s ease, transform 0.2s ease, opacity 0.2s ease;
+    }
+    .live-eq-active .live-eq-bar {
+      animation: liveEqBounce 0.78s ease-in-out infinite;
+    }
+    .live-eq-active .live-eq-bar:nth-child(2) { animation-delay: 0.08s; }
+    .live-eq-active .live-eq-bar:nth-child(3) { animation-delay: 0.16s; }
+    .live-eq-active .live-eq-bar:nth-child(4) { animation-delay: 0.24s; }
+    .live-eq-active .live-eq-bar:nth-child(5) { animation-delay: 0.12s; }
+    .live-eq-active .live-eq-bar:nth-child(6) { animation-delay: 0.28s; }
+    .live-eq-active .live-eq-bar:nth-child(7) { animation-delay: 0.18s; }
+    .live-eq-active .live-eq-bar:nth-child(8) { animation-delay: 0.06s; }
+    .live-eq-active .live-eq-bar:nth-child(9) { animation-delay: 0.22s; }
   </style>
 <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-bottom-0\.5{bottom:-0.125rem}.-right-0\.5{right:-0.125rem}.-right-1\.5{right:-0.375rem}.-top-1\.5{top:-0.375rem}.-top-7{top:-1.75rem}.left-1\/2{left:50%}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-14{top:3.5rem}.top-2{top:0.5rem}.top-3{top:0.75rem}.bottom-0{bottom:0px}.right-0{right:0px}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.-m-1{margin:-0.25rem}.mx-3{margin-left:0.75rem;margin-right:0.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-2{margin-bottom:0.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.-mt-11{margin-top:-2.75rem}.mb-2\.5{margin-bottom:0.625rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[17px\]{height:17px}.h-\[18px\]{height:18px}.h-\[19px\]{height:19px}.h-\[20px\]{height:20px}.h-full{height:100%}.h-24{height:6rem}.max-h-28{max-height:7rem}.max-h-40{max-height:10rem}.max-h-\[90dvh\]{max-height:90dvh}.max-h-\[88dvh\]{max-height:88dvh}.min-h-0{min-height:0px}.min-h-\[34px\]{min-height:34px}.min-h-\[40px\]{min-height:40px}.min-h-\[50px\]{min-height:50px}.min-h-\[52px\]{min-height:52px}.min-h-\[64px\]{min-height:64px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[17px\]{width:17px}.w-\[18px\]{width:18px}.w-\[19px\]{width:19px}.w-\[90\%\]{width:90%}.w-full{width:100%}.w-24{width:6rem}.min-w-0{min-width:0px}.min-w-\[20px\]{min-width:20px}.max-w-2xl{max-width:42rem}.max-w-5xl{max-width:64rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.resize-none{resize:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255 / var(--tw-border-opacity, 1))}.border-indigo-200\/70{border-color:rgb(199 210 254 / 0.7)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/60{border-color:rgb(226 232 240 / 0.6)}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-l-indigo-500{--tw-border-opacity:1;border-left-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.bg-amber-100\/80{background-color:rgb(254 243 199 / 0.8)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-black\/55{background-color:rgb(0 0 0 / 0.55)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-50\/80{background-color:rgb(238 242 255 / 0.8)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-100\/90{background-color:rgb(241 245 249 / 0.9)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-slate-50\/90{background-color:rgb(248 250 252 / 0.9)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/90{background-color:rgb(238 242 255 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-violet-600{--tw-gradient-to:rgb(124 58 237 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #7c3aed var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.to-purple-700{--tw-gradient-to:#7e22ce var(--tw-gradient-to-position)}.bg-cover{background-size:cover}.bg-center{background-position:center}.object-cover{object-fit:cover}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-12{padding-top:3rem;padding-bottom:3rem}.pb-1\.5{padding-bottom:0.375rem}.pb-2\.5{padding-bottom:0.625rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.pt-7{padding-top:1.75rem}.pb-5{padding-bottom:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-\[16px\]{font-size:16px}.text-\[17px\]{font-size:17px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.accent-indigo-600{accent-color:#4f46e5}.opacity-40{opacity:0.4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-500\/30{--tw-shadow-color:rgb(99 102 241 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/35{--tw-shadow-color:rgb(99 102 241 / 0.35);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-emerald-500\/50{--tw-ring-color:rgb(16 185 129 / 0.5)}.ring-indigo-500\/30{--tw-ring-color:rgb(99 102 241 / 0.3)}.ring-white{--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255 / var(--tw-ring-opacity, 1))}.ring-emerald-500\/40{--tw-ring-color:rgb(16 185 129 / 0.4)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100\/70:hover{background-color:rgb(241 245 249 / 0.7)}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200\/80:hover{background-color:rgb(226 232 240 / 0.8)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500:hover{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:text-indigo-500:hover{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.hover\:text-indigo-600:hover{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.hover\:text-rose-500:hover{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:opacity-90:hover{opacity:0.9}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:border-amber-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(146 64 14 / var(--tw-border-opacity, 1))}.dark\:border-indigo-900\/50:is(.dark *){border-color:rgb(49 46 129 / 0.5)}.dark\:border-indigo-900\/60:is(.dark *){border-color:rgb(49 46 129 / 0.6)}.dark\:border-rose-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(159 18 57 / var(--tw-border-opacity, 1))}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-700\/70:is(.dark *){border-color:rgb(51 65 85 / 0.7)}.dark\:border-slate-700\/80:is(.dark *){border-color:rgb(51 65 85 / 0.8)}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-slate-800\/80:is(.dark *){border-color:rgb(30 41 59 / 0.8)}.dark\:bg-\[\#0b0f19\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(11 15 25 / var(--tw-bg-opacity, 1))}.dark\:bg-\[\#0f172a\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-\[\#0f172a\]\/95:is(.dark *){background-color:rgb(15 23 42 / 0.95)}.dark\:bg-amber-950\/50:is(.dark *){background-color:rgb(69 26 3 / 0.5)}.dark\:bg-amber-950\/70:is(.dark *){background-color:rgb(69 26 3 / 0.7)}.dark\:bg-emerald-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.dark\:bg-emerald-950\/70:is(.dark *){background-color:rgb(2 44 34 / 0.7)}.dark\:bg-indigo-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 27 75 / var(--tw-bg-opacity, 1))}.dark\:bg-indigo-950\/40:is(.dark *){background-color:rgb(30 27 75 / 0.4)}.dark\:bg-indigo-950\/80:is(.dark *){background-color:rgb(30 27 75 / 0.8)}.dark\:bg-indigo-950\/90:is(.dark *){background-color:rgb(30 27 75 / 0.9)}.dark\:bg-rose-950\/60:is(.dark *){background-color:rgb(76 5 25 / 0.6)}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/70:is(.dark *){background-color:rgb(30 41 59 / 0.7)}.dark\:bg-slate-800\/80:is(.dark *){background-color:rgb(30 41 59 / 0.8)}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgb(30 41 59 / 0.9)}.dark\:bg-slate-800\/95:is(.dark *){background-color:rgb(30 41 59 / 0.95)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/50:is(.dark *){background-color:rgb(15 23 42 / 0.5)}.dark\:bg-slate-900\/90:is(.dark *){background-color:rgb(15 23 42 / 0.9)}.dark\:bg-slate-900\/95:is(.dark *){background-color:rgb(15 23 42 / 0.95)}.dark\:bg-indigo-950\/60:is(.dark *){background-color:rgb(30 27 75 / 0.6)}.dark\:bg-slate-800\/40:is(.dark *){background-color:rgb(30 41 59 / 0.4)}.dark\:text-amber-200:is(.dark *){--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.dark\:text-emerald-300:is(.dark *){--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-indigo-300:is(.dark *){--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.dark\:text-rose-200:is(.dark *){--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.dark\:text-rose-300:is(.dark *){--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-slate-500:is(.dark *){--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:text-amber-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.dark\:ring-\[\#0f172a\]:is(.dark *){--tw-ring-opacity:1;--tw-ring-color:rgb(15 23 42 / var(--tw-ring-opacity, 1))}.dark\:ring-slate-900:is(.dark *){--tw-ring-opacity:1;--tw-ring-color:rgb(15 23 42 / var(--tw-ring-opacity, 1))}.dark\:hover\:bg-indigo-900:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(49 46 129 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-rose-950\/50:hover:is(.dark *){background-color:rgb(76 5 25 / 0.5)}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800\/60:hover:is(.dark *){background-color:rgb(30 41 59 / 0.6)}@media (min-width: 640px){.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:w-\[370px\]{width:370px}.md\:rounded-3xl{border-radius:1.5rem}.md\:border{border-width:1px}.md\:border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.md\:bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.md\:px-3{padding-left:0.75rem;padding-right:0.75rem}.md\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.dark\:md\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.md\:dark\:bg-\[\#090d16\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(9 13 22 / var(--tw-bg-opacity, 1))}}@media (min-width: 1024px){.lg\:w-\[390px\]{width:390px}}</style><style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:flex;justify-content:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:flex;align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:flex;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style></head>
 <body class="bg-white dark:bg-[#0f172a] md:bg-slate-100 md:dark:bg-[#090d16] text-slate-900 dark:text-slate-100 select-none">
 
   <!-- PERSISTENT DOM AUDIO ELEMENT FOR IOS SAFARI LOCK-SCREEN / BACKGROUND PLAYBACK -->
   <audio id="novmaBgNewsAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
+  <audio id="novmaLiveCallAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
+  <audio id="novmaMuteBypassAudio" playsinline="" webkit-playsinline="" loop="" preload="auto" class="hidden"></audio>
+  <audio id="novmaVoiceNoteAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
+  <audio id="novmaSfxAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
 
   <!-- WHATSAPP-STYLE TOP INCOMING NOTIFICATION BANNER -->
   <div id="waNotifBanner" class="fixed top-2 left-3 right-3 z-50 mx-auto max-w-md cursor-pointer wa-banner-in hidden" data-target-chat="chloe">
@@ -1262,7 +664,17 @@
 
         <!-- TAB 3: LIBRARY (Kelimeler, Tips, Writing, Exercise, Saved, Sheet) -->
         <div id="tabLibrary" class="hidden flex-1 flex flex-col min-h-0">
-          <div class="px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto chat-scroll flex-shrink-0">
+          <header id="desktopLibraryFullHeader" class="hidden md:flex px-5 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 items-center gap-3 bg-white dark:bg-[#0f172a] flex-shrink-0">
+            <button id="closeDesktopLibraryBtn" type="button" title="Kapat" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 flex-shrink-0 transition">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 flex items-center justify-center text-white text-xl flex-shrink-0 shadow-md">📚</div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">NOVMA Library</h2>
+              <p class="text-xs text-slate-400">Kelimeler, Gramer İpuçları, Writing, Exercise &amp; Kayıtlı Haberler</p>
+            </div>
+          </header>
+          <div id="librarySubTabsBar" class="px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto chat-scroll flex-shrink-0">
             <button type="button" data-lib-sub="words" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs">Kelimeler</button>
             <button type="button" data-lib-sub="tips" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">Tips</button>
             <button type="button" data-lib-sub="writing" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">✍️ Writing</button>
@@ -1918,20 +1330,119 @@
     </div>
   </div>
 
-  <!-- MODAL: LIVE VOICE CALL -->
-  <div id="liveCallModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-white">
-    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-800 p-6 text-center space-y-5 shadow-2xl">
-      <div id="liveCallAvatar" class="w-24 h-24 rounded-full mx-auto overflow-hidden ring-4 ring-emerald-500/40"></div>
-      <div>
-        <h3 id="liveCallName" class="text-xl font-extrabold">Alex</h3>
-        <p id="liveCallStatus" class="text-xs text-emerald-400 font-semibold mt-1">Canlı sesli sohbete hazır</p>
+  <!-- MODAL: LIVE VOICE CALL (MODERN NOVMA WHATSAPP/GEMINI-LIVE UX) -->
+  <div id="liveCallModal" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#081218]/96 via-[#0c1821]/97 to-[#060b10]/98 backdrop-blur-2xl flex items-center justify-center p-4 text-white">
+    <div class="w-full max-w-sm sm:max-w-md rounded-[2rem] bg-slate-900/80 border border-emerald-400/15 p-6 sm:p-7 flex flex-col items-center justify-between gap-5 shadow-2xl shadow-emerald-950/50 relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+      <!-- Top Bar: NOVMA LIVE Badge + Group Topic + Ear-Lock Dim Button -->
+      <div class="w-full flex items-center justify-between gap-2 relative z-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-extrabold tracking-wide text-emerald-200">
+          <span id="liveCallStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 rec-dot"></span>
+          NOVMA LIVE
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button id="liveCallTopicBtn" type="button" title="Grup Konusu Belirle" class="hidden px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-bold text-emerald-200 transition">💡 Konu</button>
+          <button id="liveCallEarLockBtn" type="button" title="Kulağa Yasla (Ekranı Karart &amp; Kilitle)" class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-slate-200 flex items-center justify-center transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </button>
+        </div>
       </div>
-      <div id="liveCallTranscript" class="min-h-[64px] p-3 rounded-2xl bg-slate-800/80 text-xs text-slate-200 leading-relaxed">Mikrofon butonuna basıp konuşmaya başlayabilirsin.</div>
-      <div class="flex items-center justify-center gap-4">
-        <button id="liveCallMicToggleBtn" type="button" class="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center shadow-lg transition">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
-        </button>
-        <button id="endLiveCallBtn" type="button" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 flex items-center justify-center shadow-lg transition">✕</button>
+
+      <!-- Group Topic Inline Drawer (Group Calls Only) -->
+      <div id="liveCallTopicDrawer" class="hidden w-full p-3 rounded-2xl bg-slate-950/85 border border-emerald-400/25 space-y-2.5 relative z-20">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-emerald-300">💡 Grup Sesli Sohbet Konusu</span>
+          <button id="closeLiveTopicDrawerBtn" type="button" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="liveCallTopicInput" type="text" placeholder="Konu yaz (ör: Remote work vs Office)..." class="flex-1 min-w-0 rounded-xl bg-white/[0.08] border border-white/10 px-3 py-1.5 text-xs text-white placeholder-slate-400 outline-none focus:border-emerald-400">
+          <button id="startLiveTopicBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex-shrink-0">Başlat</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-live-topic="AI and the future of work" class="live-topic-chip px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-emerald-500/20 text-[10px] font-bold text-slate-200">🤖 AI &amp; Work</button>
+          <button type="button" data-live-topic="Dream travel destinations and culture shock" class="live-topic-chip px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-emerald-500/20 text-[10px] font-bold text-slate-200">✈️ Travel</button>
+          <button type="button" data-live-topic="Best movies and series recently" class="live-topic-chip px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-emerald-500/20 text-[10px] font-bold text-slate-200">🎬 Movies</button>
+          <button type="button" data-live-topic="Morning routines, coffee and productivity" class="live-topic-chip px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-emerald-500/20 text-[10px] font-bold text-slate-200">☕ Lifestyle</button>
+        </div>
+      </div>
+
+      <!-- Center Avatar with Soft WhatsApp Green LED Halo & Caller Info -->
+      <div class="flex flex-col items-center text-center space-y-3.5 relative z-10 w-full">
+        <div class="relative flex items-center justify-center w-32 h-32">
+          <span id="liveCallPulseRing1" class="hidden absolute inset-0 rounded-full border-2 border-emerald-400/70 shadow-[0_0_24px_rgba(16,185,129,0.55)] live-ring-pulse"></span>
+          <span id="liveCallPulseRing2" class="hidden absolute inset-0 rounded-full border-2 border-emerald-300/45 shadow-[0_0_18px_rgba(52,211,153,0.35)] live-ring-pulse-delay"></span>
+          <div id="liveCallAvatar" class="relative w-28 h-28 rounded-full overflow-hidden ring-[3px] ring-emerald-400/75 shadow-[0_0_28px_rgba(16,185,129,0.45)] bg-slate-800 transition-all duration-300"></div>
+        </div>
+
+        <!-- Group Member Avatars Strip (Group Calls Only) -->
+        <div id="liveCallGroupAvatars" class="hidden flex items-center justify-center gap-2 flex-wrap"></div>
+
+        <div class="space-y-1">
+          <h3 id="liveCallName" class="text-2xl font-extrabold tracking-tight text-white">Alex 🇬🇧</h3>
+          <p id="liveCallSub" class="text-xs text-slate-300/85 font-medium">London • Friend • 23:00</p>
+          <div class="pt-1 flex items-center justify-center gap-2 flex-wrap">
+            <span id="liveCallStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-300 font-mono font-bold">00:00</span>
+            <button id="liveCallAmbientBadge" type="button" title="Arka Plan Ortam Sesini Aç / Kapat" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-[11px] font-semibold text-slate-200 transition active:scale-95"></button>
+            <span id="liveCallTopicBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-emerald-200 max-w-[200px] truncate"></span>
+          </div>
+        </div>
+
+        <!-- Green WhatsApp-Style Live Audio Equalizer -->
+        <div id="liveCallWaveBars" class="flex items-center justify-center gap-1.5 h-8">
+          <span class="live-eq-bar h-3 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]"></span>
+          <span class="live-eq-bar h-5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]"></span>
+          <span class="live-eq-bar h-7 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)]"></span>
+          <span class="live-eq-bar h-8 bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.8)]"></span>
+          <span class="live-eq-bar h-6 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)]"></span>
+          <span class="live-eq-bar h-8 bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.8)]"></span>
+          <span class="live-eq-bar h-7 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)]"></span>
+          <span class="live-eq-bar h-5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]"></span>
+          <span class="live-eq-bar h-3 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]"></span>
+        </div>
+
+        <!-- Minimal Collapsible Live Transcript Toggle + Card -->
+        <div class="w-full flex flex-col items-center gap-2">
+          <button id="liveCallToggleTranscriptBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-[11px] font-semibold text-slate-300 transition">
+            <span>💬 Canlı Transkript</span>
+            <span id="liveCallTranscriptArrow" class="text-[10px]">▾</span>
+          </button>
+          <div id="liveCallTranscript" class="hidden w-full min-h-[60px] max-h-32 overflow-y-auto chat-scroll p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs text-slate-100 leading-relaxed msg-wrap-safe text-center">Doğal şekilde İngilizce konuşmaya başlayabilirsin — dinliyorum...</div>
+        </div>
+      </div>
+
+      <!-- Bottom Modern 3-Button Call Dock: Speaker, Record, End Call -->
+      <div class="w-full pt-1 flex items-center justify-around gap-3 relative z-10">
+        <div class="flex flex-col items-center gap-1.5">
+          <button id="liveCallSpeakerBtn" type="button" title="Hoparlör / Düşük Ses Geçişi" class="w-14 h-14 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95">
+            <svg id="liveCallSpeakerOnIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            <svg id="liveCallSpeakerOffIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </button>
+          <span id="liveCallSpeakerLabel" class="text-[11px] font-semibold text-slate-200">Hoparlör</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5">
+          <button id="liveCallRecordBtn" type="button" title="Görüşmeyi Kaydet (Sohbete Sesli Mesaj + Telaffuz/Gramer Analizi)" class="w-16 h-16 rounded-full bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center shadow-xl transition active:scale-95">
+            <span id="liveCallRecDotIcon" class="w-5 h-5 rounded-full bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.8)]"></span>
+            <span id="liveCallRecStopIcon" class="hidden w-5 h-5 rounded-md bg-white"></span>
+          </button>
+          <span id="liveCallRecordLabel" class="text-[11px] font-semibold text-slate-200">Kaydet</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5">
+          <button id="endLiveCallBtn" type="button" title="Aramayı Sonlandır" class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/35 transition active:scale-95">
+            <svg class="w-6 h-6 rotate-[135deg]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          </button>
+          <span class="text-[11px] font-semibold text-rose-300">Sonlandır</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Safari / Phone Ear-Touch Screen Blackout Lock Overlay -->
+    <div id="liveCallBlackoutOverlay" class="hidden fixed inset-0 z-[60] bg-black flex flex-col items-center justify-center text-center p-6 select-none">
+      <div class="space-y-2 opacity-35 pointer-events-none">
+        <div class="text-xs font-mono text-emerald-400" id="liveCallBlackoutTimer">00:00</div>
+        <p class="text-[11px] text-slate-400">Kulağa yaslama kilidi aktif • Açmak için çift dokun</p>
       </div>
     </div>
   </div>
@@ -2355,10 +1866,30 @@
       }
     }
 
+    let _lastQuotaWarnTs = 0;
     function saveJSON(key, val) {
+      const serialized = JSON.stringify(val);
       try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch {}
+        localStorage.setItem(key, serialized);
+        return true;
+      } catch (err) {
+        const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014 || /quota/i.test(String(err.message || '')));
+        if (isQuota) {
+          // Free disposable caches first and retry once before alerting user
+          try {
+            if (key !== STORAGE_KEYS.NEWS_CACHE) localStorage.removeItem(STORAGE_KEYS.NEWS_CACHE);
+            if (key !== STORAGE_KEYS.DAILY_FEED) localStorage.removeItem(STORAGE_KEYS.DAILY_FEED);
+            localStorage.setItem(key, serialized);
+            return true;
+          } catch {}
+          const now = Date.now();
+          if (now - _lastQuotaWarnTs > 30000 && typeof showToast === 'function') {
+            _lastQuotaWarnTs = now;
+            showToast('Tarayıcı depolama alanı doldu! Ayarlar\'dan Google Drive yedeği alıp eski sohbetleri temizlemeni öneririz.', 'error');
+          }
+        }
+        return false;
+      }
     }
 
     // =========================================================================
@@ -2459,7 +1990,31 @@
       recordingTimerId: null,
       recordingSeconds: 0,
       liveCallActive: false,
-      liveCallRec: null
+      liveCallSessionId: 0,
+      liveCallRec: null,
+      liveCallPhase: 'idle',
+      liveCallSpeakerOn: true,
+      liveCallMuted: false,
+      liveCallBusy: false,
+      liveCallHistory: [],
+      liveCallTimerId: null,
+      liveCallSeconds: 0,
+      liveCallSilenceTimer: null,
+      liveCallRestartTimer: null,
+      liveCallSourceNode: null,
+      liveCallLastSpeakerIdx: -1,
+      liveCallRecording: false,
+      liveCallRecorder: null,
+      liveCallRecChunks: [],
+      liveCallRecDest: null,
+      liveCallRecMicStream: null,
+      liveCallRecStartTs: 0,
+      liveCallTopic: '',
+      liveCallGroupAutoTimer: null,
+      liveCallPermError: false,
+      liveCallTranscriptOpen: false,
+      liveCallAmbientEnabled: true,
+      liveCallAmbientScene: 'quiet'
     };
 
     if (!state.library.writings) state.library.writings = [];
@@ -2475,6 +2030,14 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function safeExternalUrl(rawUrl) {
+      try {
+        const u = new URL(String(rawUrl || '').trim(), window.location.origin);
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+      } catch {}
+      return '#';
     }
 
     function decodeHtmlEntities(str) {
@@ -3478,8 +3041,250 @@ Return ONLY the 3 English paragraphs.`;
       }
     }
 
+    const _novmaAudioCache = {
+      silentLoopUrl: null,
+      sfxUrls: {},
+      ephemeralBlobUrls: []
+    };
+
+    function isAudioUrlCurrentlyInUse(url) {
+      if (!url) return false;
+      const activeIds = ['novmaBgNewsAudio', 'novmaLiveCallAudio', 'novmaVoiceNoteAudio', 'novmaSfxAudio', 'novmaMuteBypassAudio'];
+      for (const id of activeIds) {
+        const el = document.getElementById(id);
+        if (el && el.src === url && !el.paused) return true;
+      }
+      if (state.activeAudioEl && state.activeAudioEl.src === url && !state.activeAudioEl.paused) return true;
+      if (state.playingAudioMsgId && state.audioObjectUrls?.[state.playingAudioMsgId] === url) return true;
+      return false;
+    }
+
+    function trackEphemeralAudioUrl(url, maxKeep = 28) {
+      if (!url || !String(url).startsWith('blob:')) return url;
+      const list = _novmaAudioCache.ephemeralBlobUrls;
+      const idx = list.indexOf(url);
+      if (idx !== -1) list.splice(idx, 1);
+      list.push(url);
+      while (list.length > maxKeep) {
+        const candidate = list.shift();
+        if (!candidate || candidate === _novmaAudioCache.silentLoopUrl || Object.values(_novmaAudioCache.sfxUrls).includes(candidate)) continue;
+        if (isAudioUrlCurrentlyInUse(candidate)) {
+          list.push(candidate);
+          break;
+        }
+        try { URL.revokeObjectURL(candidate); } catch {}
+        // Remove stale references from in-memory caches so future clicks cleanly regenerate if needed
+        if (state.audioObjectUrls) {
+          for (const k of Object.keys(state.audioObjectUrls)) {
+            if (state.audioObjectUrls[k] === candidate) delete state.audioObjectUrls[k];
+          }
+        }
+        if (state.wordTtsCache) {
+          for (const k of Object.keys(state.wordTtsCache)) {
+            if (state.wordTtsCache[k] === candidate) delete state.wordTtsCache[k];
+          }
+        }
+        if (state.newsTtsCache) {
+          for (const k of Object.keys(state.newsTtsCache)) {
+            if (state.newsTtsCache[k] === candidate) delete state.newsTtsCache[k];
+          }
+        }
+      }
+      return url;
+    }
+
+    function revokeEphemeralAudioUrl(url) {
+      if (!url || !String(url).startsWith('blob:')) return;
+      if (isAudioUrlCurrentlyInUse(url)) return;
+      const list = _novmaAudioCache.ephemeralBlobUrls;
+      const idx = list.indexOf(url);
+      if (idx !== -1) list.splice(idx, 1);
+      try { URL.revokeObjectURL(url); } catch {}
+    }
+
+    function buildPcmWavBlobUrl(floatSamples, sampleRate = 22050) {
+      const len = floatSamples.length;
+      const buf = new ArrayBuffer(44 + len * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + len * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, len * 2, true);
+      let off = 44;
+      for (let i = 0; i < len; i++) {
+        const s = Math.max(-1, Math.min(1, floatSamples[i]));
+        view.setInt16(off, s < 0 ? s * 32768 : s * 32767, true);
+        off += 2;
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    function getSilentLoopWavUrl() {
+      if (!_novmaAudioCache.silentLoopUrl) {
+        // 0.5s pure digital silence WAV keeps iOS AVAudioSession in Playback category (bypasses physical mute switch)
+        const zeros = new Float32Array(4000);
+        _novmaAudioCache.silentLoopUrl = buildPcmWavBlobUrl(zeros, 8000);
+      }
+      return _novmaAudioCache.silentLoopUrl;
+    }
+
+    function getMinimalSfxWavUrl(kind = 'send') {
+      const key = kind === 'send' ? 'send' : 'receive';
+      if (_novmaAudioCache.sfxUrls[key]) return _novmaAudioCache.sfxUrls[key];
+      const sr = 22050;
+      if (key === 'send') {
+        const total = Math.floor(sr * 0.085);
+        const samples = new Float32Array(total);
+        let phase = 0;
+        for (let i = 0; i < total; i++) {
+          const t = i / sr;
+          const freq = 340 * Math.pow(215 / 340, Math.min(1, t / 0.055));
+          phase += (2 * Math.PI * freq) / sr;
+          // Soft triangle wave with smooth decay envelope
+          const tri = (2 / Math.PI) * Math.asin(Math.sin(phase));
+          const env = t < 0.004 ? (t / 0.004) : Math.max(0, Math.pow(0.014, Math.min(1, t / 0.068)));
+          const tailFade = i > total - 160 ? Math.max(0, (total - i) / 160) : 1;
+          samples[i] = tri * env * tailFade * 0.24;
+        }
+        _novmaAudioCache.sfxUrls[key] = buildPcmWavBlobUrl(samples, sr);
+      } else {
+        const total = Math.floor(sr * 0.245);
+        const samples = new Float32Array(total);
+        const notes = [
+          { freq: 880, start: 0.002, dur: 0.085, vol: 0.22 },
+          { freq: 1318.5, start: 0.075, dur: 0.145, vol: 0.26 }
+        ];
+        for (let i = 0; i < total; i++) {
+          const t = i / sr;
+          let sum = 0;
+          for (const n of notes) {
+            const nt = t - n.start;
+            if (nt >= 0 && nt <= n.dur) {
+              const attack = nt < 0.012 ? (nt / 0.012) : 1;
+              const decay = nt > 0.012 ? Math.pow(0.012, (nt - 0.012) / Math.max(0.001, n.dur - 0.012)) : 1;
+              sum += Math.sin(2 * Math.PI * n.freq * nt) * attack * decay * n.vol;
+            }
+          }
+          const tailFade = i > total - 220 ? Math.max(0, (total - i) / 220) : 1;
+          samples[i] = sum * tailFade;
+        }
+        _novmaAudioCache.sfxUrls[key] = buildPcmWavBlobUrl(samples, sr);
+      }
+      return _novmaAudioCache.sfxUrls[key];
+    }
+
+    function unlockPersistentAudioElement(el) {
+      if (!el || el.dataset.unlocked === '1') return;
+      try {
+        const prevMuted = el.muted;
+        el.muted = true;
+        if (!el.src || !el.src.startsWith('blob:')) {
+          el.src = getSilentLoopWavUrl();
+        }
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            el.pause();
+            try { el.currentTime = 0; } catch {}
+            el.muted = prevMuted;
+            el.dataset.unlocked = '1';
+          }).catch(() => {
+            el.muted = prevMuted;
+          });
+        } else {
+          el.muted = prevMuted;
+        }
+      } catch {}
+    }
+
+    function ensureIosPlaybackAudioSession(keepAlive = false) {
+      // 1) Safari 16.4+/17+ native AudioSession API: puts BOTH <audio> and Web Audio into Playback mode (ignores physical mute switch!)
+      try {
+        if ('audioSession' in navigator && navigator.audioSession) {
+          if (navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        }
+      } catch {}
+
+      // 2) Pre-unlock persistent HTML <audio> elements synchronously during user gestures
+      ['novmaVoiceNoteAudio', 'novmaSfxAudio', 'novmaLiveCallAudio'].forEach(id => {
+        unlockPersistentAudioElement(document.getElementById(id));
+      });
+
+      // 3) For Live Call / Web Audio ambient playback on all iOS versions, keep a pure-silence looped <audio> running
+      //    (unmuted, zero PCM samples -> completely silent, but forces iOS AVAudioSession into Playback category!)
+      if (keepAlive) {
+        const bypassEl = document.getElementById('novmaMuteBypassAudio');
+        if (bypassEl) {
+          try {
+            const silentUrl = getSilentLoopWavUrl();
+            if (bypassEl.src !== silentUrl) {
+              bypassEl.src = silentUrl;
+            }
+            bypassEl.loop = true;
+            bypassEl.muted = false;
+            bypassEl.volume = 0.01;
+            if (bypassEl.paused) {
+              const bp = bypassEl.play();
+              if (bp && typeof bp.catch === 'function') bp.catch(() => {});
+            }
+          } catch {}
+        }
+      }
+    }
+
+    function stopIosMuteBypassKeepAlive() {
+      const bypassEl = document.getElementById('novmaMuteBypassAudio');
+      if (bypassEl) {
+        try {
+          bypassEl.pause();
+          bypassEl.currentTime = 0;
+        } catch {}
+      }
+    }
+
     function playMinimalChatSound(kind = 'send') {
       if (state.chatSfxMuted) return;
+      ensureIosPlaybackAudioSession(false);
+
+      // Prefer persistent HTML <audio playsinline> with crisp WAV chime so iPhone physical silent switch never mutes notifications!
+      const sfxEl = document.getElementById('novmaSfxAudio');
+      if (sfxEl) {
+        try {
+          const url = getMinimalSfxWavUrl(kind);
+          sfxEl.muted = false;
+          sfxEl.volume = kind === 'send' ? 0.55 : 0.72;
+          if (sfxEl.src !== url) {
+            sfxEl.src = url;
+          } else {
+            try { sfxEl.currentTime = 0; } catch {}
+          }
+          const p = sfxEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => { sfxEl.dataset.unlocked = '1'; }).catch(() => {
+              playMinimalChatSoundWebAudioFallback(kind);
+            });
+            return;
+          }
+          return;
+        } catch {}
+      }
+
+      playMinimalChatSoundWebAudioFallback(kind);
+    }
+
+    function playMinimalChatSoundWebAudioFallback(kind = 'send') {
       try {
         const ctx = getSharedAudioContext();
         if (!ctx) return;
@@ -3520,6 +3325,11 @@ Return ONLY the 3 English paragraphs.`;
     }
 
     function getSharedAudioContext() {
+      try {
+        if ('audioSession' in navigator && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch {}
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!state.sharedAudioCtx || state.sharedAudioCtx.state === 'closed') {
@@ -3750,7 +3560,7 @@ Return ONLY the 3 English paragraphs.`;
       }
 
       return {
-        objectUrl: URL.createObjectURL(blob),
+        objectUrl: trackEphemeralAudioUrl(URL.createObjectURL(blob)),
         audioBuffer,
         durationSec
       };
@@ -3800,6 +3610,7 @@ Return ONLY the 3 English paragraphs.`;
     async function speakText(text, triggerBtn = null) {
       const clean = decodeHtmlEntities(text || '').trim();
       if (!clean) return;
+      ensureIosPlaybackAudioSession(false);
       stopCurrentlyPlayingAudio();
 
       const key = getActiveApiKey();
@@ -3834,7 +3645,14 @@ Return ONLY the 3 English paragraphs.`;
 
       if (audioUrl) {
         try {
-          const audio = new Audio(audioUrl);
+          const audio = document.getElementById('novmaVoiceNoteAudio') || new Audio();
+          audio.setAttribute('playsinline', 'true');
+          audio.muted = false;
+          audio.volume = 1.0;
+          audio.onended = null;
+          audio.onerror = null;
+          audio.src = audioUrl;
+          audio.load();
           state.activeAudioEl = audio;
           audio.onended = () => {
             if (state.activeAudioEl === audio) state.activeAudioEl = null;
@@ -3862,19 +3680,11 @@ Return ONLY the 3 English paragraphs.`;
     function buildGeminiRequestTarget(model, apiKey) {
       const cleanKey = (apiKey || '').trim();
       const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      if (cleanKey.startsWith('AQ.')) {
-        return {
-          url: base,
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': cleanKey
-          }
-        };
-      }
       return {
-        url: `${base}?key=${encodeURIComponent(cleanKey)}`,
+        url: base,
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-goog-api-key': cleanKey
         }
       };
     }
@@ -4321,7 +4131,7 @@ Return ONLY valid JSON:
       if (feed.ytVideo) {
         const v = feed.ytVideo;
         html += `
-          <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="block rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 shadow-sm hover:shadow-md transition">
+          <a href="${escapeHtml(safeExternalUrl(v.url))}" target="_blank" rel="noopener noreferrer" class="block rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 shadow-sm hover:shadow-md transition">
             ${v.thumb ? `
               <div class="relative aspect-video w-full bg-slate-900">
                 <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />
@@ -4417,6 +4227,14 @@ Return ONLY valid JSON:
     }
 
     function switchSidebarNav(nav) {
+      if (nav !== 'library') {
+        state.prevNonLibraryNav = nav;
+      } else if (window.innerWidth >= 768) {
+        if (state.activeNav !== 'library') {
+          state.prevDesktopCollapsedBeforeLib = Boolean(state.desktopSidebarCollapsed);
+        }
+        state.desktopSidebarCollapsed = false;
+      }
       state.activeNav = nav;
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const active = btn.dataset.nav === nav;
@@ -5222,10 +5040,10 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           inner += `
             <div class="space-y-1.5">
               ${buildAudioWaveformHtml(msg, isUser, isPlaying)}
-              ${!isUser && msg.text ? `
+              ${(!isUser || String(msg.id || '').startsWith('callrec_')) && msg.text ? `
                 <div>
-                  <button type="button" data-toggle-transcript="${escapeHtml(msg.id)}" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">${revealed ? '🙈 Transkripti Gizle' : '📝 Transkripti Göster'}</button>
-                  ${revealed ? `<div class="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-700 text-sm">${tokenizeClickableWords(msg.text)}</div>` : ''}
+                  <button type="button" data-toggle-transcript="${escapeHtml(msg.id)}" class="text-[11px] font-bold ${isUser ? 'text-white/90 hover:text-white' : 'text-indigo-600 dark:text-indigo-400'} hover:underline">${revealed ? '🙈 Transkripti Gizle' : '📝 Transkripti Göster'}</button>
+                  ${revealed ? `<div class="mt-1.5 pt-1.5 border-t ${isUser ? 'border-white/20 text-white/95' : 'border-slate-100 dark:border-slate-700'} text-sm msg-wrap-safe">${tokenizeClickableWords(msg.text)}</div>` : ''}
                 </div>` : ''}
             </div>`;
         } else if (msg.text) {
@@ -5382,11 +5200,12 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             return;
           }
 
+          ensureIosPlaybackAudioSession(false);
           stopCurrentlyPlayingAudio();
           const ctx = getSharedAudioContext();
-          const preUnlockedAudio = new Audio();
-          preUnlockedAudio.setAttribute('playsinline', 'true');
-          preUnlockedAudio.preload = 'auto';
+          const persistentAudio = document.getElementById('novmaVoiceNoteAudio') || new Audio();
+          persistentAudio.setAttribute('playsinline', 'true');
+          persistentAudio.preload = 'auto';
 
           state.playingAudioMsgId = targetId;
           state.playingElapsedSec = 0;
@@ -5426,6 +5245,47 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             }
           };
 
+          // Prefer HTML <audio playsinline> FIRST so iOS Safari uses Playback category (bypasses physical mute switch!)
+          if (url) {
+            try {
+              persistentAudio.onended = null;
+              persistentAudio.onerror = null;
+              persistentAudio.onloadedmetadata = null;
+              persistentAudio.muted = false;
+              persistentAudio.volume = 1.0;
+              persistentAudio.src = url;
+              persistentAudio.load();
+              state.activeAudioEl = persistentAudio;
+              persistentAudio.onloadedmetadata = () => {
+                if (isFinite(persistentAudio.duration) && persistentAudio.duration > 0) {
+                  const dur = Math.max(1, Math.round(persistentAudio.duration));
+                  m.audioDuration = dur;
+                  state.audioDurations[m.id] = dur;
+                  saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+                }
+              };
+              persistentAudio.onended = finishPlayback;
+              persistentAudio.onerror = () => {
+                if (audioBuf && ctx) {
+                  try {
+                    const srcNode = ctx.createBufferSource();
+                    srcNode.buffer = audioBuf;
+                    srcNode.connect(ctx.destination);
+                    state.activeSourceNode = srcNode;
+                    srcNode.onended = finishPlayback;
+                    srcNode.start(0);
+                    return;
+                  } catch {}
+                }
+                if (m.text) speakTextWithCompletion(m.text, finishPlayback);
+                else finishPlayback();
+              };
+              await persistentAudio.play();
+              return;
+            } catch {}
+          }
+
+          // Secondary fallback: Web Audio API
           if (audioBuf && ctx) {
             try {
               if (ctx.state === 'suspended') await ctx.resume();
@@ -5435,28 +5295,6 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
               state.activeSourceNode = srcNode;
               srcNode.onended = finishPlayback;
               srcNode.start(0);
-              return;
-            } catch {}
-          }
-
-          if (url) {
-            try {
-              preUnlockedAudio.src = url;
-              state.activeAudioEl = preUnlockedAudio;
-              preUnlockedAudio.onloadedmetadata = () => {
-                if (isFinite(preUnlockedAudio.duration) && preUnlockedAudio.duration > 0) {
-                  const dur = Math.max(1, Math.round(preUnlockedAudio.duration));
-                  m.audioDuration = dur;
-                  state.audioDurations[m.id] = dur;
-                  saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-                }
-              };
-              preUnlockedAudio.onended = finishPlayback;
-              preUnlockedAudio.onerror = () => {
-                if (m.text) speakTextWithCompletion(m.text, finishPlayback);
-                else finishPlayback();
-              };
-              await preUnlockedAudio.play();
               return;
             } catch {}
           }
@@ -6398,26 +6236,39 @@ Return ONLY valid JSON:
         btn.addEventListener('click', async () => {
           const item = state.tutorHistory[Number(btn.dataset.tutorPlaySample)];
           if (!item?.audioSample) return;
+          ensureIosPlaybackAudioSession(false);
+          stopCurrentlyPlayingAudio();
           const ctx = getSharedAudioContext();
           btn.textContent = '⏳';
           const ttsPack = getActiveApiKey() ? await generateGeminiTTS(item.audioSample, 'Kore') : null;
           btn.textContent = '▶';
+          if (ttsPack?.objectUrl) {
+            try {
+              const preAudio = document.getElementById('novmaVoiceNoteAudio') || new Audio();
+              preAudio.setAttribute('playsinline', 'true');
+              preAudio.muted = false;
+              preAudio.volume = 1.0;
+              preAudio.onended = null;
+              preAudio.onerror = null;
+              preAudio.src = ttsPack.objectUrl;
+              preAudio.load();
+              state.activeAudioEl = preAudio;
+              await preAudio.play();
+              return;
+            } catch {}
+          }
           if (ttsPack?.audioBuffer && ctx) {
             try {
+              if (ctx.state === 'suspended') await ctx.resume();
               const src = ctx.createBufferSource();
               src.buffer = ttsPack.audioBuffer;
               src.connect(ctx.destination);
+              state.activeSourceNode = src;
               src.start(0);
               return;
             } catch {}
           }
-          if (ttsPack?.objectUrl) {
-            const preAudio = new Audio(ttsPack.objectUrl);
-            preAudio.setAttribute('playsinline', 'true');
-            preAudio.play().catch(() => speakText(item.audioSample));
-          } else {
-            speakText(item.audioSample);
-          }
+          speakText(item.audioSample);
         });
       });
 
@@ -6612,22 +6463,1379 @@ Student question: ${q}`;
       }
     }
 
+    function unlockLiveCallAudioOnTap() {
+      ensureIosPlaybackAudioSession(true);
+      const liveAudio = document.getElementById('novmaLiveCallAudio');
+      if (liveAudio && !liveAudio.dataset.unlocked) {
+        try {
+          liveAudio.muted = true;
+          liveAudio.src = getSilentLoopWavUrl();
+          const p = liveAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              liveAudio.pause();
+              liveAudio.currentTime = 0;
+              liveAudio.muted = false;
+              liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
+              liveAudio.dataset.unlocked = '1';
+            }).catch(() => {
+              liveAudio.muted = false;
+            });
+          } else {
+            liveAudio.muted = false;
+          }
+        } catch {
+          liveAudio.muted = false;
+        }
+      }
+      const ctx = getSharedAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        try { ctx.resume(); } catch {}
+      }
+      return liveAudio;
+    }
+
+    // =========================================================================
+    // LIVE CALL DYNAMIC AMBIENT SOUNDSCAPE ENGINE (OFFLINE PROCEDURAL WEB AUDIO)
+    // =========================================================================
+    const LIVE_AMBIENT_SCENES = {
+      metro:   { label: '🚇 Metro',          gain: 0.085 },
+      car:     { label: '🚗 Araba / Trafik', gain: 0.080 },
+      home_tv: { label: '📺 Ev / TV',        gain: 0.072 },
+      kitchen: { label: '🍳 Mutfak',         gain: 0.075 },
+      street:  { label: '🚶 Sokak',          gain: 0.078 },
+      office:  { label: '💻 Ofis',           gain: 0.070 },
+      crowd:   { label: '🗣️ Arkadaş Ortamı', gain: 0.082 },
+      cafe:    { label: '☕ Kafe',           gain: 0.078 },
+      rain:    { label: '🌧️ Yağmur',         gain: 0.075 },
+      park:    { label: '🌿 Park / Doğa',    gain: 0.072 },
+      quiet:   { label: '🔇 Sessiz',         gain: 0.0 }
+    };
+
+    const LIVE_AMBIENT_ALIASES = {
+      metro: 'metro', subway: 'metro', train: 'metro', tube: 'metro', underground: 'metro', tram: 'metro', commute: 'metro',
+      car: 'car', driving: 'car', drive: 'car', traffic: 'car', highway: 'car', taxi: 'car', uber: 'car', bus: 'car', road: 'car',
+      home_tv: 'home_tv', tv: 'home_tv', home: 'home_tv', living_room: 'home_tv', livingroom: 'home_tv', couch: 'home_tv', sofa: 'home_tv', netflix: 'home_tv', apartment: 'home_tv',
+      kitchen: 'kitchen', cooking: 'kitchen', cook: 'kitchen', dinner: 'kitchen', breakfast: 'kitchen', dishes: 'kitchen',
+      street: 'street', walking: 'street', walk: 'street', outside: 'street', city: 'street', sidewalk: 'street', downtown: 'street',
+      office: 'office', work: 'office', desk: 'office', coworking: 'office', library: 'office', study: 'office', studio: 'office',
+      crowd: 'crowd', friends: 'crowd', party: 'crowd', pub: 'crowd', bar: 'crowd', restaurant: 'crowd', lounge: 'crowd', gathering: 'crowd', hangout: 'crowd',
+      cafe: 'cafe', coffee: 'cafe', coffeeshop: 'cafe', coffee_shop: 'cafe', bakery: 'cafe', bistro: 'cafe',
+      rain: 'rain', rainy: 'rain', storm: 'rain', raining: 'rain',
+      park: 'park', nature: 'park', garden: 'park', outdoor: 'park', forest: 'park', beach: 'park',
+      quiet: 'quiet', silent: 'quiet', none: 'quiet', off: 'quiet', bedroom: 'quiet'
+    };
+
+    function normalizeAmbientSceneKey(raw) {
+      const k = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+      return LIVE_AMBIENT_ALIASES[k] || (LIVE_AMBIENT_SCENES[k] ? k : null);
+    }
+
+    function inferAmbientSceneFromText(text) {
+      const t = String(text || '').toLowerCase();
+      if (!t) return null;
+      if (/\b(metro|subway|tube|underground|train|platform|next stop|commut(?:e|ing) on the)\b/.test(t)) return 'metro';
+      if (/\b(driving|in the car|stuck in traffic|traffic jam|uber|taxi|highway|freeway|behind the wheel|red light|on the road)\b/.test(t)) return 'car';
+      if (/\b(cooking|in the kitchen|making dinner|making breakfast|boiling|frying|chopping|washing dishes|stove|oven|kettle)\b/.test(t)) return 'kitchen';
+      if (/\b(watching tv|television|netflix|on the couch|living room|on the sofa|chill(?:ing)? at home|at home watching)\b/.test(t)) return 'home_tv';
+      if (/\b(at the office|at work|my desk|coworking|spreadsheet|typing|colleagues|meeting room|working late)\b/.test(t)) return 'office';
+      if (/\b(coffee shop|at a caf[eé]|in a caf[eé]|latte|espresso|barista|grabbing coffee|bakery)\b/.test(t)) return 'cafe';
+      if (/\b(with my friends|at a party|at the pub|at a bar|crowded|hanging out with|noisy here|restaurant|friends are here|group of us)\b/.test(t)) return 'crowd';
+      if (/\b(pouring|raining|rainy|thunder|umbrella|drizzle|rain outside)\b/.test(t)) return 'rain';
+      if (/\b(at the park|walking the dog|trees|birds|garden|bench|hiking|fresh air)\b/.test(t)) return 'park';
+      if (/\b(walking down|on the street|outside|sidewalk|crosswalk|heading out|strolling|city center|downtown)\b/.test(t)) return 'street';
+      return null;
+    }
+
+    function pickInitialAmbientForFriend(friend) {
+      if (isGroupChat(state.activeChatId)) return 'crowd';
+      const persona = String(friend?.persona || '').toLowerCase();
+      const tz = friend?.timezone || 'Europe/London';
+      let hour = 14;
+      try {
+        const hStr = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(new Date());
+        hour = parseInt(hStr, 10);
+        if (isNaN(hour)) hour = 14;
+      } catch {}
+      if (hour >= 22 || hour < 6) return 'home_tv';
+      if (hour >= 6 && hour < 9) return 'kitchen';
+      if (hour >= 9 && hour < 12) {
+        if (/barista|coffee|writer|artist|chill|creative/.test(persona)) return 'cafe';
+        return 'office';
+      }
+      if (hour >= 12 && hour < 17) {
+        if (/tech|dev|engineer|founder|startup|business|finance|office/.test(persona)) return 'office';
+        if (/travel|photo|sport|fitness|run|outdoor/.test(persona)) return 'street';
+        return 'cafe';
+      }
+      if (hour >= 17 && hour < 19) return 'street';
+      return 'home_tv';
+    }
+
+    function updateLiveCallAmbientBadgeUI() {
+      const badge = document.getElementById('liveCallAmbientBadge');
+      if (!badge) return;
+      if (!state.liveCallActive) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const sceneKey = state.liveCallAmbientScene || 'quiet';
+      const meta = LIVE_AMBIENT_SCENES[sceneKey] || LIVE_AMBIENT_SCENES.quiet;
+      badge.classList.remove('hidden');
+      if (!state.liveCallAmbientEnabled) {
+        badge.textContent = '🔇 Ortam Kapalı';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/10 text-[11px] font-semibold text-slate-400 transition active:scale-95';
+      } else {
+        badge.textContent = meta.label;
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200 transition active:scale-95';
+      }
+    }
+
+    const NovmaAmbientEngine = (() => {
+      let currentScene = 'quiet';
+      let masterGain = null;
+      let recTapGain = null;
+      let activeNodes = [];
+      let activeTimers = [];
+      let noiseBuffers = null;
+      let builtCtx = null;
+
+      function ensureNoiseBuffers(ctx) {
+        if (noiseBuffers && builtCtx === ctx) return noiseBuffers;
+        const sr = ctx.sampleRate;
+        const len = sr * 3;
+        const white = ctx.createBuffer(1, len, sr);
+        const pink = ctx.createBuffer(1, len, sr);
+        const brown = ctx.createBuffer(1, len, sr);
+        const wD = white.getChannelData(0);
+        const pD = pink.getChannelData(0);
+        const bD = brown.getChannelData(0);
+
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        let lastBrown = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          wD[i] = w;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          pD[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11));
+          b6 = w * 0.115926;
+
+          lastBrown = (lastBrown + 0.02 * w) / 1.02;
+          bD[i] = Math.max(-1, Math.min(1, lastBrown * 3.1));
+        }
+        // Smooth loop crossfade at edges so zero click on wrap
+        const xf = Math.min(2048, Math.floor(len * 0.04));
+        for (let i = 0; i < xf; i++) {
+          const a = i / xf;
+          pD[i] = pD[i] * a + pD[len - xf + i] * (1 - a);
+          bD[i] = bD[i] * a + bD[len - xf + i] * (1 - a);
+        }
+        noiseBuffers = { white, pink, brown };
+        builtCtx = ctx;
+        return noiseBuffers;
+      }
+
+      function computeTargetGain(sceneKey) {
+        if (!state.liveCallActive || !state.liveCallAmbientEnabled || sceneKey === 'quiet') return 0;
+        const base = (LIVE_AMBIENT_SCENES[sceneKey] || LIVE_AMBIENT_SCENES.quiet).gain;
+        const spkMult = state.liveCallSpeakerOn ? 1.0 : 0.42;
+        // Gently duck ambient while listening so mic pickup stays super clean
+        const phaseMult = state.liveCallPhase === 'listening' ? 0.72 : 1.0;
+        return base * spkMult * phaseMult;
+      }
+
+      function clearSceneResources() {
+        activeTimers.forEach(t => clearTimeout(t));
+        activeTimers = [];
+        activeNodes.forEach(n => {
+          try { if (typeof n.stop === 'function') n.stop(); } catch {}
+          try { n.disconnect(); } catch {}
+        });
+        activeNodes = [];
+      }
+
+      function schedulePeriodic(minMs, maxMs, fn) {
+        let alive = true;
+        const tick = () => {
+          if (!alive) return;
+          try { fn(); } catch {}
+          const delay = minMs + Math.random() * (maxMs - minMs);
+          const id = setTimeout(tick, delay);
+          activeTimers.push(id);
+        };
+        const firstId = setTimeout(tick, minMs * 0.4 + Math.random() * (minMs * 0.6));
+        activeTimers.push(firstId);
+        activeNodes.push({ disconnect: () => { alive = false; } });
+      }
+
+      function addLoopNoise(ctx, dest, buffer, filterType, freq, Q, gainVal) {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.loopStart = 0;
+        src.loopEnd = buffer.duration;
+        const flt = ctx.createBiquadFilter();
+        flt.type = filterType;
+        flt.frequency.value = freq;
+        if (Q) flt.Q.value = Q;
+        const g = ctx.createGain();
+        g.gain.value = gainVal;
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(dest);
+        src.start(0, Math.random() * Math.max(0.1, buffer.duration - 0.2));
+        activeNodes.push(src, flt, g);
+        return { src, flt, g };
+      }
+
+      function addLfo(ctx, targetParam, rateHz, depth) {
+        const lfo = ctx.createOscillator();
+        const lfoG = ctx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.value = rateHz;
+        lfoG.gain.value = depth;
+        lfo.connect(lfoG);
+        lfoG.connect(targetParam);
+        lfo.start();
+        activeNodes.push(lfo, lfoG);
+      }
+
+      function triggerOneShotTone(ctx, dest, freq, endFreq, dur, peakGain, type = 'sine') {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+        }
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.012, dur * 0.2));
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function triggerNoiseBurst(ctx, dest, buf, filterType, startFreq, endFreq, Q, dur, peakGain) {
+        const now = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = filterType;
+        flt.Q.value = Q || 1.2;
+        flt.frequency.setValueAtTime(startFreq, now);
+        if (endFreq && endFreq !== startFreq) {
+          flt.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+        }
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peakGain, now + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(dest);
+        src.start(now, Math.random() * Math.max(0.1, buf.duration - dur - 0.1), dur + 0.05);
+      }
+
+      function buildScene(ctx, dest, sceneKey) {
+        const bufs = ensureNoiseBuffers(ctx);
+
+        if (sceneKey === 'metro') {
+          const bed = addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 175, 0.9, 0.85);
+          addLfo(ctx, bed.flt.frequency, 0.22, 35);
+          addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 520, 1.4, 0.18);
+          // Subtle electric traction hum
+          const motor = ctx.createOscillator();
+          const mG = ctx.createGain();
+          motor.type = 'sine';
+          motor.frequency.value = 168;
+          mG.gain.value = 0.07;
+          addLfo(ctx, motor.frequency, 0.09, 14);
+          motor.connect(mG);
+          mG.connect(dest);
+          motor.start();
+          activeNodes.push(motor, mG);
+          // Rhythmic rail-joint double clack (da-dum ... da-dum)
+          schedulePeriodic(1350, 2100, () => {
+            triggerNoiseBurst(ctx, dest, bufs.brown, 'bandpass', 145, 95, 1.8, 0.11, 0.55);
+            const id2 = setTimeout(() => {
+              if (currentScene === 'metro') {
+                triggerNoiseBurst(ctx, dest, bufs.brown, 'bandpass', 165, 105, 1.8, 0.10, 0.45);
+              }
+            }, 190);
+            activeTimers.push(id2);
+          });
+        } else if (sceneKey === 'car') {
+          const cabin = addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 210, 0.7, 0.82);
+          addLfo(ctx, cabin.g.gain, 0.16, 0.1);
+          const eng = ctx.createOscillator();
+          const engFlt = ctx.createBiquadFilter();
+          const engG = ctx.createGain();
+          eng.type = 'triangle';
+          eng.frequency.value = 76;
+          engFlt.type = 'lowpass';
+          engFlt.frequency.value = 150;
+          engG.gain.value = 0.13;
+          addLfo(ctx, eng.frequency, 0.12, 8);
+          eng.connect(engFlt);
+          engFlt.connect(engG);
+          engG.connect(dest);
+          eng.start();
+          activeNodes.push(eng, engFlt, engG);
+          // Passing cars doppler whoosh
+          schedulePeriodic(2400, 5600, () => {
+            triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', 420, 145, 1.5, 1.15, 0.34);
+          });
+        } else if (sceneKey === 'home_tv') {
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 150, 0.6, 0.25);
+          // Distant muffled TV vocal cadence (two soft formant beds modulated like speech)
+          const tv1 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 430, 2.8, 0.28);
+          const tv2 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 960, 3.2, 0.18);
+          addLfo(ctx, tv1.g.gain, 2.3, 0.18);
+          addLfo(ctx, tv2.g.gain, 3.7, 0.12);
+          addLfo(ctx, tv1.flt.frequency, 0.45, 110);
+          schedulePeriodic(1100, 2800, () => {
+            const f = 320 + Math.random() * 550;
+            triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', f, f * 0.85, 3.5, 0.38, 0.26);
+          });
+        } else if (sceneKey === 'kitchen') {
+          const simmer = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 1750, 0.85, 0.32);
+          addLfo(ctx, simmer.g.gain, 0.35, 0.08);
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 140, 0.7, 0.32);
+          // Soft ceramic plate / spoon micro-clinks
+          schedulePeriodic(2400, 6200, () => {
+            const base = 2200 + Math.random() * 1100;
+            triggerOneShotTone(ctx, dest, base, base * 0.98, 0.14, 0.075, 'sine');
+            triggerOneShotTone(ctx, dest, base * 1.41, base * 1.38, 0.09, 0.045, 'sine');
+          });
+        } else if (sceneKey === 'street') {
+          const breeze = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 480, 0.75, 0.42);
+          addLfo(ctx, breeze.flt.frequency, 0.14, 180);
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 220, 0.8, 0.48);
+          // Occasional distant passing car or soft footsteps
+          schedulePeriodic(2200, 4800, () => {
+            if (Math.random() < 0.55) {
+              triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', 360, 170, 1.3, 1.25, 0.28);
+            } else {
+              for (let s = 0; s < 3; s++) {
+                const sid = setTimeout(() => {
+                  if (currentScene === 'street') {
+                    triggerNoiseBurst(ctx, dest, bufs.white, 'bandpass', 620, 380, 2.2, 0.06, 0.18);
+                  }
+                }, s * 460);
+                activeTimers.push(sid);
+              }
+            }
+          });
+        } else if (sceneKey === 'office') {
+          addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 310, 0.9, 0.32);
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 130, 0.7, 0.28);
+          // Soft laptop keyboard typing bursts
+          schedulePeriodic(2000, 4800, () => {
+            const taps = 4 + Math.floor(Math.random() * 6);
+            for (let k = 0; k < taps; k++) {
+              const kid = setTimeout(() => {
+                if (currentScene === 'office') {
+                  const cf = 2600 + Math.random() * 1500;
+                  triggerNoiseBurst(ctx, dest, bufs.white, 'bandpass', cf, cf * 0.7, 3.0, 0.025, 0.14);
+                }
+              }, k * (95 + Math.random() * 70));
+              activeTimers.push(kid);
+            }
+          });
+        } else if (sceneKey === 'crowd') {
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 220, 0.7, 0.34);
+          const v1 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 380, 2.2, 0.42);
+          const v2 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 740, 2.4, 0.34);
+          const v3 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 1240, 2.8, 0.20);
+          addLfo(ctx, v1.g.gain, 0.85, 0.14);
+          addLfo(ctx, v2.g.gain, 1.35, 0.12);
+          addLfo(ctx, v3.g.gain, 1.9, 0.08);
+          addLfo(ctx, v2.flt.frequency, 0.3, 140);
+        } else if (sceneKey === 'cafe') {
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 200, 0.7, 0.30);
+          const c1 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 440, 2.2, 0.34);
+          const c2 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 920, 2.6, 0.22);
+          addLfo(ctx, c1.g.gain, 0.7, 0.10);
+          addLfo(ctx, c2.g.gain, 1.15, 0.09);
+          // Occasional porcelain cup clink or soft espresso steam
+          schedulePeriodic(3200, 7200, () => {
+            if (Math.random() < 0.7) {
+              const f = 2700 + Math.random() * 900;
+              triggerOneShotTone(ctx, dest, f, f * 0.99, 0.13, 0.07, 'sine');
+              triggerOneShotTone(ctx, dest, f * 1.48, f * 1.46, 0.08, 0.04, 'sine');
+            } else {
+              triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', 2500, 1900, 1.6, 0.85, 0.18);
+            }
+          });
+        } else if (sceneKey === 'rain') {
+          const rainBed = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 1250, 0.55, 0.52);
+          addLfo(ctx, rainBed.flt.frequency, 0.12, 220);
+          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 260, 0.7, 0.32);
+          schedulePeriodic(900, 2400, () => {
+            const f = 1400 + Math.random() * 1400;
+            triggerOneShotTone(ctx, dest, f, f * 0.78, 0.055, 0.04, 'sine');
+          });
+        } else if (sceneKey === 'park') {
+          const leaves = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 780, 0.9, 0.38);
+          addLfo(ctx, leaves.flt.frequency, 0.18, 280);
+          addLfo(ctx, leaves.g.gain, 0.11, 0.12);
+          // Occasional gentle distant bird chirp
+          schedulePeriodic(3400, 7800, () => {
+            const f = 2650 + Math.random() * 750;
+            triggerOneShotTone(ctx, dest, f, f * 1.24, 0.09, 0.055, 'sine');
+            const bid = setTimeout(() => {
+              if (currentScene === 'park') {
+                triggerOneShotTone(ctx, dest, f * 1.18, f * 0.96, 0.11, 0.048, 'sine');
+              }
+            }, 135);
+            activeTimers.push(bid);
+          });
+        }
+      }
+
+      function ensureMaster(ctx) {
+        if (!masterGain || builtCtx !== ctx) {
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+          // Phone-line warmth bandpass cap so background never sounds harsh
+          const hiCut = ctx.createBiquadFilter();
+          hiCut.type = 'lowpass';
+          hiCut.frequency.value = 4600;
+          masterGain.connect(hiCut);
+          hiCut.connect(ctx.destination);
+          recTapGain = ctx.createGain();
+          recTapGain.gain.value = 0.35;
+          hiCut.connect(recTapGain);
+        }
+        // If call recorder is active, gently feed ambient into the recording mixer too
+        if (state.liveCallRecording && state.liveCallRecDest && recTapGain) {
+          try { recTapGain.connect(state.liveCallRecDest); } catch {}
+        }
+        return masterGain;
+      }
+
+      function refreshGain(rampSec = 0.65) {
+        const ctx = getSharedAudioContext();
+        if (!ctx || !masterGain) return;
+        const target = Math.max(0.0001, computeTargetGain(currentScene));
+        const now = ctx.currentTime;
+        try {
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setTargetAtTime(target, now, Math.max(0.05, rampSec / 3));
+        } catch {}
+      }
+
+      function setScene(rawScene) {
+        const next = normalizeAmbientSceneKey(rawScene) || 'quiet';
+        state.liveCallAmbientScene = next;
+        updateLiveCallAmbientBadgeUI();
+
+        if (!state.liveCallActive) {
+          stop();
+          return;
+        }
+        if (next === currentScene && activeNodes.length > 0) {
+          refreshGain(0.5);
+          return;
+        }
+
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const mGain = ensureMaster(ctx);
+        const now = ctx.currentTime;
+
+        // Smooth fade out old scene then swap
+        try {
+          mGain.gain.cancelScheduledValues(now);
+          mGain.gain.setTargetAtTime(0.0001, now, 0.14);
+        } catch {}
+
+        currentScene = next;
+        clearSceneResources();
+
+        if (next !== 'quiet') {
+          buildScene(ctx, mGain, next);
+          const target = Math.max(0.0001, computeTargetGain(next));
+          try {
+            mGain.gain.setTargetAtTime(target, ctx.currentTime + 0.08, 0.38);
+          } catch {}
+        }
+      }
+
+      function stop() {
+        currentScene = 'quiet';
+        state.liveCallAmbientScene = 'quiet';
+        clearSceneResources();
+        if (masterGain && builtCtx) {
+          try {
+            masterGain.gain.cancelScheduledValues(builtCtx.currentTime);
+            masterGain.gain.setTargetAtTime(0.0001, builtCtx.currentTime, 0.06);
+          } catch {}
+        }
+        updateLiveCallAmbientBadgeUI();
+      }
+
+      function attachRecorder(dest) {
+        if (dest && recTapGain) {
+          try { recTapGain.connect(dest); } catch {}
+        }
+      }
+
+      return { setScene, refreshGain, stop, attachRecorder };
+    })();
+
+    function extractAndApplyLiveAmbient(rawText, friend = null) {
+      let text = String(rawText || '');
+      let detectedScene = null;
+      const tagRe = /\[AMBIENT\s*:\s*([a-zA-Z0-9_\-\s]+)\]/gi;
+      let match;
+      while ((match = tagRe.exec(text)) !== null) {
+        const norm = normalizeAmbientSceneKey(match[1]);
+        if (norm) detectedScene = norm;
+      }
+      text = text.replace(tagRe, ' ').replace(/\s+/g, ' ').trim();
+
+      if (!detectedScene) {
+        detectedScene = inferAmbientSceneFromText(text);
+      }
+      if (detectedScene && state.liveCallActive) {
+        NovmaAmbientEngine.setScene(detectedScene);
+      }
+      return { cleanText: text, scene: detectedScene };
+    }
+
+    function isMeaningfulLiveSpeech(text) {
+      const clean = (text || '').trim().toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return false;
+      const noiseFillers = new Set(['uh', 'um', 'umm', 'hmm', 'hm', 'ah', 'ahh', 'eh', 'oh', 'ohh', 'er', 'shh', 'tsk', 'huh', 'mhm', 'a', 'i', 'o']);
+      const words = clean.split(' ').filter(Boolean);
+      const meaningfulWords = words.filter(w => !noiseFillers.has(w));
+      if (!meaningfulWords.length) return false;
+      if (meaningfulWords.length >= 2) return true;
+      const single = meaningfulWords[0];
+      const validShort = new Set(['hi', 'hey', 'yes', 'yep', 'yeah', 'no', 'nope', 'ok', 'okay', 'why', 'what', 'who', 'how', 'when', 'where', 'wait', 'stop', 'sure', 'nice', 'cool', 'true', 'wow', 'bye', 'really', 'hello', 'thanks', 'agree', 'exactly']);
+      return single.length >= 3 || validShort.has(single);
+    }
+
+    function stopLiveCallRecognition() {
+      clearTimeout(state.liveCallSilenceTimer);
+      clearTimeout(state.liveCallRestartTimer);
+      clearTimeout(state.liveCallGroupAutoTimer);
+      state.liveCallSilenceTimer = null;
+      state.liveCallRestartTimer = null;
+      state.liveCallGroupAutoTimer = null;
+      if (state.liveCallRec) {
+        const rec = state.liveCallRec;
+        state.liveCallRec = null;
+        try {
+          rec.onresult = null;
+          rec.onerror = null;
+          rec.onend = null;
+          rec.abort();
+        } catch {
+          try { rec.stop(); } catch {}
+        }
+      }
+    }
+
+    function stopLiveCallPlayback() {
+      const liveAudio = document.getElementById('novmaLiveCallAudio');
+      if (liveAudio) {
+        try {
+          liveAudio.onended = null;
+          liveAudio.onerror = null;
+          liveAudio.pause();
+          liveAudio.currentTime = 0;
+          liveAudio.removeAttribute('src');
+          liveAudio.load();
+        } catch {}
+      }
+      if (state.liveCallSourceNode) {
+        try {
+          state.liveCallSourceNode.onended = null;
+          state.liveCallSourceNode.stop();
+          state.liveCallSourceNode.disconnect();
+        } catch {}
+        state.liveCallSourceNode = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+
+    function formatCallMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function updateLiveCallStatusTimerUI() {
+      const statusEl = document.getElementById('liveCallStatus');
+      const blackoutTimer = document.getElementById('liveCallBlackoutTimer');
+      const timeStr = formatCallMMSS(state.liveCallSeconds);
+      if (blackoutTimer) blackoutTimer.textContent = timeStr;
+      if (!statusEl) return;
+
+      if (state.liveCallPermError) {
+        statusEl.textContent = 'Mikrofon izni gerekli';
+        return;
+      }
+      const phaseTag = state.liveCallPhase === 'speaking'
+        ? 'Konuşuyor'
+        : (state.liveCallPhase === 'thinking' ? 'Düşünüyor' : 'Dinliyor');
+      statusEl.textContent = `${timeStr} • ${phaseTag}`;
+    }
+
+    function updateLiveCallControlsUI() {
+      const spkBtn = document.getElementById('liveCallSpeakerBtn');
+      const spkOn = document.getElementById('liveCallSpeakerOnIcon');
+      const spkOff = document.getElementById('liveCallSpeakerOffIcon');
+      const spkLbl = document.getElementById('liveCallSpeakerLabel');
+      if (spkBtn) {
+        spkBtn.className = state.liveCallSpeakerOn
+          ? 'w-14 h-14 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95'
+          : 'w-14 h-14 rounded-full bg-white/10 border border-white/15 text-slate-300 hover:bg-white/15 flex items-center justify-center transition active:scale-95';
+        spkOn?.classList.toggle('hidden', !state.liveCallSpeakerOn);
+        spkOff?.classList.toggle('hidden', state.liveCallSpeakerOn);
+        if (spkLbl) spkLbl.textContent = state.liveCallSpeakerOn ? 'Hoparlör' : 'Kısık / Ahize';
+      }
+
+      const recBtn = document.getElementById('liveCallRecordBtn');
+      const recDot = document.getElementById('liveCallRecDotIcon');
+      const recStop = document.getElementById('liveCallRecStopIcon');
+      const recLbl = document.getElementById('liveCallRecordLabel');
+      if (recBtn) {
+        if (state.liveCallRecording) {
+          recBtn.className = 'w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/45 ring-4 ring-rose-500/35 transition active:scale-95';
+          recDot?.classList.add('hidden');
+          recStop?.classList.remove('hidden');
+          if (recLbl) {
+            const recSec = Math.max(0, Math.floor((Date.now() - (state.liveCallRecStartTs || Date.now())) / 1000));
+            recLbl.textContent = `REC ${formatCallMMSS(recSec)}`;
+            recLbl.className = 'text-[11px] font-bold text-rose-300 font-mono';
+          }
+        } else {
+          recBtn.className = 'w-16 h-16 rounded-full bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center shadow-xl transition active:scale-95';
+          recDot?.classList.remove('hidden');
+          recStop?.classList.add('hidden');
+          if (recLbl) {
+            recLbl.textContent = 'Kaydet';
+            recLbl.className = 'text-[11px] font-semibold text-slate-200';
+          }
+        }
+      }
+    }
+
+    function setLiveCallVisualState(phase) {
+      state.liveCallPhase = phase;
+      const statusEl = document.getElementById('liveCallStatus');
+      const dotEl = document.getElementById('liveCallStatusDot');
+      const ring1 = document.getElementById('liveCallPulseRing1');
+      const ring2 = document.getElementById('liveCallPulseRing2');
+      const wave = document.getElementById('liveCallWaveBars');
+      const avBox = document.getElementById('liveCallAvatar');
+
+      const isActiveVoice = phase === 'listening' || phase === 'speaking';
+      ring1?.classList.toggle('hidden', !isActiveVoice);
+      ring2?.classList.toggle('hidden', !isActiveVoice);
+      wave?.classList.toggle('live-eq-active', isActiveVoice);
+
+      if (phase === 'speaking') {
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-xs text-emerald-200 font-mono font-bold shadow-[0_0_16px_rgba(16,185,129,0.28)]';
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 rec-dot';
+        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-[3.5px] ring-emerald-400 shadow-[0_0_34px_rgba(16,185,129,0.68)] bg-slate-800 transition-all duration-300';
+      } else if (phase === 'listening') {
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-300 font-mono font-bold';
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 rec-dot';
+        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-[3px] ring-emerald-400/70 shadow-[0_0_24px_rgba(16,185,129,0.42)] bg-slate-800 transition-all duration-300';
+      } else if (phase === 'thinking') {
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-xs text-amber-200 font-mono font-bold';
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 rec-dot';
+        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-[3px] ring-emerald-400/40 shadow-[0_0_16px_rgba(16,185,129,0.22)] bg-slate-800 transition-all duration-300';
+      } else {
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-slate-300 font-mono font-bold';
+        if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-2 ring-white/20 shadow-xl bg-slate-800 transition-all duration-300';
+      }
+      updateLiveCallStatusTimerUI();
+      updateLiveCallControlsUI();
+      NovmaAmbientEngine.refreshGain(0.45);
+    }
+
+    function getLiveCallGroupMembers() {
+      if (!isGroupChat(state.activeChatId)) return [];
+      const g = getGroup(state.activeChatId);
+      return (g?.memberIds || []).map(getFriend).filter(Boolean).slice(0, 5);
+    }
+
+    function getLiveCallSpeakerFriend(advanceGroup = false) {
+      if (isGroupChat(state.activeChatId)) {
+        const members = getLiveCallGroupMembers();
+        if (!members.length) return state.friends[0] || null;
+        if (advanceGroup) {
+          state.liveCallLastSpeakerIdx = (state.liveCallLastSpeakerIdx + 1) % members.length;
+        } else if (state.liveCallLastSpeakerIdx < 0) {
+          state.liveCallLastSpeakerIdx = 0;
+        }
+        return members[state.liveCallLastSpeakerIdx % members.length];
+      }
+      return getFriend(state.activeChatId) || state.friends[0] || null;
+    }
+
+    function renderLiveCallGroupStrip(activeFriendId) {
+      const strip = document.getElementById('liveCallGroupAvatars');
+      if (!strip) return;
+      const members = getLiveCallGroupMembers();
+      if (!members.length) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+      strip.classList.remove('hidden');
+      strip.innerHTML = members.map(m => {
+        const speaking = m.id === activeFriendId;
+        return `
+          <div class="flex flex-col items-center gap-0.5">
+            <img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-9 h-9 rounded-full object-cover transition-all ${
+              speaking
+                ? 'ring-2 ring-emerald-400 shadow-[0_0_14px_rgba(16,185,129,0.75)] scale-110'
+                : 'ring-1 ring-white/20 opacity-60'
+            }" onerror="this.src='https://placehold.co/64x64/4f46e5/ffffff?text=${encodeURIComponent(m.name[0])}'" />
+            <span class="text-[9px] font-bold ${speaking ? 'text-emerald-300' : 'text-slate-400'}">${escapeHtml(m.name)}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function updateLiveCallHeaderTarget(friend) {
+      if (!friend) return;
+      const st = getFriendOnlineStatus(friend);
+      const g = isGroupChat(state.activeChatId) ? getGroup(state.activeChatId) : null;
+      document.getElementById('liveCallAvatar').innerHTML = `<img src="${escapeHtml(friend.avatar)}" alt="${escapeHtml(friend.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/160x160/4f46e5/ffffff?text=${encodeURIComponent(friend.name[0])}'" />`;
+      document.getElementById('liveCallName').textContent = g ? `${friend.name} ${friend.flag || ''}` : `${friend.name} ${friend.flag || ''}`;
+      document.getElementById('liveCallSub').textContent = `${friend.city} • ${friend.role || 'Friend'} • ${st.localTime}`;
+      renderLiveCallGroupStrip(friend.id);
+    }
+
+    function feedAudioBufferToCallRecorder(audioBuffer) {
+      if (!state.liveCallRecording || !state.liveCallRecDest || !audioBuffer) return;
+      const ctx = getSharedAudioContext();
+      if (!ctx) return;
+      try {
+        const recSrc = ctx.createBufferSource();
+        recSrc.buffer = audioBuffer;
+        recSrc.connect(state.liveCallRecDest);
+        recSrc.start(0);
+      } catch {}
+    }
+
+    async function startLiveCallRecording() {
+      if (state.liveCallRecording) return;
+      const ctx = getSharedAudioContext();
+      state.liveCallRecChunks = [];
+      state.liveCallRecStartTs = Date.now();
+      state.liveCallRecording = true;
+      updateLiveCallControlsUI();
+
+      if (ctx && typeof ctx.createMediaStreamDestination === 'function' && window.MediaRecorder) {
+        try {
+          if (ctx.state === 'suspended') await ctx.resume();
+          const dest = ctx.createMediaStreamDestination();
+          state.liveCallRecDest = dest;
+          NovmaAmbientEngine.attachRecorder(dest);
+
+          // Keep mixer stream clock alive with ultra-quiet silent oscillator so MediaRecorder never stalls between turns
+          try {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            gain.gain.value = 0.00001;
+            osc.connect(gain);
+            gain.connect(dest);
+            osc.start();
+            state._liveCallSilentOsc = osc;
+          } catch {}
+
+          // Best-effort attach user microphone into the dual-speaker mix (gracefully skipped if browser locks mic for SpeechRecognition)
+          if (navigator.mediaDevices?.getUserMedia) {
+            try {
+              const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              state.liveCallRecMicStream = micStream;
+              const micSource = ctx.createMediaStreamSource(micStream);
+              micSource.connect(dest);
+            } catch {}
+          }
+
+          const mimeType = MediaRecorder.isTypeSupported('audio/mp4')
+            ? 'audio/mp4'
+            : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+          const recorder = mimeType ? new MediaRecorder(dest.stream, { mimeType }) : new MediaRecorder(dest.stream);
+          recorder.ondataavailable = ev => {
+            if (ev.data && ev.data.size > 0) state.liveCallRecChunks.push(ev.data);
+          };
+          recorder.start(1000);
+          state.liveCallRecorder = recorder;
+        } catch {}
+      }
+      showToast('🔴 Görüşme kaydı başladı — bitince sohbete sesli mesaj ve analiz düşecek.', 'info');
+    }
+
+    async function analyzeLiveCallRecordingAndSendTips(chatId, voiceMsg, historySnapshot, audioBase64, audioMime, durationSec) {
+      if (!getActiveApiKey() || (!historySnapshot.length && !audioBase64)) return;
+
+      const userLines = historySnapshot.filter(h => h.role === 'user').map(h => h.text);
+      const isLongCall = durationSec > 300 || historySnapshot.length > 26;
+
+      let sampledTranscript = '';
+      if (isLongCall) {
+        const firstPart = historySnapshot.slice(0, 6);
+        const midIdx = Math.max(6, Math.floor(historySnapshot.length / 2) - 3);
+        const midPart = historySnapshot.slice(midIdx, midIdx + 6);
+        const endPart = historySnapshot.slice(-6);
+        const fmt = arr => arr.map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+        sampledTranscript = `[BAŞLANGIÇ BÖLÜMÜ]\n${fmt(firstPart)}\n\n[ORTA BÖLÜM]\n${fmt(midPart)}\n\n[SON BÖLÜM]\n${fmt(endPart)}`;
+      } else {
+        sampledTranscript = historySnapshot.map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+      }
+
+      const canSendAudio = Boolean(audioBase64 && durationSec <= 320 && audioBase64.length < 5500000);
+
+      const prompt = `You are NOVMA English Pronunciation & Speaking Coach analyzing a Turkish learner's live voice call (${formatCallMMSS(durationSec)}).
+${isLongCall ? 'This was a longer call, so sampled segments (start/middle/end) are provided for an overall review.' : 'Analyze the full call carefully.'}
+${canSendAudio ? 'The actual recorded audio is attached — listen carefully for pronunciation, intonation, hesitation, and fluency as well as grammar!' : 'Analyze the spoken transcript for grammar, natural phrasing, vocabulary, and likely pronunciation/fluency improvements.'}
+
+Call transcript:
+${sampledTranscript || '(Audio only)'}
+
+User utterances (${userLines.length}):
+${userLines.join(' | ') || '(listen to audio)'}
+
+Return ONLY valid JSON:
+{
+  "corrected": "1–2 örnek düzeltilmiş doğal İngilizce cümle (görüşmeden en kritik geliştirme)",
+  "explanation": "Türkçe, net ve motive edici madde madde analiz:\n• Telaffuz & Akıcılık: ...\n• Gramer & Doğallık Hataları: ...\n• Geliştirilebilir Yanlar & Öneri: ..."
+}`;
+
+      const parts = [{ text: prompt }];
+      if (canSendAudio) {
+        parts.push({ inlineData: { mimeType: audioMime || 'audio/webm', data: audioBase64 } });
+      }
+
+      const raw = await callGeminiAPI({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+      }, { task: 'tutor', enableSearch: false, fastMode: false, suppressErrorToast: true });
+
+      const parsed = parseJsonLoose(raw);
+      if (parsed && (parsed.corrected || parsed.explanation)) {
+        voiceMsg.tip = {
+          isPerfect: false,
+          corrected: decodeHtmlEntities(parsed.corrected || 'Görüşme Telaffuz & Gramer Analizi'),
+          explanation: decodeHtmlEntities(parsed.explanation || '')
+        };
+        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        if (state.activeChatId === chatId) renderMessages();
+        showToast('💡 Görüşme telaffuz & gramer analizi sohbete eklendi!', 'success');
+      }
+    }
+
+    function stopLiveCallRecordingAndPost(chatId) {
+      if (!state.liveCallRecording) return;
+      state.liveCallRecording = false;
+      const durationSec = Math.max(1, Math.round((Date.now() - (state.liveCallRecStartTs || Date.now())) / 1000));
+      const historySnapshot = [...(state.liveCallHistory || [])];
+      const recorder = state.liveCallRecorder;
+      const chunks = state.liveCallRecChunks;
+      state.liveCallRecorder = null;
+      state.liveCallRecChunks = [];
+      state.liveCallRecDest = null;
+
+      if (state._liveCallSilentOsc) {
+        try { state._liveCallSilentOsc.stop(); } catch {}
+        state._liveCallSilentOsc = null;
+      }
+      if (state.liveCallRecMicStream) {
+        try { state.liveCallRecMicStream.getTracks().forEach(t => t.stop()); } catch {}
+        state.liveCallRecMicStream = null;
+      }
+      updateLiveCallControlsUI();
+
+      const finalizeAndSave = (blob) => {
+        const fullTranscript = historySnapshot.length
+          ? historySnapshot.map(t => `${t.role === 'user' ? 'Sen' : t.speaker}: ${t.text}`).join('\n')
+          : 'Canlı Görüşme Kaydı';
+        const msgId = 'callrec_' + Date.now();
+        let objUrl = null;
+        if (blob && blob.size > 0) {
+          objUrl = URL.createObjectURL(blob);
+          state.audioObjectUrls[msgId] = objUrl;
+        }
+        state.audioDurations[msgId] = durationSec;
+
+        if (!state.messages[chatId]) state.messages[chatId] = [];
+        const voiceMsg = {
+          id: msgId,
+          sender: 'user',
+          text: `📞 Canlı Görüşme Kaydı (${formatCallMMSS(durationSec)})\n${fullTranscript}`,
+          isAudio: true,
+          audioDuration: durationSec,
+          reactions: [],
+          status: 'read',
+          ts: Date.now(),
+          time: getTimeNow()
+        };
+        state.messages[chatId].push(voiceMsg);
+        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        if (state.activeChatId === chatId) renderMessages();
+        renderChatsList();
+        showToast('🎙️ Görüşme kaydı sohbete bırakıldı — telaffuz & gramer analizi hazırlanıyor...', 'info');
+
+        if (blob && blob.size > 0) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const b64 = String(reader.result || '').split(',')[1] || '';
+            const mime = (blob.type || 'audio/webm').split(';')[0];
+            analyzeLiveCallRecordingAndSendTips(chatId, voiceMsg, historySnapshot, b64, mime, durationSec);
+          };
+          reader.readAsDataURL(blob);
+        } else {
+          analyzeLiveCallRecordingAndSendTips(chatId, voiceMsg, historySnapshot, '', '', durationSec);
+        }
+      };
+
+      if (recorder && recorder.state !== 'inactive') {
+        const mimeType = recorder.mimeType || 'audio/webm';
+        recorder.onstop = () => {
+          const blob = chunks.length ? new Blob(chunks, { type: mimeType }) : null;
+          finalizeAndSave(blob);
+        };
+        try {
+          recorder.stop();
+        } catch {
+          finalizeAndSave(chunks.length ? new Blob(chunks, { type: mimeType }) : null);
+        }
+      } else {
+        finalizeAndSave(chunks.length ? new Blob(chunks, { type: 'audio/webm' }) : null);
+      }
+    }
+
+    function playLiveCallSpeech(ttsPack, spokenText, sessionId) {
+      return new Promise(async resolve => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+          resolve();
+          return;
+        }
+
+        // Re-assert iOS Playback audio session after SpeechRecognition releases the mic so physical mute switch never silences the call
+        ensureIosPlaybackAudioSession(true);
+
+        // Feed AI audio into active call recorder mixer if recording is ON
+        if (ttsPack?.audioBuffer) {
+          feedAudioBufferToCallRecorder(ttsPack.audioBuffer);
+        }
+
+        const liveAudio = document.getElementById('novmaLiveCallAudio');
+        if (ttsPack?.objectUrl && liveAudio) {
+          try {
+            liveAudio.onended = null;
+            liveAudio.onerror = null;
+            liveAudio.muted = false;
+            liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
+            liveAudio.src = ttsPack.objectUrl;
+            liveAudio.load();
+
+            let finished = false;
+            const finish = () => {
+              if (finished) return;
+              finished = true;
+              liveAudio.onended = null;
+              liveAudio.onerror = null;
+              const finishedUrl = ttsPack.objectUrl;
+              setTimeout(() => revokeEphemeralAudioUrl(finishedUrl), 250);
+              resolve();
+            };
+            liveAudio.onended = finish;
+            liveAudio.onerror = finish;
+            await liveAudio.play();
+            return;
+          } catch {}
+        }
+
+        // Secondary fallback: Web Audio API
+        const ctx = getSharedAudioContext();
+        if (ttsPack?.audioBuffer && ctx && state.liveCallActive && state.liveCallSessionId === sessionId) {
+          try {
+            if (ctx.state === 'suspended') await ctx.resume();
+            const src = ctx.createBufferSource();
+            const gain = ctx.createGain();
+            gain.gain.value = state.liveCallSpeakerOn ? 1.0 : 0.28;
+            src.buffer = ttsPack.audioBuffer;
+            src.connect(gain);
+            gain.connect(ctx.destination);
+            state.liveCallSourceNode = src;
+            src.onended = () => {
+              if (state.liveCallSourceNode === src) state.liveCallSourceNode = null;
+              resolve();
+            };
+            src.start(0);
+            return;
+          } catch {}
+        }
+
+        if (spokenText && state.liveCallActive && state.liveCallSessionId === sessionId) {
+          speakTextWithCompletion(spokenText, resolve);
+        } else {
+          resolve();
+        }
+      });
+    }
+
+    async function runLiveGroupAutonomousTurn(sessionId, remainingAutoTurns = 4) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId || !isGroupChat(state.activeChatId) || remainingAutoTurns <= 0) {
+        return;
+      }
+      const members = getLiveCallGroupMembers();
+      if (members.length < 2) return;
+
+      state.liveCallBusy = true;
+      stopLiveCallRecognition();
+      setLiveCallVisualState('thinking');
+
+      const friend = getLiveCallSpeakerFriend(true);
+      if (!friend) {
+        state.liveCallBusy = false;
+        return;
+      }
+      updateLiveCallHeaderTarget(friend);
+
+      const g = getGroup(state.activeChatId);
+      const recentTurns = state.liveCallHistory.slice(-12).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+      const topicLine = state.liveCallTopic ? `ACTIVE GROUP VOICE TOPIC: "${state.liveCallTopic}"` : 'Keep the group voice discussion flowing naturally!';
+      const prompt = `You are ${friend.name} (${friend.city}, ${friend.persona}) on a live group voice call in "${g?.name || 'Group'}" with ${members.map(m => m.name).join(', ')} and the user.
+${getUserProfileContext()}
+${getFriendMemoryContext(friend.id)}${getFriendRuleContext(state.activeChatId, friend.id)}
+${topicLine}
+Recent voice chat:
+${recentTurns || '(Start the discussion on the topic with an engaging opening thought!)'}
+
+RULES FOR LIVE GROUP VOICE CHAT:
+- At the very start of your response, include ONE subtle background ambience tag matching where you currently are or what environment fits your story: [AMBIENT:metro], [AMBIENT:car], [AMBIENT:home_tv], [AMBIENT:kitchen], [AMBIENT:street], [AMBIENT:office], [AMBIENT:crowd], [AMBIENT:cafe], [AMBIENT:rain], [AMBIENT:park], or [AMBIENT:quiet]. Switch naturally when your location/story changes.
+- Speak naturally aloud in 1–2 punchy, lively spoken English sentences right after the tag.
+- React to the previous speaker or add a fresh perspective/question on the topic—NEVER repeat what someone just said!
+- Plain spoken words only after the tag: NO emojis, NO markdown, NO name prefix.`;
+
+      const rawAns = await callGeminiAPI({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.88 }
+      }, { task: 'chat', fastMode: true, suppressErrorToast: true });
+
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        state.liveCallBusy = false;
+        return;
+      }
+
+      const ambientParsed = extractAndApplyLiveAmbient(decodeHtmlEntities(rawAns || ''), friend);
+      const ans = ambientParsed.cleanText.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      if (!ans) {
+        state.liveCallBusy = false;
+        startLiveCallListening(sessionId);
+        return;
+      }
+
+      state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
+      document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
+
+      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck') : null;
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        state.liveCallBusy = false;
+        return;
+      }
+
+      setLiveCallVisualState('speaking');
+      await playLiveCallSpeech(ttsPack, ans, sessionId);
+
+      state.liveCallBusy = false;
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+
+      // Open a short listening window so the user can jump in anytime, otherwise next group member speaks automatically!
+      startLiveCallListening(sessionId);
+      if (remainingAutoTurns > 1 && state.liveCallTopic) {
+        state.liveCallGroupAutoTimer = setTimeout(() => {
+          if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy) {
+            runLiveGroupAutonomousTurn(sessionId, remainingAutoTurns - 1);
+          }
+        }, 2000);
+      }
+    }
+
+    async function processLiveCallUserSpeech(saidText, sessionId) {
+      const cleanSaid = (saidText || '').trim();
+      if (!cleanSaid || !state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+
+      // Release mic immediately so iOS Safari switches cleanly to playback
+      state.liveCallBusy = true;
+      stopLiveCallRecognition();
+      setLiveCallVisualState('thinking');
+      document.getElementById('liveCallTranscript').textContent = `Sen: "${cleanSaid}"`;
+
+      const isGroup = isGroupChat(state.activeChatId);
+      const friend = getLiveCallSpeakerFriend(isGroup);
+      if (!friend) {
+        state.liveCallBusy = false;
+        return;
+      }
+      updateLiveCallHeaderTarget(friend);
+
+      state.liveCallHistory.push({ role: 'user', text: cleanSaid });
+      const recentTurns = state.liveCallHistory.slice(-10).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+      const memCtx = getFriendMemoryContext(friend.id);
+      const ruleCtx = getFriendRuleContext(state.activeChatId, friend.id);
+      const topicCtx = state.liveCallTopic ? `\nCurrent group discussion topic: "${state.liveCallTopic}"` : '';
+      const curAmb = state.liveCallAmbientScene || 'quiet';
+
+      const prompt = `You are ${friend.name} (${friend.city}, ${friend.persona}) speaking live on a real ${isGroup ? 'group ' : ''}phone call with the user.
+${getUserProfileContext()}
+${memCtx}${ruleCtx}${topicCtx}
+Current background ambience on your end of the call: ${curAmb}
+Conversation so far:
+${recentTurns}
+
+RULES FOR LIVE VOICE CALL:
+- At the very start of your reply, include ONE background ambience tag matching where you currently are or the setting/story you are describing (choose from: [AMBIENT:metro], [AMBIENT:car], [AMBIENT:home_tv], [AMBIENT:kitchen], [AMBIENT:street], [AMBIENT:office], [AMBIENT:crowd], [AMBIENT:cafe], [AMBIENT:rain], [AMBIENT:park], [AMBIENT:quiet]). Automatically switch it whenever your location, activity, or story environment changes (e.g., commuting on metro, driving in traffic, cooking in kitchen, relaxing at home with TV, walking outside, working at office, hanging out with friends, at a cafe).
+- Reply naturally right after the tag as if speaking aloud on a real phone call (1–3 short, warm, conversational English sentences).
+- Plain spoken words only after the tag: NO emojis, NO markdown, NO stage directions, NO name prefix.`;
+
+      const rawAns = await callGeminiAPI({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.82 }
+      }, { task: 'chat', fastMode: true, suppressErrorToast: true });
+
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        state.liveCallBusy = false;
+        return;
+      }
+
+      const ambientParsed = extractAndApplyLiveAmbient(decodeHtmlEntities(rawAns || ''), friend);
+      const ans = ambientParsed.cleanText.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      if (!ans) {
+        state.liveCallBusy = false;
+        startLiveCallListening(sessionId);
+        return;
+      }
+
+      state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
+      document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
+
+      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck') : null;
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        state.liveCallBusy = false;
+        return;
+      }
+
+      setLiveCallVisualState('speaking');
+      await playLiveCallSpeech(ttsPack, ans, sessionId);
+
+      state.liveCallBusy = false;
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+
+      // In group calls, allow 2–3 other members to chime in naturally right after if the user doesn't jump in!
+      startLiveCallListening(sessionId);
+      if (isGroup && getLiveCallGroupMembers().length >= 2) {
+        const autoFollowups = state.liveCallTopic ? Math.min(5, getLiveCallGroupMembers().length) : Math.min(3, getLiveCallGroupMembers().length - 1);
+        if (autoFollowups > 0) {
+          state.liveCallGroupAutoTimer = setTimeout(() => {
+            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy) {
+              runLiveGroupAutonomousTurn(sessionId, autoFollowups);
+            }
+          }, 1900);
+        }
+      }
+    }
+
+    function startLiveCallListening(sessionId) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallBusy) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        state.liveCallPermError = true;
+        setLiveCallVisualState('idle');
+        showToast('Bu tarayıcı canlı konuşma tanımayı desteklemiyor.', 'error');
+        return;
+      }
+
+      stopLiveCallRecognition();
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      state.liveCallRec = rec;
+
+      let latestTranscript = '';
+      let committed = false;
+
+      const commitUtterance = () => {
+        if (committed) return;
+        const textToSend = latestTranscript.trim();
+        if (!isMeaningfulLiveSpeech(textToSend)) {
+          latestTranscript = '';
+          return;
+        }
+        committed = true;
+        clearTimeout(state.liveCallSilenceTimer);
+        clearTimeout(state.liveCallGroupAutoTimer);
+        state.liveCallSilenceTimer = null;
+        state.liveCallGroupAutoTimer = null;
+        processLiveCallUserSpeech(textToSend, sessionId);
+      };
+
+      state.liveCallPermError = false;
+      setLiveCallVisualState('listening');
+
+      rec.onresult = ev => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || committed) return;
+        let combined = '';
+        let hasFinal = false;
+        for (let i = 0; i < ev.results.length; i++) {
+          combined += (ev.results[i][0]?.transcript || '');
+          if (ev.results[i].isFinal) hasFinal = true;
+        }
+        const trimmed = combined.trim();
+        // Ignore coughs / street noise / non-speech blips so they never interrupt the flow
+        if (!isMeaningfulLiveSpeech(trimmed)) return;
+
+        latestTranscript = trimmed;
+        clearTimeout(state.liveCallGroupAutoTimer);
+        state.liveCallGroupAutoTimer = null;
+        document.getElementById('liveCallTranscript').textContent = `Sen: "${latestTranscript}"`;
+        clearTimeout(state.liveCallSilenceTimer);
+        state.liveCallSilenceTimer = setTimeout(commitUtterance, hasFinal ? 550 : 1250);
+      };
+
+      rec.onerror = ev => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || committed) return;
+        const errCode = ev?.error || '';
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          state.liveCallPermError = true;
+          stopLiveCallRecognition();
+          setLiveCallVisualState('idle');
+          document.getElementById('liveCallTranscript').textContent = 'Safari/tarayıcı ayarlarından mikrofon izni verip tekrar aramayı aç.';
+          return;
+        }
+      };
+
+      rec.onend = () => {
+        if (state.liveCallRec === rec) state.liveCallRec = null;
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+        if (!committed && isMeaningfulLiveSpeech(latestTranscript)) {
+          commitUtterance();
+          return;
+        }
+        if (!committed && !state.liveCallBusy && !state.liveCallPermError) {
+          state.liveCallRestartTimer = setTimeout(() => {
+            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallPermError) {
+              startLiveCallListening(sessionId);
+            }
+          }, 320);
+        }
+      };
+
+      try {
+        rec.start();
+      } catch {
+        state.liveCallRestartTimer = setTimeout(() => {
+          if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallPermError) {
+            startLiveCallListening(sessionId);
+          }
+        }, 450);
+      }
+    }
+
     function openLiveCallModal() {
-      const f = isGroupChat(state.activeChatId) ? getFriend(getGroup(state.activeChatId)?.memberIds?.[0]) : getFriend(state.activeChatId);
+      const f = getLiveCallSpeakerFriend(false);
       if (!f) return;
+
+      stopCurrentlyPlayingAudio();
+      stopNewsArticleAudio();
+      stopLiveCallRecognition();
+      stopLiveCallPlayback();
+
+      state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
+      const mySession = state.liveCallSessionId;
       state.liveCallActive = true;
-      document.getElementById('liveCallAvatar').innerHTML = `<img src="${escapeHtml(f.avatar)}" class="w-full h-full object-cover" />`;
-      document.getElementById('liveCallName').textContent = f.name;
-      document.getElementById('liveCallStatus').textContent = 'Canlı konuşma açık • Mikrofona bas';
-      document.getElementById('liveCallTranscript').textContent = 'İngilizce konuşmaya başlayabilirsin...';
+      state.liveCallSpeakerOn = true;
+      state.liveCallMuted = false;
+      state.liveCallBusy = false;
+      state.liveCallPermError = false;
+      state.liveCallRecording = false;
+      state.liveCallTopic = '';
+      state.liveCallTranscriptOpen = false;
+      state.liveCallAmbientEnabled = true;
+      state.liveCallHistory = [];
+      state.liveCallLastSpeakerIdx = -1;
+      state.liveCallSeconds = 0;
+
+      // Unlock audio synchronously inside user click gesture so iOS Safari allows live audio output even when physical mute switch is ON!
+      unlockLiveCallAudioOnTap();
+
+      const isGroup = isGroupChat(state.activeChatId);
+      document.getElementById('liveCallTopicBtn')?.classList.toggle('hidden', !isGroup);
+      document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
+      document.getElementById('liveCallTopicBadge')?.classList.add('hidden');
+      document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
+      document.getElementById('liveCallTranscript')?.classList.add('hidden');
+      const arrow = document.getElementById('liveCallTranscriptArrow');
+      if (arrow) arrow.textContent = '▾';
+
+      updateLiveCallHeaderTarget(f);
+      document.getElementById('liveCallTranscript').textContent = isGroup
+        ? 'Konuşmaya başla veya yukarıdan 💡 Konu belirleyerek grup sohbetini başlat!'
+        : 'Doğal şekilde İngilizce konuşmaya başlayabilirsin — dinliyorum...';
       document.getElementById('liveCallModal').classList.remove('hidden');
+
+      clearInterval(state.liveCallTimerId);
+      state.liveCallTimerId = setInterval(() => {
+        if (!state.liveCallActive) return;
+        state.liveCallSeconds++;
+        updateLiveCallStatusTimerUI();
+        if (state.liveCallRecording) updateLiveCallControlsUI();
+      }, 1000);
+
+      setLiveCallVisualState('listening');
+      // Start a subtle initial dynamic background ambience matching the friend's persona & local time
+      NovmaAmbientEngine.setScene(pickInitialAmbientForFriend(f));
+      startLiveCallListening(mySession);
     }
 
     function closeLiveCallModal() {
+      const chatId = state.activeChatId;
+      const wasRecording = Boolean(state.liveCallRecording);
+
+      state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
       state.liveCallActive = false;
-      if (state.liveCallRec) {
-        try { state.liveCallRec.stop(); } catch {}
+      state.liveCallBusy = false;
+      clearInterval(state.liveCallTimerId);
+      state.liveCallTimerId = null;
+      stopLiveCallRecognition();
+      stopLiveCallPlayback();
+      NovmaAmbientEngine.stop();
+      stopIosMuteBypassKeepAlive();
+      document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
+      document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
+
+      if (wasRecording) {
+        stopLiveCallRecordingAndPost(chatId);
       }
+
+      setLiveCallVisualState('idle');
       document.getElementById('liveCallModal').classList.add('hidden');
     }
 
@@ -7143,7 +8351,7 @@ Student question: ${q}`;
         btn.disabled = true;
       }
 
-      const swCode = `const CACHE_NAME = 'novma-pwa-v1';
+      const swCode = `const CACHE_NAME = 'novma-pwa-v2';
 const APP_SHELL = ['./', './index.html', './manifest.json', './models.json'];
 
 self.addEventListener('install', event => {
@@ -7204,6 +8412,24 @@ self.addEventListener('fetch', event => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
+      // Strip live personal chat messages, dynamic lists, notifications & input values before exporting for public GitHub Pages
+      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars'].forEach(id => {
+        const el = clonedDoc.querySelector(`#${id}`);
+        if (el) el.innerHTML = '';
+      });
+      const notifSender = clonedDoc.querySelector('#waNotifSender');
+      const notifBody = clonedDoc.querySelector('#waNotifBody');
+      const liveTx = clonedDoc.querySelector('#liveCallTranscript');
+      if (notifSender) notifSender.textContent = 'NOVMA';
+      if (notifBody) notifBody.textContent = '';
+      if (liveTx) liveTx.textContent = 'Doğal şekilde İngilizce konuşmaya başlayabilirsin — dinliyorum...';
+      clonedDoc.querySelectorAll('input, textarea').forEach(inp => {
+        if (inp.type === 'checkbox' || inp.type === 'radio') return;
+        inp.removeAttribute('value');
+        if (inp.tagName === 'TEXTAREA') inp.textContent = '';
+      });
+      clonedDoc.querySelectorAll('script[data-bard-client-injected="true"]').forEach(s => s.remove());
+
       const fullHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
       triggerSingleFileDownload('index.html', fullHtml, 'text/html;charset=utf-8');
       await sleep(350);
@@ -7251,6 +8477,14 @@ self.addEventListener('fetch', event => {
       ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
+      });
+
+      // Global first-gesture unlock for iOS Safari/PWA physical silent-switch bypass (voice notes, calls & notification chimes)
+      const unlockIosPlaybackOnce = () => {
+        ensureIosPlaybackAudioSession(false);
+      };
+      ['touchstart', 'pointerdown', 'click'].forEach(evtName => {
+        document.addEventListener(evtName, unlockIosPlaybackOnce, { passive: true, capture: true });
       });
 
       // Restore API key from multi-layer vault (localStorage + IndexedDB + CacheStorage)
@@ -7438,49 +8672,91 @@ self.addEventListener('fetch', event => {
 
       document.getElementById('headerLiveCallBtn').addEventListener('click', openLiveCallModal);
       document.getElementById('endLiveCallBtn').addEventListener('click', closeLiveCallModal);
-      document.getElementById('liveCallMicToggleBtn').addEventListener('click', () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { showToast('Tarayıcı canlı ses tanımayı desteklemiyor.', 'error'); return; }
-        const rec = new SR();
-        rec.lang = 'en-US';
-        rec.interimResults = false;
-        state.liveCallRec = rec;
-        document.getElementById('liveCallStatus').textContent = 'Dinleniyor...';
-        rec.onresult = async ev => {
-          const said = ev.results?.[0]?.[0]?.transcript || '';
-          if (!said) return;
-          document.getElementById('liveCallTranscript').textContent = `Sen: "${said}"`;
-          document.getElementById('liveCallStatus').textContent = 'Yanıtlıyor...';
-          const f = isGroupChat(state.activeChatId) ? getFriend(getGroup(state.activeChatId)?.memberIds?.[0]) : getFriend(state.activeChatId);
-          const ans = await callGeminiAPI({
-            contents: [{ role: 'user', parts: [{ text: `You are ${f?.name || 'Alex'} on a live phone call. Reply naturally in 2-3 short spoken sentences to: "${said}"` }] }],
-            generationConfig: { temperature: 0.8 }
-          }, { task: 'chat', fastMode: true });
-          if (ans && state.liveCallActive) {
-            document.getElementById('liveCallTranscript').textContent = `${f?.name || 'Alex'}: "${ans}"`;
-            document.getElementById('liveCallStatus').textContent = 'Konuşuyor...';
-            const ctx = getSharedAudioContext();
-            const ttsPack = await generateGeminiTTS(ans, f?.voice || 'Puck');
-            if (ttsPack?.audioBuffer && ctx) {
-              try {
-                const src = ctx.createBufferSource();
-                src.buffer = ttsPack.audioBuffer;
-                src.connect(ctx.destination);
-                src.start(0);
-                return;
-              } catch {}
-            }
-            if (ttsPack?.objectUrl) {
-              const preAudio = new Audio(ttsPack.objectUrl);
-              preAudio.setAttribute('playsinline', 'true');
-              preAudio.play().catch(() => speakText(ans));
-            } else {
-              speakText(ans);
-            }
-          }
-        };
-        rec.onerror = () => { document.getElementById('liveCallStatus').textContent = 'Tekrar mikrofona bas'; };
-        rec.start();
+      document.getElementById('liveCallSpeakerBtn').addEventListener('click', () => {
+        unlockLiveCallAudioOnTap();
+        state.liveCallSpeakerOn = !state.liveCallSpeakerOn;
+        const liveAudio = document.getElementById('novmaLiveCallAudio');
+        if (liveAudio) {
+          liveAudio.muted = false;
+          liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
+        }
+        NovmaAmbientEngine.refreshGain(0.35);
+        updateLiveCallControlsUI();
+      });
+      document.getElementById('liveCallAmbientBadge').addEventListener('click', () => {
+        if (!state.liveCallActive) return;
+        unlockLiveCallAudioOnTap();
+        state.liveCallAmbientEnabled = !state.liveCallAmbientEnabled;
+        NovmaAmbientEngine.refreshGain(0.4);
+        updateLiveCallAmbientBadgeUI();
+      });
+      document.getElementById('liveCallRecordBtn').addEventListener('click', () => {
+        if (!state.liveCallActive) return;
+        unlockLiveCallAudioOnTap();
+        if (state.liveCallRecording) {
+          stopLiveCallRecordingAndPost(state.activeChatId);
+        } else {
+          startLiveCallRecording();
+        }
+      });
+      document.getElementById('liveCallToggleTranscriptBtn').addEventListener('click', () => {
+        state.liveCallTranscriptOpen = !state.liveCallTranscriptOpen;
+        document.getElementById('liveCallTranscript').classList.toggle('hidden', !state.liveCallTranscriptOpen);
+        const arrow = document.getElementById('liveCallTranscriptArrow');
+        if (arrow) arrow.textContent = state.liveCallTranscriptOpen ? '▴' : '▾';
+      });
+      document.getElementById('liveCallTopicBtn').addEventListener('click', () => {
+        document.getElementById('liveCallTopicDrawer').classList.toggle('hidden');
+      });
+      document.getElementById('closeLiveTopicDrawerBtn').addEventListener('click', () => {
+        document.getElementById('liveCallTopicDrawer').classList.add('hidden');
+      });
+      const launchGroupLiveTopic = (topicVal) => {
+        const t = (topicVal || '').trim();
+        if (!t || !state.liveCallActive || !isGroupChat(state.activeChatId)) return;
+        unlockLiveCallAudioOnTap();
+        state.liveCallTopic = t;
+        document.getElementById('liveCallTopicInput').value = t;
+        document.getElementById('liveCallTopicDrawer').classList.add('hidden');
+        const badge = document.getElementById('liveCallTopicBadge');
+        if (badge) {
+          badge.textContent = `💡 ${t}`;
+          badge.classList.remove('hidden');
+        }
+        state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
+        const nextSess = state.liveCallSessionId;
+        stopLiveCallRecognition();
+        stopLiveCallPlayback();
+        state.liveCallBusy = false;
+        const turnsCount = Math.min(8, Math.max(4, getLiveCallGroupMembers().length * 2));
+        runLiveGroupAutonomousTurn(nextSess, turnsCount);
+      };
+      document.getElementById('startLiveTopicBtn').addEventListener('click', () => {
+        launchGroupLiveTopic(document.getElementById('liveCallTopicInput').value);
+      });
+      document.getElementById('liveCallTopicInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          launchGroupLiveTopic(e.target.value);
+        }
+      });
+      document.querySelectorAll('.live-topic-chip').forEach(btn => {
+        btn.addEventListener('click', () => launchGroupLiveTopic(btn.dataset.liveTopic));
+      });
+
+      // Safari / Phone Ear-Touch Screen Blackout Lock (double-tap to unlock)
+      document.getElementById('liveCallEarLockBtn').addEventListener('click', () => {
+        document.getElementById('liveCallBlackoutOverlay').classList.remove('hidden');
+      });
+      let lastBlackoutTapTs = 0;
+      document.getElementById('liveCallBlackoutOverlay').addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastBlackoutTapTs < 400) {
+          document.getElementById('liveCallBlackoutOverlay').classList.add('hidden');
+          lastBlackoutTapTs = 0;
+        } else {
+          lastBlackoutTapTs = now;
+        }
       });
 
       // Mobile back button
@@ -7528,6 +8804,22 @@ self.addEventListener('fetch', event => {
         });
       });
       document.getElementById('desktopRailTutorBtn')?.addEventListener('click', () => openTutorFullPage());
+      const closeDesktopLibrary = () => {
+        if (state.activeNav !== 'library') return;
+        const backNav = state.prevNonLibraryNav || 'chats';
+        if (typeof state.prevDesktopCollapsedBeforeLib === 'boolean') {
+          state.desktopSidebarCollapsed = state.prevDesktopCollapsedBeforeLib;
+          state.prevDesktopCollapsedBeforeLib = null;
+        }
+        switchSidebarNav(backNav);
+        saveDesktopSidebarPrefs();
+      };
+      document.getElementById('closeDesktopLibraryBtn')?.addEventListener('click', closeDesktopLibrary);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && window.innerWidth >= 768 && state.activeNav === 'library') {
+          closeDesktopLibrary();
+        }
+      });
       syncDesktopRailNav();
 
       // Profile card, Pin & Reply cancel
@@ -8178,14 +9470,19 @@ self.addEventListener('fetch', event => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
-      // Boot sequence
+      // Boot sequence — paint interactive UI immediately, defer background network fetches
       renderChatsList();
       if (window.innerWidth >= 768) {
         openChat(state.activeChatId);
       }
       buildTickerItems();
-      fetchDailyTopicNews(false);
-      ensureDailyFeed(false);
+      const scheduleBgInit = window.requestIdleCallback
+        ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
+        : (fn) => setTimeout(fn, 700);
+      scheduleBgInit(() => {
+        fetchDailyTopicNews(false);
+        ensureDailyFeed(false);
+      });
       setTimeout(() => triggerDailyProactiveMessage(false), 3200);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
     });
