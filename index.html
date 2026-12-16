@@ -32,10 +32,11 @@
   <style>
     :root {
       --app-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+      --app-vh: 100dvh;
     }
     html, body {
       height: 100%;
-      height: 100dvh;
+      height: var(--app-vh, 100dvh);
       width: 100%;
       margin: 0;
       padding: 0;
@@ -44,9 +45,19 @@
       -webkit-tap-highlight-color: transparent;
       font-family: var(--app-font);
     }
+    @media (max-width: 767px) {
+      html, body {
+        position: fixed;
+        inset: 0;
+        height: var(--app-vh, 100dvh);
+      }
+      html.ios-kb-open #chatComposerBar {
+        padding-bottom: 6px !important;
+      }
+    }
     #novmaAppRoot {
       height: 100%;
-      height: 100dvh;
+      height: var(--app-vh, 100dvh);
     }
     input, textarea, select {
       font-size: 16px !important;
@@ -431,8 +442,8 @@
   <div id="toastBox" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-white shadow-xl text-center"></div>
 
   <!-- MAIN APP SHELL -->
-  <div id="novmaAppRoot" class="h-full w-full max-w-7xl mx-auto md:py-3 md:px-3 flex">
-    <div class="w-full h-full bg-white dark:bg-[#0f172a] md:rounded-3xl md:border md:border-slate-200/80 dark:md:border-slate-800 shadow-2xl overflow-hidden flex relative">
+  <div id="novmaAppRoot" class="h-full w-full max-w-none flex">
+    <div class="w-full h-full bg-white dark:bg-[#0f172a] overflow-hidden flex relative">
 
       <!-- DESKTOP & TABLET MINI RAIL (md+ ONLY) -->
       <nav id="desktopMiniRail" aria-label="Desktop & Tablet Menü" class="hidden md:flex w-[64px] h-full flex-col items-center justify-between py-3.5 px-2 border-r border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95 flex-shrink-0 z-20">
@@ -951,15 +962,15 @@
         </div>
 
         <!-- Bottom Message Composer -->
-        <div class="px-3 pt-2 safe-bottom bg-white dark:bg-[#0f172a] border-t border-slate-200/70 dark:border-slate-800/80">
-          <form id="chatInputForm" class="flex items-end gap-2">
-            <input id="imageFileInput" type="file" accept="image/*" class="hidden">
+        <div id="chatComposerBar" class="px-3 pt-2 safe-bottom bg-white dark:bg-[#0f172a] border-t border-slate-200/70 dark:border-slate-800/80 flex-shrink-0">
+          <div id="chatInputForm" class="flex items-end gap-2">
+            <input id="imageFileInput" type="file" accept="image/*" tabindex="-1" class="hidden">
             <button id="attachImageBtn" type="button" title="Fotoğraf Gönder" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center flex-shrink-0 transition">
               <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
             </button>
 
             <div class="flex-1 min-w-0 flex items-end rounded-3xl bg-slate-100 dark:bg-slate-800/95 border border-slate-200/60 dark:border-slate-700/70 px-3.5 py-1.5">
-              <textarea id="messageInput" rows="1" placeholder="Type something" class="flex-1 min-w-0 bg-transparent text-[15px] text-slate-900 dark:text-white placeholder-slate-400 outline-none resize-none max-h-28 py-1"></textarea>
+              <textarea id="messageInput" rows="1" enterkeyhint="send" autocomplete="off" autocorrect="on" spellcheck="true" placeholder="Type something" class="flex-1 min-w-0 bg-transparent text-[16px] text-slate-900 dark:text-white placeholder-slate-400 outline-none resize-none max-h-28 py-1"></textarea>
               <button id="toggleQuickEmojiBtn" type="button" title="Emoji &amp; GIF" class="w-7 h-7 rounded-full text-slate-400 hover:text-indigo-500 flex items-center justify-center flex-shrink-0 mb-0.5 transition">
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
               </button>
@@ -969,10 +980,10 @@
               <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
             </button>
 
-            <button type="submit" title="Gönder" class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-indigo-500/30 transition">
+            <button id="sendMessageBtn" type="button" title="Gönder" class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-indigo-500/30 transition">
               <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
             </button>
-          </form>
+          </div>
         </div>
       </main>
     </div>
@@ -4528,15 +4539,17 @@ Return ONLY the 3 English paragraphs.`;
       if (!key || !cleanTtsText) return null;
       const spokenText = /[.!?…]$/.test(cleanTtsText) ? cleanTtsText : `${cleanTtsText}.`;
       const baseTtsModels = options.liveFast
-        ? ['gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-pro-preview-tts']
-        : ['gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
-      const ttsModels = state._cachedWorkingTtsModel
-        ? [state._cachedWorkingTtsModel, ...baseTtsModels.filter(m => m !== state._cachedWorkingTtsModel)]
+        ? ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts']
+        : ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-2.5-flash-preview-tts'];
+      const cachedModel = options.liveFast ? state._cachedWorkingLiveTtsModel : state._cachedWorkingTtsModel;
+      const ttsModels = cachedModel
+        ? [cachedModel, ...baseTtsModels.filter(m => m !== cachedModel)]
         : baseTtsModels;
+      const timeoutMs = options.liveFast ? 6500 : 14000;
       for (const ttsModel of ttsModels) {
         const target = buildGeminiRequestTarget(ttsModel, key);
         try {
-          const res = await fetch(target.url, {
+          const res = await fetchWithTimeout(target.url, {
             method: 'POST',
             headers: target.headers,
             body: JSON.stringify({
@@ -4546,12 +4559,13 @@ Return ONLY the 3 English paragraphs.`;
                 speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
               }
             })
-          });
+          }, timeoutMs);
           if (!res.ok) continue;
           const data = await res.json();
           const inline = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
           if (!inline?.data) continue;
-          state._cachedWorkingTtsModel = ttsModel;
+          if (options.liveFast) state._cachedWorkingLiveTtsModel = ttsModel;
+          else state._cachedWorkingTtsModel = ttsModel;
           const rateMatch = String(inline.mimeType || '').match(/rate=(\d+)/i);
           const sr = rateMatch ? Number(rateMatch[1]) : 24000;
           return await decodeAndCleanGeminiPcm(inline.data, sr);
@@ -8689,6 +8703,57 @@ Return ONLY valid JSON:
       });
     }
 
+    function splitLiveSpeechChunks(text = '') {
+      const clean = decodeHtmlEntities(String(text || '')).replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const rawSentences = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
+      const sentences = rawSentences.map(s => s.trim()).filter(Boolean);
+      if (sentences.length <= 1) return sentences;
+      const chunks = [];
+      for (const s of sentences) {
+        // Merge tiny trailing fragments (< 3 words) into previous chunk (except keep short opening reaction sentence separate for instant first audio!)
+        if (chunks.length >= 2 && s.split(/\s+/).length <= 3) {
+          chunks[chunks.length - 1] = `${chunks[chunks.length - 1]} ${s}`;
+        } else {
+          chunks.push(s);
+        }
+      }
+      return chunks.slice(0, 4);
+    }
+
+    async function playLiveCallPipelinedSpeech(fullText, voiceName, sessionId) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+      const chunks = splitLiveSpeechChunks(fullText);
+      if (!chunks.length) return;
+
+      const hasKey = Boolean(getActiveApiKey());
+      if (!hasKey) {
+        setLiveCallVisualState('speaking');
+        await playLiveCallSpeech(null, fullText, sessionId);
+        return;
+      }
+
+      // Fire all sentence TTS requests in parallel so Chunk 0 starts playing ASAP while Chunk 1+ synthesize in the background
+      const ttsPromises = chunks.map(chunk =>
+        generateGeminiTTS(chunk, voiceName || 'Puck', { liveFast: true }).catch(() => null)
+      );
+
+      let startedSpeaking = false;
+      for (let i = 0; i < chunks.length; i++) {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) break;
+        const ttsPack = await ttsPromises[i];
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+          if (ttsPack?.objectUrl) revokeEphemeralAudioUrl(ttsPack.objectUrl);
+          break;
+        }
+        if (!startedSpeaking) {
+          startedSpeaking = true;
+          setLiveCallVisualState('speaking');
+        }
+        await playLiveCallSpeech(ttsPack, chunks[i], sessionId);
+      }
+    }
+
     async function runLiveGroupAutonomousTurn(sessionId, remainingAutoTurns = 4) {
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId || !isGroupChat(state.activeChatId) || remainingAutoTurns <= 0) {
         return;
@@ -8716,11 +8781,11 @@ ${getFriendMemoryContext(friend.id)}${getFriendRuleContext(state.activeChatId, f
 ${topicLine}
 Recent:
 ${recentTurns || '(Start with a quick engaging thought!)'}
-Reply aloud in 1–2 short, natural spoken English sentences. React freshly, never repeat. Plain spoken words only: no emojis, no markdown, no name prefix.`;
+Reply aloud in 2 short, crisp spoken English sentences (start with a brief natural reaction sentence, then 1 short follow-up). Plain spoken words only: no emojis, no markdown, no name prefix.`;
 
       const rawAns = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.85, maxOutputTokens: 90 }
+        generationConfig: { temperature: 0.85, maxOutputTokens: 85 }
       }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
@@ -8738,14 +8803,7 @@ Reply aloud in 1–2 short, natural spoken English sentences. React freshly, nev
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
       document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
 
-      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck', { liveFast: true }) : null;
-      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
-        state.liveCallBusy = false;
-        return;
-      }
-
-      setLiveCallVisualState('speaking');
-      await playLiveCallSpeech(ttsPack, ans, sessionId);
+      await playLiveCallPipelinedSpeech(ans, friend.voice || 'Puck', sessionId);
 
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
@@ -8789,11 +8847,11 @@ ${getUserProfileContext()}
 ${memCtx}${ruleCtx}${topicCtx}
 Recent:
 ${recentTurns}
-Reply naturally aloud in 1–2 short, warm, conversational English sentences. Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
+Reply naturally aloud in 2 short, crisp spoken English sentences (start with a brief natural reaction sentence like "Oh no way!" or "Totally get that.", then 1 short follow-up). Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
 
       const rawAns = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.8, maxOutputTokens: 90 }
+        generationConfig: { temperature: 0.8, maxOutputTokens: 85 }
       }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
@@ -8811,14 +8869,7 @@ Reply naturally aloud in 1–2 short, warm, conversational English sentences. Pl
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
       document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
 
-      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck', { liveFast: true }) : null;
-      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
-        state.liveCallBusy = false;
-        return;
-      }
-
-      setLiveCallVisualState('speaking');
-      await playLiveCallSpeech(ttsPack, ans, sessionId);
+      await playLiveCallPipelinedSpeech(ans, friend.voice || 'Puck', sessionId);
 
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
@@ -9575,7 +9626,7 @@ self.addEventListener('fetch', event => {
       const modelsCode = JSON.stringify({
         version: '2026.12',
         chatModels: CURATED_PICKER_MODELS,
-        ttsModels: ['gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'],
+        ttsModels: ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'],
         ttsVoices: TTS_VOICE_CHARACTERS
       }, null, 2);
 
@@ -10082,8 +10133,46 @@ self.addEventListener('fetch', event => {
         renderChatsList();
       });
 
-      // Composer: Text, Emoji & GIF Drawer, Image, Voice Recording
+      // Composer: Text, Emoji & GIF Drawer, Image, Voice Recording + iOS Safari visualViewport keyboard lock
       const msgInput = document.getElementById('messageInput');
+      const syncMobileVisualViewport = () => {
+        const rootEl = document.documentElement;
+        if (window.innerWidth >= 768 || !window.visualViewport) {
+          rootEl.style.removeProperty('--app-vh');
+          rootEl.classList.remove('ios-kb-open');
+          return;
+        }
+        const vv = window.visualViewport;
+        const h = Math.max(260, Math.round(vv.height));
+        rootEl.style.setProperty('--app-vh', `${h}px`);
+        const kbOpen = (window.innerHeight - vv.height) > 110;
+        rootEl.classList.toggle('ios-kb-open', kbOpen);
+        if (window.scrollY !== 0 || window.scrollX !== 0) {
+          window.scrollTo(0, 0);
+        }
+        if (kbOpen) {
+          const msgBox = document.getElementById('messagesContainer');
+          if (msgBox) {
+            requestAnimationFrame(() => { msgBox.scrollTop = msgBox.scrollHeight; });
+          }
+        }
+      };
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncMobileVisualViewport);
+        window.visualViewport.addEventListener('scroll', syncMobileVisualViewport);
+      }
+      window.addEventListener('resize', syncMobileVisualViewport);
+      msgInput.addEventListener('focus', () => {
+        setTimeout(syncMobileVisualViewport, 60);
+        setTimeout(syncMobileVisualViewport, 260);
+      });
+      msgInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          syncMobileVisualViewport();
+          if (window.innerWidth < 768) window.scrollTo(0, 0);
+        }, 80);
+      });
+
       msgInput.addEventListener('input', () => {
         msgInput.style.height = 'auto';
         msgInput.style.height = Math.min(msgInput.scrollHeight, 112) + 'px';
@@ -10094,8 +10183,7 @@ self.addEventListener('fetch', event => {
           handleSendMessage(msgInput.value);
         }
       });
-      document.getElementById('chatInputForm').addEventListener('submit', e => {
-        e.preventDefault();
+      document.getElementById('sendMessageBtn')?.addEventListener('click', () => {
         handleSendMessage(msgInput.value);
       });
 
