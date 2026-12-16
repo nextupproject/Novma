@@ -2247,12 +2247,12 @@
       }
       const roll = Math.abs(hash) % 100;
 
-      // Realistic local-time online probability (~60% online / ~40% offline overall, lower at night)
-      let onlineProb = 62;
+      // Realistic local-time online probability (~70% online / ~30% offline in daytime & evening, lower at night)
+      let onlineProb = 70;
       if (hour >= 1 && hour < 7) onlineProb = 16;
-      else if (hour >= 7 && hour < 9) onlineProb = 50;
-      else if (hour >= 9 && hour < 23) onlineProb = 64;
-      else onlineProb = 38;
+      else if (hour >= 7 && hour < 9) onlineProb = 60;
+      else if (hour >= 9 && hour < 23) onlineProb = 70;
+      else onlineProb = 45;
 
       return {
         id: friend?.id || '',
@@ -2279,7 +2279,7 @@
         return { online: rawSelf.online, localTime: rawSelf.localTime, hour: rawSelf.hour };
       }
 
-      // Fleet-level ~40% offline variability balance across friends (weighted by local time so sleeping friends go offline first)
+      // Fleet-level ~30% offline / ~70% online variability balance across friends (sleeping friends go offline first)
       const all = list.map(f => {
         const p = computeFriendRawPresence(f, bucket);
         const fOv = state.friendOnlineOverrides?.[f.id];
@@ -2290,8 +2290,8 @@
         return p;
       });
 
-      const targetOffline = Math.max(1, Math.round(all.length * 0.4));
-      const maxOffline = Math.min(all.length - 1, Math.max(targetOffline, Math.round(all.length * 0.45)));
+      const targetOffline = Math.max(1, Math.round(all.length * 0.3));
+      const maxOffline = Math.min(all.length - 1, Math.max(targetOffline, Math.floor(all.length * 0.35)));
       let offlineCount = all.filter(p => !p.online).length;
 
       if (offlineCount < targetOffline) {
@@ -2302,7 +2302,7 @@
           offlineCount++;
         }
       } else if (offlineCount > maxOffline) {
-        // Bring back the highest-scoring awake friends first so offline ratio stays around ~40% variably
+        // Bring back the highest-scoring awake friends first so daytime/evening stays around ~70% online / ~30% offline
         const awakeOffline = all
           .filter(p => !p.online && !p.locked && (p.hour < 1 || p.hour >= 7))
           .sort((a, b) => b.score - a.score);
