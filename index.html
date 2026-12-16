@@ -244,6 +244,40 @@
       background: rgba(148, 163, 184, 0.35);
       border-radius: 9999px;
     }
+    .friends-scroll {
+      -webkit-overflow-scrolling: touch;
+      overflow-y: auto !important;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(99, 102, 241, 0.55) rgba(148, 163, 184, 0.14);
+    }
+    .friends-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .friends-scroll::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.12);
+      border-radius: 9999px;
+      margin: 4px 0;
+    }
+    .friends-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.48);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .friends-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 70, 229, 0.78);
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .dark .friends-scroll::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.1);
+    }
+    .dark .friends-scroll::-webkit-scrollbar-thumb {
+      background: rgba(129, 140, 248, 0.55);
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
     .word-token {
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -566,12 +600,12 @@
         </div>
 
         <!-- TAB 2: FRIENDS -->
-        <div id="tabFriends" class="flex-1 flex flex-col min-h-0 hidden">
-          <div class="px-4 py-1.5 flex items-center justify-between">
+        <div id="tabFriends" class="flex-1 flex flex-col min-h-0 overflow-hidden hidden">
+          <div class="px-4 py-1.5 flex items-center justify-between flex-shrink-0">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">AI Arkadaşların</span>
             <button id="openNewFriendBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/90 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 transition">+ Arkadaş</button>
           </div>
-          <div id="friendsListContainer" class="flex-1 overflow-y-auto chat-scroll px-3 pb-3 space-y-2">
+          <div id="friendsListContainer" class="flex-1 min-h-0 overflow-y-auto friends-scroll px-3 pb-3 space-y-2">
         <div class="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center gap-3">
           <button type="button" data-profile-card="alex" class="flex items-center gap-3 min-w-0 flex-1 text-left">
             <div class="relative w-12 h-12 rounded-full flex-shrink-0">
@@ -1427,9 +1461,9 @@
       <!-- Bottom Modern 3-Button Call Dock: Speaker/Earpiece, Record, End Call -->
       <div class="w-full pb-2 pt-3 flex items-center justify-around gap-3">
         <div class="flex flex-col items-center gap-2">
-          <button id="liveCallSpeakerBtn" type="button" title="Hoparlör / Ahize Geçişi" class="w-16 h-16 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95">
+          <button id="liveCallSpeakerBtn" type="button" title="Hoparlör / Düşük Ses Geçişi" class="w-16 h-16 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95">
             <svg id="liveCallSpeakerOnIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-            <svg id="liveCallSpeakerOffIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <svg id="liveCallSpeakerOffIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
           </button>
           <span id="liveCallSpeakerLabel" class="text-xs font-semibold text-slate-200">Hoparlör</span>
         </div>
@@ -1984,6 +2018,8 @@
       tickerItems: [],
       selectedNewsIndex: 0,
       readingArticle: null,
+      newsTopicFilter: 'all',
+      newsLoading: false,
       newsAudioUrl: null,
       newsAudioEl: null,
       newsAudioPlaying: false,
@@ -2026,10 +2062,13 @@
       liveCallGroupAutoTimer: null,
       liveCallPermError: false,
       liveCallTranscriptOpen: false,
-      liveCallEarpieceStream: null,
       isRecordingVoiceMsg: false,
       _cachedWorkingTtsModel: null,
-      _cachedWorkingLiveModel: null
+      _cachedWorkingLiveModel: null,
+      friendOnlineOverrides: {},
+      pendingOfflineReplies: {},
+      replyingOfflineFriendIds: {},
+      _lastPresenceSignature: ''
     };
 
     if (!state.library.writings) state.library.writings = [];
@@ -2182,7 +2221,7 @@
       return String(id || '').startsWith('group_');
     }
 
-    function getFriendOnlineStatus(friend) {
+    function computeFriendRawPresence(friend, bucket) {
       const tz = friend?.timezone || 'Europe/London';
       let hour = 14;
       let localTime = '14:00';
@@ -2201,20 +2240,164 @@
       } catch {}
 
       let hash = 0;
-      const seedStr = `${friend?.id || 'f'}_${Math.floor(Date.now() / 1800000)}`;
+      const seedStr = `${friend?.id || 'f'}_${bucket}`;
       for (let i = 0; i < seedStr.length; i++) {
         hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
         hash |= 0;
       }
       const roll = Math.abs(hash) % 100;
 
-      let onlineProb = 84;
-      if (hour >= 1 && hour < 7) onlineProb = 25;
-      else if (hour >= 7 && hour < 9) onlineProb = 75;
-      else if (hour >= 9 && hour < 23) onlineProb = 88;
-      else onlineProb = 65;
+      // Realistic local-time online probability (~60% online / ~40% offline overall, lower at night)
+      let onlineProb = 62;
+      if (hour >= 1 && hour < 7) onlineProb = 16;
+      else if (hour >= 7 && hour < 9) onlineProb = 50;
+      else if (hour >= 9 && hour < 23) onlineProb = 64;
+      else onlineProb = 38;
 
-      return { online: roll < onlineProb, localTime };
+      return {
+        id: friend?.id || '',
+        hour,
+        localTime,
+        online: roll < onlineProb,
+        score: onlineProb - roll
+      };
+    }
+
+    function getFriendOnlineStatus(friend) {
+      if (!friend) return { online: false, localTime: '12:00', hour: 12 };
+      const bucket = Math.floor(Date.now() / 600000); // Dynamic 10-minute rolling window
+      const rawSelf = computeFriendRawPresence(friend, bucket);
+
+      // Honor temporary live override (e.g., friend just came online to read & reply to pending messages)
+      const ov = state.friendOnlineOverrides?.[friend.id];
+      if (ov && Date.now() < ov.until) {
+        return { online: Boolean(ov.online), localTime: rawSelf.localTime, hour: rawSelf.hour };
+      }
+
+      const list = Array.isArray(state.friends) ? state.friends : [];
+      if (list.length < 2) {
+        return { online: rawSelf.online, localTime: rawSelf.localTime, hour: rawSelf.hour };
+      }
+
+      // Fleet-level ~40% offline variability balance across friends (weighted by local time so sleeping friends go offline first)
+      const all = list.map(f => {
+        const p = computeFriendRawPresence(f, bucket);
+        const fOv = state.friendOnlineOverrides?.[f.id];
+        if (fOv && Date.now() < fOv.until) {
+          p.online = Boolean(fOv.online);
+          p.locked = true;
+        }
+        return p;
+      });
+
+      const targetOffline = Math.max(1, Math.round(all.length * 0.4));
+      const maxOffline = Math.min(all.length - 1, Math.max(targetOffline, Math.round(all.length * 0.45)));
+      let offlineCount = all.filter(p => !p.online).length;
+
+      if (offlineCount < targetOffline) {
+        const onlineCandidates = all.filter(p => p.online && !p.locked).sort((a, b) => a.score - b.score);
+        for (const cand of onlineCandidates) {
+          if (offlineCount >= targetOffline) break;
+          cand.online = false;
+          offlineCount++;
+        }
+      } else if (offlineCount > maxOffline) {
+        // Bring back the highest-scoring awake friends first so offline ratio stays around ~40% variably
+        const awakeOffline = all
+          .filter(p => !p.online && !p.locked && (p.hour < 1 || p.hour >= 7))
+          .sort((a, b) => b.score - a.score);
+        for (const cand of awakeOffline) {
+          if (offlineCount <= maxOffline) break;
+          cand.online = true;
+          offlineCount--;
+        }
+      }
+
+      // Unless literally everyone is deep-night sleeping (01:00-06:59), keep at least 1 friend online
+      const anyAwake = all.some(p => p.hour < 1 || p.hour >= 7);
+      if (anyAwake && all.every(p => !p.online)) {
+        const bestAwake = all.filter(p => !p.locked).sort((a, b) => b.score - a.score)[0];
+        if (bestAwake) bestAwake.online = true;
+      }
+
+      const matched = all.find(p => p.id === friend.id) || rawSelf;
+      return { online: matched.online, localTime: matched.localTime, hour: matched.hour };
+    }
+
+    function refreshActiveChatHeaderPresence() {
+      if (!state.activeChatId || isGroupChat(state.activeChatId)) return;
+      const f = getFriend(state.activeChatId);
+      if (!f) return;
+      const st = getFriendOnlineStatus(f);
+      const avEl = document.getElementById('chatHeaderAvatar');
+      const subEl = document.getElementById('chatHeaderSub');
+      if (avEl) {
+        const dot = avEl.querySelector('span');
+        if (dot) {
+          dot.className = `absolute bottom-0 right-0 w-3 h-3 rounded-full ${st.online ? 'bg-emerald-500' : 'bg-slate-400'} ring-2 ring-white dark:ring-slate-900`;
+        }
+      }
+      if (subEl) {
+        subEl.textContent = `${f.city} • ${f.role || 'Friend'} • ${st.online ? 'Online' : 'Offline (' + st.localTime + ')'}`;
+      }
+    }
+
+    async function refreshPresenceAndProcessOfflineQueue() {
+      const friends = Array.isArray(state.friends) ? state.friends : [];
+      if (!friends.length) return;
+      const now = Date.now();
+
+      // Clean expired overrides
+      for (const fid of Object.keys(state.friendOnlineOverrides || {})) {
+        if (state.friendOnlineOverrides[fid].until <= now) {
+          delete state.friendOnlineOverrides[fid];
+        }
+      }
+
+      // Check for friends with waiting unread ('sent') user messages at the tail of their chat
+      for (const f of friends) {
+        if (state.replyingOfflineFriendIds[f.id]) continue;
+        const msgs = state.messages?.[f.id] || [];
+        if (!msgs.length) continue;
+        const lastMsg = msgs[msgs.length - 1];
+        if (lastMsg.sender !== 'user' || lastMsg.status === 'read') continue;
+
+        const st = getFriendOnlineStatus(f);
+        const queued = state.pendingOfflineReplies[f.id];
+        const wakeDue = Boolean(queued && now >= queued.wakeAt);
+
+        if (st.online || wakeDue) {
+          // Bring friend online cleanly for this conversation window
+          state.friendOnlineOverrides[f.id] = { online: true, until: now + 8 * 60 * 1000 };
+          delete state.pendingOfflineReplies[f.id];
+          state.replyingOfflineFriendIds[f.id] = true;
+
+          // Update visible online dots immediately before reading & replying
+          renderChatsList();
+          renderFriendsContacts();
+          refreshActiveChatHeaderPresence();
+
+          runSingleFriendReply(f.id, lastMsg, null, null, { fromOfflineQueue: true })
+            .catch(() => {})
+            .finally(() => {
+              delete state.replyingOfflineFriendIds[f.id];
+            });
+        } else if (!queued) {
+          // Persisted unread message from an earlier session -> schedule a realistic wake check
+          const delayMs = (st.hour >= 1 && st.hour < 7)
+            ? (150000 + Math.random() * 150000)
+            : (35000 + Math.random() * 85000);
+          state.pendingOfflineReplies[f.id] = { queuedAt: now, wakeAt: now + delayMs };
+        }
+      }
+
+      const sig = friends.map(f => `${f.id}:${getFriendOnlineStatus(f).online ? 1 : 0}`).join('|');
+      if (sig !== state._lastPresenceSignature) {
+        state._lastPresenceSignature = sig;
+        renderChatsList();
+        renderFriendsContacts();
+        refreshActiveChatHeaderPresence();
+      }
     }
 
     function getUserProfileContext() {
@@ -2283,48 +2466,75 @@
     // =========================================================================
     // MULTI-SOURCE IMAGE & GIF RESOLVER
     // =========================================================================
+    const NEWS_IMG_STOPWORDS = new Set(['the','and','for','with','from','that','this','into','about','after','over','under','more','most','very','just','what','when','where','which','while','will','would','could','should','have','has','had','been','being','are','was','were','not','but','your','their','our','its','they','them','you','how','why','who','new','latest','news','blog','post','article','report','says','said','here','now','all','out','off','top','best','guide','update','updates']);
+
+    function extractVisualKeywords(text, topic = '', maxWords = 5) {
+      const combined = `${topic || ''} ${text || ''}`
+        .replace(/^#/g, ' ')
+        .replace(/https?:\/\/\S+/gi, ' ')
+        .replace(/[^A-Za-z0-9\s-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length > 2 && !NEWS_IMG_STOPWORDS.has(w.toLowerCase()));
+      const uniq = [];
+      for (const w of combined) {
+        if (!uniq.some(u => u.toLowerCase() === w.toLowerCase())) uniq.push(w);
+        if (uniq.length >= maxWords) break;
+      }
+      return uniq.join(' ') || String(topic || text || 'world news').replace(/^#/, '').trim();
+    }
+
+    async function fetchWithTimeout(url, opts = {}, timeoutMs = 5500) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+      try {
+        return await fetch(url, ctrl ? { ...opts, signal: ctrl.signal } : opts);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function searchWikipediaEditorialImage(query) {
+      const q = (query || '').trim();
+      if (!q) return '';
+      try {
+        const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=720&format=json&origin=*`;
+        const res = await fetchWithTimeout(apiUrl, {}, 4200);
+        if (!res.ok) return '';
+        const data = await res.json();
+        const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          const src = p?.thumbnail?.source || '';
+          if (src && /^https?:\/\//i.test(src) && !/\.svg(\?|$)/i.test(src) && !/flag_of|logo|icon|map/i.test(src)) {
+            return src;
+          }
+        }
+      } catch {}
+      return '';
+    }
+
     async function searchGoogleImageUrl(query) {
-      const cleanQ = (query || '').replace(/[^\w\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+      const cleanQ = extractVisualKeywords(query, '', 5);
       if (!cleanQ) return '';
 
+      // 1) Wikimedia/Wikipedia high-res editorial image (fast, CORS-enabled, great for festivals/events/brands/places)
+      const wikiImg = await searchWikipediaEditorialImage(cleanQ);
+      if (wikiImg) return wikiImg;
+
+      // 2) Openverse Creative Commons real photography (CORS-enabled)
       try {
-        const ovRes = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(cleanQ)}&page_size=4`);
+        const ovRes = await fetchWithTimeout(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(cleanQ)}&page_size=5&mature=false`, {}, 4500);
         if (ovRes.ok) {
           const ovData = await ovRes.json();
-          const hit = (ovData.results || []).find(r => r.url && /^https?:\/\//i.test(r.url) && !r.url.includes('wikimedia.org'));
+          const hit = (ovData.results || []).find(r => {
+            const u = r.thumbnail || r.url || '';
+            return /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u);
+          });
           if (hit) return hit.thumbnail || hit.url;
         }
       } catch {}
 
-      const targetUrl = `https://www.google.com/search?q=${encodeURIComponent(cleanQ)}&tbm=isch&hl=en`;
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-        `https://r.jina.ai/http://www.google.com/search?q=${encodeURIComponent(cleanQ)}&tbm=isch&hl=en`
-      ];
-
-      for (const proxyUrl of proxies) {
-        try {
-          const res = await fetch(proxyUrl);
-          if (!res.ok) continue;
-          const body = await res.text();
-
-          const directUrls = [...body.matchAll(/https?:\/\/[^"'\s<>\\]+\.(?:jpg|jpeg|png|webp)(?:\?[^"'\s<>\\]*)?/gi)]
-            .map(m => m[0])
-            .filter(u =>
-              !u.includes('gstatic.com') &&
-              !u.includes('google.com') &&
-              !u.includes('googleapis.com') &&
-              !u.includes('wikimedia.org') &&
-              !u.includes('wikipedia.org')
-            );
-          if (directUrls.length) return directUrls[0];
-
-          const tbnMatch = body.match(/https:\/\/encrypted-tbn0\.gstatic\.com\/images\?q=tbn:[^"'\s<>\\]+/i);
-          if (tbnMatch) return tbnMatch[0];
-        } catch {}
-      }
-
-      return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(cleanQ)}&w=640&h=420&c=7&rs=1&p=0`;
+      // 3) Clean high-res visual thumbnail fallback
+      return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(cleanQ)}&w=640&h=400&c=7&rs=1&p=0`;
     }
 
     async function searchReactionGifs(query) {
@@ -2469,57 +2679,287 @@
       subEl.textContent = item.sub || '';
     }
 
+    function normalizeTopicEntry(rawTopic) {
+      let raw = String(rawTopic || '').trim();
+      if (!raw) return null;
+      const strippedUrl = raw.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
+      const hasDomainShape = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(strippedUrl) && !strippedUrl.includes(' ');
+      if (hasDomainShape) {
+        const host = strippedUrl.split('/')[0].toLowerCase();
+        return { isDomain: true, clean: strippedUrl, host, display: host, fullUrl: `https://${strippedUrl}` };
+      }
+      const tag = raw.replace(/^#+/, '').trim();
+      if (!tag) return null;
+      return { isDomain: false, clean: tag, host: '', display: `#${tag}`, fullUrl: '' };
+    }
+
+    function decodeRedirectedNewsUrl(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return '';
+      try {
+        const parsed = new URL(u);
+        // Bing News RSS wraps target links in ?url=https%3A%2F%2F...
+        if (parsed.hostname.includes('bing.com') && parsed.searchParams.get('url')) {
+          return parsed.searchParams.get('url');
+        }
+      } catch {}
+      return u;
+    }
+
     function extractDirectNewsUrl(rssItem) {
+      const linkDecoded = decodeRedirectedNewsUrl(rssItem?.link || '');
+      if (linkDecoded && !linkDecoded.includes('news.google.com') && !linkDecoded.includes('bing.com/news')) {
+        return linkDecoded;
+      }
       const desc = rssItem?.description || rssItem?.content || '';
-      const matches = [...desc.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)].map(m => m[1]);
-      const direct = matches.find(u => !u.includes('news.google.com') && !u.includes('google.com/'));
-      return direct || rssItem?.link || '';
+      const matches = [...desc.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)].map(m => decodeRedirectedNewsUrl(m[1]));
+      const direct = matches.find(u => !u.includes('news.google.com') && !u.includes('google.com/') && !u.includes('bing.com/news'));
+      return direct || linkDecoded || rssItem?.link || '';
+    }
+
+    function isGoodCoverImageUrl(url) {
+      const u = String(url || '').trim();
+      if (!/^https?:\/\//i.test(u)) return false;
+      if (/google\.com|gstatic\.com|googleusercontent\.com\/proxy|gravatar\.com|1x1|pixel|spacer|blank\.gif|favicon|emoji|\.svg(\?|$)/i.test(u)) return false;
+      return true;
     }
 
     function extractRssCoverImage(rssItem) {
-      if (rssItem?.thumbnail && /^https?:\/\//i.test(rssItem.thumbnail) && !rssItem.thumbnail.includes('google.com') && !rssItem.thumbnail.includes('gstatic.com')) {
-        return rssItem.thumbnail;
-      }
-      if (rssItem?.enclosure?.link && /^https?:\/\//i.test(rssItem.enclosure.link)) {
-        return rssItem.enclosure.link;
-      }
+      if (isGoodCoverImageUrl(rssItem?.thumbnail)) return rssItem.thumbnail;
+      if (isGoodCoverImageUrl(rssItem?.enclosure?.link)) return rssItem.enclosure.link;
+      if (isGoodCoverImageUrl(rssItem?.enclosure?.thumbnail)) return rssItem.enclosure.thumbnail;
+
       const html = `${rssItem?.content || ''} ${rssItem?.description || ''}`;
-      const imgMatch = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-      if (imgMatch && !imgMatch[1].includes('google.com') && !imgMatch[1].includes('gstatic.com')) {
-        return imgMatch[1];
+      // Check srcset first to grab the highest-resolution image from WordPress/blog feeds
+      const srcsetMatch = html.match(/srcset=["']([^"']+)["']/i);
+      if (srcsetMatch) {
+        const candidates = srcsetMatch[1].split(',').map(part => {
+          const toks = part.trim().split(/\s+/);
+          const w = parseInt((toks[1] || '').replace(/[^0-9]/g, ''), 10) || 0;
+          return { url: toks[0], w };
+        }).filter(c => isGoodCoverImageUrl(c.url)).sort((a, b) => b.w - a.w);
+        if (candidates.length) return candidates[0].url;
+      }
+      // Check lazy-loaded data-src / data-lazy-src and standard src
+      const imgPatterns = [
+        /data-(?:lazy-)?src=["'](https?:\/\/[^"']+)["']/i,
+        /<img[^>]+src=["'](https?:\/\/[^"']+)["']/i
+      ];
+      for (const re of imgPatterns) {
+        const m = html.match(re);
+        if (m && isGoodCoverImageUrl(m[1])) return m[1];
       }
       return '';
     }
 
     function buildInstantHeadlineImage(headline, topic) {
-      const keywords = (headline || topic || 'news')
-        .replace(/[^A-Za-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter(w => w.length > 2)
-        .slice(0, 5)
-        .join(' ');
-      return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(keywords || 'technology news')}&w=480&h=320&c=7&rs=1&p=0`;
+      const keywords = extractVisualKeywords(headline, topic, 5);
+      return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(keywords || 'world news')}&w=640&h=400&c=7&rs=1&p=0`;
     }
 
-    async function resolveArticleRealCover(articleUrl, headline) {
-      if (articleUrl && !articleUrl.includes('news.google.com')) {
+    const _newsRateLimits = { rss2jsonUntil: 0, microlinkUntil: 0 };
+
+    function parseRssXmlToItems(xmlText) {
+      if (!xmlText || typeof DOMParser === 'undefined') return [];
+      try {
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const nodes = [...doc.querySelectorAll('item, entry')];
+        return nodes.slice(0, 10).map(node => {
+          const getTxt = sel => (node.querySelector(sel)?.textContent || '').trim();
+          const linkEl = node.querySelector('link');
+          const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '').trim();
+          const desc = getTxt('description') || getTxt('summary') || getTxt('content');
+          const encUrl = node.querySelector('enclosure')?.getAttribute('url') || '';
+          const mediaNode = node.getElementsByTagName('media:content')[0] || node.getElementsByTagName('media:thumbnail')[0] || node.getElementsByTagName('News:Image')[0];
+          const mediaUrl = mediaNode?.getAttribute?.('url') || mediaNode?.textContent?.trim() || '';
+          return {
+            title: getTxt('title'),
+            link,
+            description: desc,
+            content: getTxt('content\\:encoded') || desc,
+            author: getTxt('source') || getTxt('author') || getTxt('dc\\:creator') || '',
+            thumbnail: mediaUrl || encUrl,
+            enclosure: encUrl ? { link: encUrl } : undefined
+          };
+        }).filter(i => i.title);
+      } catch {
+        return [];
+      }
+    }
+
+    async function resolveArticleRealCover(articleOrUrl, headline = '', topic = '', imageQuery = '') {
+      const articleUrl = typeof articleOrUrl === 'object' && articleOrUrl ? (articleOrUrl.url || '') : (articleOrUrl || '');
+      const titleText = typeof articleOrUrl === 'object' && articleOrUrl ? (articleOrUrl.title || headline) : headline;
+      const topicText = typeof articleOrUrl === 'object' && articleOrUrl ? (articleOrUrl.topic || topic) : topic;
+      const customQuery = typeof articleOrUrl === 'object' && articleOrUrl ? (articleOrUrl.imageQuery || imageQuery) : imageQuery;
+      const cleanUrl = decodeRedirectedNewsUrl(articleUrl);
+
+      // 1) Real og:image extraction via Microlink (respecting 429 cooldown)
+      if (Date.now() > _newsRateLimits.microlinkUntil && cleanUrl && /^https?:\/\//i.test(cleanUrl) && !cleanUrl.includes('news.google.com') && !cleanUrl.includes('bing.com/news')) {
         try {
-          const ml = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(articleUrl)}`);
-          if (ml.ok) {
+          const ml = await fetchWithTimeout(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrl)}`, {}, 4800);
+          if (ml.status === 429) {
+            _newsRateLimits.microlinkUntil = Date.now() + 90000;
+          } else if (ml.ok) {
             const j = await ml.json();
-            const img = j?.data?.image?.url || j?.data?.logo?.url;
-            if (img && /^https?:\/\//i.test(img) && !img.includes('google.com')) return img;
+            const img = j?.data?.image?.url || j?.data?.screenshot?.url;
+            if (isGoodCoverImageUrl(img)) return img;
           }
         } catch {}
       }
-      if (headline) {
-        const keywords = headline.replace(/[^A-Za-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2).slice(0, 5).join(' ');
-        if (keywords) {
-          const gImg = await searchGoogleImageUrl(keywords);
-          if (gImg) return gImg;
-        }
+
+      // 2) Editorial Wikimedia/Openverse search using rich visual query (topic + headline nouns)
+      const visualQ = customQuery || extractVisualKeywords(titleText, topicText, 5);
+      if (visualQ) {
+        const foundImg = await searchGoogleImageUrl(visualQ);
+        if (foundImg) return foundImg;
       }
-      return buildInstantHeadlineImage(headline, '');
+
+      return buildInstantHeadlineImage(titleText, topicText);
+    }
+
+    async function fetchRssItemsViaJson(rssUrl, timeoutMs = 5500) {
+      // 1) Primary: api.rss2json.com (skip if recently rate-limited)
+      if (Date.now() > _newsRateLimits.rss2jsonUntil) {
+        try {
+          const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, {}, timeoutMs);
+          if (res.status === 429) {
+            _newsRateLimits.rss2jsonUntil = Date.now() + 60000;
+          } else if (res.ok) {
+            const data = await res.json();
+            if (data?.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+              return data.items;
+            }
+          }
+        } catch {}
+      }
+
+      // 2) Fallback: fetch raw RSS/Atom XML via CORS proxy and parse natively with DOMParser (immune to rss2json 429!)
+      const xmlProxies = [
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}`,
+        `https://corsproxy.io/?url=${encodeURIComponent(rssUrl)}`
+      ];
+      for (const pUrl of xmlProxies) {
+        try {
+          const r = await fetchWithTimeout(pUrl, {}, 5200);
+          if (!r.ok) continue;
+          const xmlText = await r.text();
+          const parsed = parseRssXmlToItems(xmlText);
+          if (parsed.length) return parsed;
+        } catch {}
+      }
+      return [];
+    }
+
+    async function fetchDirectWordPressApiItems(topicInfo) {
+      if (!topicInfo?.isDomain) return [];
+      try {
+        // Direct WordPress REST API — zero proxy needed, returns real HD featured media cover images!
+        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=4&_embed=1`, {}, 4200);
+        if (!res.ok) return [];
+        const posts = await res.json();
+        if (!Array.isArray(posts) || !posts.length) return [];
+        return posts.map(p => {
+          const media = p?._embedded?.['wp:featuredmedia']?.[0];
+          const cover = media?.media_details?.sizes?.medium_large?.source_url || media?.media_details?.sizes?.large?.source_url || media?.source_url || '';
+          return {
+            title: decodeHtmlEntities(p?.title?.rendered || ''),
+            link: p?.link || '',
+            description: p?.excerpt?.rendered || '',
+            content: p?.content?.rendered || p?.excerpt?.rendered || '',
+            author: p?._embedded?.author?.[0]?.name || topicInfo.host,
+            thumbnail: cover
+          };
+        }).filter(x => x.title);
+      } catch {
+        return [];
+      }
+    }
+
+    async function fetchDirectSiteRssItems(topicInfo) {
+      if (!topicInfo?.isDomain) return [];
+      // 1) Try direct WordPress JSON API first (instant, zero proxy, HD featured cover image!)
+      const wpItems = await fetchDirectWordPressApiItems(topicInfo);
+      if (wpItems.length) return wpItems;
+
+      // 2) Try standard site RSS/Atom feed paths sequentially (avoid burst 429)
+      const candidates = /(\/feed|\/rss|\.xml|\.rss)/i.test(topicInfo.clean)
+        ? [topicInfo.fullUrl]
+        : [`https://${topicInfo.host}/feed`, `https://${topicInfo.host}/rss.xml`, `https://${topicInfo.host}/rss`];
+      for (const feedUrl of candidates) {
+        const items = await fetchRssItemsViaJson(feedUrl, 4600);
+        if (items.length) return items;
+      }
+      return [];
+    }
+
+    async function fetchGeminiWebAndBlogNews(topicInfos, neededMap = {}) {
+      if (!getActiveApiKey() || !topicInfos.length) return [];
+      const targetSpecs = topicInfos.map(t => {
+        const need = Math.max(1, neededMap[t.display] || 2);
+        return t.isDomain
+          ? `- Website "${t.host}" (find ${need} recent real articles/blog posts from ${t.host})`
+          : `- Topic "${t.display}" (find ${need} recent real articles, festival/lifestyle/tech blog posts, or news stories across Google Web & blogs about "${t.clean}")`;
+      }).join('\n');
+
+      const prompt = `Use Google Search to find REAL, recent English news articles and blog posts (including niche blogs, official sites, magazines, and community blogs—not only mainstream news) for these user-tracked topics/sites:
+${targetSpecs}
+
+Return ONLY a valid JSON array (no markdown fences) where each item has:
+{
+  "topic": "exact topic label from the list above (e.g. #tomorrowland or weraveyou.com)",
+  "kind": "blog" or "news",
+  "title": "clean real headline (plain text, no HTML entities)",
+  "summary": "engaging 2-sentence English summary based on the real article/blog post",
+  "source": "website or blog name (e.g. We Rave You, Tomorrowland Official, The Verge)",
+  "url": "direct https:// URL of the real article or blog post (never a google redirect)",
+  "imageQuery": "4-5 specific visual English keywords describing the best real photo for this article (e.g. Tomorrowland Belgium mainstage festival night lights)"
+}
+Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
+
+      const metaRes = await callGeminiAPI({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.35, maxOutputTokens: 1800 }
+      }, { task: 'word', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
+
+      const rawText = typeof metaRes === 'string' ? metaRes : (metaRes?.text || '');
+      if (!rawText) return [];
+      try {
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const start = cleaned.indexOf('[');
+        const end = cleaned.lastIndexOf(']');
+        if (start === -1 || end === -1) return [];
+        const arr = JSON.parse(cleaned.slice(start, end + 1));
+        if (!Array.isArray(arr)) return [];
+        return arr.map(it => {
+          const matchedTopic = topicInfos.find(t =>
+            t.display.toLowerCase() === String(it.topic || '').trim().toLowerCase() ||
+            t.clean.toLowerCase() === String(it.topic || '').replace(/^#/, '').trim().toLowerCase()
+          ) || topicInfos[0];
+          const cleanTitle = decodeHtmlEntities(it.title || '').trim();
+          const cleanSummary = decodeHtmlEntities(it.summary || '').trim();
+          if (!cleanTitle) return null;
+          const safeUrl = safeExternalUrl(it.url || '');
+          const isBlog = String(it.kind || '').toLowerCase() === 'blog';
+          const imgQ = decodeHtmlEntities(it.imageQuery || '').trim();
+          return {
+            id: 'news_ai_' + Math.random().toString(36).slice(2, 9),
+            emoji: matchedTopic?.isDomain ? '🌐' : (isBlog ? '✍️' : '🗞️'),
+            kind: isBlog ? 'blog' : 'news',
+            topic: matchedTopic?.display || (it.topic || '#News'),
+            title: cleanTitle,
+            summary: cleanSummary.slice(0, 320) || cleanTitle,
+            fullText: cleanSummary || cleanTitle,
+            source: decodeHtmlEntities(it.source || matchedTopic?.host || 'Web Blog'),
+            url: safeUrl !== '#' ? safeUrl : '',
+            imageQuery: imgQ,
+            coverImage: buildInstantHeadlineImage(imgQ || cleanTitle, matchedTopic?.clean || ''),
+            needsHdCover: true
+          };
+        }).filter(Boolean);
+      } catch {
+        return [];
+      }
     }
 
     async function fetchDailyTopicNews(force = false) {
@@ -2532,47 +2972,144 @@
           it.summary = decodeHtmlEntities(it.summary || '');
           it.fullText = decodeHtmlEntities(it.fullText || '');
           it.source = decodeHtmlEntities(it.source || '');
-          if (!it.coverImage) it.coverImage = buildInstantHeadlineImage(it.title, it.topic);
+          if (!it.coverImage || !isGoodCoverImageUrl(it.coverImage)) {
+            it.coverImage = buildInstantHeadlineImage(it.imageQuery || it.title, it.topic);
+          }
         });
         saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
         buildTickerItems();
         return;
       }
 
-      let collected = [];
-      for (const rawTopic of topics.slice(0, 5)) {
-        const clean = rawTopic.replace(/^#/, '').trim();
-        if (!clean) continue;
-        const isDomain = /\.[a-z]{2,}$/i.test(clean) && !clean.includes(' ');
-        const query = isDomain ? `site:${clean}` : clean;
+      state.newsLoading = true;
+      if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
+        renderNewsFullPage();
+      }
+
+      const topicInfos = topics.slice(0, 8).map(normalizeTopicEntry).filter(Boolean);
+      const perTopicBuckets = {};
+      topicInfos.forEach(t => { perTopicBuckets[t.display] = []; });
+
+      const mapRssToArticle = (item, tInfo, kindLabel = 'news') => {
+        const directUrl = extractDirectNewsUrl(item);
+        const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
+        if (!cleanTitle) return null;
+        const rawSummary = decodeHtmlEntities((item.description || item.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+        const rssCover = extractRssCoverImage(item);
+        const sourceGuess = decodeHtmlEntities(item.author || '').trim() || (() => {
+          try { return directUrl ? new URL(directUrl).hostname.replace(/^www\./, '') : ''; } catch { return ''; }
+        })() || (tInfo.isDomain ? tInfo.host : 'News');
+
+        return {
+          id: 'news_' + Math.random().toString(36).slice(2, 9),
+          emoji: tInfo.isDomain ? '🌐' : (kindLabel === 'blog' ? '✍️' : '🗞️'),
+          kind: kindLabel,
+          topic: tInfo.display,
+          title: cleanTitle,
+          summary: rawSummary.slice(0, 320) || cleanTitle,
+          fullText: rawSummary || cleanTitle,
+          source: sourceGuess,
+          url: directUrl,
+          imageQuery: extractVisualKeywords(cleanTitle, tInfo.clean, 5),
+          coverImage: rssCover || buildInstantHeadlineImage(cleanTitle, tInfo.clean),
+          needsHdCover: !rssCover
+        };
+      };
+
+      // Step 1: Polite-staggered multi-source RSS discovery per topic/site (avoids HTTP 429 burst limits!)
+      for (const tInfo of topicInfos) {
+        const bucket = perTopicBuckets[tInfo.display];
         try {
-          const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
-          const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
-          if (res.ok) {
-            const data = await res.json();
-            const slice = (data.items || []).slice(force ? 1 : 0, force ? 5 : 4);
-            for (const item of slice) {
-              const directUrl = extractDirectNewsUrl(item);
-              const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
-              const rawSummary = decodeHtmlEntities((item.description || item.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-              if (cleanTitle) {
-                const rssCover = extractRssCoverImage(item);
-                collected.push({
-                  id: 'news_' + Math.random().toString(36).slice(2, 9),
-                  emoji: isDomain ? '🌐' : '🗞️',
-                  topic: isDomain ? clean : `#${clean}`,
-                  title: cleanTitle,
-                  summary: rawSummary.slice(0, 320) || cleanTitle,
-                  fullText: rawSummary || cleanTitle,
-                  source: decodeHtmlEntities(item.author || (isDomain ? clean : 'News')),
-                  url: directUrl,
-                  coverImage: rssCover || buildInstantHeadlineImage(cleanTitle, clean),
-                  needsHdCover: !rssCover
-                });
+          if (tInfo.isDomain) {
+            // 1A) Direct WordPress JSON / site RSS feed FIRST -> real direct URLs + real HD cover photos!
+            const directItems = await fetchDirectSiteRssItems(tInfo);
+            for (const it of directItems.slice(force ? 1 : 0, force ? 5 : 4)) {
+              const art = mapRssToArticle(it, tInfo, 'blog');
+              if (art) bucket.push(art);
+            }
+            // 1B) Fallback to Bing/Google News site: query only if direct feed returned < 2 items
+            if (bucket.length < 2) {
+              const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&format=rss`, 5000);
+              for (const it of bItems.slice(0, 3)) {
+                const art = mapRssToArticle(it, tInfo, 'news');
+                if (art) bucket.push(art);
+              }
+            }
+            if (bucket.length < 2) {
+              const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&hl=en-US&gl=US&ceid=US:en`, 5000);
+              for (const it of gItems.slice(0, 3)) {
+                const art = mapRssToArticle(it, tInfo, 'news');
+                if (art) bucket.push(art);
+              }
+            }
+          } else {
+            // For #tags (e.g. #tomorrowland), try Bing News RSS first (includes direct URLs, blogs & thumbnails), then Google News RSS if < 3
+            const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(tInfo.clean)}&format=rss`, 5000);
+            for (const it of bItems.slice(force ? 1 : 0, force ? 5 : 4)) {
+              const art = mapRssToArticle(it, tInfo, 'news');
+              if (art) bucket.push(art);
+            }
+            if (bucket.length < 3) {
+              const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(tInfo.clean)}&hl=en-US&gl=US&ceid=US:en`, 5000);
+              for (const it of gItems.slice(force ? 1 : 0, force ? 4 : 3)) {
+                const art = mapRssToArticle(it, tInfo, 'news');
+                if (art) bucket.push(art);
               }
             }
           }
         } catch {}
+        await sleep(160);
+      }
+
+      // Step 2: Smart Gemini Google Search Grounding for blogs, niche #tags (like #tomorrowland) & sparse sites!
+      if (getActiveApiKey() && topicInfos.length) {
+        const neededMap = {};
+        const aiTargets = [];
+        for (const tInfo of topicInfos) {
+          const count = perTopicBuckets[tInfo.display].length;
+          if (count < 2) {
+            neededMap[tInfo.display] = 3;
+            aiTargets.push(tInfo);
+          } else if (aiTargets.length < 4) {
+            neededMap[tInfo.display] = 1;
+            aiTargets.push(tInfo);
+          }
+        }
+        if (aiTargets.length) {
+          const aiArticles = await fetchGeminiWebAndBlogNews(aiTargets, neededMap);
+          for (const a of aiArticles) {
+            if (!perTopicBuckets[a.topic]) perTopicBuckets[a.topic] = [];
+            perTopicBuckets[a.topic].unshift(a);
+          }
+        }
+      }
+
+      // Step 3: Deduplicate & interleave topics fairly so every #tag and website is represented!
+      const seenTitles = new Set();
+      const dedupeKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 55);
+      const cleanBuckets = topicInfos.map(t => {
+        const unique = [];
+        for (const a of (perTopicBuckets[t.display] || [])) {
+          const k = dedupeKey(a.title);
+          if (!k || seenTitles.has(k)) continue;
+          seenTitles.add(k);
+          unique.push(a);
+        }
+        return unique;
+      });
+
+      let collected = [];
+      let round = 0;
+      while (collected.length < 18 && round < 6) {
+        let addedAny = false;
+        for (const b of cleanBuckets) {
+          if (b[round] && collected.length < 18) {
+            collected.push(b[round]);
+            addedAny = true;
+          }
+        }
+        if (!addedAny) break;
+        round++;
       }
 
       if (!collected.length) {
@@ -2580,6 +3117,7 @@
           {
             id: 'news_fb_1',
             emoji: '🗞️',
+            kind: 'news',
             topic: '#AI',
             title: 'How Next-Generation Multimodal AI Models Are Changing Everyday Communication',
             summary: 'Researchers and product designers are building real-time voice and vision assistants that adapt naturally to human context.',
@@ -2592,24 +3130,40 @@
         ];
       }
 
-      collected = collected.slice(0, 12);
+      state.newsLoading = false;
       state.newsCache = { date: todayKey, topicsKey, items: collected };
       saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
       buildTickerItems();
+      if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
+        renderNewsFullPage();
+      }
 
-      collected.forEach(async (art, idx) => {
-        if (art.needsHdCover) {
-          const found = await resolveArticleRealCover(art.url, art.title);
-          if (found && state.newsCache?.items?.[idx]) {
-            state.newsCache.items[idx].coverImage = found;
-            state.newsCache.items[idx].needsHdCover = false;
+      // Step 4: Rate-limit-friendly batched HD Cover Photo enrichment (2 at a time, avoids Microlink 429!)
+      (async () => {
+        const needList = collected.map((art, idx) => ({ art, idx })).filter(x => x.art.needsHdCover);
+        for (let i = 0; i < needList.length; i += 2) {
+          const batch = needList.slice(i, i + 2);
+          let changed = false;
+          await Promise.all(batch.map(async ({ art, idx }) => {
+            const found = await resolveArticleRealCover(art);
+            if (found && state.newsCache?.items?.[idx] && state.newsCache.items[idx].id === art.id) {
+              state.newsCache.items[idx].coverImage = found;
+              state.newsCache.items[idx].needsHdCover = false;
+              if (state.readingArticle && state.readingArticle.id === art.id) {
+                state.readingArticle.coverImage = found;
+              }
+              changed = true;
+            }
+          }));
+          if (changed) {
             saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
-            if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
+            if (!state.newsAudioPlaying && !document.getElementById('newsFullPage').classList.contains('hidden')) {
               renderNewsFullPage();
             }
           }
+          if (i + 2 < needList.length) await sleep(280);
         }
-      });
+      })();
     }
 
     function openNewsFullPage(selectedIdx = 0) {
@@ -2842,18 +3396,16 @@ Context: "${cleanBody}"`;
 
     function renderNewsFullPage() {
       const container = document.getElementById('newsPageContent');
-      const items = state.newsCache?.items || [];
-      if (!items.length) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Haber bulunamadı. Yenile butonuna basabilirsin.</div>`;
-        return;
-      }
+      const allItems = state.newsCache?.items || [];
 
       if (state.readingArticle) {
         const art = state.readingArticle;
         const cleanTitle = decodeHtmlEntities(art.title || '');
         const cleanBody = decodeHtmlEntities(art.fullText || art.summary || '');
         const isSaved = state.library.savedNews.some(x => decodeHtmlEntities(x.title) === cleanTitle);
-        const coverSrc = art.coverImage || buildInstantHeadlineImage(cleanTitle, art.topic);
+        const fallbackCover = buildInstantHeadlineImage(art.imageQuery || cleanTitle, art.topic);
+        const coverSrc = art.coverImage || fallbackCover;
+        const safeSrcLink = art.url && !art.url.includes('news.google.com') ? safeExternalUrl(art.url) : '#';
         container.innerHTML = `
           <div id="newsReaderScope" class="space-y-4">
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
@@ -2867,9 +3419,12 @@ Context: "${cleanBody}"`;
                 <button type="button" id="saveCurrentArticleBtn" class="px-3 py-2 rounded-xl ${isSaved ? 'bg-emerald-600 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200'} text-xs font-bold">${isSaved ? '✓ Kaydedildi' : '🔖 Save'}</button>
               </div>
             </div>
-            <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(cleanTitle)}" class="w-full max-h-64 object-cover rounded-3xl border border-slate-200 dark:border-slate-800" />
+            <img src="${escapeHtml(coverSrc)}" data-fallback="${escapeHtml(fallbackCover)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="${escapeHtml(cleanTitle)}" class="w-full max-h-64 object-cover rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800" />
             <div class="space-y-2">
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold">${escapeHtml(art.topic || 'News')} • ${escapeHtml(decodeHtmlEntities(art.source || ''))}</span>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold">${escapeHtml(art.topic || 'News')} • ${escapeHtml(decodeHtmlEntities(art.source || ''))}${art.kind === 'blog' ? ' • Blog' : ''}</span>
+                ${safeSrcLink !== '#' ? `<a href="${escapeHtml(safeSrcLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Kaynak ↗</a>` : ''}
+              </div>
               <h1 id="articleReaderTitle" class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug">${tokenizeClickableWords(cleanTitle)}</h1>
             </div>
             <div id="articleReaderBody" class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-[16px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed space-y-3">
@@ -2913,20 +3468,46 @@ Context: "${cleanBody}"`;
         return;
       }
 
+      const uniqueTopics = [...new Set(allItems.map(i => i.topic).filter(Boolean))];
+      const activeFilter = (state.newsTopicFilter && uniqueTopics.includes(state.newsTopicFilter)) ? state.newsTopicFilter : 'all';
+      const items = activeFilter === 'all' ? allItems : allItems.filter(i => i.topic === activeFilter);
+
+      const filterBarHtml = `
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <button type="button" data-news-filter="all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex-shrink-0 transition ${activeFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Tümü (${allItems.length})</button>
+          ${uniqueTopics.map(tp => `
+            <button type="button" data-news-filter="${escapeHtml(tp)}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex-shrink-0 transition ${activeFilter === tp ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(tp)}</button>
+          `).join('')}
+          <button type="button" id="newsQuickManageTopicsBtn" class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex-shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">+ Etiket / Site</button>
+        </div>
+        ${state.newsLoading ? `<div class="px-3.5 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-indigo-500 rec-dot"></span>Siteler, Google blogları ve kapak görselleri akıllıca taranıyor...</div>` : ''}`;
+
+      if (!items.length) {
+        container.innerHTML = `${filterBarHtml}<div class="p-8 text-center text-xs text-slate-400">Haber bulunamadı. Yukarıdan yeni #etiket veya site ekleyip Yenile'ye basabilirsin.</div>`;
+        document.getElementById('newsQuickManageTopicsBtn')?.addEventListener('click', () => {
+          renderTopicsChips();
+          document.getElementById('topicsModal').classList.remove('hidden');
+        });
+        return;
+      }
+
       const featured = items[state.selectedNewsIndex % items.length];
       const featTitle = decodeHtmlEntities(featured.title || '');
       const featSummary = decodeHtmlEntities(featured.summary || '');
-      const featCover = featured.coverImage || buildInstantHeadlineImage(featTitle, featured.topic);
+      const featFallback = buildInstantHeadlineImage(featured.imageQuery || featTitle, featured.topic);
+      const featCover = featured.coverImage || featFallback;
       const others = items.filter((_, i) => i !== (state.selectedNewsIndex % items.length));
       const isFeatSaved = state.library.savedNews.some(x => decodeHtmlEntities(x.title) === featTitle);
 
       container.innerHTML = `
+        ${filterBarHtml}
         <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
           <div class="flex gap-3.5 items-start">
-            <img src="${escapeHtml(featCover)}" alt="${escapeHtml(featTitle)}" class="w-28 h-28 rounded-2xl object-cover flex-shrink-0 bg-slate-200 dark:bg-slate-700" />
+            <img src="${escapeHtml(featCover)}" data-fallback="${escapeHtml(featFallback)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="${escapeHtml(featTitle)}" class="w-28 h-28 rounded-2xl object-cover flex-shrink-0 bg-slate-200 dark:bg-slate-700" />
             <div class="min-w-0 flex-1 space-y-1.5">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">${escapeHtml(featured.topic || 'News')}</span>
+                ${featured.kind === 'blog' ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Blog</span>' : ''}
                 <span class="text-[11px] text-slate-400 truncate">${escapeHtml(decodeHtmlEntities(featured.source || ''))}</span>
               </div>
               <h3 class="font-extrabold text-[15px] text-slate-900 dark:text-white leading-snug">${tokenizeClickableWords(featTitle)}</h3>
@@ -2939,16 +3520,17 @@ Context: "${cleanBody}"`;
           </div>
         </div>
 
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">Seçtiğin #Etiket & Sitelerden Diğer Haberler</div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">Seçtiğin #Etiket, Blog &amp; Sitelerden Diğer İçerikler</div>
         <div class="space-y-2.5">
           ${others.map((n, oIdx) => {
             const oTitle = decodeHtmlEntities(n.title || '');
-            const thumb = n.coverImage || buildInstantHeadlineImage(oTitle, n.topic);
+            const oFallback = buildInstantHeadlineImage(n.imageQuery || oTitle, n.topic);
+            const thumb = n.coverImage || oFallback;
             return `
             <div class="p-3 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900/70 flex items-center gap-3">
-              <img src="${escapeHtml(thumb)}" alt="" class="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-slate-100 dark:bg-slate-800" />
+              <img src="${escapeHtml(thumb)}" data-fallback="${escapeHtml(oFallback)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="" class="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-slate-100 dark:bg-slate-800" loading="lazy" />
               <div class="min-w-0 flex-1">
-                <div class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(n.topic || '')} • ${escapeHtml(decodeHtmlEntities(n.source || ''))}</div>
+                <div class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(n.topic || '')} • ${escapeHtml(decodeHtmlEntities(n.source || ''))}${n.kind === 'blog' ? ' • ✍️ Blog' : ''}</div>
                 <div class="font-bold text-xs text-slate-900 dark:text-white line-clamp-2 mt-0.5">${escapeHtml(oTitle)}</div>
               </div>
               <button type="button" data-read-other-news="${oIdx}" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex-shrink-0">Oku</button>
@@ -2956,6 +3538,17 @@ Context: "${cleanBody}"`;
           }).join('')}
         </div>`;
 
+      container.querySelectorAll('[data-news-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.newsTopicFilter = btn.dataset.newsFilter;
+          state.selectedNewsIndex = 0;
+          renderNewsFullPage();
+        });
+      });
+      document.getElementById('newsQuickManageTopicsBtn')?.addEventListener('click', () => {
+        renderTopicsChips();
+        document.getElementById('topicsModal').classList.remove('hidden');
+      });
       container.querySelectorAll('.word-token').forEach(el => el.addEventListener('click', () => lookupWord(el.dataset.word)));
       document.getElementById('openFeaturedReaderBtn').addEventListener('click', () => openInAppArticleReader({ ...featured, title: featTitle, summary: featSummary, coverImage: featCover }));
       document.getElementById('saveFeaturedNewsBtn').addEventListener('click', () => {
@@ -3233,10 +3826,8 @@ Return ONLY the 3 English paragraphs.`;
     }
 
     function ensureIosPlaybackAudioSession(keepAlive = false) {
-      // Never force 'playback' while user is recording a voice message or using Live Call Ahize (earpiece) mode,
-      // because iOS Safari 'playback' disables microphone input and forces loudspeaker routing!
-      const needsMicOrEarpiece = Boolean(state.isRecordingVoiceMsg || (state.liveCallActive && !state.liveCallSpeakerOn));
-      if (needsMicOrEarpiece) {
+      // Only switch to 'play-and-record' while recording a chat voice message so iOS Safari never blocks getUserMedia
+      if (state.isRecordingVoiceMsg) {
         setIosAudioSessionMode('play-and-record');
         stopIosMuteBypassKeepAlive();
       } else {
@@ -3248,8 +3839,8 @@ Return ONLY the 3 English paragraphs.`;
         unlockPersistentAudioElement(document.getElementById(id));
       });
 
-      // Keep pure-silence looped <audio> running only in loudspeaker/playback mode
-      if (keepAlive && !needsMicOrEarpiece) {
+      // Keep pure-silence looped <audio> running when requested and not recording chat voice note
+      if (keepAlive && !state.isRecordingVoiceMsg) {
         const bypassEl = document.getElementById('novmaMuteBypassAudio');
         if (bypassEl) {
           try {
@@ -3350,7 +3941,7 @@ Return ONLY the 3 English paragraphs.`;
     }
 
     function getSharedAudioContext() {
-      if (!state.isRecordingVoiceMsg && !(state.liveCallActive && !state.liveCallSpeakerOn)) {
+      if (!state.isRecordingVoiceMsg) {
         setIosAudioSessionMode('playback');
       }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -3760,8 +4351,12 @@ Return ONLY the 3 English paragraphs.`;
       }
 
       const task = options.task || 'chat';
-      const primaryModel = normalizeModelId(state.models?.[task] || 'gemini-3.5-flash-lite');
-      let candidates = getModelFallbackChain(primaryModel);
+      const primaryModel = options.liveFast
+        ? 'gemini-3.8-flash'
+        : normalizeModelId(state.models?.[task] || 'gemini-3.5-flash-lite');
+      let candidates = options.liveFast
+        ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']
+        : getModelFallbackChain(primaryModel);
       if (options.liveFast && state._cachedWorkingLiveModel) {
         candidates = [state._cachedWorkingLiveModel, ...candidates.filter(m => m !== state._cachedWorkingLiveModel)];
       }
@@ -5541,11 +6136,22 @@ Return ONLY valid JSON:
       if (!friend) return;
 
       const statusInfo = getFriendOnlineStatus(friend);
-      if (!statusInfo.online && !state.activeRoleplay) {
+      if (!statusInfo.online && !state.activeRoleplay && !options.fromOfflineQueue) {
+        // Stay at single tick ('sent') while offline; schedule a realistic variable time for them to come online, read & reply
+        if (!state.pendingOfflineReplies[friendId]) {
+          const delayMs = (statusInfo.hour >= 1 && statusInfo.hour < 7)
+            ? (150000 + Math.random() * 150000)
+            : (35000 + Math.random() * 85000);
+          state.pendingOfflineReplies[friendId] = { queuedAt: Date.now(), wakeAt: Date.now() + delayMs };
+        }
         return;
       }
 
       await sleep(550);
+      // Mark ALL waiting unread ('sent') user messages in this chat as 'read' (double blue tick ✓✓)
+      (state.messages[friendId] || []).forEach(m => {
+        if (m.sender === 'user' && m.status !== 'read') m.status = 'read';
+      });
       userMsg.status = 'read';
       saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
       if (state.activeChatId === friendId) renderMessages();
@@ -5556,10 +6162,15 @@ Return ONLY valid JSON:
       const linkInfo = await enrichSocialLinksContext(userMsg.text);
 
       const typingBar = document.getElementById('typingIndicatorBar');
-      document.getElementById('typingIndicatorText').textContent = `${friend.name} yazıyor`;
-      typingBar.classList.remove('hidden');
+      if (state.activeChatId === friendId) {
+        document.getElementById('typingIndicatorText').textContent = `${friend.name} yazıyor`;
+        typingBar.classList.remove('hidden');
+      }
 
       const userSentVoice = Boolean(options.isVoice || options.audioBase64);
+      const offlineReturnNote = options.fromOfflineQueue
+        ? '\n[OFFLINE RETURN]: You were just offline / away from your phone and just came back online to see the user\'s message(s). Reply naturally (you may briefly mention just seeing their message if it feels natural).'
+        : '';
       const rpCtx = state.activeRoleplay
         ? `\n[ACTIVE ROLEPLAY SCENARIO]\nLocation: ${state.activeRoleplay.loc}\nYour Role: ${state.activeRoleplay.role}\nStay strictly inside this realistic roleplay scene until ended.`
         : '';
@@ -5570,7 +6181,7 @@ Location & Identity: ${friend.city}, ${friend.persona}
 ${getCountryCultureContext(friend)}
 ${getUserProfileContext()}
 ${memCtx}${getFriendRuleContext(friendId, friendId)}
-${rpCtx}
+${rpCtx}${offlineReturnNote}
 Today's real date is ${todayStr} (local time: ${statusInfo.localTime}).
 Dynamically adapt your English naturally across B1–C2 level depending on context.
 
@@ -6534,46 +7145,6 @@ Student question: ${q}`;
       return liveAudio;
     }
 
-    function stopLiveCallEarpieceStream() {
-      if (state.liveCallEarpieceStream) {
-        try {
-          state.liveCallEarpieceStream.getTracks().forEach(t => t.stop());
-        } catch {}
-        state.liveCallEarpieceStream = null;
-      }
-    }
-
-    async function applyLiveCallAudioRoute(speakerOn) {
-      const liveAudio = document.getElementById('novmaLiveCallAudio');
-      if (speakerOn) {
-        // Loudspeaker mode: release earpiece mic capture lock and switch iOS audioSession to 'playback'
-        stopLiveCallEarpieceStream();
-        setIosAudioSessionMode('playback');
-        ensureIosPlaybackAudioSession(true);
-        if (liveAudio) {
-          liveAudio.muted = false;
-          liveAudio.volume = 1.0;
-        }
-      } else {
-        // Earpiece (Ahize) / Bluetooth mode:
-        // On iOS Safari, 'play-and-record' + an active getUserMedia audio capture session switches
-        // AVAudioSession to PlayAndRecord, routing audio to the phone's top earpiece (or connected Bluetooth headset)
-        stopIosMuteBypassKeepAlive();
-        setIosAudioSessionMode('play-and-record');
-        if (liveAudio) {
-          liveAudio.muted = false;
-          liveAudio.volume = 0.82;
-        }
-        if (state.liveCallActive && !state.liveCallEarpieceStream && navigator.mediaDevices?.getUserMedia) {
-          try {
-            state.liveCallEarpieceStream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-            });
-          } catch {}
-        }
-      }
-    }
-
     function isMeaningfulLiveSpeech(text) {
       const clean = (text || '').trim().toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
       if (!clean) return false;
@@ -6665,10 +7236,10 @@ Student question: ${q}`;
       if (spkBtn) {
         spkBtn.className = state.liveCallSpeakerOn
           ? 'w-16 h-16 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95'
-          : 'w-16 h-16 rounded-full bg-white/10 border border-white/15 text-emerald-200 hover:bg-white/15 flex items-center justify-center transition active:scale-95';
+          : 'w-16 h-16 rounded-full bg-white/10 border border-white/15 text-slate-300 hover:bg-white/15 flex items-center justify-center transition active:scale-95';
         spkOn?.classList.toggle('hidden', !state.liveCallSpeakerOn);
         spkOff?.classList.toggle('hidden', state.liveCallSpeakerOn);
-        if (spkLbl) spkLbl.textContent = state.liveCallSpeakerOn ? 'Hoparlör' : 'Ahize';
+        if (spkLbl) spkLbl.textContent = state.liveCallSpeakerOn ? 'Hoparlör' : 'Kısık / Ahize';
       }
 
       const recBtn = document.getElementById('liveCallRecordBtn');
@@ -6993,8 +7564,8 @@ Return ONLY valid JSON:
           return;
         }
 
-        // Route audio to loudspeaker ('playback') or iPhone earpiece/Bluetooth ('play-and-record' + active mic session)
-        await applyLiveCallAudioRoute(state.liveCallSpeakerOn);
+        // Re-assert iOS Playback audio session after SpeechRecognition releases the mic so physical mute switch never silences the call
+        ensureIosPlaybackAudioSession(true);
 
         // Feed AI audio into active call recorder mixer if recording is ON
         if (ttsPack?.audioBuffer) {
@@ -7007,7 +7578,7 @@ Return ONLY valid JSON:
             liveAudio.onended = null;
             liveAudio.onerror = null;
             liveAudio.muted = false;
-            liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.82;
+            liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
             liveAudio.src = ttsPack.objectUrl;
             liveAudio.load();
 
@@ -7035,7 +7606,7 @@ Return ONLY valid JSON:
             if (ctx.state === 'suspended') await ctx.resume();
             const src = ctx.createBufferSource();
             const gain = ctx.createGain();
-            gain.gain.value = state.liveCallSpeakerOn ? 1.0 : 0.82;
+            gain.gain.value = state.liveCallSpeakerOn ? 1.0 : 0.28;
             src.buffer = ttsPack.audioBuffer;
             src.connect(gain);
             gain.connect(ctx.destination);
@@ -7215,8 +7786,6 @@ Reply naturally aloud in 1–2 short, warm, conversational English sentences. Pl
       }
 
       stopLiveCallRecognition();
-      // Ensure iOS AudioSession allows microphone capture cleanly
-      setIosAudioSessionMode('play-and-record');
 
       const rec = new SR();
       rec.lang = 'en-US';
@@ -7313,7 +7882,6 @@ Reply naturally aloud in 1–2 short, warm, conversational English sentences. Pl
       stopNewsArticleAudio();
       stopLiveCallRecognition();
       stopLiveCallPlayback();
-      stopLiveCallEarpieceStream();
 
       state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
       const mySession = state.liveCallSessionId;
@@ -7370,9 +7938,7 @@ Reply naturally aloud in 1–2 short, warm, conversational English sentences. Pl
       state.liveCallTimerId = null;
       stopLiveCallRecognition();
       stopLiveCallPlayback();
-      stopLiveCallEarpieceStream();
       stopIosMuteBypassKeepAlive();
-      setIosAudioSessionMode('playback');
       document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
       document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
 
@@ -8142,11 +8708,10 @@ self.addEventListener('fetch', event => {
       });
       document.getElementById('addTopicBtn').addEventListener('click', () => {
         const inp = document.getElementById('newTopicInput');
-        let val = inp.value.trim();
-        if (!val) return;
-        const isDomain = /\.[a-z]{2,}$/i.test(val) && !val.includes(' ');
-        if (!isDomain && !val.startsWith('#')) val = '#' + val;
-        if (!state.topics.includes(val)) {
+        const info = normalizeTopicEntry(inp.value);
+        if (!info) return;
+        const val = info.isDomain ? info.clean : info.display;
+        if (!state.topics.some(t => t.toLowerCase() === val.toLowerCase())) {
           state.topics.push(val);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
           renderTopicsChips();
@@ -8154,8 +8719,17 @@ self.addEventListener('fetch', event => {
         inp.value = '';
       });
       document.getElementById('refreshTopicsNewsBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('refreshTopicsNewsBtn');
+        const prev = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Haber & bloglar taranıyor...'; }
+        state.newsTopicFilter = 'all';
         await fetchDailyTopicNews(true);
-        showToast('Günlük haberler güncellendi!', 'success');
+        if (btn) { btn.disabled = false; btn.textContent = prev || '🔄 Haberleri Şimdi Güncelle'; }
+        document.getElementById('topicsModal').classList.add('hidden');
+        if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
+          renderNewsFullPage();
+        }
+        showToast('Haber, blog ve kapaklar güncellendi!', 'success');
       });
 
       // Daily Discovery Full Page
@@ -8217,10 +8791,15 @@ self.addEventListener('fetch', event => {
 
       document.getElementById('headerLiveCallBtn').addEventListener('click', openLiveCallModal);
       document.getElementById('endLiveCallBtn').addEventListener('click', closeLiveCallModal);
-      document.getElementById('liveCallSpeakerBtn').addEventListener('click', async () => {
+      document.getElementById('liveCallSpeakerBtn').addEventListener('click', () => {
+        unlockLiveCallAudioOnTap();
         state.liveCallSpeakerOn = !state.liveCallSpeakerOn;
+        const liveAudio = document.getElementById('novmaLiveCallAudio');
+        if (liveAudio) {
+          liveAudio.muted = false;
+          liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
+        }
         updateLiveCallControlsUI();
-        await applyLiveCallAudioRoute(state.liveCallSpeakerOn);
       });
       document.getElementById('liveCallRecordBtn').addEventListener('click', () => {
         if (!state.liveCallActive) return;
@@ -9056,6 +9635,10 @@ self.addEventListener('fetch', event => {
       });
       setTimeout(() => triggerDailyProactiveMessage(false), 3200);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
+      setTimeout(() => refreshPresenceAndProcessOfflineQueue(), 2400);
+      setInterval(() => {
+        if (!document.hidden) refreshPresenceAndProcessOfflineQueue();
+      }, 15000);
     });
   </script>
 
