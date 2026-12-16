@@ -64,22 +64,67 @@
       font-family: var(--app-font);
     }
     .safe-top {
-      padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 12px));
+      padding-top: max(26px, calc(env(safe-area-inset-top, 0px) + 18px));
     }
     .safe-bottom {
       padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.42));
     }
     @media all and (display-mode: standalone) {
       .safe-top {
-        padding-top: max(22px, calc(env(safe-area-inset-top, 0px) + 14px));
+        padding-top: max(30px, calc(env(safe-area-inset-top, 0px) + 22px));
       }
       .safe-bottom {
         padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.35));
       }
     }
+    /* Enhanced Global UI Readability & Comfortable Mobile Touch Targets */
+    .nav-tab-btn {
+      min-height: 44px;
+      font-size: 13px !important;
+    }
+    .nav-tab-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+    .lib-sub-btn,
+    #syncAllSheetBtn,
+    #videoSubTabsBar button {
+      min-height: 38px;
+      font-size: 13px !important;
+    }
+    #tickerText {
+      font-size: 13px !important;
+    }
+    #tickerSub {
+      font-size: 12px !important;
+    }
+    #chatsListContainer .font-bold,
+    #friendsListContainer .font-bold {
+      font-size: 15.5px;
+    }
+    #chatsListContainer p,
+    #friendsListContainer p {
+      font-size: 13px;
+    }
+    #messagesContainer .rounded-2xl.shadow-sm.msg-wrap-safe {
+      font-size: 15.5px;
+      line-height: 1.5;
+    }
+    #sidebarPanel header button,
+    #chatPanel header button[id^="header"],
+    #backToSidebarBtn {
+      min-width: 40px;
+      min-height: 40px;
+    }
+    #openNewGroupBtn,
+    #openNewFriendBtn {
+      min-height: 36px;
+      padding: 0.4rem 0.85rem;
+      font-size: 13px !important;
+    }
     @media (min-width: 768px) {
       .safe-top {
-        padding-top: 14px;
+        padding-top: 18px;
       }
       .safe-bottom {
         padding-bottom: 10px;
@@ -534,23 +579,23 @@
         </div>
 
         <!-- Primary Navigation Tabs (Chats / Friends / Library / Video) -->
-        <div class="px-4 pb-2.5">
+        <div class="px-3.5 pb-2.5">
           <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90">
-            <button type="button" data-nav="chats" class="nav-tab-btn min-h-[40px] py-2 px-1.5 rounded-xl text-[12px] font-bold flex items-center justify-center gap-1 transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            <button type="button" data-nav="chats" class="nav-tab-btn min-h-[44px] py-2.5 px-1 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1 transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
               <span>Chats</span>
             </button>
-            <button type="button" data-nav="friends" class="nav-tab-btn min-h-[40px] py-2 px-1.5 rounded-xl text-[12px] font-bold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <button type="button" data-nav="friends" class="nav-tab-btn min-h-[44px] py-2.5 px-1 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
               <span>Friends</span>
             </button>
-            <button type="button" data-nav="library" class="nav-tab-btn min-h-[40px] py-2 px-1.5 rounded-xl text-[12px] font-bold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            <button type="button" data-nav="library" class="nav-tab-btn min-h-[44px] py-2.5 px-1 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
               <span>Library</span>
               <span id="libCountBadge" class="px-1 py-0.2 rounded-full text-[10px] bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-extrabold">2</span>
             </button>
-            <button type="button" data-nav="video" class="nav-tab-btn min-h-[40px] py-2 px-1.5 rounded-xl text-[12px] font-bold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
+            <button type="button" data-nav="video" class="nav-tab-btn min-h-[44px] py-2.5 px-1 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1 transition text-slate-600 dark:text-slate-300">
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
               <span>Video</span>
             </button>
           </div>
@@ -752,18 +797,19 @@
               <p class="text-xs text-slate-400">Kelimeler, Gramer İpuçları, Writing, Exercise &amp; Kayıtlı Haberler</p>
             </div>
           </header>
-          <div id="librarySubTabsBar" class="px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto chat-scroll flex-shrink-0">
-            <button type="button" data-lib-sub="words" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs">Kelimeler</button>
-            <button type="button" data-lib-sub="tips" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">Tips</button>
-            <button type="button" data-lib-sub="writing" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">✍️ Writing</button>
-            <button type="button" data-lib-sub="exercise" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎯 Exercise</button>
-            <button type="button" data-lib-sub="saved" class="lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">📰 Saved</button>
-            <button type="button" id="syncAllSheetBtn" class="min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 whitespace-nowrap ml-auto">📊 Sheet</button>
+          <div id="librarySubTabsBar" class="px-3 py-2 flex items-center gap-2 overflow-x-auto chat-scroll flex-shrink-0">
+            <button type="button" data-lib-sub="words" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs">Kelimeler</button>
+            <button type="button" data-lib-sub="tips" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">Tips</button>
+            <button type="button" data-lib-sub="writing" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">✍️ Writing</button>
+            <button type="button" data-lib-sub="exercise" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎯 Exercise</button>
+            <button type="button" data-lib-sub="saved" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">📰 Saved</button>
+            <button type="button" data-lib-sub="videos" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎬 Video</button>
+            <button type="button" id="syncAllSheetBtn" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 whitespace-nowrap ml-auto">📊 Sheet</button>
           </div>
           <div id="libraryContentContainer" class="flex-1 overflow-y-auto chat-scroll px-3 pb-4 space-y-3"></div>
         </div>
 
-        <!-- TAB 4: VIDEO (Daily Highlight, User YouTube Playlist, In-App Player & Smart Öner Chip) -->
+        <!-- TAB 4: VIDEO (Daily Highlight, Auto Settings Playlist, Normal Search, Smart Öner & Premium Embed Player) -->
         <div id="tabVideo" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
           <header id="desktopVideoFullHeader" class="hidden md:flex px-5 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 items-center gap-3 bg-white dark:bg-[#0f172a] flex-shrink-0">
             <button id="closeDesktopVideoBtn" type="button" title="Kapat" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 flex-shrink-0 transition">
@@ -771,22 +817,30 @@
             </button>
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-indigo-600 flex items-center justify-center text-white text-xl flex-shrink-0 shadow-md">🎬</div>
             <div class="min-w-0 flex-1">
-              <h2 class="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">NOVMA Video</h2>
-              <p class="text-xs text-slate-400">Günün öne çıkan videosu, YouTube oynatma listen &amp; akıllı video önerileri</p>
+              <h2 class="font-extrabold text-xl text-slate-900 dark:text-white leading-tight">NOVMA Video</h2>
+              <p class="text-[13px] text-slate-400">Günün öne çıkan videosu, oynatma listen, video arama &amp; akıllı öneriler</p>
             </div>
           </header>
-          <div id="videoSubTabsBar" class="px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto chat-scroll flex-shrink-0">
-            <button type="button" id="videoModePlaylistBtn" class="min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">📋 Oynatma Listem</button>
-            <button type="button" id="videoModeRecommendBtn" class="min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 whitespace-nowrap transition">✨ Öner</button>
-            <button type="button" id="videoModeTopicBtn" class="min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 whitespace-nowrap transition"># Konu</button>
-            <button type="button" id="videoRefreshBtn" title="Videoları Yenile" class="min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap transition">↻</button>
-            <button type="button" id="videoOpenPlaylistSettingsBtn" title="Oynatma Listesi Ayarı" class="min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 whitespace-nowrap ml-auto transition">⚙️ Liste</button>
+          <div id="videoSubTabsBar" class="px-3 py-2 space-y-2 flex-shrink-0">
+            <div class="flex items-center gap-2 overflow-x-auto chat-scroll">
+              <button type="button" id="videoModePlaylistBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">📋 Oynatma Listem</button>
+              <button type="button" id="videoModeRecommendBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 whitespace-nowrap transition">✨ Öner</button>
+              <button type="button" id="videoRefreshBtn" title="Videoları Yenile" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap ml-auto transition">↻</button>
+            </div>
+            <form id="videoNormalSearchForm" class="flex items-center gap-2">
+              <div class="relative flex-1 min-w-0">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="videoNormalSearchInput" type="search" enterkeyhint="search" placeholder="YouTube'da video ara (ör: London vlog, AI, TED talk)..." class="w-full min-h-[42px] pl-10 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[15px] text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition">
+                <button type="button" id="videoNormalSearchClearBtn" title="Aramayı Temizle" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center">✕</button>
+              </div>
+              <button type="submit" id="videoNormalSearchSubmitBtn" class="min-h-[42px] px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-extrabold whitespace-nowrap shadow-xs transition">Ara</button>
+            </form>
           </div>
           <div id="videoContentContainer" class="flex-1 min-h-0 overflow-y-auto friends-scroll px-3 pb-4 space-y-3.5"></div>
         </div>
 
         <!-- Bottom Mini Tutor Bar (Locked Centered 3D Mascot Home Button) -->
-        <div class="relative px-3.5 pt-7 safe-bottom border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95">
+        <div id="homeTutorBottomBar" class="relative px-3.5 pt-7 pb-1 border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95">
           <button id="openTutorAvatarBtn" type="button" title="Tutor Koçunu Aç" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 flex items-center justify-center shadow-xl shadow-indigo-500/35 ring-4 ring-white dark:ring-[#0f172a] active:scale-95 transition z-10">
             <svg class="w-10 h-10" viewBox="0 0 44 44" fill="none">
               <defs>
@@ -1930,7 +1984,8 @@
       ],
       tips: [],
       writings: [],
-      savedNews: []
+      savedNews: [],
+      videos: []
     };
 
     const FALLBACK_DAILY_WORDS = [
@@ -4501,8 +4556,12 @@ Return ONLY the 3 English paragraphs.`;
                   state._cachedWorkingLiveModel = model;
                   if (!withExtras) state._cachedLiveSkipExtras = true;
                 }
-                const grounded = Boolean(cand?.groundingMetadata?.webSearchQueries?.length || cand?.groundingMetadata?.groundingChunks?.length);
-                if (options.returnMeta) return { text, grounded, model };
+                const groundingChunks = cand?.groundingMetadata?.groundingChunks || [];
+                const grounded = Boolean(cand?.groundingMetadata?.webSearchQueries?.length || groundingChunks.length);
+                const groundingUrls = groundingChunks
+                  .map(c => ({ uri: c?.web?.uri || '', title: c?.web?.title || '' }))
+                  .filter(c => c.uri);
+                if (options.returnMeta) return { text, grounded, model, groundingUrls };
                 return text;
               }
               lastErr = 'Model boş yanıt döndürdü';
@@ -4984,18 +5043,127 @@ Return ONLY valid JSON:
 
       const scored = [...poolMap.values()].map(v => {
         const hay = `${v.title} ${v.author} ${v.description} ${(v.tags || []).join(' ')}`.toLowerCase();
-        let score = Math.random() * 1.6;
-        wordSet.forEach(w => { if (hay.includes(w)) score += 1.2; });
-        if (!watchedIds.has(v.videoId)) score += 1.4;
+        let score = 0;
+        wordSet.forEach(w => { if (hay.includes(w)) score += 2.2; });
+        if (!watchedIds.has(v.videoId)) score += 0.6;
         return {
           ...v,
           _score: score,
-          reason: watched.length ? 'İzlediğin videolara benzer seçki' : 'Oynatma listene uyumlu karışık seçki'
+          reason: watched.length ? 'İzlediklerine benzer' : 'Listene uyumlu'
         };
       });
 
-      scored.sort((a, b) => b._score - a._score);
+      const relevant = scored.filter(v => v._score >= 2.2).sort((a, b) => b._score - a._score);
+      if (relevant.length >= 4) return relevant.slice(0, 8);
+      scored.sort((a, b) => (b._score - a._score) || (Math.random() - 0.5));
       return scored.slice(0, 8);
+    }
+
+    const _verifiedYtOembedCache = {};
+
+    async function verifyYoutubeVideoViaOembed(videoId) {
+      const id = String(videoId || '').trim();
+      if (!isValidYoutubeId(id)) return null;
+      if (Object.prototype.hasOwnProperty.call(_verifiedYtOembedCache, id)) {
+        return _verifiedYtOembedCache[id];
+      }
+      const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+      const endpoints = [
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
+        `https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`
+      ];
+      for (const ep of endpoints) {
+        try {
+          const res = await fetchWithTimeout(ep, {}, 3500);
+          if (res.status === 404 || res.status === 401 || res.status === 403) {
+            _verifiedYtOembedCache[id] = null;
+            return null;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.title && !data.error) {
+              const verified = {
+                videoId: id,
+                title: decodeHtmlEntities(String(data.title)),
+                author: decodeHtmlEntities(String(data.author_name || 'YouTube')),
+                url: watchUrl,
+                thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+              };
+              _verifiedYtOembedCache[id] = verified;
+              return verified;
+            }
+          }
+        } catch {}
+      }
+      _verifiedYtOembedCache[id] = null;
+      return null;
+    }
+
+    function extractYoutubeCandidatesFromGemini(metaOrText, excludeIds = new Set()) {
+      const text = typeof metaOrText === 'string' ? metaOrText : (metaOrText?.text || '');
+      const groundingUrls = (typeof metaOrText === 'object' && Array.isArray(metaOrText?.groundingUrls))
+        ? metaOrText.groundingUrls
+        : [];
+      const candidateMap = new Map();
+      const addCandidate = (vidId, hint = {}) => {
+        const cleanId = String(vidId || '').trim();
+        if (!isValidYoutubeId(cleanId) || excludeIds.has(cleanId)) return;
+        const prev = candidateMap.get(cleanId) || {};
+        candidateMap.set(cleanId, {
+          videoId: cleanId,
+          description: hint.description || prev.description || '',
+          reason: hint.reason || prev.reason || ''
+        });
+      };
+
+      // 1) Extract REAL YouTube URLs directly from Google Search grounding chunks first (highest trust!)
+      groundingUrls.forEach(g => {
+        const vidId = extractYoutubeVideoId(g.uri || '');
+        if (vidId) addCandidate(vidId, { description: g.title || '' });
+      });
+
+      // 2) Parse JSON array if returned
+      try {
+        const jsonMatch = text.match(/\[[\s\S]*\]/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(item => {
+              const vidId = extractYoutubeVideoId(item.url || item.videoId || '') || String(item.videoId || '').trim();
+              if (isValidYoutubeId(vidId)) {
+                addCandidate(vidId, {
+                  description: cleanVideoDescription(item.description || ''),
+                  reason: decodeHtmlEntities(item.reason || '')
+                });
+              }
+            });
+          }
+        }
+      } catch {}
+
+      // 3) Regex fallback for any youtube.com/watch?v= or youtu.be/ URLs inside raw text
+      const urlMatches = text.matchAll(/(?:youtube\.com\/(?:watch\?[^"'\s]*v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/gi);
+      for (const m of urlMatches) {
+        addCandidate(m[1], {});
+      }
+
+      return [...candidateMap.values()].slice(0, 14);
+    }
+
+    async function verifyYoutubeCandidateList(candidates, defaultReason = '', maxCount = 8) {
+      if (!candidates.length) return [];
+      const settled = await Promise.all(
+        candidates.map(async c => {
+          const ok = await verifyYoutubeVideoViaOembed(c.videoId);
+          if (!ok) return null;
+          return {
+            ...ok,
+            description: cleanVideoDescription(c.description || `${ok.author} — ${ok.title}`),
+            reason: c.reason || defaultReason
+          };
+        })
+      );
+      return settled.filter(Boolean).slice(0, maxCount);
     }
 
     async function fetchRecommendedSimilarVideos(force = false) {
@@ -5010,66 +5178,70 @@ Return ONLY valid JSON:
       const watched = (state.watchedVideos || []).slice(0, 8);
       const playlistSample = (state.videoPlaylistItems || []).slice(0, 8);
       const seedVideos = watched.length ? watched : playlistSample;
-      const excludeIds = new Set(watched.map(v => v.videoId));
+      const excludeIds = new Set([
+        ...watched.map(v => v.videoId),
+        ...playlistSample.map(v => v.videoId)
+      ]);
 
       let results = [];
       const key = getActiveApiKey();
 
       if (key && seedVideos.length) {
         try {
-          const seedSummary = seedVideos.map((v, i) => `${i + 1}. "${v.title}" by ${v.author} (id:${v.videoId})`).join('\n');
-          const prompt = `You are a YouTube English learning video curator.
-The user recently watched or has these videos in their playlist:
+          const seedSummary = seedVideos.map((v, i) => `${i + 1}. "${v.title}" — ${v.author}`).join('\n');
+          const prompt = `Search YouTube using Google Search to find 12 REAL, currently live, embeddable YouTube videos closely related to what the user actually watches:
 ${seedSummary}
 
-Use Google Search to find 8 REAL, popular, embeddable English YouTube videos (talks, interviews, podcasts, documentaries, explainers, culture, tech, lifestyle) that are genuinely similar in vibe/topics to the user's interests above, mixed for variety.
-Rules:
-- Every item MUST be a REAL YouTube video with its exact 11-character YouTube videoId (from youtube.com/watch?v=VIDEO_ID). Never invent fake IDs.
-- Do NOT repeat these video IDs: ${[...excludeIds].join(', ') || 'none'}.
-- Return ONLY a valid JSON array with no markdown fences:
-[{"videoId":"11charId","title":"Exact English video title","author":"Channel Name","description":"1-2 sentence engaging English description","reason":"3-5 kelimelik Türkçe öneri nedeni (ör: İzlediğin konuşmalara benzer)"}]`;
+STRICT RULES:
+- Use Google Search with site:youtube.com/watch queries based on the exact themes, subjects, or channels above.
+- Return ONLY real YouTube URLs that appeared verbatim in your Google Search results. NEVER guess or fabricate a videoId.
+- Do NOT repeat any of these video IDs: ${[...excludeIds].slice(0, 18).join(', ') || 'none'}.
+- Return ONLY a JSON array (no markdown):
+[{"url":"https://www.youtube.com/watch?v=REAL_11_CHAR_ID","description":"1-2 sentence summary","reason":"2-4 kelimelik Türkçe neden"}]`;
 
-          const raw = await callGeminiAPI({
+          const meta = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 1400 }
+            generationConfig: { temperature: 0.4, maxOutputTokens: 1600 }
           }, {
             task: 'word',
             enableSearch: true,
             fastMode: true,
+            returnMeta: true,
             suppressErrorToast: true
           });
 
-          if (raw) {
-            const jsonMatch = raw.match(/\[[\s\S]*\]/);
-            if (jsonMatch) {
-              const parsed = JSON.parse(jsonMatch[0]);
-              if (Array.isArray(parsed)) {
-                const seen = new Set();
-                results = parsed.map(item => {
-                  const vidId = (extractYoutubeVideoId(item.videoId || item.url || '') || String(item.videoId || '').trim());
-                  if (!isValidYoutubeId(vidId) || seen.has(vidId)) return null;
-                  seen.add(vidId);
-                  return {
-                    videoId: vidId,
-                    title: decodeHtmlEntities(item.title || 'Recommended Video'),
-                    author: decodeHtmlEntities(item.author || 'YouTube'),
-                    description: cleanVideoDescription(item.description || ''),
-                    reason: decodeHtmlEntities(item.reason || 'İzlediklerine benzer'),
-                    url: `https://www.youtube.com/watch?v=${vidId}`,
-                    thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
-                    source: 'recommended'
-                  };
-                }).filter(Boolean).slice(0, 8);
-              }
-            }
-          }
+          const candidates = extractYoutubeCandidatesFromGemini(meta, excludeIds);
+          results = await verifyYoutubeCandidateList(candidates, 'İzlediklerine benzer', 8);
+          results = results.map(r => ({ ...r, source: 'recommended' }));
         } catch {}
       }
 
       if (results.length < 4) {
-        const localMix = buildLocalSimilarVideoMix();
+        const localPool = [...CURATED_TOPIC_VIDEOS, ...CURATED_STARTER_VIDEOS].filter(v => !excludeIds.has(v.videoId));
+        const tasteText = seedVideos.map(v => `${v.title} ${v.author} ${v.description || ''}`).join(' ').toLowerCase();
+        const words = [...new Set(tasteText.replace(/[^a-z0-9çğıöşü\s]/gi, ' ').split(/\s+/).filter(w => w.length >= 3))];
         const existingIds = new Set(results.map(r => r.videoId));
-        localMix.forEach(item => {
+        const ranked = localPool
+          .filter(v => !existingIds.has(v.videoId))
+          .map(v => {
+            const hay = `${v.title} ${v.author} ${v.description} ${(v.tags || []).join(' ')}`.toLowerCase();
+            let score = 0;
+            words.forEach(w => { if (hay.includes(w)) score += 2; });
+            return {
+              videoId: v.videoId,
+              title: v.title,
+              author: v.author,
+              description: v.description,
+              url: `https://www.youtube.com/watch?v=${v.videoId}`,
+              thumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+              reason: watched.length ? 'İzlediklerine benzer' : 'Listene uyumlu',
+              source: 'recommended',
+              _score: score
+            };
+          })
+          .sort((a, b) => (b._score - a._score) || (Math.random() - 0.5));
+
+        ranked.forEach(item => {
           if (!existingIds.has(item.videoId) && results.length < 8) {
             existingIds.add(item.videoId);
             results.push(item);
@@ -5083,7 +5255,7 @@ Rules:
       return results;
     }
 
-    // Verified high-quality English YouTube topic catalog (all IDs live-verified via YouTube oEmbed)
+    // Verified high-quality English YouTube catalog (every videoId live-verified via YouTube oEmbed)
     const CURATED_TOPIC_VIDEOS = [
       { videoId: 'LPZh9BOjkQs', title: 'Large Language Models explained briefly', author: '3Blue1Brown', description: 'A visual, crystal-clear introduction to how modern AI and large language models actually work under the hood.', tags: ['ai', 'tech', 'llm', 'machine learning', 'yapay zeka', 'technology', 'coding'] },
       { videoId: 'aircAruvnKk', title: 'But what is a neural network? | Deep learning chapter 1', author: '3Blue1Brown', description: 'An intuitive visual deep dive into neural networks, weights, and pattern recognition with rich technical English vocabulary.', tags: ['ai', 'tech', 'deep learning', 'math', 'yapay zeka', 'science'] },
@@ -5108,10 +5280,10 @@ Rules:
       { videoId: 'Vyn_xLrtZaY', title: 'Why it\'s time to forget the pecking order at work | Margaret Heffernan', author: 'TED', description: 'Why high-trust teams and social capital outperform superstar individuals in modern organizations.', tags: ['business', 'leadership', 'teamwork', 'career'] },
       { videoId: 'HAnw168huqA', title: 'Think Fast, Talk Smart: Communication Techniques', author: 'Stanford Graduate School of Business', description: 'Matt Abrahams shares practical frameworks for speaking spontaneously, clearly, and confidently in English.', tags: ['english', 'speaking', 'communication', 'podcast', 'business', 'career'] },
       { videoId: 'Unzc731iCUY', title: 'How to Speak', author: 'MIT OpenCourseWare', description: 'Legendary MIT Professor Patrick Winston teaches timeless techniques for presenting, teaching, and persuasion.', tags: ['english', 'speaking', 'communication', 'education', 'tech', 'podcast'] },
-      { videoId: '1i9kcBHX2Nw', title: 'STEVE JOBS: Stanford Speech (English Subtitles)', author: 'English Speeches', description: 'Practice listening and pronunciation with one of the most famous speeches in modern history, with clear subtitles.', tags: ['english', 'speaking', 'tech', 'business', 'career', 'speech'] },
+      { videoId: '1i9kcBHX2Nw', title: 'STEVE JOBS: Stanford Speech (English Subtitles)', author: 'English Speeches', description: 'Practice listening and pronunciation with one of the most famous speeches in modern history, with clear subtitles.', tags: ['english', 'speaking', 'tech', 'business', 'career', 'speech', 'steve jobs'] },
       { videoId: 'w-HYZv6HzAs', title: 'The skill of self confidence | Dr. Ivan Joseph', author: 'TEDx Talks', description: 'Warm, energetic talk on building self-confidence through repetition, self-talk, and resilience.', tags: ['english', 'psychology', 'confidence', 'speaking', 'motivation', 'podcast'] },
-      { videoId: '8S0FDjFBj8o', title: 'How to sound smart in your TEDx Talk | Will Stephen', author: 'TEDx Talks', description: 'A brilliant comedic parody of presentation body language and filler words — hilarious English listening practice.', tags: ['english', 'humor', 'speaking', 'comedy', 'communication'] },
-      { videoId: 'c0KYU2j0TM4', title: 'The power of introverts | Susan Cain', author: 'TED', description: 'Susan Cain celebrates quiet leadership, deep thinking, and solitude in an extroverted world.', tags: ['psychology', 'podcast', 'english', 'culture', 'books', 'mindset'] },
+      { videoId: '8S0FDjFBj8o', title: 'How to sound smart in your TEDx Talk | Will Stephen', author: 'TEDx Talks', description: 'A brilliant comedic parody of presentation body language and filler words — hilarious English listening practice.', tags: ['english', 'humor', 'speaking', 'comedy', 'communication', 'ted'] },
+      { videoId: 'c0KYU2j0TM4', title: 'The power of introverts | Susan Cain', author: 'TED', description: 'Susan Cain celebrates quiet leadership, deep thinking, and solitude in an extroverted world.', tags: ['psychology', 'podcast', 'english', 'culture', 'books', 'mindset', 'ted'] },
       { videoId: 'Czg_9C7gw0o', title: 'Is Social Media Hurting Your Mental Health? | Bailey Parnell', author: 'TEDx Talks', description: 'A relatable, modern talk about digital habits, social media psychology, and building a healthier online life.', tags: ['psychology', 'tech', 'culture', 'health', 'social media', 'podcast'] },
       { videoId: '5qap5aO4i9A', title: 'lofi hip hop radio - beats to relax/study to', author: 'Lofi Girl', description: 'Relaxing instrumental lofi beats for English reading, writing, and focused study sessions.', tags: ['music', 'study', 'lofi', 'focus', 'müzik', 'chill'] },
       { videoId: 'YQHsXMglC9A', title: 'Adele - Hello (Official Music Video)', author: 'Adele', description: 'Clear British vocals and emotional storytelling lyrics — great for English listening and singing along.', tags: ['music', 'english', 'british', 'lyrics', 'müzik', 'pop'] },
@@ -5119,97 +5291,31 @@ Rules:
       { videoId: '2Vv-BfVoq4g', title: 'Ed Sheeran - Perfect (Official Music Video)', author: 'Ed Sheeran', description: 'Slow, crystal-clear English lyrics ideal for learning everyday romantic expressions and idioms.', tags: ['music', 'english', 'lyrics', 'müzik', 'pop'] }
     ];
 
-    function normalizeVideoTopicTag(raw = '') {
-      const cleaned = String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, ' ').trim();
-      if (!cleaned) return '';
-      return `#${cleaned}`;
-    }
-
-    function getQuickVideoTopics() {
-      const presets = ['#AI', '#Design', '#Science', '#Business', '#English', '#Podcast', '#Psychology', '#Music'];
-      const userNewsTopics = (state.topics || [])
-        .map(t => String(t || '').trim())
-        .filter(t => t.startsWith('#'))
-        .map(normalizeVideoTopicTag);
-      const recent = (state.videoTopicHistory || []).map(normalizeVideoTopicTag);
+    function matchCuratedSearchVideos(cleanQuery, excludeIds = new Set()) {
+      const q = cleanQuery.toLowerCase();
+      const tokens = q.replace(/[^a-z0-9çğıöşü\s]/gi, ' ').split(/\s+/).filter(t => t.length >= 2);
+      if (!tokens.length) return [];
+      const pool = [...CURATED_TOPIC_VIDEOS, ...CURATED_STARTER_VIDEOS];
       const seen = new Set();
-      const out = [];
-      [...recent, ...userNewsTopics, ...presets].forEach(tag => {
-        if (!tag) return;
-        const key = tag.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          out.push(tag);
-        }
-      });
-      return out.slice(0, 12);
-    }
-
-    async function searchPublicYoutubeVideos(queryText) {
-      const q = encodeURIComponent(`${queryText} english`);
-      const endpoints = [
-        {
-          url: `https://pipedapi.kavin.rocks/search?q=${q}&filter=videos`,
-          parse: data => (Array.isArray(data?.items) ? data.items : []).map(it => {
-            const vidId = extractYoutubeVideoId(it.url || '') || String(it.url || '').replace(/^\/watch\?v=/, '').slice(0, 11);
-            if (!isValidYoutubeId(vidId)) return null;
-            return {
-              videoId: vidId,
-              title: decodeHtmlEntities(it.title || ''),
-              author: decodeHtmlEntities(it.uploaderName || 'YouTube'),
-              description: cleanVideoDescription(it.shortDescription || `${queryText} hakkında YouTube videosu.`),
-              url: `https://www.youtube.com/watch?v=${vidId}`,
-              thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
-              source: 'topic'
-            };
-          }).filter(Boolean)
-        },
-        {
-          url: `https://inv.nadeko.net/api/v1/search?q=${q}&type=video`,
-          parse: data => (Array.isArray(data) ? data : []).map(it => {
-            const vidId = String(it.videoId || '').trim();
-            if (!isValidYoutubeId(vidId)) return null;
-            return {
-              videoId: vidId,
-              title: decodeHtmlEntities(it.title || ''),
-              author: decodeHtmlEntities(it.author || 'YouTube'),
-              description: cleanVideoDescription(it.description || `${queryText} hakkında YouTube videosu.`),
-              url: `https://www.youtube.com/watch?v=${vidId}`,
-              thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`,
-              source: 'topic'
-            };
-          }).filter(Boolean)
-        }
-      ];
-
-      for (const ep of endpoints) {
-        try {
-          const res = await fetchWithTimeout(ep.url, {}, 3800);
-          if (res.ok) {
-            const data = await res.json();
-            const parsed = ep.parse(data);
-            if (parsed.length >= 2) return parsed.slice(0, 9);
-          }
-        } catch {}
-      }
-      return [];
-    }
-
-    function matchCuratedTopicVideos(cleanTopic, excludeIds = new Set()) {
-      const q = cleanTopic.toLowerCase();
-      const tokens = q.replace(/[^a-z0-9çğıöşü\s]/gi, ' ').split(/\s+/).filter(Boolean);
-      const scored = CURATED_TOPIC_VIDEOS
-        .filter(v => !excludeIds.has(v.videoId))
+      const scored = pool
+        .filter(v => {
+          if (excludeIds.has(v.videoId) || seen.has(v.videoId)) return false;
+          seen.add(v.videoId);
+          return true;
+        })
         .map(v => {
-          const tagStr = (v.tags || []).join(' ').toLowerCase();
-          const textStr = `${v.title} ${v.author} ${v.description}`.toLowerCase();
+          const tagList = (v.tags || []).map(t => t.toLowerCase());
+          const titleLow = v.title.toLowerCase();
+          const authorLow = v.author.toLowerCase();
+          const descLow = v.description.toLowerCase();
           let score = 0;
-          if ((v.tags || []).some(t => t.toLowerCase() === q)) score += 10;
+          if (tagList.includes(q) || titleLow.includes(q) || authorLow.includes(q)) score += 12;
           tokens.forEach(tok => {
-            if (tok.length < 2) return;
-            if ((v.tags || []).some(t => t.toLowerCase().includes(tok) || tok.includes(t.toLowerCase()))) score += 5;
-            if (tagStr.includes(tok)) score += 3;
-            if (textStr.includes(tok)) score += 2;
+            if (tagList.some(t => t === tok)) score += 6;
+            else if (tagList.some(t => t.includes(tok))) score += 4;
+            if (titleLow.includes(tok)) score += 5;
+            if (authorLow.includes(tok)) score += 5;
+            if (descLow.includes(tok)) score += 2;
           });
           return {
             videoId: v.videoId,
@@ -5218,28 +5324,32 @@ Rules:
             description: v.description,
             url: `https://www.youtube.com/watch?v=${v.videoId}`,
             thumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
-            reason: `#${cleanTopic} seçkisi`,
-            source: 'topic',
+            source: 'search',
             _score: score
           };
         })
-        .filter(v => v._score > 0);
+        .filter(v => v._score >= 5);
       scored.sort((a, b) => b._score - a._score);
       return scored.slice(0, 9);
     }
 
-    async function fetchYoutubeVideosByTopic(rawTopic, force = false) {
-      const tag = normalizeVideoTopicTag(rawTopic);
-      if (!tag) {
-        showToast('Örnek bir konu yaz: #AI, #design, #travel', 'info');
+    async function searchYoutubeVideosNormal(rawQuery, force = false) {
+      const cleanQuery = String(rawQuery || '').trim().replace(/^#+/, '').replace(/\s+/g, ' ').trim();
+      if (!cleanQuery) {
+        state.videoViewMode = 'playlist';
+        state.videoTopicQuery = '';
+        state.videoTopicItems = [];
+        renderVideoTab();
         return [];
       }
-      const cleanTopic = tag.slice(1);
-      const cacheKey = cleanTopic.toLowerCase();
 
-      state.videoTopicQuery = tag;
-      state.videoTopicHistory = [tag, ...(state.videoTopicHistory || []).filter(t => t.toLowerCase() !== tag.toLowerCase())].slice(0, 12);
-      saveJSON(STORAGE_KEYS.VIDEO_TOPIC_HISTORY, state.videoTopicHistory);
+      const cacheKey = cleanQuery.toLowerCase();
+      state.videoViewMode = 'search';
+      state.videoTopicQuery = cleanQuery;
+
+      const inp = document.getElementById('videoNormalSearchInput');
+      if (inp && inp.value !== cleanQuery) inp.value = cleanQuery;
+      document.getElementById('videoNormalSearchClearBtn')?.classList.remove('hidden');
 
       if (!force && Array.isArray(state.videoTopicCache[cacheKey]) && state.videoTopicCache[cacheKey].length) {
         state.videoTopicItems = state.videoTopicCache[cacheKey];
@@ -5250,7 +5360,6 @@ Rules:
       state.videoTopicLoading = true;
       if (state.activeNav === 'video') renderVideoTab();
 
-      const playlistIds = new Set((state.videoPlaylistItems || []).map(v => v.videoId));
       let results = [];
       const seen = new Set();
       const pushUnique = item => {
@@ -5258,73 +5367,44 @@ Rules:
         seen.add(item.videoId);
         results.push({
           ...item,
-          topicTag: tag,
           url: item.url || `https://www.youtube.com/watch?v=${item.videoId}`,
           thumb: item.thumb || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`,
-          source: 'topic'
+          source: 'search'
         });
       };
 
-      // Layer 1: Gemini + Google Search (best real YouTube discovery for any custom #konu)
+      // Layer 1: Gemini + Google Search (site:youtube.com/watch) + Live YouTube oEmbed Verification (ZERO broken links!)
       const key = getActiveApiKey();
       if (key) {
         try {
-          const prompt = `You are a YouTube curator for an English learning app.
-Find 8–9 REAL, high-quality, embeddable YouTube videos (talks, documentaries, interviews, deep-dives, explainers, aftermovies, podcasts) specifically about the topic: "${cleanTopic}" (tag: ${tag}).
-Rules:
-- Every single item MUST be a REAL YouTube video with its exact 11-character YouTube videoId (from youtube.com/watch?v=VIDEO_ID). Never invent or guess an ID.
-- Prefer high-production, engaging English channels (TED, Vox, Kurzgesagt, Veritasium, documentaries, official festival/topic channels, interviews).
-- Do NOT include these playlist video IDs: ${[...playlistIds].slice(0, 15).join(', ') || 'none'}.
-- Return ONLY a valid JSON array with no markdown fences:
-[{"videoId":"11charId","title":"Exact YouTube video title","author":"Channel Name","description":"1-2 sentence engaging English description","reason":"2-4 kelimelik Türkçe etiket (ör: Kaliteli belgesel)"}]`;
+          const prompt = `Use Google Search to find 12 REAL, currently live, embeddable YouTube videos specifically matching the search query: "${cleanQuery}".
+STRICT RULES:
+- Search YouTube directly (e.g. site:youtube.com/watch ${cleanQuery}).
+- Every video URL MUST be a real YouTube watch URL you actually found in Google Search results. NEVER guess or invent a videoId.
+- Only include videos genuinely about "${cleanQuery}".
+- Return ONLY a JSON array (no markdown):
+[{"url":"https://www.youtube.com/watch?v=REAL_11_CHAR_ID","description":"1-2 sentence summary"}]`;
 
-          const raw = await callGeminiAPI({
+          const meta = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.5, maxOutputTokens: 1500 }
+            generationConfig: { temperature: 0.3, maxOutputTokens: 1600 }
           }, {
             task: 'word',
             enableSearch: true,
             fastMode: true,
+            returnMeta: true,
             suppressErrorToast: true
           });
 
-          if (raw) {
-            const jsonMatch = raw.match(/\[[\s\S]*\]/);
-            if (jsonMatch) {
-              const parsed = JSON.parse(jsonMatch[0]);
-              if (Array.isArray(parsed)) {
-                parsed.forEach(item => {
-                  const vidId = extractYoutubeVideoId(item.videoId || item.url || '') || String(item.videoId || '').trim();
-                  if (!isValidYoutubeId(vidId)) return;
-                  pushUnique({
-                    videoId: vidId,
-                    title: decodeHtmlEntities(item.title || `${tag} Video`),
-                    author: decodeHtmlEntities(item.author || 'YouTube'),
-                    description: cleanVideoDescription(item.description || ''),
-                    reason: decodeHtmlEntities(item.reason || `${tag} keşfi`)
-                  });
-                });
-              }
-            }
-          }
+          const candidates = extractYoutubeCandidatesFromGemini(meta, new Set());
+          const verified = await verifyYoutubeCandidateList(candidates, '', 9);
+          verified.forEach(pushUnique);
         } catch {}
       }
 
-      // Layer 2: Live Public YouTube Search (works even without Gemini API key)
+      // Layer 2: Strictly relevant matches from our pre-verified curated catalog (NEVER unrelated filler)
       if (results.length < 6) {
-        try {
-          const liveFound = await searchPublicYoutubeVideos(cleanTopic);
-          liveFound.forEach(item => {
-            if (!playlistIds.has(item.videoId) && results.length < 9) {
-              pushUnique({ ...item, reason: `${tag} canlı YouTube` });
-            }
-          });
-        } catch {}
-      }
-
-      // Layer 3: Verified Curated High-Quality Topic Library (instant & guaranteed real thumbnails)
-      if (results.length < 6) {
-        const curated = matchCuratedTopicVideos(cleanTopic, playlistIds);
+        const curated = matchCuratedSearchVideos(cleanQuery, seen);
         curated.forEach(item => {
           if (results.length < 9) pushUnique(item);
         });
@@ -5337,6 +5417,59 @@ Rules:
       return results;
     }
 
+    function isLibraryVideoSaved(videoId) {
+      if (!videoId) return false;
+      if (!Array.isArray(state.library.videos)) state.library.videos = [];
+      return state.library.videos.some(v => v.videoId === videoId);
+    }
+
+    function toggleSaveLibraryVideo(vid) {
+      if (!vid || !isValidYoutubeId(vid.videoId)) return;
+      if (!Array.isArray(state.library.videos)) state.library.videos = [];
+      const exists = state.library.videos.some(v => v.videoId === vid.videoId);
+      if (exists) {
+        state.library.videos = state.library.videos.filter(v => v.videoId !== vid.videoId);
+        saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+        showToast('Video Library\'den kaldırıldı.', 'info');
+      } else {
+        state.library.videos.unshift({
+          id: 'vid_' + Date.now(),
+          videoId: vid.videoId,
+          title: decodeHtmlEntities(vid.title || 'YouTube Video'),
+          author: decodeHtmlEntities(vid.author || 'YouTube'),
+          description: cleanVideoDescription(vid.description || '', 180),
+          url: vid.url || `https://www.youtube.com/watch?v=${vid.videoId}`,
+          thumb: vid.thumb || `https://i.ytimg.com/vi/${vid.videoId}/hqdefault.jpg`,
+          savedAt: new Date().toLocaleDateString('tr-TR')
+        });
+        saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+        showToast('🔖 Video Library → Video sekmesine kaydedildi!', 'success');
+      }
+      if (state.activeNav === 'video') renderVideoTab();
+      if (state.activeNav === 'library' && state.activeLibSub === 'videos') renderLibrary();
+    }
+
+    function updateVideoMediaSession(vid) {
+      try {
+        ensureIosPlaybackAudioSession(true);
+        if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+          if (vid) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: decodeHtmlEntities(vid.title || 'NOVMA Video'),
+              artist: decodeHtmlEntities(vid.author || 'YouTube'),
+              album: 'NOVMA Video',
+              artwork: vid.thumb ? [
+                { src: vid.thumb, sizes: '480x360', type: 'image/jpeg' }
+              ] : []
+            });
+            navigator.mediaSession.playbackState = 'playing';
+          } else {
+            navigator.mediaSession.playbackState = 'none';
+          }
+        }
+      } catch {}
+    }
+
     function openInAppVideoPlayer(vid) {
       if (!vid || !isValidYoutubeId(vid.videoId)) {
         if (vid?.url) window.open(safeExternalUrl(vid.url), '_blank', 'noopener');
@@ -5344,6 +5477,7 @@ Rules:
       }
       recordWatchedVideo(vid);
       state.activeVideoPlayer = { ...vid };
+      updateVideoMediaSession(vid);
       renderVideoTab();
       const container = document.getElementById('videoContentContainer');
       if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5352,6 +5486,7 @@ Rules:
     function closeInAppVideoPlayer() {
       if (!state.activeVideoPlayer) return;
       state.activeVideoPlayer = null;
+      updateVideoMediaSession(null);
       if (state.activeNav === 'video') renderVideoTab();
     }
 
@@ -5360,38 +5495,37 @@ Rules:
       if (!container) return;
 
       const isRec = state.videoViewMode === 'recommended';
-      const isTopic = state.videoViewMode === 'topic';
+      const isSearch = state.videoViewMode === 'search';
       const plBtn = document.getElementById('videoModePlaylistBtn');
       const recBtn = document.getElementById('videoModeRecommendBtn');
-      const topicBtn = document.getElementById('videoModeTopicBtn');
+      const clearBtn = document.getElementById('videoNormalSearchClearBtn');
+      const searchInp = document.getElementById('videoNormalSearchInput');
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !(searchInp?.value?.trim() || (isSearch && state.videoTopicQuery)));
+      }
       if (plBtn) {
-        plBtn.className = `min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
-          (!isRec && !isTopic)
+        plBtn.className = `min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition ${
+          (!isRec && !isSearch)
             ? 'bg-indigo-600 text-white shadow-xs'
             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700'
         }`;
       }
       if (recBtn) {
-        recBtn.className = `min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+        recBtn.className = `min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition ${
           isRec
             ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs'
             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60'
         }`;
       }
-      if (topicBtn) {
-        topicBtn.className = `min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
-          isTopic
-            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs'
-            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'
-        }`;
-      }
 
       let html = '';
 
-      // 1) In-App Zero-Token Embedded YouTube Player (when a video is selected)
+      // 1) In-App YouTube Player (uses www.youtube.com/embed so Safari recognizes YouTube Premium login + MediaSession)
       if (state.activeVideoPlayer && isValidYoutubeId(state.activeVideoPlayer.videoId)) {
         const pv = state.activeVideoPlayer;
-        const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(pv.videoId)}?rel=0&playsinline=1&autoplay=1`;
+        const saved = isLibraryVideoSaved(pv.videoId);
+        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(pv.videoId)}?rel=0&playsinline=1&autoplay=1&enablejsapi=1`;
         html += `
           <div id="inAppVideoPlayerCard" class="rounded-3xl overflow-hidden bg-slate-950 text-white border border-slate-800 shadow-xl">
             <div class="relative w-full aspect-video bg-black">
@@ -5403,118 +5537,87 @@ Rules:
                 allowfullscreen
                 referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
-            <div class="p-3.5 sm:p-4 space-y-2 bg-slate-900/95">
+            <div class="p-4 space-y-2.5 bg-slate-900/95">
               <div class="flex items-start justify-between gap-2.5">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">▶ Uygulama İçi Oynatıcı • 0 API Token</span>
-                    <span class="text-[11px] text-slate-400 truncate">${escapeHtml(pv.author || 'YouTube')}</span>
-                  </div>
-                  <h3 class="font-extrabold text-sm sm:text-base leading-snug text-white">${escapeHtml(pv.title)}</h3>
+                  <div class="text-xs font-semibold text-indigo-300 truncate mb-0.5">${escapeHtml(pv.author || 'YouTube')}</div>
+                  <h3 class="font-extrabold text-[15px] sm:text-base leading-snug text-white">${escapeHtml(pv.title)}</h3>
                 </div>
-                <button type="button" data-close-video-player class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex-shrink-0 transition">✕ Kapat</button>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <button type="button" data-save-video-player title="${saved ? 'Kayıtlı Videolardan Çıkar' : 'Library → Video\'ya Kaydet'}" class="min-h-[36px] px-3 py-1.5 rounded-xl ${saved ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'} text-xs font-bold inline-flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                    <span>${saved ? 'Kaydedildi' : 'Kaydet'}</span>
+                  </button>
+                  <button type="button" data-close-video-player title="Oynatıcıyı Kapat" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">✕</button>
+                </div>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed line-clamp-2">${escapeHtml(cleanVideoDescription(pv.description || '', 190))}</p>
-              <div class="flex items-center justify-between pt-1">
-                <a href="${safeExternalUrl(pv.url || `https://www.youtube.com/watch?v=${pv.videoId}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 hover:text-rose-300 transition">YouTube'da Aç ↗</a>
-                <button type="button" data-quick-recommend-from-player class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-[11px] font-bold transition">✨ Buna Benzer Öner</button>
+              <p class="text-[13px] text-slate-300 leading-relaxed line-clamp-2">${escapeHtml(cleanVideoDescription(pv.description || '', 190))}</p>
+              <div class="flex items-center justify-between pt-1 gap-2 flex-wrap">
+                <a href="${safeExternalUrl(pv.url || `https://www.youtube.com/watch?v=${pv.videoId}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-xs font-bold text-rose-300 transition">YouTube'da Aç ↗</a>
+                <button type="button" data-quick-recommend-from-player class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 text-xs font-bold transition">✨ Buna Benzer Öner</button>
               </div>
             </div>
           </div>`;
       }
 
-      // 2) #Konu Topic Discovery Mode (Quality YouTube videos outside user's playlist)
-      if (isTopic) {
-        const quickTopics = getQuickVideoTopics();
-        const activeTopic = state.videoTopicQuery || '';
-        const cleanActiveTopic = activeTopic.replace(/^#+/, '');
+      // 2) Normal YouTube Video Search Results Mode
+      if (isSearch) {
+        const qText = state.videoTopicQuery || '';
+        const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(qText)}`;
         html += `
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/80 to-cyan-50/70 dark:from-emerald-950/50 dark:via-teal-950/40 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-emerald-900 dark:text-emerald-200"># Konuya Göre Kaliteli YouTube Videoları</div>
-                <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">Oynatma listen haricinde istediğin <span class="font-bold">#konu</span> hakkında seçkin videolar bul. Uygulamayı kapatıp açınca kendi listenden devam edersin.</p>
-              </div>
-              ${cleanActiveTopic ? `<a href="${safeExternalUrl(`https://www.youtube.com/results?search_query=${encodeURIComponent(cleanActiveTopic + ' english')}`)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-emerald-200/80 dark:border-emerald-700/60 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 whitespace-nowrap flex-shrink-0 hover:bg-white transition">YouTube ↗</a>` : ''}
+          <div class="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="text-[13px] font-extrabold text-slate-900 dark:text-white truncate">🔍 "${escapeHtml(qText)}" arama sonuçları</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Yalnızca doğrulanmış, çalışır YouTube videoları listelenir.</p>
             </div>
-            <form id="videoTopicSearchForm" class="flex items-center gap-2">
-              <div class="relative flex-1 min-w-0">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400 font-extrabold text-sm pointer-events-none">#</span>
-                <input id="videoTopicSearchInput" type="text" value="${escapeHtml(cleanActiveTopic)}" placeholder="konu yaz (örn: AI, design, science, business, tomorrowland)..." class="w-full pl-7 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition" />
-              </div>
-              <button type="submit" id="videoTopicSearchSubmitBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold whitespace-nowrap shadow-xs transition">🔍 Bul</button>
-            </form>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              ${quickTopics.map(tag => {
-                const isActiveTag = activeTopic && tag.toLowerCase() === activeTopic.toLowerCase();
-                return `<button type="button" data-pick-video-topic="${escapeHtml(tag)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
-                  isActiveTag
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-emerald-200/70 dark:border-slate-700 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300'
-                }">${escapeHtml(tag)}</button>`;
-              }).join('')}
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <a href="${safeExternalUrl(ytSearchUrl)}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-rose-600 dark:text-rose-400 inline-flex items-center transition">YouTube ↗</a>
+              <button type="button" data-exit-video-search class="min-h-[34px] px-3 py-1.5 rounded-xl bg-slate-200/90 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">Listeme Dön</button>
             </div>
           </div>`;
 
         if (state.videoTopicLoading) {
           html += `
-            <div class="space-y-2">
-              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 px-0.5">🔍 ${escapeHtml(activeTopic)} için kaliteli YouTube videoları aranıyor...</div>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                ${[1, 2, 3, 4, 5, 6].map(() => `
-                  <div class="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden animate-pulse">
-                    <div class="aspect-video bg-slate-200 dark:bg-slate-800"></div>
-                    <div class="p-3 space-y-2">
-                      <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
-                      <div class="h-3 bg-slate-100 dark:bg-slate-800/70 rounded w-1/2"></div>
-                      <div class="h-2.5 bg-slate-100 dark:bg-slate-800/60 rounded w-full"></div>
-                    </div>
-                  </div>`).join('')}
-              </div>
-            </div>`;
-        } else if (!activeTopic) {
-          html += `
-            <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-emerald-200 dark:border-emerald-900/60 bg-white/60 dark:bg-slate-900/40 space-y-1.5">
-              <div class="text-2xl">🎯</div>
-              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Bir #konu yaz veya yukarıdaki etiketlerden birine dokun</div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Oynatma listenden bağımsız, seçkin İngilizce YouTube videoları anında burada listelenir.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${[1, 2, 3, 4, 5, 6].map(() => `
+                <div class="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden animate-pulse">
+                  <div class="aspect-video bg-slate-200 dark:bg-slate-800"></div>
+                  <div class="p-3.5 space-y-2">
+                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+                    <div class="h-3 bg-slate-100 dark:bg-slate-800/70 rounded w-1/2"></div>
+                    <div class="h-3 bg-slate-100 dark:bg-slate-800/60 rounded w-full"></div>
+                  </div>
+                </div>`).join('')}
             </div>`;
         } else {
-          const topicList = state.videoTopicItems || [];
-          html += `
-            <div class="flex items-center justify-between px-0.5">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">🎬 ${escapeHtml(activeTopic)} Videoları (${topicList.length})</span>
-              <button type="button" data-refresh-topic-videos class="text-[11px] font-bold text-slate-500 hover:text-emerald-600 transition">↻ Yeni Sonuçlar</button>
-            </div>`;
-
-          if (!topicList.length) {
+          const searchList = state.videoTopicItems || [];
+          if (!searchList.length) {
             html += `
-              <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2.5">
-                <div class="text-xs font-bold text-slate-700 dark:text-slate-200">${escapeHtml(activeTopic)} için şu an gömülü video çekilemedi.</div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Ayarlar'da Gemini API anahtarın ekliyse özel konularda canlı web araması da devreye girer; ayrıca doğrudan YouTube'da açabilirsin.</p>
-                <a href="${safeExternalUrl(`https://www.youtube.com/results?search_query=${encodeURIComponent(cleanActiveTopic + ' english')}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">YouTube'da ${escapeHtml(activeTopic)} Ara ↗</a>
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-3">
+                <div class="text-sm font-bold text-slate-700 dark:text-slate-200">"${escapeHtml(qText)}" için doğrulanmış gömülü video bulunamadı.</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Farklı kelimeler deneyebilir veya doğrudan YouTube'da arayabilirsin.</p>
+                <a href="${safeExternalUrl(ytSearchUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">YouTube'da "${escapeHtml(qText)}" Ara ↗</a>
               </div>`;
           } else {
             html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">`;
-            topicList.forEach((v, idx) => {
+            searchList.forEach((v, idx) => {
               const watched = isVideoWatched(v.videoId);
               const isPlaying = state.activeVideoPlayer?.videoId === v.videoId;
               html += `
-                <article data-play-topic-video="${idx}" class="group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700'} shadow-xs transition flex flex-col">
+                <article data-play-search-video="${idx}" class="group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
                   <div class="relative aspect-video bg-slate-900 overflow-hidden">
                     <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent flex items-center justify-center">
-                      <span class="w-11 h-11 rounded-full bg-rose-600/95 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-105">
+                      <span class="w-12 h-12 rounded-full bg-rose-600/95 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-105">
                         <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                       </span>
                     </div>
-                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-emerald-300 backdrop-blur-xs">${escapeHtml(v.reason || activeTopic)}</span>
-                    ${watched ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
+                    ${watched ? `<span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
                   </div>
-                  <div class="p-3 flex-1 flex flex-col gap-1">
-                    <h4 class="font-bold text-[13px] text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h4>
-                    <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">${escapeHtml(v.author || 'YouTube')}</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-0.5">${escapeHtml(cleanVideoDescription(v.description || '', 130))}</p>
+                  <div class="p-3.5 flex-1 flex flex-col gap-1">
+                    <h4 class="font-bold text-[14.5px] text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h4>
+                    <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')}</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-0.5">${escapeHtml(cleanVideoDescription(v.description || '', 130))}</p>
                   </div>
                 </article>`;
             });
@@ -5522,15 +5625,15 @@ Rules:
           }
         }
       } else if (isRec) {
-        // 3) Recommended Similar Videos Mode
+        // 3) Recommended Similar Videos Mode (Verified Real Videos Only!)
         const watchedCount = (state.watchedVideos || []).length;
         html += `
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-violet-50 to-indigo-50 dark:from-violet-950/50 dark:to-indigo-950/50 border border-violet-200/70 dark:border-violet-800/60 flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-xs font-extrabold text-violet-900 dark:text-violet-200">✨ İzlediklerine Göre Karışık Öneriler</div>
-              <p class="text-[11px] text-violet-700/85 dark:text-violet-300/80 mt-0.5">${watchedCount ? `Son izlediğin ${watchedCount} videoya göre derlendi.` : 'Oynatma listene göre seçildi — video izledikçe kişiselleşir.'} Uygulamayı kapatıp açtığında yine kendi listenden devam edersin.</p>
+              <div class="text-[13px] font-extrabold text-violet-900 dark:text-violet-200">✨ İzlediklerine Göre Öneriler</div>
+              <p class="text-xs text-violet-700/85 dark:text-violet-300/80 mt-0.5">${watchedCount ? `Son izlediğin ${watchedCount} videoya göre doğrulanmış videolar seçildi.` : 'Oynatma listene göre seçildi — izledikçe kişiselleşir.'}</p>
             </div>
-            <button type="button" data-refresh-recommendations class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold whitespace-nowrap flex-shrink-0 shadow-xs transition">🎲 Yenile</button>
+            <button type="button" data-refresh-recommendations class="min-h-[36px] px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold whitespace-nowrap flex-shrink-0 shadow-xs transition">🎲 Yenile</button>
           </div>`;
 
         if (state.videoRecLoading) {
@@ -5539,17 +5642,17 @@ Rules:
               ${[1, 2, 3, 4, 5, 6].map(() => `
                 <div class="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden animate-pulse">
                   <div class="aspect-video bg-slate-200 dark:bg-slate-800"></div>
-                  <div class="p-3 space-y-2">
-                    <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+                  <div class="p-3.5 space-y-2">
+                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
                     <div class="h-3 bg-slate-100 dark:bg-slate-800/70 rounded w-1/2"></div>
-                    <div class="h-2.5 bg-slate-100 dark:bg-slate-800/60 rounded w-full"></div>
+                    <div class="h-3 bg-slate-100 dark:bg-slate-800/60 rounded w-full"></div>
                   </div>
                 </div>`).join('')}
             </div>`;
         } else {
           const recList = state.videoRecommendedItems || [];
           if (!recList.length) {
-            html += `<div class="text-center py-10 text-xs text-slate-400">Öneri listesi boş. "🎲 Yenile" butonuna dokunabilirsin.</div>`;
+            html += `<div class="text-center py-10 text-sm text-slate-400">Öneri listesi boş. "🎲 Yenile" butonuna dokunabilirsin.</div>`;
           } else {
             html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">`;
             recList.forEach((v, idx) => {
@@ -5560,17 +5663,17 @@ Rules:
                   <div class="relative aspect-video bg-slate-900 overflow-hidden">
                     <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent flex items-center justify-center">
-                      <span class="w-11 h-11 rounded-full bg-rose-600/95 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-105">
+                      <span class="w-12 h-12 rounded-full bg-rose-600/95 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-105">
                         <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                       </span>
                     </div>
-                    ${v.reason ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 text-violet-200 backdrop-blur-xs">✨ ${escapeHtml(v.reason)}</span>` : ''}
-                    ${watched ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
+                    ${v.reason ? `<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/75 text-violet-200 backdrop-blur-xs">✨ ${escapeHtml(v.reason)}</span>` : ''}
+                    ${watched ? `<span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
                   </div>
-                  <div class="p-3 flex-1 flex flex-col gap-1">
-                    <h4 class="font-bold text-[13px] text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h4>
-                    <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')}</div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-0.5">${escapeHtml(cleanVideoDescription(v.description || '', 130))}</p>
+                  <div class="p-3.5 flex-1 flex flex-col gap-1">
+                    <h4 class="font-bold text-[14.5px] text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h4>
+                    <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')}</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-0.5">${escapeHtml(cleanVideoDescription(v.description || '', 130))}</p>
                   </div>
                 </article>`;
             });
@@ -5578,20 +5681,9 @@ Rules:
           }
         }
       } else {
-        // 4) User's Own YouTube Playlist Mode (Default on every reopen!)
+        // 4) User's Own Settings YouTube Playlist Mode (Auto-displayed by default & on every reopen!)
         const hasCustomPlaylist = Boolean((state.ytPlaylistUrl || '').trim());
         const list = state.videoPlaylistItems || [];
-
-        if (!hasCustomPlaylist) {
-          html += `
-            <div class="p-3 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between gap-2.5">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-amber-900 dark:text-amber-200">🎬 Kendi YouTube Oynatma Listeni Bağla</div>
-                <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">Şu an başlangıç İngilizce videoları gösteriliyor. Ayarlardan playlist linkini ekleyebilirsin.</p>
-              </div>
-              <button type="button" data-open-playlist-settings class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold whitespace-nowrap flex-shrink-0 transition">⚙️ Liste Ekle</button>
-            </div>`;
-        }
 
         if (state.videoLoading && !list.length) {
           html += `
@@ -5606,14 +5698,14 @@ Rules:
           const highlight = getDailyHighlightVideo(list);
           const restVideos = list.filter(v => !highlight || v.videoId !== highlight.videoId);
 
-          // Daily Highlight Video Hero Card (automatically changes daily!)
+          // Daily Highlight Video Hero Card (automatically rotates every day!)
           if (highlight) {
             const hlWatched = isVideoWatched(highlight.videoId);
             html += `
               <section class="space-y-2">
                 <div class="flex items-center justify-between px-0.5">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">⭐ Günün Öne Çıkan Videosu</span>
-                  <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(getTodayDateKey())} • Her gün değişir</span>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">⭐ Günün Öne Çıkan Videosu</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(getTodayDateKey())} • Her gün değişir</span>
                 </div>
                 <div data-play-highlight-video class="group cursor-pointer rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white border border-slate-800 shadow-lg hover:shadow-xl transition">
                   <div class="md:grid md:grid-cols-12 md:items-stretch">
@@ -5624,18 +5716,18 @@ Rules:
                           <svg class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                         </span>
                       </div>
-                      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow">GÜNÜN VİDEOSU</span>
-                      ${hlWatched ? `<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
+                      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white shadow">GÜNÜN VİDEOSU</span>
+                      ${hlWatched ? `<span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
                     </div>
                     <div class="p-4 md:p-5 md:col-span-5 flex flex-col justify-between gap-3">
                       <div class="space-y-1.5">
-                        <div class="text-[11px] font-bold text-indigo-300 truncate">${escapeHtml(highlight.author || 'YouTube')}</div>
+                        <div class="text-xs font-bold text-indigo-300 truncate">${escapeHtml(highlight.author || 'YouTube')}</div>
                         <h3 class="font-extrabold text-base md:text-lg leading-snug text-white line-clamp-2">${escapeHtml(highlight.title)}</h3>
-                        <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(cleanVideoDescription(highlight.description || '', 190))}</p>
+                        <p class="text-[13px] text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(cleanVideoDescription(highlight.description || '', 190))}</p>
                       </div>
                       <div class="flex items-center gap-2 pt-1">
-                        <span class="px-3.5 py-2 rounded-xl bg-rose-600 group-hover:bg-rose-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow transition">▶ Hemen İzle</span>
-                        <a href="${safeExternalUrl(highlight.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition">YouTube ↗</a>
+                        <span class="px-4 py-2.5 rounded-xl bg-rose-600 group-hover:bg-rose-500 text-white text-[13px] font-extrabold inline-flex items-center gap-1.5 shadow transition">▶ Hemen İzle</span>
+                        <a href="${safeExternalUrl(highlight.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-[13px] font-bold transition">YouTube ↗</a>
                       </div>
                     </div>
                   </div>
@@ -5648,8 +5740,8 @@ Rules:
           html += `
             <section class="space-y-2.5 pt-1">
               <div class="flex items-center justify-between px-0.5">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">📺 ${hasCustomPlaylist ? 'Oynatma Listem' : 'Seçkin İngilizce Videolar'} (${list.length})</span>
-                <span class="text-[10px] font-semibold text-slate-400">${watchedInList ? `${watchedInList} izlendi • ` : ''}Uygulama içi oynatıcı</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">📺 ${hasCustomPlaylist ? 'Oynatma Listem' : 'Seçkin İngilizce Videolar'} (${list.length})</span>
+                <span class="text-[11px] font-semibold text-slate-400">${watchedInList ? `${watchedInList} izlendi` : (hasCustomPlaylist ? 'Ayarlar oynatma listesi' : 'Ayarlar → YouTube Playlist')}</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">`;
 
@@ -5661,17 +5753,17 @@ Rules:
                 <div class="relative aspect-video bg-slate-900 overflow-hidden">
                   <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                   <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-center justify-center opacity-90 group-hover:opacity-100 transition">
-                    <span class="w-11 h-11 rounded-full bg-black/70 group-hover:bg-rose-600 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-105">
+                    <span class="w-12 h-12 rounded-full bg-black/70 group-hover:bg-rose-600 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-105">
                       <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
                     </span>
                   </div>
-                  ${isPlaying ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">▶ Oynatılıyor</span>` : ''}
-                  ${watched ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
+                  ${isPlaying ? `<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">▶ Oynatılıyor</span>` : ''}
+                  ${watched ? `<span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/90 text-white">✓ İzlendi</span>` : ''}
                 </div>
-                <div class="p-3 flex-1 flex flex-col gap-1">
-                  <h4 class="font-bold text-[13px] text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h4>
-                  <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')}</div>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-0.5">${escapeHtml(cleanVideoDescription(v.description || '', 130))}</p>
+                <div class="p-3.5 flex-1 flex flex-col gap-1">
+                  <h4 class="font-bold text-[14.5px] text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHtml(v.title)}</h4>
+                  <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')}</div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-0.5">${escapeHtml(cleanVideoDescription(v.description || '', 130))}</p>
                 </div>
               </article>`;
           });
@@ -5683,6 +5775,9 @@ Rules:
 
       // Bind interactive click handlers
       container.querySelector('[data-close-video-player]')?.addEventListener('click', closeInAppVideoPlayer);
+      container.querySelector('[data-save-video-player]')?.addEventListener('click', () => {
+        if (state.activeVideoPlayer) toggleSaveLibraryVideo(state.activeVideoPlayer);
+      });
       container.querySelector('[data-quick-recommend-from-player]')?.addEventListener('click', () => {
         state.videoViewMode = 'recommended';
         fetchRecommendedSimilarVideos(true);
@@ -5690,23 +5785,13 @@ Rules:
       container.querySelector('[data-refresh-recommendations]')?.addEventListener('click', () => {
         fetchRecommendedSimilarVideos(true);
       });
-      container.querySelector('[data-open-playlist-settings]')?.addEventListener('click', () => {
-        document.getElementById('videoOpenPlaylistSettingsBtn')?.click();
-      });
-
-      // #Konu search form & chips handlers
-      container.querySelector('#videoTopicSearchForm')?.addEventListener('submit', e => {
-        e.preventDefault();
-        const val = container.querySelector('#videoTopicSearchInput')?.value || '';
-        fetchYoutubeVideosByTopic(val, true);
-      });
-      container.querySelectorAll('[data-pick-video-topic]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          fetchYoutubeVideosByTopic(btn.dataset.pickVideoTopic, false);
-        });
-      });
-      container.querySelector('[data-refresh-topic-videos]')?.addEventListener('click', () => {
-        if (state.videoTopicQuery) fetchYoutubeVideosByTopic(state.videoTopicQuery, true);
+      container.querySelector('[data-exit-video-search]')?.addEventListener('click', () => {
+        const inp = document.getElementById('videoNormalSearchInput');
+        if (inp) inp.value = '';
+        state.videoTopicQuery = '';
+        state.videoViewMode = 'playlist';
+        renderVideoTab();
+        loadUserYoutubePlaylistVideos(false);
       });
 
       const list = state.videoPlaylistItems || [];
@@ -5728,9 +5813,9 @@ Rules:
           if (item) openInAppVideoPlayer(item);
         });
       });
-      container.querySelectorAll('[data-play-topic-video]').forEach(el => {
+      container.querySelectorAll('[data-play-search-video]').forEach(el => {
         el.addEventListener('click', () => {
-          const item = (state.videoTopicItems || [])[Number(el.dataset.playTopicVideo)];
+          const item = (state.videoTopicItems || [])[Number(el.dataset.playSearchVideo)];
           if (item) openInAppVideoPlayer(item);
         });
       });
@@ -5942,7 +6027,7 @@ Rules:
       state.activeNav = nav;
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const active = btn.dataset.nav === nav;
-        btn.className = `nav-tab-btn min-h-[40px] py-2 px-1.5 rounded-xl text-[12px] font-bold flex items-center justify-center gap-1 transition ${
+        btn.className = `nav-tab-btn min-h-[44px] py-2.5 px-1 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1 transition ${
           active
             ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
             : 'text-slate-600 dark:text-slate-300'
@@ -6204,6 +6289,46 @@ Rules:
         container.querySelectorAll('[data-del-saved-news]').forEach(b => {
           b.addEventListener('click', () => {
             state.library.savedNews.splice(Number(b.dataset.delSavedNews), 1);
+            saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+            renderLibrary();
+          });
+        });
+        return;
+      }
+
+      if (sub === 'videos') {
+        if (!Array.isArray(state.library.videos)) state.library.videos = [];
+        const list = state.library.videos;
+        if (!list.length) {
+          container.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Henüz kaydedilmiş videon yok. Video oynatıcıdaki 🔖 Kaydet butonuna basarak videoları linkiyle buraya ekleyebilirsin.</div>`;
+          return;
+        }
+        container.innerHTML = list.map((v, idx) => `
+          <div class="p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/45 flex items-center gap-3">
+            ${v.thumb ? `<img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-24 aspect-video rounded-xl object-cover flex-shrink-0 bg-slate-900" loading="lazy" />` : ''}
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')} • ${escapeHtml(v.savedAt || '')}</div>
+              <div class="font-bold text-[14px] text-slate-900 dark:text-white line-clamp-2 leading-snug">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</div>
+              <a href="${safeExternalUrl(v.url || `https://www.youtube.com/watch?v=${v.videoId}`)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline truncate max-w-full">${escapeHtml(v.url || `https://www.youtube.com/watch?v=${v.videoId}`)}</a>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-1.5 flex-shrink-0">
+              <button type="button" data-play-saved-video="${idx}" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">▶ İzle</button>
+              <button type="button" data-del-saved-video="${idx}" title="Sil" class="min-h-[36px] w-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-rose-500 text-xs font-bold flex items-center justify-center">✕</button>
+            </div>
+          </div>`).join('');
+
+        container.querySelectorAll('[data-play-saved-video]').forEach(b => {
+          b.addEventListener('click', () => {
+            const vid = list[Number(b.dataset.playSavedVideo)];
+            if (vid) {
+              switchSidebarNav('video');
+              openInAppVideoPlayer(vid);
+            }
+          });
+        });
+        container.querySelectorAll('[data-del-saved-video]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.library.videos.splice(Number(b.dataset.delSavedVideo), 1);
             saveJSON(STORAGE_KEYS.LIBRARY, state.library);
             renderLibrary();
           });
@@ -6551,7 +6676,19 @@ Return ONLY valid JSON:
     }
 
     function tokenizeClickableWords(text) {
-      return escapeHtml(decodeHtmlEntities(text)).replace(/\b([A-Za-z][A-Za-z'-]{1,})\b/g, '<span class="word-token" data-word="$1">$1</span>').replace(/\n/g, '<br>');
+      const clean = decodeHtmlEntities(text || '');
+      return clean
+        .split(/([A-Za-z][A-Za-z'-]{1,})/g)
+        .map((part, idx) => {
+          if (!part) return '';
+          if (idx % 2 === 1) {
+            const safe = escapeHtml(part);
+            return `<span class="word-token" data-word="${safe}">${safe}</span>`;
+          }
+          return escapeHtml(part);
+        })
+        .join('')
+        .replace(/\n/g, '<br>');
     }
 
     function getFriendMemoryContext(friendId) {
@@ -9740,7 +9877,7 @@ self.addEventListener('fetch', event => {
           state.activeLibSub = btn.dataset.libSub;
           document.querySelectorAll('.lib-sub-btn').forEach(b => {
             const active = b.dataset.libSub === state.activeLibSub;
-            b.className = `lib-sub-btn min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+            b.className = `lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition ${
               active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
             }`;
           });
@@ -10045,9 +10182,12 @@ self.addEventListener('fetch', event => {
         }
       });
 
-      // Video Tab Sub-bar Controls
+      // Video Tab Sub-bar & Normal Search Controls
       document.getElementById('videoModePlaylistBtn')?.addEventListener('click', () => {
         state.videoViewMode = 'playlist';
+        const inp = document.getElementById('videoNormalSearchInput');
+        if (inp) inp.value = '';
+        state.videoTopicQuery = '';
         renderVideoTab();
         loadUserYoutubePlaylistVideos(false);
       });
@@ -10056,34 +10196,41 @@ self.addEventListener('fetch', event => {
         renderVideoTab();
         fetchRecommendedSimilarVideos(false);
       });
-      document.getElementById('videoModeTopicBtn')?.addEventListener('click', () => {
-        state.videoViewMode = 'topic';
+      document.getElementById('videoNormalSearchForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const q = document.getElementById('videoNormalSearchInput')?.value || '';
+        searchYoutubeVideosNormal(q, true);
+      });
+      document.getElementById('videoNormalSearchInput')?.addEventListener('input', e => {
+        const val = (e.target.value || '').trim();
+        document.getElementById('videoNormalSearchClearBtn')?.classList.toggle('hidden', !val);
+        if (!val && state.videoViewMode === 'search') {
+          state.videoTopicQuery = '';
+          state.videoViewMode = 'playlist';
+          renderVideoTab();
+          loadUserYoutubePlaylistVideos(false);
+        }
+      });
+      document.getElementById('videoNormalSearchClearBtn')?.addEventListener('click', () => {
+        const inp = document.getElementById('videoNormalSearchInput');
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        state.videoTopicQuery = '';
+        state.videoViewMode = 'playlist';
         renderVideoTab();
-        setTimeout(() => document.getElementById('videoTopicSearchInput')?.focus(), 80);
+        loadUserYoutubePlaylistVideos(false);
       });
       document.getElementById('videoRefreshBtn')?.addEventListener('click', () => {
         if (state.videoViewMode === 'recommended') {
           fetchRecommendedSimilarVideos(true);
-        } else if (state.videoViewMode === 'topic') {
-          if (state.videoTopicQuery) fetchYoutubeVideosByTopic(state.videoTopicQuery, true);
-          else {
-            showToast('Önce bir #konu yaz veya etiket seç.', 'info');
-            return;
-          }
+        } else if (state.videoViewMode === 'search' && state.videoTopicQuery) {
+          searchYoutubeVideosNormal(state.videoTopicQuery, true);
         } else {
           loadUserYoutubePlaylistVideos(true);
         }
         showToast('Videolar yenileniyor...', 'info');
-      });
-      document.getElementById('videoOpenPlaylistSettingsBtn')?.addEventListener('click', async () => {
-        document.getElementById('openSettingsBtn')?.click();
-        setTimeout(() => {
-          const inp = document.getElementById('settingsYoutubePlaylistInput');
-          if (inp) {
-            inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            inp.focus();
-          }
-        }, 160);
       });
       syncDesktopRailNav();
 
