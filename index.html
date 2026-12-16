@@ -796,12 +796,22 @@
 
         <!-- Voice Recording Live Bar -->
         <div id="voiceRecordingBar" class="hidden mx-3 mb-2 px-3.5 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-3 h-3 rounded-full bg-rose-500 rec-dot"></span>
-            <span class="text-xs font-bold text-rose-700 dark:text-rose-200">Ses kaydediliyor...</span>
-            <span id="voiceRecTimer" class="text-xs font-mono font-bold text-rose-600 dark:text-rose-300">0:00</span>
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-3 h-3 rounded-full bg-rose-500 rec-dot flex-shrink-0"></span>
+            <span id="voiceRecTimer" class="text-xs font-mono font-extrabold text-rose-600 dark:text-rose-300 flex-shrink-0">0:00</span>
+            <div id="voiceRecWaveBars" class="flex items-center gap-[3px] h-5 flex-1 max-w-[140px] live-eq-active">
+              <span class="live-eq-bar h-2 bg-rose-500/80 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-3.5 bg-rose-500 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-5 bg-rose-500 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-3 bg-rose-500/85 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-4 bg-rose-500 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-5 bg-rose-500 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-3 bg-rose-500/85 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-4 bg-rose-500 dark:bg-rose-400"></span>
+              <span class="live-eq-bar h-2.5 bg-rose-500/80 dark:bg-rose-400"></span>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-shrink-0">
             <button id="cancelVoiceRecBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">İptal</button>
             <button id="sendVoiceRecBtn" type="button" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold">Gönder</button>
           </div>
@@ -1330,27 +1340,31 @@
     </div>
   </div>
 
-  <!-- MODAL: LIVE VOICE CALL (MODERN NOVMA WHATSAPP/GEMINI-LIVE UX) -->
-  <div id="liveCallModal" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#081218]/96 via-[#0c1821]/97 to-[#060b10]/98 backdrop-blur-2xl flex items-center justify-center p-4 text-white">
-    <div class="w-full max-w-sm sm:max-w-md rounded-[2rem] bg-slate-900/80 border border-emerald-400/15 p-6 sm:p-7 flex flex-col items-center justify-between gap-5 shadow-2xl shadow-emerald-950/50 relative overflow-hidden">
-      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl"></div>
+  <!-- MODAL: LIVE VOICE CALL (FULL-SCREEN EDGE-TO-EDGE PHONE CALL UX) -->
+  <div id="liveCallModal" class="hidden fixed inset-0 z-50 w-full h-[100dvh] bg-gradient-to-b from-[#07161c] via-[#0a1d24] to-[#050b10] text-white overflow-hidden">
+    <!-- Full-Bleed Ambient Glow Backdrop -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-[26rem] h-[26rem] rounded-full bg-emerald-500/18 blur-3xl"></div>
+      <div class="absolute bottom-[-8rem] left-1/2 -translate-x-1/2 w-[24rem] h-[24rem] rounded-full bg-teal-500/12 blur-3xl"></div>
+    </div>
 
+    <div class="relative z-10 w-full h-full max-w-md mx-auto flex flex-col justify-between px-6" style="padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: max(26px, env(safe-area-inset-bottom));">
       <!-- Top Bar: NOVMA LIVE Badge + Group Topic + Ear-Lock Dim Button -->
-      <div class="w-full flex items-center justify-between gap-2 relative z-10">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-extrabold tracking-wide text-emerald-200">
+      <div class="w-full flex items-center justify-between gap-2 pt-1">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.07] border border-white/10 text-[11px] font-extrabold tracking-wide text-emerald-200">
           <span id="liveCallStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 rec-dot"></span>
           NOVMA LIVE
         </span>
-        <div class="flex items-center gap-1.5">
-          <button id="liveCallTopicBtn" type="button" title="Grup Konusu Belirle" class="hidden px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-bold text-emerald-200 transition">💡 Konu</button>
-          <button id="liveCallEarLockBtn" type="button" title="Kulağa Yasla (Ekranı Karart &amp; Kilitle)" class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-slate-200 flex items-center justify-center transition">
+        <div class="flex items-center gap-2">
+          <button id="liveCallTopicBtn" type="button" title="Grup Konusu Belirle" class="hidden px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-bold text-emerald-200 transition">💡 Konu</button>
+          <button id="liveCallEarLockBtn" type="button" title="Kulağa Yasla (Ekranı Karart &amp; Kilitle)" class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-slate-200 flex items-center justify-center transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
         </div>
       </div>
 
       <!-- Group Topic Inline Drawer (Group Calls Only) -->
-      <div id="liveCallTopicDrawer" class="hidden w-full p-3 rounded-2xl bg-slate-950/85 border border-emerald-400/25 space-y-2.5 relative z-20">
+      <div id="liveCallTopicDrawer" class="hidden w-full mt-2 p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-400/25 space-y-2.5 relative z-20">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold text-emerald-300">💡 Grup Sesli Sohbet Konusu</span>
           <button id="closeLiveTopicDrawerBtn" type="button" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
@@ -1367,29 +1381,28 @@
         </div>
       </div>
 
-      <!-- Center Avatar with Soft WhatsApp Green LED Halo & Caller Info -->
-      <div class="flex flex-col items-center text-center space-y-3.5 relative z-10 w-full">
-        <div class="relative flex items-center justify-center w-32 h-32">
-          <span id="liveCallPulseRing1" class="hidden absolute inset-0 rounded-full border-2 border-emerald-400/70 shadow-[0_0_24px_rgba(16,185,129,0.55)] live-ring-pulse"></span>
-          <span id="liveCallPulseRing2" class="hidden absolute inset-0 rounded-full border-2 border-emerald-300/45 shadow-[0_0_18px_rgba(52,211,153,0.35)] live-ring-pulse-delay"></span>
-          <div id="liveCallAvatar" class="relative w-28 h-28 rounded-full overflow-hidden ring-[3px] ring-emerald-400/75 shadow-[0_0_28px_rgba(16,185,129,0.45)] bg-slate-800 transition-all duration-300"></div>
+      <!-- Center Full-Screen Phone Call Hero -->
+      <div class="flex-1 flex flex-col items-center justify-center text-center space-y-5 w-full min-h-0 py-4">
+        <div class="relative flex items-center justify-center w-36 h-36">
+          <span id="liveCallPulseRing1" class="hidden absolute inset-0 rounded-full border-2 border-emerald-400/70 shadow-[0_0_28px_rgba(16,185,129,0.55)] live-ring-pulse"></span>
+          <span id="liveCallPulseRing2" class="hidden absolute inset-0 rounded-full border-2 border-emerald-300/45 shadow-[0_0_20px_rgba(52,211,153,0.35)] live-ring-pulse-delay"></span>
+          <div id="liveCallAvatar" class="relative w-32 h-32 rounded-full overflow-hidden ring-[3px] ring-emerald-400/75 shadow-[0_0_32px_rgba(16,185,129,0.45)] bg-slate-800 transition-all duration-300"></div>
         </div>
 
         <!-- Group Member Avatars Strip (Group Calls Only) -->
         <div id="liveCallGroupAvatars" class="hidden flex items-center justify-center gap-2 flex-wrap"></div>
 
-        <div class="space-y-1">
-          <h3 id="liveCallName" class="text-2xl font-extrabold tracking-tight text-white">Alex 🇬🇧</h3>
-          <p id="liveCallSub" class="text-xs text-slate-300/85 font-medium">London • Friend • 23:00</p>
-          <div class="pt-1 flex items-center justify-center gap-2 flex-wrap">
-            <span id="liveCallStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-300 font-mono font-bold">00:00</span>
-            <button id="liveCallAmbientBadge" type="button" title="Arka Plan Ortam Sesini Aç / Kapat" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-[11px] font-semibold text-slate-200 transition active:scale-95"></button>
-            <span id="liveCallTopicBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-emerald-200 max-w-[200px] truncate"></span>
+        <div class="space-y-1.5">
+          <h3 id="liveCallName" class="text-3xl font-extrabold tracking-tight text-white">Alex 🇬🇧</h3>
+          <p id="liveCallSub" class="text-sm text-slate-300/85 font-medium">London • Friend • 23:00</p>
+          <div class="pt-1.5 flex items-center justify-center gap-2 flex-wrap">
+            <span id="liveCallStatus" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-300 font-mono font-bold">00:00</span>
+            <span id="liveCallTopicBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/10 text-[11px] font-semibold text-emerald-200 max-w-[220px] truncate"></span>
           </div>
         </div>
 
         <!-- Green WhatsApp-Style Live Audio Equalizer -->
-        <div id="liveCallWaveBars" class="flex items-center justify-center gap-1.5 h-8">
+        <div id="liveCallWaveBars" class="flex items-center justify-center gap-1.5 h-9">
           <span class="live-eq-bar h-3 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]"></span>
           <span class="live-eq-bar h-5 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]"></span>
           <span class="live-eq-bar h-7 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)]"></span>
@@ -1403,37 +1416,37 @@
 
         <!-- Minimal Collapsible Live Transcript Toggle + Card -->
         <div class="w-full flex flex-col items-center gap-2">
-          <button id="liveCallToggleTranscriptBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-[11px] font-semibold text-slate-300 transition">
+          <button id="liveCallToggleTranscriptBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-slate-300 transition">
             <span>💬 Canlı Transkript</span>
             <span id="liveCallTranscriptArrow" class="text-[10px]">▾</span>
           </button>
-          <div id="liveCallTranscript" class="hidden w-full min-h-[60px] max-h-32 overflow-y-auto chat-scroll p-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs text-slate-100 leading-relaxed msg-wrap-safe text-center">Doğal şekilde İngilizce konuşmaya başlayabilirsin — dinliyorum...</div>
+          <div id="liveCallTranscript" class="hidden w-full min-h-[60px] max-h-36 overflow-y-auto chat-scroll p-3.5 rounded-2xl bg-white/[0.07] border border-white/10 text-xs text-slate-100 leading-relaxed msg-wrap-safe text-center">Doğal şekilde İngilizce konuşmaya başlayabilirsin — dinliyorum...</div>
         </div>
       </div>
 
-      <!-- Bottom Modern 3-Button Call Dock: Speaker, Record, End Call -->
-      <div class="w-full pt-1 flex items-center justify-around gap-3 relative z-10">
-        <div class="flex flex-col items-center gap-1.5">
-          <button id="liveCallSpeakerBtn" type="button" title="Hoparlör / Düşük Ses Geçişi" class="w-14 h-14 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95">
+      <!-- Bottom Modern 3-Button Call Dock: Speaker/Earpiece, Record, End Call -->
+      <div class="w-full pb-2 pt-3 flex items-center justify-around gap-3">
+        <div class="flex flex-col items-center gap-2">
+          <button id="liveCallSpeakerBtn" type="button" title="Hoparlör / Ahize Geçişi" class="w-16 h-16 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95">
             <svg id="liveCallSpeakerOnIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-            <svg id="liveCallSpeakerOffIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg id="liveCallSpeakerOffIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
           </button>
-          <span id="liveCallSpeakerLabel" class="text-[11px] font-semibold text-slate-200">Hoparlör</span>
+          <span id="liveCallSpeakerLabel" class="text-xs font-semibold text-slate-200">Hoparlör</span>
         </div>
 
-        <div class="flex flex-col items-center gap-1.5">
-          <button id="liveCallRecordBtn" type="button" title="Görüşmeyi Kaydet (Sohbete Sesli Mesaj + Telaffuz/Gramer Analizi)" class="w-16 h-16 rounded-full bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center shadow-xl transition active:scale-95">
+        <div class="flex flex-col items-center gap-2">
+          <button id="liveCallRecordBtn" type="button" title="Görüşmeyi Kaydet (Sohbete Sesli Mesaj + Telaffuz/Gramer Analizi)" class="w-[68px] h-[68px] rounded-full bg-white/[0.11] hover:bg-white/[0.17] border border-white/15 text-white flex items-center justify-center shadow-xl transition active:scale-95">
             <span id="liveCallRecDotIcon" class="w-5 h-5 rounded-full bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.8)]"></span>
             <span id="liveCallRecStopIcon" class="hidden w-5 h-5 rounded-md bg-white"></span>
           </button>
-          <span id="liveCallRecordLabel" class="text-[11px] font-semibold text-slate-200">Kaydet</span>
+          <span id="liveCallRecordLabel" class="text-xs font-semibold text-slate-200">Kaydet</span>
         </div>
 
-        <div class="flex flex-col items-center gap-1.5">
-          <button id="endLiveCallBtn" type="button" title="Aramayı Sonlandır" class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/35 transition active:scale-95">
+        <div class="flex flex-col items-center gap-2">
+          <button id="endLiveCallBtn" type="button" title="Aramayı Sonlandır" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/40 transition active:scale-95">
             <svg class="w-6 h-6 rotate-[135deg]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
           </button>
-          <span class="text-[11px] font-semibold text-rose-300">Sonlandır</span>
+          <span class="text-xs font-semibold text-rose-300">Sonlandır</span>
         </div>
       </div>
     </div>
@@ -2013,8 +2026,10 @@
       liveCallGroupAutoTimer: null,
       liveCallPermError: false,
       liveCallTranscriptOpen: false,
-      liveCallAmbientEnabled: true,
-      liveCallAmbientScene: 'quiet'
+      liveCallEarpieceStream: null,
+      isRecordingVoiceMsg: false,
+      _cachedWorkingTtsModel: null,
+      _cachedWorkingLiveModel: null
     };
 
     if (!state.library.writings) state.library.writings = [];
@@ -3207,24 +3222,34 @@ Return ONLY the 3 English paragraphs.`;
       } catch {}
     }
 
-    function ensureIosPlaybackAudioSession(keepAlive = false) {
-      // 1) Safari 16.4+/17+ native AudioSession API: puts BOTH <audio> and Web Audio into Playback mode (ignores physical mute switch!)
+    function setIosAudioSessionMode(mode = 'playback') {
       try {
         if ('audioSession' in navigator && navigator.audioSession) {
-          if (navigator.audioSession.type !== 'playback') {
-            navigator.audioSession.type = 'playback';
+          if (navigator.audioSession.type !== mode) {
+            navigator.audioSession.type = mode;
           }
         }
       } catch {}
+    }
 
-      // 2) Pre-unlock persistent HTML <audio> elements synchronously during user gestures
+    function ensureIosPlaybackAudioSession(keepAlive = false) {
+      // Never force 'playback' while user is recording a voice message or using Live Call Ahize (earpiece) mode,
+      // because iOS Safari 'playback' disables microphone input and forces loudspeaker routing!
+      const needsMicOrEarpiece = Boolean(state.isRecordingVoiceMsg || (state.liveCallActive && !state.liveCallSpeakerOn));
+      if (needsMicOrEarpiece) {
+        setIosAudioSessionMode('play-and-record');
+        stopIosMuteBypassKeepAlive();
+      } else {
+        setIosAudioSessionMode('playback');
+      }
+
+      // Pre-unlock persistent HTML <audio> elements synchronously during user gestures
       ['novmaVoiceNoteAudio', 'novmaSfxAudio', 'novmaLiveCallAudio'].forEach(id => {
         unlockPersistentAudioElement(document.getElementById(id));
       });
 
-      // 3) For Live Call / Web Audio ambient playback on all iOS versions, keep a pure-silence looped <audio> running
-      //    (unmuted, zero PCM samples -> completely silent, but forces iOS AVAudioSession into Playback category!)
-      if (keepAlive) {
+      // Keep pure-silence looped <audio> running only in loudspeaker/playback mode
+      if (keepAlive && !needsMicOrEarpiece) {
         const bypassEl = document.getElementById('novmaMuteBypassAudio');
         if (bypassEl) {
           try {
@@ -3325,11 +3350,9 @@ Return ONLY the 3 English paragraphs.`;
     }
 
     function getSharedAudioContext() {
-      try {
-        if ('audioSession' in navigator && navigator.audioSession && navigator.audioSession.type !== 'playback') {
-          navigator.audioSession.type = 'playback';
-        }
-      } catch {}
+      if (!state.isRecordingVoiceMsg && !(state.liveCallActive && !state.liveCallSpeakerOn)) {
+        setIosAudioSessionMode('playback');
+      }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!state.sharedAudioCtx || state.sharedAudioCtx.state === 'closed') {
@@ -3738,7 +3761,10 @@ Return ONLY the 3 English paragraphs.`;
 
       const task = options.task || 'chat';
       const primaryModel = normalizeModelId(state.models?.[task] || 'gemini-3.5-flash-lite');
-      const candidates = getModelFallbackChain(primaryModel);
+      let candidates = getModelFallbackChain(primaryModel);
+      if (options.liveFast && state._cachedWorkingLiveModel) {
+        candidates = [state._cachedWorkingLiveModel, ...candidates.filter(m => m !== state._cachedWorkingLiveModel)];
+      }
 
       const safetySettings = [
         { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
@@ -3749,14 +3775,17 @@ Return ONLY the 3 English paragraphs.`;
 
       let lastErr = '';
       for (const model of candidates) {
-        for (const withExtras of [true, false]) {
+        const extraPassOrder = (options.liveFast && state._cachedLiveSkipExtras) ? [false] : [true, false];
+        for (const withExtras of extraPassOrder) {
           const body = JSON.parse(JSON.stringify(payload));
           body.safetySettings = safetySettings;
           if (!body.generationConfig) body.generationConfig = {};
 
           if (withExtras) {
             const isReasoningPro = model.includes('hydrogen') || model.includes('pro');
-            if (isReasoningPro) {
+            if (options.liveFast) {
+              body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+            } else if (isReasoningPro) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 128 };
             } else if (options.fastMode) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
@@ -3785,6 +3814,10 @@ Return ONLY the 3 English paragraphs.`;
               const parts = cand?.content?.parts || [];
               const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
               if (text) {
+                if (options.liveFast) {
+                  state._cachedWorkingLiveModel = model;
+                  if (!withExtras) state._cachedLiveSkipExtras = true;
+                }
                 const grounded = Boolean(cand?.groundingMetadata?.webSearchQueries?.length || cand?.groundingMetadata?.groundingChunks?.length);
                 if (options.returnMeta) return { text, grounded, model };
                 return text;
@@ -3817,12 +3850,17 @@ Return ONLY the 3 English paragraphs.`;
       return options.returnError ? { error: lastErr } : null;
     }
 
-    async function generateGeminiTTS(text, voiceName = 'Aoede') {
+    async function generateGeminiTTS(text, voiceName = 'Aoede', options = {}) {
       const key = getActiveApiKey();
       const cleanTtsText = decodeHtmlEntities(text || '').replace(/\s+/g, ' ').trim();
       if (!key || !cleanTtsText) return null;
       const spokenText = /[.!?…]$/.test(cleanTtsText) ? cleanTtsText : `${cleanTtsText}.`;
-      const ttsModels = ['gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+      const baseTtsModels = options.liveFast
+        ? ['gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-pro-preview-tts']
+        : ['gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+      const ttsModels = state._cachedWorkingTtsModel
+        ? [state._cachedWorkingTtsModel, ...baseTtsModels.filter(m => m !== state._cachedWorkingTtsModel)]
+        : baseTtsModels;
       for (const ttsModel of ttsModels) {
         const target = buildGeminiRequestTarget(ttsModel, key);
         try {
@@ -3841,6 +3879,7 @@ Return ONLY the 3 English paragraphs.`;
           const data = await res.json();
           const inline = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
           if (!inline?.data) continue;
+          state._cachedWorkingTtsModel = ttsModel;
           const rateMatch = String(inline.mimeType || '').match(/rate=(\d+)/i);
           const sr = rateMatch ? Number(rateMatch[1]) : 24000;
           return await decodeAndCleanGeminiPcm(inline.data, sr);
@@ -6495,524 +6534,44 @@ Student question: ${q}`;
       return liveAudio;
     }
 
-    // =========================================================================
-    // LIVE CALL DYNAMIC AMBIENT SOUNDSCAPE ENGINE (OFFLINE PROCEDURAL WEB AUDIO)
-    // =========================================================================
-    const LIVE_AMBIENT_SCENES = {
-      metro:   { label: '🚇 Metro',          gain: 0.085 },
-      car:     { label: '🚗 Araba / Trafik', gain: 0.080 },
-      home_tv: { label: '📺 Ev / TV',        gain: 0.072 },
-      kitchen: { label: '🍳 Mutfak',         gain: 0.075 },
-      street:  { label: '🚶 Sokak',          gain: 0.078 },
-      office:  { label: '💻 Ofis',           gain: 0.070 },
-      crowd:   { label: '🗣️ Arkadaş Ortamı', gain: 0.082 },
-      cafe:    { label: '☕ Kafe',           gain: 0.078 },
-      rain:    { label: '🌧️ Yağmur',         gain: 0.075 },
-      park:    { label: '🌿 Park / Doğa',    gain: 0.072 },
-      quiet:   { label: '🔇 Sessiz',         gain: 0.0 }
-    };
-
-    const LIVE_AMBIENT_ALIASES = {
-      metro: 'metro', subway: 'metro', train: 'metro', tube: 'metro', underground: 'metro', tram: 'metro', commute: 'metro',
-      car: 'car', driving: 'car', drive: 'car', traffic: 'car', highway: 'car', taxi: 'car', uber: 'car', bus: 'car', road: 'car',
-      home_tv: 'home_tv', tv: 'home_tv', home: 'home_tv', living_room: 'home_tv', livingroom: 'home_tv', couch: 'home_tv', sofa: 'home_tv', netflix: 'home_tv', apartment: 'home_tv',
-      kitchen: 'kitchen', cooking: 'kitchen', cook: 'kitchen', dinner: 'kitchen', breakfast: 'kitchen', dishes: 'kitchen',
-      street: 'street', walking: 'street', walk: 'street', outside: 'street', city: 'street', sidewalk: 'street', downtown: 'street',
-      office: 'office', work: 'office', desk: 'office', coworking: 'office', library: 'office', study: 'office', studio: 'office',
-      crowd: 'crowd', friends: 'crowd', party: 'crowd', pub: 'crowd', bar: 'crowd', restaurant: 'crowd', lounge: 'crowd', gathering: 'crowd', hangout: 'crowd',
-      cafe: 'cafe', coffee: 'cafe', coffeeshop: 'cafe', coffee_shop: 'cafe', bakery: 'cafe', bistro: 'cafe',
-      rain: 'rain', rainy: 'rain', storm: 'rain', raining: 'rain',
-      park: 'park', nature: 'park', garden: 'park', outdoor: 'park', forest: 'park', beach: 'park',
-      quiet: 'quiet', silent: 'quiet', none: 'quiet', off: 'quiet', bedroom: 'quiet'
-    };
-
-    function normalizeAmbientSceneKey(raw) {
-      const k = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
-      return LIVE_AMBIENT_ALIASES[k] || (LIVE_AMBIENT_SCENES[k] ? k : null);
+    function stopLiveCallEarpieceStream() {
+      if (state.liveCallEarpieceStream) {
+        try {
+          state.liveCallEarpieceStream.getTracks().forEach(t => t.stop());
+        } catch {}
+        state.liveCallEarpieceStream = null;
+      }
     }
 
-    function inferAmbientSceneFromText(text) {
-      const t = String(text || '').toLowerCase();
-      if (!t) return null;
-      if (/\b(metro|subway|tube|underground|train|platform|next stop|commut(?:e|ing) on the)\b/.test(t)) return 'metro';
-      if (/\b(driving|in the car|stuck in traffic|traffic jam|uber|taxi|highway|freeway|behind the wheel|red light|on the road)\b/.test(t)) return 'car';
-      if (/\b(cooking|in the kitchen|making dinner|making breakfast|boiling|frying|chopping|washing dishes|stove|oven|kettle)\b/.test(t)) return 'kitchen';
-      if (/\b(watching tv|television|netflix|on the couch|living room|on the sofa|chill(?:ing)? at home|at home watching)\b/.test(t)) return 'home_tv';
-      if (/\b(at the office|at work|my desk|coworking|spreadsheet|typing|colleagues|meeting room|working late)\b/.test(t)) return 'office';
-      if (/\b(coffee shop|at a caf[eé]|in a caf[eé]|latte|espresso|barista|grabbing coffee|bakery)\b/.test(t)) return 'cafe';
-      if (/\b(with my friends|at a party|at the pub|at a bar|crowded|hanging out with|noisy here|restaurant|friends are here|group of us)\b/.test(t)) return 'crowd';
-      if (/\b(pouring|raining|rainy|thunder|umbrella|drizzle|rain outside)\b/.test(t)) return 'rain';
-      if (/\b(at the park|walking the dog|trees|birds|garden|bench|hiking|fresh air)\b/.test(t)) return 'park';
-      if (/\b(walking down|on the street|outside|sidewalk|crosswalk|heading out|strolling|city center|downtown)\b/.test(t)) return 'street';
-      return null;
-    }
-
-    function pickInitialAmbientForFriend(friend) {
-      if (isGroupChat(state.activeChatId)) return 'crowd';
-      const persona = String(friend?.persona || '').toLowerCase();
-      const tz = friend?.timezone || 'Europe/London';
-      let hour = 14;
-      try {
-        const hStr = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(new Date());
-        hour = parseInt(hStr, 10);
-        if (isNaN(hour)) hour = 14;
-      } catch {}
-      if (hour >= 22 || hour < 6) return 'home_tv';
-      if (hour >= 6 && hour < 9) return 'kitchen';
-      if (hour >= 9 && hour < 12) {
-        if (/barista|coffee|writer|artist|chill|creative/.test(persona)) return 'cafe';
-        return 'office';
-      }
-      if (hour >= 12 && hour < 17) {
-        if (/tech|dev|engineer|founder|startup|business|finance|office/.test(persona)) return 'office';
-        if (/travel|photo|sport|fitness|run|outdoor/.test(persona)) return 'street';
-        return 'cafe';
-      }
-      if (hour >= 17 && hour < 19) return 'street';
-      return 'home_tv';
-    }
-
-    function updateLiveCallAmbientBadgeUI() {
-      const badge = document.getElementById('liveCallAmbientBadge');
-      if (!badge) return;
-      if (!state.liveCallActive) {
-        badge.classList.add('hidden');
-        return;
-      }
-      const sceneKey = state.liveCallAmbientScene || 'quiet';
-      const meta = LIVE_AMBIENT_SCENES[sceneKey] || LIVE_AMBIENT_SCENES.quiet;
-      badge.classList.remove('hidden');
-      if (!state.liveCallAmbientEnabled) {
-        badge.textContent = '🔇 Ortam Kapalı';
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/10 text-[11px] font-semibold text-slate-400 transition active:scale-95';
+    async function applyLiveCallAudioRoute(speakerOn) {
+      const liveAudio = document.getElementById('novmaLiveCallAudio');
+      if (speakerOn) {
+        // Loudspeaker mode: release earpiece mic capture lock and switch iOS audioSession to 'playback'
+        stopLiveCallEarpieceStream();
+        setIosAudioSessionMode('playback');
+        ensureIosPlaybackAudioSession(true);
+        if (liveAudio) {
+          liveAudio.muted = false;
+          liveAudio.volume = 1.0;
+        }
       } else {
-        badge.textContent = meta.label;
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200 transition active:scale-95';
-      }
-    }
-
-    const NovmaAmbientEngine = (() => {
-      let currentScene = 'quiet';
-      let masterGain = null;
-      let recTapGain = null;
-      let activeNodes = [];
-      let activeTimers = [];
-      let noiseBuffers = null;
-      let builtCtx = null;
-
-      function ensureNoiseBuffers(ctx) {
-        if (noiseBuffers && builtCtx === ctx) return noiseBuffers;
-        const sr = ctx.sampleRate;
-        const len = sr * 3;
-        const white = ctx.createBuffer(1, len, sr);
-        const pink = ctx.createBuffer(1, len, sr);
-        const brown = ctx.createBuffer(1, len, sr);
-        const wD = white.getChannelData(0);
-        const pD = pink.getChannelData(0);
-        const bD = brown.getChannelData(0);
-
-        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        let lastBrown = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          wD[i] = w;
-          b0 = 0.99886 * b0 + w * 0.0555179;
-          b1 = 0.99332 * b1 + w * 0.0750759;
-          b2 = 0.96900 * b2 + w * 0.1538520;
-          b3 = 0.86650 * b3 + w * 0.3104856;
-          b4 = 0.55000 * b4 + w * 0.5329522;
-          b5 = -0.7616 * b5 - w * 0.0168980;
-          pD[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11));
-          b6 = w * 0.115926;
-
-          lastBrown = (lastBrown + 0.02 * w) / 1.02;
-          bD[i] = Math.max(-1, Math.min(1, lastBrown * 3.1));
+        // Earpiece (Ahize) / Bluetooth mode:
+        // On iOS Safari, 'play-and-record' + an active getUserMedia audio capture session switches
+        // AVAudioSession to PlayAndRecord, routing audio to the phone's top earpiece (or connected Bluetooth headset)
+        stopIosMuteBypassKeepAlive();
+        setIosAudioSessionMode('play-and-record');
+        if (liveAudio) {
+          liveAudio.muted = false;
+          liveAudio.volume = 0.82;
         }
-        // Smooth loop crossfade at edges so zero click on wrap
-        const xf = Math.min(2048, Math.floor(len * 0.04));
-        for (let i = 0; i < xf; i++) {
-          const a = i / xf;
-          pD[i] = pD[i] * a + pD[len - xf + i] * (1 - a);
-          bD[i] = bD[i] * a + bD[len - xf + i] * (1 - a);
-        }
-        noiseBuffers = { white, pink, brown };
-        builtCtx = ctx;
-        return noiseBuffers;
-      }
-
-      function computeTargetGain(sceneKey) {
-        if (!state.liveCallActive || !state.liveCallAmbientEnabled || sceneKey === 'quiet') return 0;
-        const base = (LIVE_AMBIENT_SCENES[sceneKey] || LIVE_AMBIENT_SCENES.quiet).gain;
-        const spkMult = state.liveCallSpeakerOn ? 1.0 : 0.42;
-        // Gently duck ambient while listening so mic pickup stays super clean
-        const phaseMult = state.liveCallPhase === 'listening' ? 0.72 : 1.0;
-        return base * spkMult * phaseMult;
-      }
-
-      function clearSceneResources() {
-        activeTimers.forEach(t => clearTimeout(t));
-        activeTimers = [];
-        activeNodes.forEach(n => {
-          try { if (typeof n.stop === 'function') n.stop(); } catch {}
-          try { n.disconnect(); } catch {}
-        });
-        activeNodes = [];
-      }
-
-      function schedulePeriodic(minMs, maxMs, fn) {
-        let alive = true;
-        const tick = () => {
-          if (!alive) return;
-          try { fn(); } catch {}
-          const delay = minMs + Math.random() * (maxMs - minMs);
-          const id = setTimeout(tick, delay);
-          activeTimers.push(id);
-        };
-        const firstId = setTimeout(tick, minMs * 0.4 + Math.random() * (minMs * 0.6));
-        activeTimers.push(firstId);
-        activeNodes.push({ disconnect: () => { alive = false; } });
-      }
-
-      function addLoopNoise(ctx, dest, buffer, filterType, freq, Q, gainVal) {
-        const src = ctx.createBufferSource();
-        src.buffer = buffer;
-        src.loop = true;
-        src.loopStart = 0;
-        src.loopEnd = buffer.duration;
-        const flt = ctx.createBiquadFilter();
-        flt.type = filterType;
-        flt.frequency.value = freq;
-        if (Q) flt.Q.value = Q;
-        const g = ctx.createGain();
-        g.gain.value = gainVal;
-        src.connect(flt);
-        flt.connect(g);
-        g.connect(dest);
-        src.start(0, Math.random() * Math.max(0.1, buffer.duration - 0.2));
-        activeNodes.push(src, flt, g);
-        return { src, flt, g };
-      }
-
-      function addLfo(ctx, targetParam, rateHz, depth) {
-        const lfo = ctx.createOscillator();
-        const lfoG = ctx.createGain();
-        lfo.type = 'sine';
-        lfo.frequency.value = rateHz;
-        lfoG.gain.value = depth;
-        lfo.connect(lfoG);
-        lfoG.connect(targetParam);
-        lfo.start();
-        activeNodes.push(lfo, lfoG);
-      }
-
-      function triggerOneShotTone(ctx, dest, freq, endFreq, dur, peakGain, type = 'sine') {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq && endFreq !== freq) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
-        }
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.012, dur * 0.2));
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(g);
-        g.connect(dest);
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
-      }
-
-      function triggerNoiseBurst(ctx, dest, buf, filterType, startFreq, endFreq, Q, dur, peakGain) {
-        const now = ctx.currentTime;
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        const flt = ctx.createBiquadFilter();
-        flt.type = filterType;
-        flt.Q.value = Q || 1.2;
-        flt.frequency.setValueAtTime(startFreq, now);
-        if (endFreq && endFreq !== startFreq) {
-          flt.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
-        }
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(peakGain, now + dur * 0.35);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        src.connect(flt);
-        flt.connect(g);
-        g.connect(dest);
-        src.start(now, Math.random() * Math.max(0.1, buf.duration - dur - 0.1), dur + 0.05);
-      }
-
-      function buildScene(ctx, dest, sceneKey) {
-        const bufs = ensureNoiseBuffers(ctx);
-
-        if (sceneKey === 'metro') {
-          const bed = addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 175, 0.9, 0.85);
-          addLfo(ctx, bed.flt.frequency, 0.22, 35);
-          addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 520, 1.4, 0.18);
-          // Subtle electric traction hum
-          const motor = ctx.createOscillator();
-          const mG = ctx.createGain();
-          motor.type = 'sine';
-          motor.frequency.value = 168;
-          mG.gain.value = 0.07;
-          addLfo(ctx, motor.frequency, 0.09, 14);
-          motor.connect(mG);
-          mG.connect(dest);
-          motor.start();
-          activeNodes.push(motor, mG);
-          // Rhythmic rail-joint double clack (da-dum ... da-dum)
-          schedulePeriodic(1350, 2100, () => {
-            triggerNoiseBurst(ctx, dest, bufs.brown, 'bandpass', 145, 95, 1.8, 0.11, 0.55);
-            const id2 = setTimeout(() => {
-              if (currentScene === 'metro') {
-                triggerNoiseBurst(ctx, dest, bufs.brown, 'bandpass', 165, 105, 1.8, 0.10, 0.45);
-              }
-            }, 190);
-            activeTimers.push(id2);
-          });
-        } else if (sceneKey === 'car') {
-          const cabin = addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 210, 0.7, 0.82);
-          addLfo(ctx, cabin.g.gain, 0.16, 0.1);
-          const eng = ctx.createOscillator();
-          const engFlt = ctx.createBiquadFilter();
-          const engG = ctx.createGain();
-          eng.type = 'triangle';
-          eng.frequency.value = 76;
-          engFlt.type = 'lowpass';
-          engFlt.frequency.value = 150;
-          engG.gain.value = 0.13;
-          addLfo(ctx, eng.frequency, 0.12, 8);
-          eng.connect(engFlt);
-          engFlt.connect(engG);
-          engG.connect(dest);
-          eng.start();
-          activeNodes.push(eng, engFlt, engG);
-          // Passing cars doppler whoosh
-          schedulePeriodic(2400, 5600, () => {
-            triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', 420, 145, 1.5, 1.15, 0.34);
-          });
-        } else if (sceneKey === 'home_tv') {
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 150, 0.6, 0.25);
-          // Distant muffled TV vocal cadence (two soft formant beds modulated like speech)
-          const tv1 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 430, 2.8, 0.28);
-          const tv2 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 960, 3.2, 0.18);
-          addLfo(ctx, tv1.g.gain, 2.3, 0.18);
-          addLfo(ctx, tv2.g.gain, 3.7, 0.12);
-          addLfo(ctx, tv1.flt.frequency, 0.45, 110);
-          schedulePeriodic(1100, 2800, () => {
-            const f = 320 + Math.random() * 550;
-            triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', f, f * 0.85, 3.5, 0.38, 0.26);
-          });
-        } else if (sceneKey === 'kitchen') {
-          const simmer = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 1750, 0.85, 0.32);
-          addLfo(ctx, simmer.g.gain, 0.35, 0.08);
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 140, 0.7, 0.32);
-          // Soft ceramic plate / spoon micro-clinks
-          schedulePeriodic(2400, 6200, () => {
-            const base = 2200 + Math.random() * 1100;
-            triggerOneShotTone(ctx, dest, base, base * 0.98, 0.14, 0.075, 'sine');
-            triggerOneShotTone(ctx, dest, base * 1.41, base * 1.38, 0.09, 0.045, 'sine');
-          });
-        } else if (sceneKey === 'street') {
-          const breeze = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 480, 0.75, 0.42);
-          addLfo(ctx, breeze.flt.frequency, 0.14, 180);
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 220, 0.8, 0.48);
-          // Occasional distant passing car or soft footsteps
-          schedulePeriodic(2200, 4800, () => {
-            if (Math.random() < 0.55) {
-              triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', 360, 170, 1.3, 1.25, 0.28);
-            } else {
-              for (let s = 0; s < 3; s++) {
-                const sid = setTimeout(() => {
-                  if (currentScene === 'street') {
-                    triggerNoiseBurst(ctx, dest, bufs.white, 'bandpass', 620, 380, 2.2, 0.06, 0.18);
-                  }
-                }, s * 460);
-                activeTimers.push(sid);
-              }
-            }
-          });
-        } else if (sceneKey === 'office') {
-          addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 310, 0.9, 0.32);
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 130, 0.7, 0.28);
-          // Soft laptop keyboard typing bursts
-          schedulePeriodic(2000, 4800, () => {
-            const taps = 4 + Math.floor(Math.random() * 6);
-            for (let k = 0; k < taps; k++) {
-              const kid = setTimeout(() => {
-                if (currentScene === 'office') {
-                  const cf = 2600 + Math.random() * 1500;
-                  triggerNoiseBurst(ctx, dest, bufs.white, 'bandpass', cf, cf * 0.7, 3.0, 0.025, 0.14);
-                }
-              }, k * (95 + Math.random() * 70));
-              activeTimers.push(kid);
-            }
-          });
-        } else if (sceneKey === 'crowd') {
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 220, 0.7, 0.34);
-          const v1 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 380, 2.2, 0.42);
-          const v2 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 740, 2.4, 0.34);
-          const v3 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 1240, 2.8, 0.20);
-          addLfo(ctx, v1.g.gain, 0.85, 0.14);
-          addLfo(ctx, v2.g.gain, 1.35, 0.12);
-          addLfo(ctx, v3.g.gain, 1.9, 0.08);
-          addLfo(ctx, v2.flt.frequency, 0.3, 140);
-        } else if (sceneKey === 'cafe') {
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 200, 0.7, 0.30);
-          const c1 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 440, 2.2, 0.34);
-          const c2 = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 920, 2.6, 0.22);
-          addLfo(ctx, c1.g.gain, 0.7, 0.10);
-          addLfo(ctx, c2.g.gain, 1.15, 0.09);
-          // Occasional porcelain cup clink or soft espresso steam
-          schedulePeriodic(3200, 7200, () => {
-            if (Math.random() < 0.7) {
-              const f = 2700 + Math.random() * 900;
-              triggerOneShotTone(ctx, dest, f, f * 0.99, 0.13, 0.07, 'sine');
-              triggerOneShotTone(ctx, dest, f * 1.48, f * 1.46, 0.08, 0.04, 'sine');
-            } else {
-              triggerNoiseBurst(ctx, dest, bufs.pink, 'bandpass', 2500, 1900, 1.6, 0.85, 0.18);
-            }
-          });
-        } else if (sceneKey === 'rain') {
-          const rainBed = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 1250, 0.55, 0.52);
-          addLfo(ctx, rainBed.flt.frequency, 0.12, 220);
-          addLoopNoise(ctx, dest, bufs.brown, 'lowpass', 260, 0.7, 0.32);
-          schedulePeriodic(900, 2400, () => {
-            const f = 1400 + Math.random() * 1400;
-            triggerOneShotTone(ctx, dest, f, f * 0.78, 0.055, 0.04, 'sine');
-          });
-        } else if (sceneKey === 'park') {
-          const leaves = addLoopNoise(ctx, dest, bufs.pink, 'bandpass', 780, 0.9, 0.38);
-          addLfo(ctx, leaves.flt.frequency, 0.18, 280);
-          addLfo(ctx, leaves.g.gain, 0.11, 0.12);
-          // Occasional gentle distant bird chirp
-          schedulePeriodic(3400, 7800, () => {
-            const f = 2650 + Math.random() * 750;
-            triggerOneShotTone(ctx, dest, f, f * 1.24, 0.09, 0.055, 'sine');
-            const bid = setTimeout(() => {
-              if (currentScene === 'park') {
-                triggerOneShotTone(ctx, dest, f * 1.18, f * 0.96, 0.11, 0.048, 'sine');
-              }
-            }, 135);
-            activeTimers.push(bid);
-          });
-        }
-      }
-
-      function ensureMaster(ctx) {
-        if (!masterGain || builtCtx !== ctx) {
-          masterGain = ctx.createGain();
-          masterGain.gain.value = 0.0001;
-          // Phone-line warmth bandpass cap so background never sounds harsh
-          const hiCut = ctx.createBiquadFilter();
-          hiCut.type = 'lowpass';
-          hiCut.frequency.value = 4600;
-          masterGain.connect(hiCut);
-          hiCut.connect(ctx.destination);
-          recTapGain = ctx.createGain();
-          recTapGain.gain.value = 0.35;
-          hiCut.connect(recTapGain);
-        }
-        // If call recorder is active, gently feed ambient into the recording mixer too
-        if (state.liveCallRecording && state.liveCallRecDest && recTapGain) {
-          try { recTapGain.connect(state.liveCallRecDest); } catch {}
-        }
-        return masterGain;
-      }
-
-      function refreshGain(rampSec = 0.65) {
-        const ctx = getSharedAudioContext();
-        if (!ctx || !masterGain) return;
-        const target = Math.max(0.0001, computeTargetGain(currentScene));
-        const now = ctx.currentTime;
-        try {
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setTargetAtTime(target, now, Math.max(0.05, rampSec / 3));
-        } catch {}
-      }
-
-      function setScene(rawScene) {
-        const next = normalizeAmbientSceneKey(rawScene) || 'quiet';
-        state.liveCallAmbientScene = next;
-        updateLiveCallAmbientBadgeUI();
-
-        if (!state.liveCallActive) {
-          stop();
-          return;
-        }
-        if (next === currentScene && activeNodes.length > 0) {
-          refreshGain(0.5);
-          return;
-        }
-
-        const ctx = getSharedAudioContext();
-        if (!ctx) return;
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        const mGain = ensureMaster(ctx);
-        const now = ctx.currentTime;
-
-        // Smooth fade out old scene then swap
-        try {
-          mGain.gain.cancelScheduledValues(now);
-          mGain.gain.setTargetAtTime(0.0001, now, 0.14);
-        } catch {}
-
-        currentScene = next;
-        clearSceneResources();
-
-        if (next !== 'quiet') {
-          buildScene(ctx, mGain, next);
-          const target = Math.max(0.0001, computeTargetGain(next));
+        if (state.liveCallActive && !state.liveCallEarpieceStream && navigator.mediaDevices?.getUserMedia) {
           try {
-            mGain.gain.setTargetAtTime(target, ctx.currentTime + 0.08, 0.38);
+            state.liveCallEarpieceStream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            });
           } catch {}
         }
       }
-
-      function stop() {
-        currentScene = 'quiet';
-        state.liveCallAmbientScene = 'quiet';
-        clearSceneResources();
-        if (masterGain && builtCtx) {
-          try {
-            masterGain.gain.cancelScheduledValues(builtCtx.currentTime);
-            masterGain.gain.setTargetAtTime(0.0001, builtCtx.currentTime, 0.06);
-          } catch {}
-        }
-        updateLiveCallAmbientBadgeUI();
-      }
-
-      function attachRecorder(dest) {
-        if (dest && recTapGain) {
-          try { recTapGain.connect(dest); } catch {}
-        }
-      }
-
-      return { setScene, refreshGain, stop, attachRecorder };
-    })();
-
-    function extractAndApplyLiveAmbient(rawText, friend = null) {
-      let text = String(rawText || '');
-      let detectedScene = null;
-      const tagRe = /\[AMBIENT\s*:\s*([a-zA-Z0-9_\-\s]+)\]/gi;
-      let match;
-      while ((match = tagRe.exec(text)) !== null) {
-        const norm = normalizeAmbientSceneKey(match[1]);
-        if (norm) detectedScene = norm;
-      }
-      text = text.replace(tagRe, ' ').replace(/\s+/g, ' ').trim();
-
-      if (!detectedScene) {
-        detectedScene = inferAmbientSceneFromText(text);
-      }
-      if (detectedScene && state.liveCallActive) {
-        NovmaAmbientEngine.setScene(detectedScene);
-      }
-      return { cleanText: text, scene: detectedScene };
     }
 
     function isMeaningfulLiveSpeech(text) {
@@ -7105,11 +6664,11 @@ Student question: ${q}`;
       const spkLbl = document.getElementById('liveCallSpeakerLabel');
       if (spkBtn) {
         spkBtn.className = state.liveCallSpeakerOn
-          ? 'w-14 h-14 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95'
-          : 'w-14 h-14 rounded-full bg-white/10 border border-white/15 text-slate-300 hover:bg-white/15 flex items-center justify-center transition active:scale-95';
+          ? 'w-16 h-16 rounded-full bg-white text-slate-900 hover:bg-slate-100 flex items-center justify-center shadow-lg transition active:scale-95'
+          : 'w-16 h-16 rounded-full bg-white/10 border border-white/15 text-emerald-200 hover:bg-white/15 flex items-center justify-center transition active:scale-95';
         spkOn?.classList.toggle('hidden', !state.liveCallSpeakerOn);
         spkOff?.classList.toggle('hidden', state.liveCallSpeakerOn);
-        if (spkLbl) spkLbl.textContent = state.liveCallSpeakerOn ? 'Hoparlör' : 'Kısık / Ahize';
+        if (spkLbl) spkLbl.textContent = state.liveCallSpeakerOn ? 'Hoparlör' : 'Ahize';
       }
 
       const recBtn = document.getElementById('liveCallRecordBtn');
@@ -7118,21 +6677,21 @@ Student question: ${q}`;
       const recLbl = document.getElementById('liveCallRecordLabel');
       if (recBtn) {
         if (state.liveCallRecording) {
-          recBtn.className = 'w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/45 ring-4 ring-rose-500/35 transition active:scale-95';
+          recBtn.className = 'w-[68px] h-[68px] rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/45 ring-4 ring-rose-500/35 transition active:scale-95';
           recDot?.classList.add('hidden');
           recStop?.classList.remove('hidden');
           if (recLbl) {
             const recSec = Math.max(0, Math.floor((Date.now() - (state.liveCallRecStartTs || Date.now())) / 1000));
             recLbl.textContent = `REC ${formatCallMMSS(recSec)}`;
-            recLbl.className = 'text-[11px] font-bold text-rose-300 font-mono';
+            recLbl.className = 'text-xs font-bold text-rose-300 font-mono';
           }
         } else {
-          recBtn.className = 'w-16 h-16 rounded-full bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 text-white flex items-center justify-center shadow-xl transition active:scale-95';
+          recBtn.className = 'w-[68px] h-[68px] rounded-full bg-white/[0.11] hover:bg-white/[0.17] border border-white/15 text-white flex items-center justify-center shadow-xl transition active:scale-95';
           recDot?.classList.remove('hidden');
           recStop?.classList.add('hidden');
           if (recLbl) {
             recLbl.textContent = 'Kaydet';
-            recLbl.className = 'text-[11px] font-semibold text-slate-200';
+            recLbl.className = 'text-xs font-semibold text-slate-200';
           }
         }
       }
@@ -7153,25 +6712,24 @@ Student question: ${q}`;
       wave?.classList.toggle('live-eq-active', isActiveVoice);
 
       if (phase === 'speaking') {
-        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-xs text-emerald-200 font-mono font-bold shadow-[0_0_16px_rgba(16,185,129,0.28)]';
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-xs text-emerald-200 font-mono font-bold shadow-[0_0_16px_rgba(16,185,129,0.28)]';
         if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 rec-dot';
-        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-[3.5px] ring-emerald-400 shadow-[0_0_34px_rgba(16,185,129,0.68)] bg-slate-800 transition-all duration-300';
+        if (avBox) avBox.className = 'relative w-32 h-32 rounded-full overflow-hidden ring-[3.5px] ring-emerald-400 shadow-[0_0_38px_rgba(16,185,129,0.68)] bg-slate-800 transition-all duration-300';
       } else if (phase === 'listening') {
-        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-300 font-mono font-bold';
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs text-emerald-300 font-mono font-bold';
         if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 rec-dot';
-        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-[3px] ring-emerald-400/70 shadow-[0_0_24px_rgba(16,185,129,0.42)] bg-slate-800 transition-all duration-300';
+        if (avBox) avBox.className = 'relative w-32 h-32 rounded-full overflow-hidden ring-[3px] ring-emerald-400/70 shadow-[0_0_28px_rgba(16,185,129,0.42)] bg-slate-800 transition-all duration-300';
       } else if (phase === 'thinking') {
-        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-xs text-amber-200 font-mono font-bold';
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-xs text-amber-200 font-mono font-bold';
         if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 rec-dot';
-        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-[3px] ring-emerald-400/40 shadow-[0_0_16px_rgba(16,185,129,0.22)] bg-slate-800 transition-all duration-300';
+        if (avBox) avBox.className = 'relative w-32 h-32 rounded-full overflow-hidden ring-[3px] ring-emerald-400/40 shadow-[0_0_18px_rgba(16,185,129,0.22)] bg-slate-800 transition-all duration-300';
       } else {
-        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-slate-300 font-mono font-bold';
+        if (statusEl) statusEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-slate-300 font-mono font-bold';
         if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-slate-400';
-        if (avBox) avBox.className = 'relative w-28 h-28 rounded-full overflow-hidden ring-2 ring-white/20 shadow-xl bg-slate-800 transition-all duration-300';
+        if (avBox) avBox.className = 'relative w-32 h-32 rounded-full overflow-hidden ring-2 ring-white/20 shadow-xl bg-slate-800 transition-all duration-300';
       }
       updateLiveCallStatusTimerUI();
       updateLiveCallControlsUI();
-      NovmaAmbientEngine.refreshGain(0.45);
     }
 
     function getLiveCallGroupMembers() {
@@ -7253,7 +6811,6 @@ Student question: ${q}`;
           if (ctx.state === 'suspended') await ctx.resume();
           const dest = ctx.createMediaStreamDestination();
           state.liveCallRecDest = dest;
-          NovmaAmbientEngine.attachRecorder(dest);
 
           // Keep mixer stream clock alive with ultra-quiet silent oscillator so MediaRecorder never stalls between turns
           try {
@@ -7436,8 +6993,8 @@ Return ONLY valid JSON:
           return;
         }
 
-        // Re-assert iOS Playback audio session after SpeechRecognition releases the mic so physical mute switch never silences the call
-        ensureIosPlaybackAudioSession(true);
+        // Route audio to loudspeaker ('playback') or iPhone earpiece/Bluetooth ('play-and-record' + active mic session)
+        await applyLiveCallAudioRoute(state.liveCallSpeakerOn);
 
         // Feed AI audio into active call recorder mixer if recording is ON
         if (ttsPack?.audioBuffer) {
@@ -7450,7 +7007,7 @@ Return ONLY valid JSON:
             liveAudio.onended = null;
             liveAudio.onerror = null;
             liveAudio.muted = false;
-            liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
+            liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.82;
             liveAudio.src = ttsPack.objectUrl;
             liveAudio.load();
 
@@ -7478,7 +7035,7 @@ Return ONLY valid JSON:
             if (ctx.state === 'suspended') await ctx.resume();
             const src = ctx.createBufferSource();
             const gain = ctx.createGain();
-            gain.gain.value = state.liveCallSpeakerOn ? 1.0 : 0.28;
+            gain.gain.value = state.liveCallSpeakerOn ? 1.0 : 0.82;
             src.buffer = ttsPack.audioBuffer;
             src.connect(gain);
             gain.connect(ctx.destination);
@@ -7519,33 +7076,27 @@ Return ONLY valid JSON:
       updateLiveCallHeaderTarget(friend);
 
       const g = getGroup(state.activeChatId);
-      const recentTurns = state.liveCallHistory.slice(-12).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
-      const topicLine = state.liveCallTopic ? `ACTIVE GROUP VOICE TOPIC: "${state.liveCallTopic}"` : 'Keep the group voice discussion flowing naturally!';
+      const recentTurns = state.liveCallHistory.slice(-6).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+      const topicLine = state.liveCallTopic ? `Topic: "${state.liveCallTopic}"` : 'Keep the group voice discussion lively and natural.';
       const prompt = `You are ${friend.name} (${friend.city}, ${friend.persona}) on a live group voice call in "${g?.name || 'Group'}" with ${members.map(m => m.name).join(', ')} and the user.
 ${getUserProfileContext()}
 ${getFriendMemoryContext(friend.id)}${getFriendRuleContext(state.activeChatId, friend.id)}
 ${topicLine}
-Recent voice chat:
-${recentTurns || '(Start the discussion on the topic with an engaging opening thought!)'}
-
-RULES FOR LIVE GROUP VOICE CHAT:
-- At the very start of your response, include ONE subtle background ambience tag matching where you currently are or what environment fits your story: [AMBIENT:metro], [AMBIENT:car], [AMBIENT:home_tv], [AMBIENT:kitchen], [AMBIENT:street], [AMBIENT:office], [AMBIENT:crowd], [AMBIENT:cafe], [AMBIENT:rain], [AMBIENT:park], or [AMBIENT:quiet]. Switch naturally when your location/story changes.
-- Speak naturally aloud in 1–2 punchy, lively spoken English sentences right after the tag.
-- React to the previous speaker or add a fresh perspective/question on the topic—NEVER repeat what someone just said!
-- Plain spoken words only after the tag: NO emojis, NO markdown, NO name prefix.`;
+Recent:
+${recentTurns || '(Start with a quick engaging thought!)'}
+Reply aloud in 1–2 short, natural spoken English sentences. React freshly, never repeat. Plain spoken words only: no emojis, no markdown, no name prefix.`;
 
       const rawAns = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.88 }
-      }, { task: 'chat', fastMode: true, suppressErrorToast: true });
+        generationConfig: { temperature: 0.85, maxOutputTokens: 90 }
+      }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
         state.liveCallBusy = false;
         return;
       }
 
-      const ambientParsed = extractAndApplyLiveAmbient(decodeHtmlEntities(rawAns || ''), friend);
-      const ans = ambientParsed.cleanText.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      const ans = decodeHtmlEntities(rawAns || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
       if (!ans) {
         state.liveCallBusy = false;
         startLiveCallListening(sessionId);
@@ -7555,7 +7106,7 @@ RULES FOR LIVE GROUP VOICE CHAT:
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
       document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
 
-      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck') : null;
+      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck', { liveFast: true }) : null;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
         state.liveCallBusy = false;
         return;
@@ -7567,14 +7118,13 @@ RULES FOR LIVE GROUP VOICE CHAT:
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
 
-      // Open a short listening window so the user can jump in anytime, otherwise next group member speaks automatically!
       startLiveCallListening(sessionId);
       if (remainingAutoTurns > 1 && state.liveCallTopic) {
         state.liveCallGroupAutoTimer = setTimeout(() => {
           if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy) {
             runLiveGroupAutonomousTurn(sessionId, remainingAutoTurns - 1);
           }
-        }, 2000);
+        }, 1150);
       }
     }
 
@@ -7597,36 +7147,29 @@ RULES FOR LIVE GROUP VOICE CHAT:
       updateLiveCallHeaderTarget(friend);
 
       state.liveCallHistory.push({ role: 'user', text: cleanSaid });
-      const recentTurns = state.liveCallHistory.slice(-10).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+      const recentTurns = state.liveCallHistory.slice(-6).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
       const memCtx = getFriendMemoryContext(friend.id);
       const ruleCtx = getFriendRuleContext(state.activeChatId, friend.id);
-      const topicCtx = state.liveCallTopic ? `\nCurrent group discussion topic: "${state.liveCallTopic}"` : '';
-      const curAmb = state.liveCallAmbientScene || 'quiet';
+      const topicCtx = state.liveCallTopic ? `\nTopic: "${state.liveCallTopic}"` : '';
 
       const prompt = `You are ${friend.name} (${friend.city}, ${friend.persona}) speaking live on a real ${isGroup ? 'group ' : ''}phone call with the user.
 ${getUserProfileContext()}
 ${memCtx}${ruleCtx}${topicCtx}
-Current background ambience on your end of the call: ${curAmb}
-Conversation so far:
+Recent:
 ${recentTurns}
-
-RULES FOR LIVE VOICE CALL:
-- At the very start of your reply, include ONE background ambience tag matching where you currently are or the setting/story you are describing (choose from: [AMBIENT:metro], [AMBIENT:car], [AMBIENT:home_tv], [AMBIENT:kitchen], [AMBIENT:street], [AMBIENT:office], [AMBIENT:crowd], [AMBIENT:cafe], [AMBIENT:rain], [AMBIENT:park], [AMBIENT:quiet]). Automatically switch it whenever your location, activity, or story environment changes (e.g., commuting on metro, driving in traffic, cooking in kitchen, relaxing at home with TV, walking outside, working at office, hanging out with friends, at a cafe).
-- Reply naturally right after the tag as if speaking aloud on a real phone call (1–3 short, warm, conversational English sentences).
-- Plain spoken words only after the tag: NO emojis, NO markdown, NO stage directions, NO name prefix.`;
+Reply naturally aloud in 1–2 short, warm, conversational English sentences. Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
 
       const rawAns = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.82 }
-      }, { task: 'chat', fastMode: true, suppressErrorToast: true });
+        generationConfig: { temperature: 0.8, maxOutputTokens: 90 }
+      }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
         state.liveCallBusy = false;
         return;
       }
 
-      const ambientParsed = extractAndApplyLiveAmbient(decodeHtmlEntities(rawAns || ''), friend);
-      const ans = ambientParsed.cleanText.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      const ans = decodeHtmlEntities(rawAns || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
       if (!ans) {
         state.liveCallBusy = false;
         startLiveCallListening(sessionId);
@@ -7636,7 +7179,7 @@ RULES FOR LIVE VOICE CALL:
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
       document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
 
-      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck') : null;
+      const ttsPack = getActiveApiKey() ? await generateGeminiTTS(ans, friend.voice || 'Puck', { liveFast: true }) : null;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
         state.liveCallBusy = false;
         return;
@@ -7648,7 +7191,6 @@ RULES FOR LIVE VOICE CALL:
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
 
-      // In group calls, allow 2–3 other members to chime in naturally right after if the user doesn't jump in!
       startLiveCallListening(sessionId);
       if (isGroup && getLiveCallGroupMembers().length >= 2) {
         const autoFollowups = state.liveCallTopic ? Math.min(5, getLiveCallGroupMembers().length) : Math.min(3, getLiveCallGroupMembers().length - 1);
@@ -7657,7 +7199,7 @@ RULES FOR LIVE VOICE CALL:
             if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy) {
               runLiveGroupAutonomousTurn(sessionId, autoFollowups);
             }
-          }, 1900);
+          }, 1150);
         }
       }
     }
@@ -7673,6 +7215,9 @@ RULES FOR LIVE VOICE CALL:
       }
 
       stopLiveCallRecognition();
+      // Ensure iOS AudioSession allows microphone capture cleanly
+      setIosAudioSessionMode('play-and-record');
+
       const rec = new SR();
       rec.lang = 'en-US';
       rec.interimResults = true;
@@ -7717,7 +7262,8 @@ RULES FOR LIVE VOICE CALL:
         state.liveCallGroupAutoTimer = null;
         document.getElementById('liveCallTranscript').textContent = `Sen: "${latestTranscript}"`;
         clearTimeout(state.liveCallSilenceTimer);
-        state.liveCallSilenceTimer = setTimeout(commitUtterance, hasFinal ? 550 : 1250);
+        // Fast conversational turn-taking delay
+        state.liveCallSilenceTimer = setTimeout(commitUtterance, hasFinal ? 180 : 620);
       };
 
       rec.onerror = ev => {
@@ -7744,7 +7290,7 @@ RULES FOR LIVE VOICE CALL:
             if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallPermError) {
               startLiveCallListening(sessionId);
             }
-          }, 320);
+          }, 220);
         }
       };
 
@@ -7755,7 +7301,7 @@ RULES FOR LIVE VOICE CALL:
           if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallPermError) {
             startLiveCallListening(sessionId);
           }
-        }, 450);
+        }, 350);
       }
     }
 
@@ -7767,6 +7313,7 @@ RULES FOR LIVE VOICE CALL:
       stopNewsArticleAudio();
       stopLiveCallRecognition();
       stopLiveCallPlayback();
+      stopLiveCallEarpieceStream();
 
       state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
       const mySession = state.liveCallSessionId;
@@ -7778,7 +7325,6 @@ RULES FOR LIVE VOICE CALL:
       state.liveCallRecording = false;
       state.liveCallTopic = '';
       state.liveCallTranscriptOpen = false;
-      state.liveCallAmbientEnabled = true;
       state.liveCallHistory = [];
       state.liveCallLastSpeakerIdx = -1;
       state.liveCallSeconds = 0;
@@ -7810,8 +7356,6 @@ RULES FOR LIVE VOICE CALL:
       }, 1000);
 
       setLiveCallVisualState('listening');
-      // Start a subtle initial dynamic background ambience matching the friend's persona & local time
-      NovmaAmbientEngine.setScene(pickInitialAmbientForFriend(f));
       startLiveCallListening(mySession);
     }
 
@@ -7826,8 +7370,9 @@ RULES FOR LIVE VOICE CALL:
       state.liveCallTimerId = null;
       stopLiveCallRecognition();
       stopLiveCallPlayback();
-      NovmaAmbientEngine.stop();
+      stopLiveCallEarpieceStream();
       stopIosMuteBypassKeepAlive();
+      setIosAudioSessionMode('playback');
       document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
       document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
 
@@ -8672,23 +8217,10 @@ self.addEventListener('fetch', event => {
 
       document.getElementById('headerLiveCallBtn').addEventListener('click', openLiveCallModal);
       document.getElementById('endLiveCallBtn').addEventListener('click', closeLiveCallModal);
-      document.getElementById('liveCallSpeakerBtn').addEventListener('click', () => {
-        unlockLiveCallAudioOnTap();
+      document.getElementById('liveCallSpeakerBtn').addEventListener('click', async () => {
         state.liveCallSpeakerOn = !state.liveCallSpeakerOn;
-        const liveAudio = document.getElementById('novmaLiveCallAudio');
-        if (liveAudio) {
-          liveAudio.muted = false;
-          liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
-        }
-        NovmaAmbientEngine.refreshGain(0.35);
         updateLiveCallControlsUI();
-      });
-      document.getElementById('liveCallAmbientBadge').addEventListener('click', () => {
-        if (!state.liveCallActive) return;
-        unlockLiveCallAudioOnTap();
-        state.liveCallAmbientEnabled = !state.liveCallAmbientEnabled;
-        NovmaAmbientEngine.refreshGain(0.4);
-        updateLiveCallAmbientBadgeUI();
+        await applyLiveCallAudioRoute(state.liveCallSpeakerOn);
       });
       document.getElementById('liveCallRecordBtn').addEventListener('click', () => {
         if (!state.liveCallActive) return;
@@ -8957,27 +8489,50 @@ self.addEventListener('fetch', event => {
         document.getElementById('pendingImageBar').classList.add('hidden');
       });
 
+      function setVoiceRecBtnVisual(isRec) {
+        const vb = document.getElementById('voiceRecordBtn');
+        if (!vb) return;
+        vb.className = isRec
+          ? 'w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-rose-500/35 transition animate-pulse'
+          : 'w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center flex-shrink-0 transition';
+      }
+
       function stopRecordingCleanup(sendAfterStop = false) {
         clearInterval(state.recordingTimerId);
+        state.recordingTimerId = null;
         document.getElementById('voiceRecordingBar').classList.add('hidden');
+        setVoiceRecBtnVisual(false);
         if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
           state.mediaRecorder._shouldSend = sendAfterStop;
-          state.mediaRecorder.stop();
+          try { if (typeof state.mediaRecorder.requestData === 'function') state.mediaRecorder.requestData(); } catch {}
+          try { state.mediaRecorder.stop(); } catch {}
+        } else {
+          state.isRecordingVoiceMsg = false;
+          setIosAudioSessionMode('playback');
         }
       }
 
       document.getElementById('voiceRecordBtn').addEventListener('click', async () => {
-        getSharedAudioContext();
         if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
           stopRecordingCleanup(true);
           return;
         }
+        // Switch iOS Safari AudioSession to 'play-and-record' BEFORE getUserMedia so iOS never blocks the microphone!
+        state.isRecordingVoiceMsg = true;
+        stopCurrentlyPlayingAudio();
+        stopIosMuteBypassKeepAlive();
+        setIosAudioSessionMode('play-and-record');
+
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
           try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            });
             const mimeType = MediaRecorder.isTypeSupported('audio/mp4')
               ? 'audio/mp4'
-              : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+              : (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+                ? 'audio/webm;codecs=opus'
+                : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''));
             const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
             state.recordedChunks = [];
             state.mediaRecorder = recorder;
@@ -8989,11 +8544,16 @@ self.addEventListener('fetch', event => {
 
             recorder.onstop = () => {
               stream.getTracks().forEach(t => t.stop());
+              state.isRecordingVoiceMsg = false;
+              state.mediaRecorder = null;
+              setVoiceRecBtnVisual(false);
+              setIosAudioSessionMode('playback');
+
               if (!recorder._shouldSend || !state.recordedChunks.length) return;
               const recordedDur = Math.max(1, state.recordingSeconds);
-              const blobType = recorder.mimeType || 'audio/webm';
+              const blobType = recorder.mimeType || mimeType || 'audio/mp4';
               const audioBlob = new Blob(state.recordedChunks, { type: blobType });
-              const objUrl = URL.createObjectURL(audioBlob);
+              const objUrl = trackEphemeralAudioUrl(URL.createObjectURL(audioBlob));
               const reader = new FileReader();
               reader.onloadend = () => {
                 const base64 = String(reader.result || '').split(',')[1];
@@ -9010,9 +8570,11 @@ self.addEventListener('fetch', event => {
               reader.readAsDataURL(audioBlob);
             };
 
-            recorder.start();
+            // Use 250ms timeslice so iOS Safari reliably flushes recorded audio chunks even on short clips
+            recorder.start(250);
             document.getElementById('voiceRecTimer').textContent = '0:00';
             document.getElementById('voiceRecordingBar').classList.remove('hidden');
+            setVoiceRecBtnVisual(true);
             state.recordingTimerId = setInterval(() => {
               state.recordingSeconds++;
               const m = Math.floor(state.recordingSeconds / 60);
@@ -9022,12 +8584,17 @@ self.addEventListener('fetch', event => {
             }, 1000);
             return;
           } catch {
+            state.isRecordingVoiceMsg = false;
+            setVoiceRecBtnVisual(false);
             showToast('Mikrofon izni verilmedi, konuşma tanıma deneniyor...', 'info');
           }
+        } else {
+          state.isRecordingVoiceMsg = false;
         }
 
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
+          setIosAudioSessionMode('playback');
           showToast('Tarayıcında ses kaydı desteklenmiyor.', 'error');
           return;
         }
@@ -9039,7 +8606,11 @@ self.addEventListener('fetch', event => {
           const transcript = ev.results?.[0]?.[0]?.transcript || '';
           if (transcript) handleSendMessage(transcript, { isVoice: true, audioDuration: estimateSpeechSeconds(transcript) });
         };
-        rec.onerror = () => showToast('Ses algılanamadı.', 'error');
+        rec.onend = () => setIosAudioSessionMode('playback');
+        rec.onerror = () => {
+          setIosAudioSessionMode('playback');
+          showToast('Ses algılanamadı.', 'error');
+        };
         rec.start();
       });
 
