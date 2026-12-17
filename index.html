@@ -1365,9 +1365,13 @@
           <input id="settingsYoutubePlaylistInput" type="url" placeholder="https://www.youtube.com/playlist?list=..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none">
         </div>
 
-        <div class="space-y-1.5">
-          <label class="font-bold text-slate-700 dark:text-slate-200">Google Sheets Webhook URL (Opsiyonel)</label>
-          <input id="settingsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none">
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-slate-700 dark:text-slate-200">Google Sheets Webhook URL</label>
+            <span id="settingsSheetsCountBadge" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">0 kelime • 0 tip</span>
+          </div>
+          <input id="settingsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs outline-none">
+          <button id="settingsSyncAllSheetsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs">📊 Tüm Kelime ve Tipsleri Sheets'e Aktar</button>
         </div>
 
         <!-- Google Drive 'NOVMA Backup' Auto Weekly Backup & Smart Restore -->
@@ -3094,11 +3098,61 @@
       return [];
     }
 
+    function stripArticleHtmlToPlain(rawHtml) {
+      if (!rawHtml) return '';
+      const noScripts = String(rawHtml)
+        .replace(/<(script|style|noscript|iframe|svg)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<\/(p|div|li|h[1-6]|blockquote|br)\s*>/gi, '\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ');
+      return decodeHtmlEntities(noScripts)
+        .replace(/The post\s+.+?\s+appeared first on\s+.+?\.?$/i, '')
+        .replace(/\r\n/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+    }
+
+    function hasTruncatedArticleMarker(text) {
+      const s = String(text || '').trim();
+      if (!s) return true;
+      // Reject bracketed truncation tokens like [..], [...], […], [&#8230;], [&hellip;]
+      if (/\[\s*(?:\.{2,}|…|&#8230;|&hellip;)\s*\]/i.test(s)) return true;
+      // Reject explicit "Read more / Continue reading" cut-off stubs
+      if (/(?:read\s+more|continue\s+reading|read\s+the\s+full\s+(?:article|story|post)|view\s+full\s+(?:article|story|post)|see\s+more\s+at)\s*[.…»›→]*$/i.test(s)) return true;
+      // Reject short teasers that trail off mid-sentence with ellipsis
+      if (s.length < 650 && /(?:\.{3,}|…)\s*$/.test(s)) return true;
+      return false;
+    }
+
+    function isSubstantiveCompleteArticle(text, title = '') {
+      const s = String(text || '').trim();
+      if (!s) return false;
+      if (hasTruncatedArticleMarker(s)) return false;
+      const cleanTitle = String(title || '').trim();
+      const words = s.split(/\s+/).filter(Boolean);
+      // Skip ultra-short blurbs, photo captions, and bare headline repeats
+      if (words.length < 48 || s.length < 280) return false;
+      if (cleanTitle && s.length < cleanTitle.length + 120) return false;
+      return true;
+    }
+
+    function buildCleanArticleSummary(fullText, maxLen = 260) {
+      const flat = String(fullText || '').replace(/\s+/g, ' ').trim();
+      if (flat.length <= maxLen) return flat;
+      const cut = flat.slice(0, maxLen);
+      const lastStop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+      if (lastStop > maxLen * 0.55) return cut.slice(0, lastStop + 1).trim();
+      const lastSpace = cut.lastIndexOf(' ');
+      return (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim();
+    }
+
     async function fetchDirectWordPressApiItems(topicInfo) {
       if (!topicInfo?.isDomain) return [];
       try {
-        // Direct WordPress REST API — zero proxy needed, returns real HD featured media cover images!
-        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=4&_embed=1`, {}, 4200);
+        // Direct WordPress REST API — zero proxy needed, returns full article content + real HD featured media cover images!
+        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=8&_embed=1`, {}, 4500);
         if (!res.ok) return [];
         const posts = await res.json();
         if (!Array.isArray(posts) || !posts.length) return [];
@@ -3141,11 +3195,11 @@
       const targetSpecs = topicInfos.map(t => {
         const need = Math.max(1, neededMap[t.display] || 2);
         return t.isDomain
-          ? `- Website "${t.host}" (find ${need} recent real articles/blog posts from ${t.host})`
-          : `- Topic "${t.display}" (find ${need} recent real articles, festival/lifestyle/tech blog posts, or news stories across Google Web & blogs about "${t.clean}")`;
+          ? `- Website "${t.host}" (find ${need} recent substantive, full-length real articles/blog posts from ${t.host})`
+          : `- Topic "${t.display}" (find ${need} recent substantive, full-length real articles, festival/lifestyle/tech blog posts, or news stories across Google Web & blogs about "${t.clean}")`;
       }).join('\n');
 
-      const prompt = `Use Google Search to find REAL, recent English news articles and blog posts (including niche blogs, official sites, magazines, and community blogs—not only mainstream news) for these user-tracked topics/sites:
+      const prompt = `Use Google Search to find REAL, recent, SUBSTANTIVE full-length English news articles and blog posts (skip very short blurbs, photo captions, stubs, or paywalled teasers) for these user-tracked topics/sites:
 ${targetSpecs}
 
 Return ONLY a valid JSON array (no markdown fences) where each item has:
@@ -3153,16 +3207,16 @@ Return ONLY a valid JSON array (no markdown fences) where each item has:
   "topic": "exact topic label from the list above (e.g. #tomorrowland or weraveyou.com)",
   "kind": "blog" or "news",
   "title": "clean real headline (plain text, no HTML entities)",
-  "summary": "engaging 2-sentence English summary based on the real article/blog post",
+  "fullText": "complete, self-contained 2 to 3 paragraph English article (minimum 90 words, clean complete sentences, NEVER use [...], [..], […], or 'Read more')",
   "source": "website or blog name (e.g. We Rave You, Tomorrowland Official, The Verge)",
   "url": "direct https:// URL of the real article or blog post (never a google redirect)",
   "imageQuery": "4-5 specific visual English keywords describing the best real photo for this article (e.g. Tomorrowland Belgium mainstage festival night lights)"
 }
-Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
+Return 4 to 8 substantive full items total covering ALL listed topics/sites fairly.`;
 
       const metaRes = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.35, maxOutputTokens: 1800 }
+        generationConfig: { temperature: 0.35, maxOutputTokens: 2800 }
       }, { task: 'word', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
 
       const rawText = typeof metaRes === 'string' ? metaRes : (metaRes?.text || '');
@@ -3180,8 +3234,8 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
             t.clean.toLowerCase() === String(it.topic || '').replace(/^#/, '').trim().toLowerCase()
           ) || topicInfos[0];
           const cleanTitle = decodeHtmlEntities(it.title || '').trim();
-          const cleanSummary = decodeHtmlEntities(it.summary || '').trim();
-          if (!cleanTitle) return null;
+          const cleanBody = stripArticleHtmlToPlain(it.fullText || it.summary || '');
+          if (!cleanTitle || !isSubstantiveCompleteArticle(cleanBody, cleanTitle)) return null;
           const safeUrl = safeExternalUrl(it.url || '');
           const isBlog = String(it.kind || '').toLowerCase() === 'blog';
           const imgQ = decodeHtmlEntities(it.imageQuery || '').trim();
@@ -3191,8 +3245,8 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
             kind: isBlog ? 'blog' : 'news',
             topic: matchedTopic?.display || (it.topic || '#News'),
             title: cleanTitle,
-            summary: cleanSummary.slice(0, 320) || cleanTitle,
-            fullText: cleanSummary || cleanTitle,
+            summary: buildCleanArticleSummary(cleanBody, 260),
+            fullText: cleanBody,
             source: decodeHtmlEntities(it.source || matchedTopic?.host || 'Web Blog'),
             url: safeUrl !== '#' ? safeUrl : '',
             imageQuery: imgQ,
@@ -3210,18 +3264,22 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
       const topics = (state.topics || []).filter(Boolean);
       const topicsKey = topics.join('|');
       if (!force && state.newsCache && state.newsCache.date === todayKey && state.newsCache.topicsKey === topicsKey && state.newsCache.items?.length) {
-        state.newsCache.items.forEach(it => {
+        const validCached = state.newsCache.items.filter(it => {
           it.title = decodeHtmlEntities(it.title || '');
-          it.summary = decodeHtmlEntities(it.summary || '');
-          it.fullText = decodeHtmlEntities(it.fullText || '');
+          it.fullText = stripArticleHtmlToPlain(it.fullText || it.summary || '');
+          it.summary = buildCleanArticleSummary(it.fullText, 260);
           it.source = decodeHtmlEntities(it.source || '');
           if (!it.coverImage || !isGoodCoverImageUrl(it.coverImage)) {
             it.coverImage = buildInstantHeadlineImage(it.imageQuery || it.title, it.topic);
           }
+          return isSubstantiveCompleteArticle(it.fullText, it.title);
         });
-        saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
-        buildTickerItems();
-        return;
+        if (validCached.length >= 2) {
+          state.newsCache.items = validCached;
+          saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
+          buildTickerItems();
+          return;
+        }
       }
 
       state.newsLoading = true;
@@ -3237,7 +3295,14 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
         const directUrl = extractDirectNewsUrl(item);
         const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
         if (!cleanTitle) return null;
-        const rawSummary = decodeHtmlEntities((item.description || item.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+        // Prefer full article content (content:encoded / WP content.rendered) over truncated excerpt/description!
+        const cleanContent = stripArticleHtmlToPlain(item.content || '');
+        const cleanDesc = stripArticleHtmlToPlain(item.description || '');
+        const candidates = [cleanContent, cleanDesc].filter(Boolean).sort((a, b) => b.length - a.length);
+        const bestFullText = candidates.find(txt => isSubstantiveCompleteArticle(txt, cleanTitle)) || '';
+        // Exclude very short blurbs or truncated [..]/[...]/[…] snippets that cannot be read completely
+        if (!bestFullText) return null;
+
         const rssCover = extractRssCoverImage(item);
         const sourceGuess = decodeHtmlEntities(item.author || '').trim() || (() => {
           try { return directUrl ? new URL(directUrl).hostname.replace(/^www\./, '') : ''; } catch { return ''; }
@@ -3249,8 +3314,8 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
           kind: kindLabel,
           topic: tInfo.display,
           title: cleanTitle,
-          summary: rawSummary.slice(0, 320) || cleanTitle,
-          fullText: rawSummary || cleanTitle,
+          summary: buildCleanArticleSummary(bestFullText, 260),
+          fullText: bestFullText,
           source: sourceGuess,
           url: directUrl,
           imageQuery: extractVisualKeywords(cleanTitle, tInfo.clean, 5),
@@ -3259,42 +3324,47 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
         };
       };
 
-      // Step 1: Polite-staggered multi-source RSS discovery per topic/site (avoids HTTP 429 burst limits!)
+      // Step 1: Polite-staggered multi-source RSS discovery per topic/site (scans more candidates to replace skipped short/truncated stubs!)
       for (const tInfo of topicInfos) {
         const bucket = perTopicBuckets[tInfo.display];
         try {
           if (tInfo.isDomain) {
-            // 1A) Direct WordPress JSON / site RSS feed FIRST -> real direct URLs + real HD cover photos!
+            // 1A) Direct WordPress JSON / site RSS feed FIRST -> full article text + real direct URLs + HD cover photos!
             const directItems = await fetchDirectSiteRssItems(tInfo);
-            for (const it of directItems.slice(force ? 1 : 0, force ? 5 : 4)) {
+            for (const it of directItems.slice(force ? 1 : 0, 12)) {
+              if (bucket.length >= 4) break;
               const art = mapRssToArticle(it, tInfo, 'blog');
               if (art) bucket.push(art);
             }
-            // 1B) Fallback to Bing/Google News site: query only if direct feed returned < 2 items
+            // 1B) Fallback to Bing/Google News site: query only if direct feed returned < 2 complete articles
             if (bucket.length < 2) {
               const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&format=rss`, 5000);
-              for (const it of bItems.slice(0, 3)) {
+              for (const it of bItems.slice(0, 10)) {
+                if (bucket.length >= 3) break;
                 const art = mapRssToArticle(it, tInfo, 'news');
                 if (art) bucket.push(art);
               }
             }
             if (bucket.length < 2) {
               const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gItems.slice(0, 3)) {
+              for (const it of gItems.slice(0, 10)) {
+                if (bucket.length >= 3) break;
                 const art = mapRssToArticle(it, tInfo, 'news');
                 if (art) bucket.push(art);
               }
             }
           } else {
-            // For #tags (e.g. #tomorrowland), try Bing News RSS first (includes direct URLs, blogs & thumbnails), then Google News RSS if < 3
+            // For #tags (e.g. #tomorrowland), try Bing News RSS then Google News RSS, keeping only complete non-truncated articles
             const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(tInfo.clean)}&format=rss`, 5000);
-            for (const it of bItems.slice(force ? 1 : 0, force ? 5 : 4)) {
+            for (const it of bItems.slice(force ? 1 : 0, 12)) {
+              if (bucket.length >= 4) break;
               const art = mapRssToArticle(it, tInfo, 'news');
               if (art) bucket.push(art);
             }
             if (bucket.length < 3) {
               const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(tInfo.clean)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gItems.slice(force ? 1 : 0, force ? 4 : 3)) {
+              for (const it of gItems.slice(force ? 1 : 0, 10)) {
+                if (bucket.length >= 4) break;
                 const art = mapRssToArticle(it, tInfo, 'news');
                 if (art) bucket.push(art);
               }
@@ -3364,7 +3434,7 @@ Return 4 to 10 items total covering ALL listed topics/sites fairly.`;
             topic: '#AI',
             title: 'How Next-Generation Multimodal AI Models Are Changing Everyday Communication',
             summary: 'Researchers and product designers are building real-time voice and vision assistants that adapt naturally to human context.',
-            fullText: 'Researchers and product designers are building real-time voice and vision assistants that adapt naturally to human context. Instead of rigid commands, modern language tools help learners practice authentic conversation, explore nuanced vocabulary, and understand cultural idioms in real time.',
+            fullText: 'Researchers and product designers are building real-time voice and vision assistants that adapt naturally to human context. Instead of rigid commands, modern language tools help learners practice authentic conversation, explore nuanced vocabulary, and understand cultural idioms in real time. As these multimodal systems become faster and more responsive on mobile devices, everyday reading and speaking practice feels closer to chatting with a knowledgeable friend across different time zones.',
             source: 'Tech Daily',
             url: 'https://www.theverge.com',
             coverImage: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
@@ -3819,11 +3889,11 @@ Context: "${cleanBody}"`;
       state.readingArticle = { ...article, title: cleanTitle, summary: cleanSummary, fullText: cleanFull };
       renderNewsFullPage();
 
-      if (getActiveApiKey() && (!cleanFull || cleanFull.length < 220 || cleanFull.toLowerCase().startsWith(cleanTitle.toLowerCase()))) {
-        const prompt = `Provide a clean, engaging 3-paragraph English reading article (B2-C1 level) summarizing and expanding on this real news headline so an English learner can read it in-app. Use normal plain text punctuation (never HTML entities like &quot;):
+      if (getActiveApiKey() && (!cleanFull || cleanFull.length < 280 || hasTruncatedArticleMarker(cleanFull) || cleanFull.toLowerCase().startsWith(cleanTitle.toLowerCase()))) {
+        const prompt = `Provide a clean, engaging 3-paragraph English reading article (B2-C1 level) summarizing and expanding on this real news headline so an English learner can read it in-app. Use normal plain text punctuation (never HTML entities like &quot; and never [...], [..], or Read more):
 Headline: "${cleanTitle}"
 Context: "${cleanSummary}"
-Return ONLY the 3 English paragraphs.`;
+Return ONLY the 3 complete English paragraphs.`;
         const expanded = await callGeminiAPI({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.4 }
@@ -3882,13 +3952,24 @@ Return ONLY the 3 English paragraphs.`;
 
     function updateChatSfxButtonUI() {
       const btn = document.getElementById('toggleChatSfxBtn');
-      if (!btn) return;
-      if (state.chatSfxMuted) {
-        btn.textContent = '🔇 Sessizde';
-        btn.className = 'px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold';
-      } else {
-        btn.textContent = '🔊 Sesler Açık';
-        btn.className = 'px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold';
+      if (btn) {
+        if (state.chatSfxMuted) {
+          btn.textContent = '🔇 Sessizde';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold';
+        } else {
+          btn.textContent = '🔊 Sesler Açık';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold';
+        }
+      }
+      const wBtn = document.getElementById('writingSoundToggleBtn');
+      if (wBtn) {
+        if (state.chatSfxMuted) {
+          wBtn.textContent = '🔇 Yazma Sesi Kapalı';
+          wBtn.className = 'px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-bold transition';
+        } else {
+          wBtn.textContent = '🔊 Yazma Sesi';
+          wBtn.className = 'px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition';
+        }
       }
     }
 
@@ -3992,46 +4073,117 @@ Return ONLY the 3 English paragraphs.`;
     function getMinimalSfxWavUrl(kind = 'send') {
       const key = kind === 'send' ? 'send' : 'receive';
       if (_novmaAudioCache.sfxUrls[key]) return _novmaAudioCache.sfxUrls[key];
-      const sr = 22050;
+      const sr = 24000;
       if (key === 'send') {
-        const total = Math.floor(sr * 0.085);
+        // Natural Messenger-style soft upward bubble pop (~98ms)
+        const total = Math.floor(sr * 0.098);
         const samples = new Float32Array(total);
-        let phase = 0;
+        let phase1 = 0;
+        let phase2 = 0;
         for (let i = 0; i < total; i++) {
           const t = i / sr;
-          const freq = 340 * Math.pow(215 / 340, Math.min(1, t / 0.055));
-          phase += (2 * Math.PI * freq) / sr;
-          // Soft triangle wave with smooth decay envelope
-          const tri = (2 / Math.PI) * Math.asin(Math.sin(phase));
-          const env = t < 0.004 ? (t / 0.004) : Math.max(0, Math.pow(0.014, Math.min(1, t / 0.068)));
-          const tailFade = i > total - 160 ? Math.max(0, (total - i) / 160) : 1;
-          samples[i] = tri * env * tailFade * 0.24;
+          const p = Math.min(1, t / 0.056);
+          const f1 = 380 * Math.pow(790 / 380, 1 - Math.pow(1 - p, 2.2));
+          const f2 = f1 * 1.5;
+          phase1 += (2 * Math.PI * f1) / sr;
+          phase2 += (2 * Math.PI * f2) / sr;
+          const attack = t < 0.0045 ? (t / 0.0045) : 1;
+          const bodyEnv = Math.exp(-t * 36);
+          const airEnv = Math.exp(-t * 125);
+          const popBody = (Math.sin(phase1) * 0.82 + Math.sin(phase2) * 0.18) * bodyEnv;
+          const airClick = Math.sin(2 * Math.PI * 1450 * t) * airEnv * 0.16;
+          const tailFade = i > total - 240 ? Math.max(0, (total - i) / 240) : 1;
+          samples[i] = Math.tanh((popBody + airClick) * attack * 0.52) * tailFade;
         }
         _novmaAudioCache.sfxUrls[key] = buildPcmWavBlobUrl(samples, sr);
       } else {
-        const total = Math.floor(sr * 0.245);
+        // Natural Messenger-style warm double-droplet pop-chime (~275ms)
+        const total = Math.floor(sr * 0.275);
         const samples = new Float32Array(total);
         const notes = [
-          { freq: 880, start: 0.002, dur: 0.085, vol: 0.22 },
-          { freq: 1318.5, start: 0.075, dur: 0.145, vol: 0.26 }
+          { fStart: 540, fEnd: 587.33, glide: 0.016, start: 0.002, dur: 0.12, vol: 0.30, decayRate: 24 },
+          { fStart: 830, fEnd: 880.0, glide: 0.018, start: 0.068, dur: 0.195, vol: 0.36, decayRate: 15.5 }
         ];
+        const phases = notes.map(() => ({ p1: 0, p2: 0, p3: 0 }));
         for (let i = 0; i < total; i++) {
           const t = i / sr;
           let sum = 0;
-          for (const n of notes) {
+          for (let k = 0; k < notes.length; k++) {
+            const n = notes[k];
             const nt = t - n.start;
             if (nt >= 0 && nt <= n.dur) {
-              const attack = nt < 0.012 ? (nt / 0.012) : 1;
-              const decay = nt > 0.012 ? Math.pow(0.012, (nt - 0.012) / Math.max(0.001, n.dur - 0.012)) : 1;
-              sum += Math.sin(2 * Math.PI * n.freq * nt) * attack * decay * n.vol;
+              const gp = Math.min(1, nt / n.glide);
+              const freq = n.fStart + (n.fEnd - n.fStart) * (1 - Math.pow(1 - gp, 2));
+              phases[k].p1 += (2 * Math.PI * freq) / sr;
+              phases[k].p2 += (2 * Math.PI * freq * 2) / sr;
+              phases[k].p3 += (2 * Math.PI * freq * 3) / sr;
+              const attack = nt < 0.007 ? (nt / 0.007) : 1;
+              const env1 = Math.exp(-nt * n.decayRate);
+              const env2 = Math.exp(-nt * (n.decayRate * 1.9));
+              const env3 = Math.exp(-nt * (n.decayRate * 3.4));
+              const tone = Math.sin(phases[k].p1) * env1
+                + Math.sin(phases[k].p2) * env2 * 0.24
+                + Math.sin(phases[k].p3) * env3 * 0.07;
+              sum += tone * attack * n.vol;
             }
           }
-          const tailFade = i > total - 220 ? Math.max(0, (total - i) / 220) : 1;
-          samples[i] = sum * tailFade;
+          const tailFade = i > total - 360 ? Math.max(0, (total - i) / 360) : 1;
+          samples[i] = Math.tanh(sum * 0.95) * tailFade;
         }
         _novmaAudioCache.sfxUrls[key] = buildPcmWavBlobUrl(samples, sr);
       }
       return _novmaAudioCache.sfxUrls[key];
+    }
+
+    let _lastWritingKeySfxTs = 0;
+    function playWritingKeySound(variant = 'char') {
+      if (state.chatSfxMuted) return;
+      const nowMs = performance.now();
+      if (nowMs - _lastWritingKeySfxTs < 24) return;
+      _lastWritingKeySfxTs = nowMs;
+      try {
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const jitter = 0.94 + Math.random() * 0.12;
+        const isDeep = variant === 'space' || variant === 'enter' || variant === 'backspace';
+
+        // 1) Crisp, soft keycap transient click (short bandpass-filtered noise)
+        const nLen = Math.floor(ctx.sampleRate * 0.016);
+        const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const data = nBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) {
+          const env = Math.exp(-(i / nLen) * 6.5);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = nBuf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime((isDeep ? 1750 : 2650) * jitter, now);
+        filter.Q.setValueAtTime(1.8, now);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(isDeep ? 0.055 : 0.044, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.016);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+
+        // 2) Warm tactile keycap bottom-out thock
+        const osc = ctx.createOscillator();
+        const oGain = ctx.createGain();
+        osc.type = 'triangle';
+        const baseF = (isDeep ? 155 : 225) * jitter;
+        osc.frequency.setValueAtTime(baseF * 1.35, now);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.58, now + 0.024);
+        oGain.gain.setValueAtTime(isDeep ? 0.068 : 0.048, now);
+        oGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.028);
+        osc.connect(oGain);
+        oGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.032);
+      } catch {}
     }
 
     function unlockPersistentAudioElement(el) {
@@ -4117,13 +4269,13 @@ Return ONLY the 3 English paragraphs.`;
       if (state.chatSfxMuted) return;
       ensureIosPlaybackAudioSession(false);
 
-      // Prefer persistent HTML <audio playsinline> with crisp WAV chime so iPhone physical silent switch never mutes notifications!
+      // Prefer persistent HTML <audio playsinline> with crisp Messenger-style WAV chime so iPhone physical silent switch never mutes notifications!
       const sfxEl = document.getElementById('novmaSfxAudio');
       if (sfxEl) {
         try {
           const url = getMinimalSfxWavUrl(kind);
           sfxEl.muted = false;
-          sfxEl.volume = kind === 'send' ? 0.55 : 0.72;
+          sfxEl.volume = kind === 'send' ? 0.62 : 0.78;
           if (sfxEl.src !== url) {
             sfxEl.src = url;
           } else {
@@ -4152,32 +4304,44 @@ Return ONLY the 3 English paragraphs.`;
         if (kind === 'send') {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(215, now + 0.055);
-          gain.gain.setValueAtTime(0.036, now);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.065);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(790, now + 0.056);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.07);
+          osc.stop(now + 0.095);
         } else {
           const notes = [
-            { freq: 880, start: 0, dur: 0.085, vol: 0.034 },
-            { freq: 1318.5, start: 0.075, dur: 0.14, vol: 0.042 }
+            { f0: 540, f1: 587.33, start: 0.002, dur: 0.12, vol: 0.068 },
+            { f0: 830, f1: 880.0, start: 0.068, dur: 0.19, vol: 0.082 }
           ];
           notes.forEach(n => {
             const osc = ctx.createOscillator();
+            const over = ctx.createOscillator();
             const gain = ctx.createGain();
+            const oGain = ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(n.freq, now + n.start);
+            over.type = 'sine';
+            osc.frequency.setValueAtTime(n.f0, now + n.start);
+            osc.frequency.exponentialRampToValueAtTime(n.f1, now + n.start + 0.016);
+            over.frequency.setValueAtTime(n.f1 * 2, now + n.start);
             gain.gain.setValueAtTime(0.0005, now + n.start);
-            gain.gain.linearRampToValueAtTime(n.vol, now + n.start + 0.012);
+            gain.gain.linearRampToValueAtTime(n.vol, now + n.start + 0.007);
             gain.gain.exponentialRampToValueAtTime(0.0005, now + n.start + n.dur);
+            oGain.gain.setValueAtTime(n.vol * 0.22, now + n.start);
+            oGain.gain.exponentialRampToValueAtTime(0.0004, now + n.start + n.dur * 0.55);
             osc.connect(gain);
+            over.connect(oGain);
             gain.connect(ctx.destination);
+            oGain.connect(ctx.destination);
             osc.start(now + n.start);
+            over.start(now + n.start);
             osc.stop(now + n.start + n.dur + 0.01);
+            over.stop(now + n.start + n.dur + 0.01);
           });
         }
       } catch {}
@@ -6631,7 +6795,10 @@ STRICT RULES:
         container.innerHTML = `
           <div class="space-y-3">
             <div id="writingCardWrap" class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 flex flex-col gap-2.5">
-              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Kayıtlı kelimelerine dokunup cümlene ekle:</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Kayıtlı kelimelerine dokunup cümlene ekle:</div>
+                <button type="button" id="writingSoundToggleBtn" title="Bildirim &amp; Yazma Sesi" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex-shrink-0"></button>
+              </div>
               <div id="writingWordChipsRow" class="flex flex-wrap gap-1.5 chat-scroll">${wordChips || '<span class="text-xs text-slate-400">Henüz kayıtlı kelime yok.</span>'}</div>
               <div id="writingDiaryTextarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Writing diary" spellcheck="true" autocorrect="on" autocapitalize="sentences" data-placeholder="Write your daily journal, thoughts, or a short essay using your saved words..." class="novma-editable ${initialDraft.trim() ? '' : 'is-empty'} w-full min-h-[210px] max-h-[380px] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white p-3.5 text-[16px] leading-relaxed outline-none focus:border-indigo-500">${escapeHtml(initialDraft)}</div>
               <button type="button" id="checkWritingBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Kontrol Et</button>
@@ -6640,8 +6807,43 @@ STRICT RULES:
             ${savedWritingsHtml}
           </div>`;
 
+        updateChatSfxButtonUI();
+        document.getElementById('writingSoundToggleBtn')?.addEventListener('click', () => {
+          state.chatSfxMuted = !state.chatSfxMuted;
+          localStorage.setItem(STORAGE_KEYS.CHAT_SFX_MUTED, String(state.chatSfxMuted));
+          updateChatSfxButtonUI();
+          if (!state.chatSfxMuted) {
+            ensureIosPlaybackAudioSession(true);
+            playWritingKeySound('char');
+          } else {
+            stopIosMuteBypassKeepAlive();
+          }
+          showToast(state.chatSfxMuted ? '🔇 Bildirim ve yazma sesleri kapatıldı' : '🔊 Bildirim ve yazma sesleri açıldı', 'info');
+        });
+
         const writingEl = document.getElementById('writingDiaryTextarea');
         bindPlainContentEditable(writingEl);
+        if (writingEl && writingEl.dataset.sfxBound !== '1') {
+          writingEl.dataset.sfxBound = '1';
+          let lastWritingInputType = 'char';
+          writingEl.addEventListener('focus', () => {
+            if (!state.chatSfxMuted) ensureIosPlaybackAudioSession(true);
+          });
+          writingEl.addEventListener('blur', () => {
+            if (!state.liveCallActive && !state.newsAudioPlaying) stopIosMuteBypassKeepAlive();
+          });
+          writingEl.addEventListener('beforeinput', e => {
+            const it = e.inputType || '';
+            if (it.startsWith('delete')) lastWritingInputType = 'backspace';
+            else if (it === 'insertParagraph' || it === 'insertLineBreak') lastWritingInputType = 'enter';
+            else if (e.data === ' ') lastWritingInputType = 'space';
+            else lastWritingInputType = 'char';
+          });
+          writingEl.addEventListener('input', () => {
+            if (!state.chatSfxMuted) playWritingKeySound(lastWritingInputType);
+            lastWritingInputType = 'char';
+          });
+        }
 
         container.querySelectorAll('[data-insert-word]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -6651,6 +6853,7 @@ STRICT RULES:
             setEditableValue(ta, cur ? `${cur} ${w} ` : `${w} `);
             ta.focus();
             placeEditableCaretAtEnd(ta);
+            if (!state.chatSfxMuted) playWritingKeySound('space');
           });
         });
 
@@ -8513,7 +8716,7 @@ Student question: ${q}`;
       }
     }
 
-    async function exportToSheet(payload) {
+    async function exportToSheet(payload, customSuccessMsg = '') {
       const url = (state.webhookUrl || '').trim();
       if (!url) {
         showToast('Önce Ayarlar\'dan Google Sheets Webhook URL ekle.', 'info');
@@ -8531,12 +8734,60 @@ Student question: ${q}`;
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: bodyData
         });
-        showToast('Google Sheets\'e gönderildi!', 'success');
+        showToast(customSuccessMsg || 'Google Sheets\'e gönderildi!', 'success');
         return true;
       } catch {
         showToast('Sheet gönderim hatası.', 'error');
         return false;
       }
+    }
+
+    function updateSettingsSheetsCountUI() {
+      const badge = document.getElementById('settingsSheetsCountBadge');
+      if (!badge) return;
+      const wCount = (state.library?.words || []).length;
+      const tCount = (state.library?.tips || []).length;
+      badge.textContent = `${wCount} kelime • ${tCount} tip`;
+    }
+
+    async function syncAllWordsAndTipsToSheet(triggerBtn = null) {
+      const webhookInp = document.getElementById('settingsWebhookInput');
+      if (webhookInp && webhookInp.value.trim()) {
+        state.webhookUrl = webhookInp.value.trim();
+        localStorage.setItem(STORAGE_KEYS.WEBHOOK, state.webhookUrl);
+      }
+      const words = state.library?.words || [];
+      const tips = state.library?.tips || [];
+      const writings = state.library?.writings || [];
+      if (!words.length && !tips.length) {
+        showToast('Henüz aktarılacak kayıtlı kelime veya tip yok.', 'info');
+        return false;
+      }
+      const prevText = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = '⏳ Aktarılıyor...';
+      }
+      const ok = await exportToSheet(
+        {
+          type: 'full_backup',
+          words,
+          tips,
+          writings,
+          counts: { words: words.length, tips: tips.length, writings: writings.length }
+        },
+        `📊 ${words.length} kelime ve ${tips.length} tip Google Sheets'e aktarıldı!`
+      );
+      if (triggerBtn) {
+        triggerBtn.textContent = ok ? `✅ Aktarıldı (${words.length} kelime • ${tips.length} tip)` : prevText;
+        triggerBtn.disabled = false;
+        if (ok) {
+          setTimeout(() => {
+            if (triggerBtn) triggerBtn.textContent = prevText;
+          }, 2600);
+        }
+      }
+      return ok;
     }
 
     // =========================================================================
@@ -10140,8 +10391,8 @@ self.addEventListener('fetch', event => {
         });
       });
 
-      document.getElementById('syncAllSheetBtn').addEventListener('click', () => {
-        exportToSheet({ type: 'full_backup', words: state.library.words, tips: state.library.tips, writings: state.library.writings });
+      document.getElementById('syncAllSheetBtn').addEventListener('click', e => {
+        syncAllWordsAndTipsToSheet(e.currentTarget);
       });
 
       // Ticker bar controls
@@ -11050,11 +11301,15 @@ self.addEventListener('fetch', event => {
         renderBubbleThemePicker();
         updateUsageUI();
         updateDriveBackupStatusUI();
+        updateSettingsSheetsCountUI();
         updateChatSfxButtonUI();
         document.getElementById('settingsModal').classList.remove('hidden');
       };
       document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
       document.getElementById('closeSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+      document.getElementById('settingsSyncAllSheetsBtn')?.addEventListener('click', e => {
+        syncAllWordsAndTipsToSheet(e.currentTarget);
+      });
 
       document.getElementById('toggleChatSfxBtn').addEventListener('click', () => {
         state.chatSfxMuted = !state.chatSfxMuted;
