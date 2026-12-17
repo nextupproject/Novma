@@ -1339,7 +1339,7 @@
             <button id="toggleChatSfxBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">🔊 Sesler Açık</button>
           </div>
           <label class="flex items-center justify-between px-1 text-[11px] text-slate-600 dark:text-slate-300">
-            <span>Her gün rastgele 1 arkadaş sohbet başlatsın</span>
+            <span>Arkadaşlar hikaye, haber, dedikodu &amp; fikir için kendileri yazsın</span>
             <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600">
           </label>
           <div class="grid grid-cols-2 gap-2">
@@ -2302,12 +2302,19 @@
       liveCallGroupAutoTimer: null,
       liveCallPermError: false,
       liveCallTranscriptOpen: false,
+      liveCallMicStream: null,
+      liveCallVadNodes: null,
+      liveCallListeningMode: 'vad',
+      liveCallResumeListenAt: 0,
+      liveCallUserSpeaking: false,
       isRecordingVoiceMsg: false,
       _cachedWorkingTtsModel: null,
       _cachedWorkingLiveModel: null,
       friendOnlineOverrides: {},
       pendingOfflineReplies: {},
       replyingOfflineFriendIds: {},
+      chatIdleFollowUpTimers: {},
+      spontaneousInFlight: false,
       _lastPresenceSignature: ''
     };
 
@@ -4221,8 +4228,9 @@ Return ONLY the 3 complete English paragraphs.`;
     }
 
     function ensureIosPlaybackAudioSession(keepAlive = false) {
-      // Only switch to 'play-and-record' while recording a chat voice message so iOS Safari never blocks getUserMedia
-      if (state.isRecordingVoiceMsg) {
+      // Keep 'play-and-record' locked during voice message recording OR active persistent-mic Live Call (prevents iOS mic restart chimes/routing flips)
+      const needsDuplexMic = Boolean(state.isRecordingVoiceMsg || (state.liveCallActive && state.liveCallMicStream));
+      if (needsDuplexMic) {
         setIosAudioSessionMode('play-and-record');
         stopIosMuteBypassKeepAlive();
       } else {
@@ -4234,8 +4242,8 @@ Return ONLY the 3 complete English paragraphs.`;
         unlockPersistentAudioElement(document.getElementById(id));
       });
 
-      // Keep pure-silence looped <audio> running when requested and not recording chat voice note
-      if (keepAlive && !state.isRecordingVoiceMsg) {
+      // Keep pure-silence looped <audio> running when requested and not in duplex mic mode
+      if (keepAlive && !needsDuplexMic) {
         const bypassEl = document.getElementById('novmaMuteBypassAudio');
         if (bypassEl) {
           try {
@@ -4348,7 +4356,7 @@ Return ONLY the 3 complete English paragraphs.`;
     }
 
     function getSharedAudioContext() {
-      if (!state.isRecordingVoiceMsg) {
+      if (!state.isRecordingVoiceMsg && !(state.liveCallActive && state.liveCallMicStream)) {
         setIosAudioSessionMode('playback');
       }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -4921,62 +4929,206 @@ Return ONLY the 3 complete English paragraphs.`;
       banner._hideTimer = setTimeout(() => banner.classList.add('hidden'), 4600);
     }
 
+    function cancelChatIdleFollowUp(chatId) {
+      if (!chatId || !state.chatIdleFollowUpTimers?.[chatId]) return;
+      clearTimeout(state.chatIdleFollowUpTimers[chatId]);
+      delete state.chatIdleFollowUpTimers[chatId];
+    }
+
+    function scheduleChatIdleFollowUp(friendId) {
+      if (!friendId || isGroupChat(friendId)) return;
+      if (state.notifPrefs?.dailyProactive === false) return;
+      cancelChatIdleFollowUp(friendId);
+
+      // Gentle 70–115s wait before an online friend naturally adds a personalized follow-up if the user hasn't replied yet
+      const delayMs = 70000 + Math.floor(Math.random() * 45000);
+      state.chatIdleFollowUpTimers[friendId] = setTimeout(async () => {
+        delete state.chatIdleFollowUpTimers[friendId];
+        if (state.liveCallActive || state.activeRoleplay || document.hidden) return;
+        if (state.notifPrefs?.dailyProactive === false) return;
+
+        const friend = getFriend(friendId);
+        if (!friend || !getFriendOnlineStatus(friend).online) return;
+
+        const msgs = state.messages[friendId] || [];
+        const lastMsg = msgs[msgs.length - 1];
+        // Strict anti-spam: only follow up once when the last message is from this AI friend and NOT already an idle follow-up
+        if (!lastMsg || lastMsg.sender !== 'ai' || lastMsg.isIdleFollowUp) return;
+
+        const recent = msgs.slice(-8).map(m => `${m.sender === 'user' ? (state.myProfile.name || 'User') : friend.name}: ${m.text || '(media)'}`).join('\n');
+        let followText = '';
+
+        if (getActiveApiKey()) {
+          const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}) texting a close friend on WhatsApp.
+${getUserProfileContext()}
+${getFriendMemoryContext(friend.id)}${getFriendRuleContext(friendId, friendId)}
+Recent chat:
+${recent}
+
+The user hasn't replied for a minute or two. Send ONE short, natural, warm double-text follow-up (10–22 words) that keeps the conversation alive:
+- Ask a specific, personalized follow-up question connected to what you were just talking about OR their profile/interests, OR share a quick related side-thought ("Wait I forgot to ask...", "Oh also...", "Btw how's...").
+- Sound genuinely curious and chill, NEVER needy or robotic. Natural emoji optional.
+Return ONLY the message text.`;
+          followText = await callGeminiAPI({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.9, maxOutputTokens: 70 }
+          }, { task: 'chat', fastMode: true, suppressErrorToast: true });
+        }
+
+        // Re-verify user still hasn't replied while API was running
+        const latestNow = (state.messages[friendId] || []).slice(-1)[0];
+        if (!latestNow || latestNow.id !== lastMsg.id || state.liveCallActive) return;
+
+        const cleanFollow = decodeHtmlEntities(followText || '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').trim();
+        if (!cleanFollow) return;
+
+        state.messages[friendId].push({
+          id: 'ai_fu_' + Date.now(),
+          sender: 'ai',
+          senderId: friendId,
+          text: cleanFollow,
+          isIdleFollowUp: true,
+          reactions: [],
+          ts: Date.now(),
+          time: getTimeNow()
+        });
+        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+
+        const chatVisible = state.activeChatId === friendId && !document.getElementById('chatPanel').classList.contains('hidden');
+        if (chatVisible) {
+          playMinimalChatSound('receive');
+          renderMessages();
+        } else {
+          const av = `<img src="${escapeHtml(friend.avatar)}" alt="${escapeHtml(friend.name)}" class="w-full h-full object-cover" />`;
+          showIncomingNotification(friendId, `${friend.name} ${friend.flag || ''}`, av, cleanFollow);
+        }
+        renderChatsList();
+      }, delayMs);
+    }
+
     async function triggerDailyProactiveMessage(forceNow = false) {
-      if (!forceNow && !state.notifPrefs?.dailyProactive) return;
-      const todayKey = getTodayDateKey();
-      if (!forceNow && state.notifPrefs?.lastProactiveDate === todayKey) return;
+      if (!forceNow && state.notifPrefs?.dailyProactive === false) return;
+      if (state.spontaneousInFlight || (!forceNow && state.liveCallActive)) return;
       if (!state.friends.length) return;
 
-      const onlineFriends = state.friends.filter(f => getFriendOnlineStatus(f).online);
-      const pool = onlineFriends.length ? onlineFriends : (forceNow ? state.friends : []);
-      if (!pool.length) return;
+      const todayKey = getTodayDateKey();
+      const nowTs = Date.now();
+      if (state.notifPrefs.lastProactiveDate !== todayKey) {
+        state.notifPrefs.proactiveCountToday = 0;
+      }
+      const countToday = Number(state.notifPrefs.proactiveCountToday || 0);
+      const lastTs = Number(state.notifPrefs.lastProactiveTs || 0);
+      const minIntervalMs = 12 * 60 * 1000; // Natural spacing (~12+ min between spontaneous texts, max 5/day)
 
-      const friend = pool[Math.floor(Math.random() * pool.length)];
-      const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      const memCtx = getFriendMemoryContext(friend.id);
-      let text = '';
-
-      if (getActiveApiKey()) {
-        const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}).
-${getUserProfileContext()}
-${memCtx}
-Today is ${todayStr}.
-Send a SHORT, super natural 1-2 sentence text to start a casual conversation with your friend today. Include natural emojis if it fits the mood (like 😀, 👀, ☕).
-Keep it under 22 words. Return ONLY the message text.`;
-        text = await callGeminiAPI({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.9 }
-        }, { task: 'chat', enableSearch: false });
+      if (!forceNow) {
+        if (countToday >= 5) return;
+        if (lastTs && (nowTs - lastTs) < minIntervalMs) return;
       }
 
+      const onlineFriends = state.friends.filter(f => getFriendOnlineStatus(f).online);
+      const basePool = onlineFriends.length ? onlineFriends : (forceNow ? state.friends : []);
+      if (!basePool.length) return;
+
+      // Prefer a friend whose chat is NOT currently open so it feels like a genuine surprise message!
+      const chatOpen = !document.getElementById('chatPanel')?.classList.contains('hidden');
+      const otherFriends = chatOpen ? basePool.filter(f => f.id !== state.activeChatId) : basePool;
+      const pool = otherFriends.length ? otherFriends : basePool;
+      const friend = pool[Math.floor(Math.random() * pool.length)];
+
+      // Rotate across 4 engaging real-friend starter types: personal story, real news, light gossip, asking for advice/help!
+      const scenarioOrder = ['story', 'news', 'gossip', 'advice'];
+      const lastScenarioIdx = scenarioOrder.indexOf(state.notifPrefs.lastProactiveScenario || '');
+      const scenario = scenarioOrder[(lastScenarioIdx + 1) % scenarioOrder.length];
+
+      const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const statusInfo = getFriendOnlineStatus(friend);
+      const memCtx = getFriendMemoryContext(friend.id);
+      const newsItems = (state.newsCache?.items || []).filter(n => n && n.title);
+      const pickedNews = newsItems.length ? newsItems[Math.floor(Math.random() * Math.min(8, newsItems.length))] : null;
+
+      const scenarioPrompts = {
+        story: `SCENARIO — PERSONAL LIFE STORY ("You won't believe what just happened to me today..."):
+Start naturally by telling your friend something funny, unexpected, slightly chaotic, or cool that JUST happened to you today in ${friend.city} (at a café, on public transit, at work, with a stranger, etc.), and end with a quick reaction question!`,
+        news: `SCENARIO — NEWS / TRENDING TOPIC ("Did you hear about this?!"):
+${pickedNews
+  ? `Bring up this real recent headline casually like a friend texting: "${pickedNews.title}" (${pickedNews.source || pickedNews.topic}). React honestly with your own take and ask what they think!`
+  : `Bring up a real interesting tech, culture, travel, or world trend matching the user's interests, share your quick take, and ask if they heard about it!`}`,
+        gossip: `SCENARIO — LIGHT SOCIAL GOSSIP / FUN DRAMA ("Okay I have to tell you what just happened..."):
+Text your friend with fun, lighthearted everyday gossip or mild drama about a coworker, flatmate, neighbor, or friend (e.g., an absurd work email, a chaotic date story, a bold spontaneous move) and ask how they'd react!`,
+        advice: `SCENARIO — ASKING THE USER FOR HELP / OPINION ("Hey quick favor, I need your advice..."):
+Ask your friend for genuine advice, help, or their opinion on a relatable personal dilemma (e.g., deciding between two options, gift idea, creative/work choice, travel plan, or how to reply to someone). Tie it subtly to their taste/profile if natural!`
+      };
+
+      state.spontaneousInFlight = true;
+      let text = '';
+      try {
+        if (getActiveApiKey()) {
+          const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}) texting your close friend on WhatsApp.
+${getCountryCultureContext(friend)}
+${getUserProfileContext()}
+${memCtx}${getFriendRuleContext(friend.id, friend.id)}
+Today is ${todayStr} (your local time: ${statusInfo.localTime}).
+
+${scenarioPrompts[scenario]}
+
+RULES:
+- Write 2 short, super natural WhatsApp-style English sentences (18–36 words total).
+- Sound genuinely human, warm, and spontaneous — include 1–2 fitting emojis (like 👀, 😂, 😅, ☕, 🤯, 🙏).
+- Never use formal greetings like "Dear friend" or robotic intros.
+- Return ONLY the message text.`;
+          text = await callGeminiAPI({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.92, maxOutputTokens: 110 }
+          }, { task: 'chat', enableSearch: false, fastMode: true, suppressErrorToast: !forceNow });
+        }
+      } finally {
+        state.spontaneousInFlight = false;
+      }
+
+      text = decodeHtmlEntities(text || '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').trim();
       if (!text) {
-        const starters = [
-          "Hey! How's your day going so far? What are you up to? 👀",
-          "Random thought—what's the best thing you've listened to or watched this week? 🎧",
-          "Yo, just checking in! Having a chill day or running around busy? ☕"
-        ];
-        text = starters[Math.floor(Math.random() * starters.length)];
+        const fallbacks = {
+          story: `You won't believe what just happened to me in ${friend.city} today 😅 I accidentally grabbed someone else's oat latte and didn't realize until two blocks away—have you ever done that?`,
+          news: pickedNews
+            ? `Wait, did you see that story about "${pickedNews.title}"? 👀 Honestly caught me off guard—what's your take on it?`
+            : `Did you hear about the latest AI & design headlines today? 👀 Everyone at work is debating it—curious what you think!`,
+          gossip: `Okay don't laugh, I have to tell you what my coworker just did in our morning meeting 😂 They forgot they were screen-sharing and opened a holiday flight tab—how would you even recover from that?!`,
+          advice: `Hey quick favor, I really need your opinion on something 🙏 I'm torn between booking a spontaneous weekend trip or saving up for a bigger summer getaway—what would you pick?`
+        };
+        text = fallbacks[scenario] || fallbacks.story;
       }
 
       state.notifPrefs.lastProactiveDate = todayKey;
+      state.notifPrefs.lastProactiveTs = Date.now();
+      state.notifPrefs.lastProactiveScenario = scenario;
+      state.notifPrefs.proactiveCountToday = countToday + 1;
       saveJSON(STORAGE_KEYS.NOTIF_PREFS, state.notifPrefs);
 
+      if (state.hiddenChats?.[friend.id]) {
+        delete state.hiddenChats[friend.id];
+        saveJSON(STORAGE_KEYS.HIDDEN_CHATS, state.hiddenChats);
+      }
       if (!state.messages[friend.id]) state.messages[friend.id] = [];
       state.messages[friend.id].push({
         id: 'pro_' + Date.now(),
         sender: 'ai',
         senderId: friend.id,
-        text: text.trim(),
+        text,
+        proactiveType: scenario,
+        isIdleFollowUp: true,
         reactions: [],
+        ts: Date.now(),
         time: getTimeNow()
       });
       saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
 
-      if (state.activeChatId === friend.id && !document.getElementById('chatPanel').classList.contains('hidden')) {
+      const viewingThisChat = state.activeChatId === friend.id && !document.getElementById('chatPanel').classList.contains('hidden');
+      if (viewingThisChat) {
+        playMinimalChatSound('receive');
         renderMessages();
       }
       const av = `<img src="${escapeHtml(friend.avatar)}" alt="${escapeHtml(friend.name)}" class="w-full h-full object-cover" />`;
-      showIncomingNotification(friend.id, `${friend.name} ${friend.flag || ''}`, av, text.trim());
+      showIncomingNotification(friend.id, `${friend.name} ${friend.flag || ''}`, av, text);
       renderChatsList();
     }
 
@@ -5430,6 +5582,171 @@ Return ONLY valid JSON:
       return settled.filter(Boolean).slice(0, maxCount);
     }
 
+    function formatYtDuration(seconds) {
+      const s = Math.max(0, Math.floor(Number(seconds) || 0));
+      if (!s) return '';
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      return `${m}:${String(sec).padStart(2, '0')}`;
+    }
+
+    async function fetchRealYoutubeSearch(query, maxResults = 14) {
+      const cleanQ = String(query || '').trim();
+      if (!cleanQ) return [];
+      const encQ = encodeURIComponent(cleanQ);
+
+      // Provider 1: Real YouTube search via Piped API (CORS *, fast, preserves exact YouTube search relevance)
+      const tryPiped = async (baseUrl) => {
+        const res = await fetchWithTimeout(`${baseUrl}/search?q=${encQ}&filter=videos`, {}, 5800);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const items = Array.isArray(data?.items) ? data.items : [];
+        return items
+          .filter(it => it && (it.type === 'stream' || !it.type) && !it.isShort)
+          .map(it => {
+            const vidId = extractYoutubeVideoId(it.url || '') || String(it.videoId || '').trim();
+            if (!isValidYoutubeId(vidId)) return null;
+            const dur = formatYtDuration(it.duration);
+            const author = decodeHtmlEntities(it.uploaderName || 'YouTube').trim();
+            const rawDesc = decodeHtmlEntities(it.shortDescription || '').trim();
+            return {
+              videoId: vidId,
+              title: decodeHtmlEntities(it.title || '').trim(),
+              author,
+              description: cleanVideoDescription(rawDesc || `${author}${dur ? ` • ${dur}` : ''}`, 175),
+              durationText: dur,
+              url: `https://www.youtube.com/watch?v=${vidId}`,
+              thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
+            };
+          })
+          .filter(x => x && x.title);
+      };
+
+      // Provider 2: Real YouTube search via Invidious API (CORS *, exact YouTube search results)
+      const tryInvidious = async (baseUrl) => {
+        const res = await fetchWithTimeout(`${baseUrl}/api/v1/search?q=${encQ}&type=video`, {}, 5800);
+        if (!res.ok) return [];
+        const items = await res.json();
+        if (!Array.isArray(items)) return [];
+        return items
+          .filter(it => it && (it.type === 'video' || !it.type) && isValidYoutubeId(it.videoId))
+          .map(it => {
+            const dur = formatYtDuration(it.lengthSeconds);
+            const author = decodeHtmlEntities(it.author || 'YouTube').trim();
+            const rawDesc = decodeHtmlEntities(it.description || '').trim();
+            return {
+              videoId: it.videoId,
+              title: decodeHtmlEntities(it.title || '').trim(),
+              author,
+              description: cleanVideoDescription(rawDesc || `${author}${dur ? ` • ${dur}` : ''}`, 175),
+              durationText: dur,
+              url: `https://www.youtube.com/watch?v=${it.videoId}`,
+              thumb: `https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg`
+            };
+          })
+          .filter(x => x && x.title);
+      };
+
+      // Provider 3: Direct YouTube Search results page via CORS-safe reader fallback
+      const tryDirectYoutubeReader = async () => {
+        const res = await fetchWithTimeout(`https://r.jina.ai/https://www.youtube.com/results?search_query=${encQ}`, {}, 6500);
+        if (!res.ok) return [];
+        const txt = await res.text();
+        const found = [];
+        const seen = new Set();
+        const re = /\[([^\]]{4,140})\]\(https?:\/\/(?:www\.)?youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/g;
+        let m;
+        while ((m = re.exec(txt)) !== null && found.length < maxResults) {
+          const title = decodeHtmlEntities(m[1]).replace(/\s+/g, ' ').trim();
+          const vidId = m[2];
+          if (!vidId || seen.has(vidId) || /^image\b/i.test(title) || title.length < 4) continue;
+          seen.add(vidId);
+          found.push({
+            videoId: vidId,
+            title,
+            author: 'YouTube',
+            description: title,
+            url: `https://www.youtube.com/watch?v=${vidId}`,
+            thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
+          });
+        }
+        return found;
+      };
+
+      const providers = [
+        () => tryPiped('https://api.piped.private.coffee'),
+        () => tryInvidious('https://invidious.f5.si'),
+        () => tryDirectYoutubeReader()
+      ];
+
+      // Race primary Piped & Invidious in parallel so results arrive in <1s with automatic failover!
+      try {
+        const fastResults = await Promise.allSettled([providers[0](), providers[1]()]);
+        for (const r of fastResults) {
+          if (r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length) {
+            return r.value.slice(0, maxResults);
+          }
+        }
+      } catch {}
+
+      try {
+        const readerList = await providers[2]();
+        if (readerList.length) return readerList.slice(0, maxResults);
+      } catch {}
+
+      return [];
+    }
+
+    async function verifyRealYoutubeSearchResults(rawItems, defaultReason = '', excludeIds = new Set(), maxCount = 10) {
+      const unique = [];
+      const seen = new Set(excludeIds);
+      for (const item of (rawItems || [])) {
+        if (!item || !isValidYoutubeId(item.videoId) || seen.has(item.videoId)) continue;
+        seen.add(item.videoId);
+        unique.push(item);
+        if (unique.length >= Math.min(16, maxCount + 5)) break;
+      }
+      if (!unique.length) return [];
+
+      // Verify embeddability live via YouTube oEmbed so ZERO broken/private/unembeddable videos appear!
+      const checked = await Promise.all(
+        unique.map(async item => {
+          const ok = await verifyYoutubeVideoViaOembed(item.videoId);
+          if (!ok) return null;
+          return {
+            videoId: item.videoId,
+            title: ok.title || item.title,
+            author: ok.author || item.author || 'YouTube',
+            description: cleanVideoDescription(item.description || `${ok.author} — ${ok.title}`, 175),
+            url: `https://www.youtube.com/watch?v=${item.videoId}`,
+            thumb: `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`,
+            reason: item.reason || defaultReason
+          };
+        })
+      );
+      return checked.filter(Boolean).slice(0, maxCount);
+    }
+
+    function extractCleanVideoTopicQuery(video) {
+      if (!video) return '';
+      const rawTitle = decodeHtmlEntities(video.title || '')
+        .replace(/[\[\(][^\]\)]*(?:official|hd|4k|lyrics|subtitles|full|video|audio|live|ep\.?\s*\d+)[^\]\)]*[\]\)]/gi, ' ')
+        .replace(/[|•—–\-:/]+/g, ' ')
+        .replace(/[^\p{L}\p{N}\s']/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'your', 'about', 'what', 'when', 'where', 'into', 'over', 'after', 'official', 'video', 'youtube', 'channel', 'part', 'episode', 'full', 'new', 'best', 'top']);
+      const words = rawTitle.split(/\s+/).filter(w => w.length >= 2 && !stopWords.has(w.toLowerCase()));
+      const author = decodeHtmlEntities(video.author || '').replace(/vevo|official|youtube/gi, '').trim();
+      const core = words.slice(0, 5).join(' ');
+      if (core && author && !core.toLowerCase().includes(author.toLowerCase()) && author.length <= 24) {
+        return `${core} ${author}`.trim();
+      }
+      return core || author || rawTitle.slice(0, 40);
+    }
+
     async function fetchRecommendedSimilarVideos(force = false) {
       if (!force && state.videoRecommendedItems.length) {
         if (state.activeNav === 'video') renderVideoTab();
@@ -5440,78 +5757,93 @@ Return ONLY valid JSON:
       if (state.activeNav === 'video') renderVideoTab();
 
       const watched = (state.watchedVideos || []).slice(0, 8);
-      const playlistSample = (state.videoPlaylistItems || []).slice(0, 8);
-      const seedVideos = watched.length ? watched : playlistSample;
+      const playlistSample = (state.videoPlaylistItems || []).slice(0, 12);
+      const activeSeed = state.activeVideoPlayer && isValidYoutubeId(state.activeVideoPlayer.videoId)
+        ? [state.activeVideoPlayer]
+        : [];
+      const seedVideos = [...activeSeed, ...watched, ...playlistSample].filter(
+        (v, idx, arr) => v && isValidYoutubeId(v.videoId) && arr.findIndex(x => x.videoId === v.videoId) === idx
+      ).slice(0, 6);
+
       const excludeIds = new Set([
+        ...activeSeed.map(v => v.videoId),
         ...watched.map(v => v.videoId),
         ...playlistSample.map(v => v.videoId)
       ]);
 
-      let results = [];
+      // Build 3 laser-focused YouTube search queries derived from the user's ACTUAL watched / playlist videos!
+      let searchSpecs = [];
       const key = getActiveApiKey();
-
       if (key && seedVideos.length) {
         try {
-          const seedSummary = seedVideos.map((v, i) => `${i + 1}. "${v.title}" — ${v.author}`).join('\n');
-          const prompt = `Search YouTube using Google Search to find 12 REAL, currently live, embeddable YouTube videos closely related to what the user actually watches:
+          const seedSummary = seedVideos.map((v, i) => `${i + 1}. "${v.title}" (${v.author})`).join('\n');
+          const prompt = `Based on these YouTube videos the user watches:
 ${seedSummary}
 
-STRICT RULES:
-- Use Google Search with site:youtube.com/watch queries based on the exact themes, subjects, or channels above.
-- Return ONLY real YouTube URLs that appeared verbatim in your Google Search results. NEVER guess or fabricate a videoId.
-- Do NOT repeat any of these video IDs: ${[...excludeIds].slice(0, 18).join(', ') || 'none'}.
-- Return ONLY a JSON array (no markdown):
-[{"url":"https://www.youtube.com/watch?v=REAL_11_CHAR_ID","description":"1-2 sentence summary","reason":"2-4 kelimelik Türkçe neden"}]`;
-
-          const meta = await callGeminiAPI({
+Suggest 3 specific, natural YouTube search queries (3–6 words each) that will find genuinely SIMILAR, fresh YouTube videos with the same topic, genre, language, or creator style.
+Return ONLY a JSON array (no markdown):
+[{"query":"specific youtube search query","reason":"2-4 kelimelik Türkçe etiket (ör: Benzer Londra vlogları)"}]`;
+          const raw = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.4, maxOutputTokens: 1600 }
-          }, {
-            task: 'word',
-            enableSearch: true,
-            fastMode: true,
-            returnMeta: true,
-            suppressErrorToast: true
-          });
-
-          const candidates = extractYoutubeCandidatesFromGemini(meta, excludeIds);
-          results = await verifyYoutubeCandidateList(candidates, 'İzlediklerine benzer', 8);
-          results = results.map(r => ({ ...r, source: 'recommended' }));
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.6, maxOutputTokens: 220 }
+          }, { task: 'word', enableSearch: false, fastMode: true, suppressErrorToast: true });
+          const parsed = parseJsonLoose(raw);
+          if (Array.isArray(parsed)) {
+            searchSpecs = parsed
+              .map(x => ({
+                query: String(x?.query || '').trim(),
+                reason: decodeHtmlEntities(x?.reason || 'İzlediklerine benzer').trim()
+              }))
+              .filter(x => x.query.length >= 3)
+              .slice(0, 3);
+          }
         } catch {}
       }
 
-      if (results.length < 4) {
-        const localPool = [...CURATED_TOPIC_VIDEOS, ...CURATED_STARTER_VIDEOS].filter(v => !excludeIds.has(v.videoId));
-        const tasteText = seedVideos.map(v => `${v.title} ${v.author} ${v.description || ''}`).join(' ').toLowerCase();
-        const words = [...new Set(tasteText.replace(/[^a-z0-9çğıöşü\s]/gi, ' ').split(/\s+/).filter(w => w.length >= 3))];
-        const existingIds = new Set(results.map(r => r.videoId));
-        const ranked = localPool
-          .filter(v => !existingIds.has(v.videoId))
-          .map(v => {
-            const hay = `${v.title} ${v.author} ${v.description} ${(v.tags || []).join(' ')}`.toLowerCase();
-            let score = 0;
-            words.forEach(w => { if (hay.includes(w)) score += 2; });
-            return {
-              videoId: v.videoId,
-              title: v.title,
-              author: v.author,
-              description: v.description,
-              url: `https://www.youtube.com/watch?v=${v.videoId}`,
-              thumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
-              reason: watched.length ? 'İzlediklerine benzer' : 'Listene uyumlu',
-              source: 'recommended',
-              _score: score
-            };
-          })
-          .sort((a, b) => (b._score - a._score) || (Math.random() - 0.5));
-
-        ranked.forEach(item => {
-          if (!existingIds.has(item.videoId) && results.length < 8) {
-            existingIds.add(item.videoId);
-            results.push(item);
+      if (searchSpecs.length < 3) {
+        const pickedSeeds = seedVideos.length
+          ? seedVideos.slice(0, 3)
+          : [
+              { title: 'TED talks motivation psychology', author: 'TED' },
+              { title: 'London daily life walking vlog English', author: '' },
+              { title: 'Kurzgesagt science philosophy explainer', author: '' }
+            ];
+        for (const sv of pickedSeeds) {
+          const q = extractCleanVideoTopicQuery(sv);
+          if (q && !searchSpecs.some(s => s.query.toLowerCase() === q.toLowerCase())) {
+            const shortSeed = decodeHtmlEntities(sv.title || '').slice(0, 26).trim();
+            searchSpecs.push({
+              query: q,
+              reason: watched.length ? `Benzer: ${shortSeed}` : `Listene benzer`
+            });
           }
-        });
+          if (searchSpecs.length >= 3) break;
+        }
       }
+
+      // Execute REAL YouTube searches in parallel for all 3 taste queries & verify every link via YouTube oEmbed!
+      const perQueryLists = await Promise.all(
+        searchSpecs.map(async spec => {
+          const raw = await fetchRealYoutubeSearch(spec.query, 8);
+          return raw.map(item => ({ ...item, reason: spec.reason }));
+        })
+      );
+
+      // Interleave results fairly across all 3 taste queries
+      const interleaved = [];
+      for (let i = 0; i < 8; i++) {
+        for (const list of perQueryLists) {
+          if (list[i]) interleaved.push(list[i]);
+        }
+      }
+
+      const verified = await verifyRealYoutubeSearchResults(
+        interleaved,
+        watched.length ? 'İzlediklerine benzer' : 'Listene uyumlu',
+        excludeIds,
+        10
+      );
+      const results = verified.map(r => ({ ...r, source: 'recommended' }));
 
       state.videoRecommendedItems = results;
       state.videoRecLoading = false;
@@ -5637,40 +5969,42 @@ STRICT RULES:
         });
       };
 
-      // Layer 1: Gemini + Google Search (site:youtube.com/watch) + Live YouTube oEmbed Verification (ZERO broken links!)
-      const key = getActiveApiKey();
-      if (key) {
-        try {
-          const prompt = `Use Google Search to find 12 REAL, currently live, embeddable YouTube videos specifically matching the search query: "${cleanQuery}".
-STRICT RULES:
-- Search YouTube directly (e.g. site:youtube.com/watch ${cleanQuery}).
-- Every video URL MUST be a real YouTube watch URL you actually found in Google Search results. NEVER guess or invent a videoId.
-- Only include videos genuinely about "${cleanQuery}".
-- Return ONLY a JSON array (no markdown):
-[{"url":"https://www.youtube.com/watch?v=REAL_11_CHAR_ID","description":"1-2 sentence summary"}]`;
+      // Layer 1: Direct REAL YouTube Search (Piped + Invidious + YouTube Search + live YouTube oEmbed embeddability check)
+      try {
+        const rawYt = await fetchRealYoutubeSearch(cleanQuery, 15);
+        if (rawYt.length) {
+          const verifiedYt = await verifyRealYoutubeSearchResults(rawYt, '', seen, 12);
+          verifiedYt.forEach(pushUnique);
+        }
+      } catch {}
 
-          const meta = await callGeminiAPI({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.3, maxOutputTokens: 1600 }
-          }, {
-            task: 'word',
-            enableSearch: true,
-            fastMode: true,
-            returnMeta: true,
-            suppressErrorToast: true
-          });
-
-          const candidates = extractYoutubeCandidatesFromGemini(meta, new Set());
-          const verified = await verifyYoutubeCandidateList(candidates, '', 9);
-          verified.forEach(pushUnique);
-        } catch {}
+      // Layer 2: Only if direct YouTube search endpoints are temporarily unreachable, fall back to Gemini Google Search + oEmbed
+      if (results.length < 3) {
+        const key = getActiveApiKey();
+        if (key) {
+          try {
+            const prompt = `Use Google Search to find 10 REAL, live, embeddable YouTube watch URLs specifically matching "${cleanQuery}" (site:youtube.com/watch ${cleanQuery}). Return ONLY JSON: [{"url":"https://www.youtube.com/watch?v=REAL_11_CHAR_ID","description":"1 sentence summary"}]`;
+            const meta = await callGeminiAPI({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.25, maxOutputTokens: 1200 }
+            }, {
+              task: 'word',
+              enableSearch: true,
+              fastMode: true,
+              returnMeta: true,
+              suppressErrorToast: true
+            });
+            const candidates = extractYoutubeCandidatesFromGemini(meta, seen);
+            const verified = await verifyYoutubeCandidateList(candidates, '', 10);
+            verified.forEach(pushUnique);
+          } catch {}
+        }
       }
 
-      // Layer 2: Strictly relevant matches from our pre-verified curated catalog (NEVER unrelated filler)
-      if (results.length < 6) {
-        const curated = matchCuratedSearchVideos(cleanQuery, seen);
-        curated.forEach(item => {
-          if (results.length < 9) pushUnique(item);
+      // Layer 3: Only if still empty (offline), strictly matching local catalog entries (never unrelated videos!)
+      if (!results.length) {
+        matchCuratedSearchVideos(cleanQuery, seen).forEach(item => {
+          if (results.length < 8) pushUnique(item);
         });
       }
 
@@ -7772,6 +8106,7 @@ Return ONLY valid JSON:
         ts: Date.now(),
         time: getTimeNow()
       };
+      cancelChatIdleFollowUp(chatId);
       state.messages[chatId].push(userMsg);
       const sentImage = state.pendingImageDataUrl;
       const sentMime = state.pendingImageMime;
@@ -7867,7 +8202,8 @@ STRICT HUMAN TEXTING, EMOJI, GIF & VOICE NOTE RULES:
 9. GRAMMAR & NATURALNESS AUTO-TIP: Check the user's latest English message for genuine grammar, tense, preposition, article, spelling, word order, or clearly unnatural phrasing mistakes. If there are real mistakes (fix all of them if multiple), append at the very end:
 [TIP]{"corrected":"full natural corrected English version","explanation":"Türkçe kısa ve net açıklama (birden fazla hata varsa • madde madde açıkla)"}[/TIP]
 Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natural sentences—omit [TIP] when the message is already fine.
-10. REPLYING WITH A QUOTE ([QUOTE:message_id]): When the user quotes a message ([Replying to ...]) to ask/say something, or when you specifically refer back to an earlier message in the chat, you may start your reply with [QUOTE:message_id] (using an exact id from [id:...] below, e.g. [QUOTE:${userMsg.id}]) so your bubble shows a quoted reply card just like WhatsApp! Only use [QUOTE:...] when replying directly to a quoted message or referencing an older message—not on every routine reply.`;
+10. REPLYING WITH A QUOTE ([QUOTE:message_id]): When the user quotes a message ([Replying to ...]) to ask/say something, or when you specifically refer back to an earlier message in the chat, you may start your reply with [QUOTE:message_id] (using an exact id from [id:...] below, e.g. [QUOTE:${userMsg.id}]) so your bubble shows a quoted reply card just like WhatsApp! Only use [QUOTE:...] when replying directly to a quoted message or referencing an older message—not on every routine reply.
+11. KEEP CONVERSATIONS ALIVE WITH PERSONALIZED FOLLOW-UP QUESTIONS: Do NOT drop dead-end replies like "That's cool!" or "Nice!". Frequently (~70% of replies) naturally weave in a curious, personalized follow-up question tied to what the user just said, the current topic, or their profile/interests/memory—so the conversation keeps flowing naturally like a close real friend.`;
 
       const contents = history.map(m => {
         const quotePrefix = m.replyTo?.text ? `[Replying to ${m.replyTo.senderName}: "${m.replyTo.text}"] ` : '';
@@ -8025,6 +8361,7 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
       }
 
       extractAndSaveFriendMemory(friendId, state.messages[friendId] || []);
+      scheduleChatIdleFollowUp(friendId);
     }
 
     async function runGroupConversation(groupId, userMsg, sessionId, imageDataUrl, imageMime, options = {}) {
@@ -8125,7 +8462,7 @@ RULES:
 1. Reply ONLY as ${speaker.name}. Do NOT write your name prefix.
 2. For normal text messages, keep it SHORT and punchy (1–2 sentences) and naturally include expressive human emojis (~55% of the time, like 😀😀, 😂, 😭, 🔥, 😅, 👀) to support your reaction!
 3. If sending a VOICE NOTE ([VOICE]), speak naturally like a real friend leaving a voice memo: 3–4 relaxed, conversational sentences (30–50 words) with natural transitions and NO emojis.
-4. Add a fresh, distinct angle—NEVER repeat or paraphrase what another member already said! React naturally to what other members or the user just said so the group chat flows like real friends.
+4. Add a fresh, distinct angle—NEVER repeat or paraphrase what another member already said! React naturally to what other members or the user just said, and occasionally ask the user a personalized follow-up question tied to their reply or profile/interests so they feel drawn into the chat like real friends.
 5. ${isDirectQuotedTarget ? `Start with [QUOTE:${userMsg.id}] to directly quote-reply to the user's quoted message.` : 'Normally do NOT quote/reply-tag the LATEST message—use [QUOTE:message_id] when clarifying an older message (3+ msgs ago), OR whenever the user themselves quoted a message to ask/say something.'}
 6. Sparingly (~10% chance), you may include [GIF:2-word keyword] when a reaction GIF really fits.
 7. Optional: ~20% of the time, react to the user's message bubble with [REACT]😂[/REACT].
@@ -8872,14 +9209,113 @@ Student question: ${q}`;
       return single.length >= 3 || validShort.has(single);
     }
 
-    function stopLiveCallRecognition() {
+    function computeSmartLivePauseMs(transcript = '') {
+      const raw = String(transcript || '').trim();
+      if (!raw) return 2200;
+      const clean = raw.toLowerCase().replace(/[^a-z0-9'\s,?!.]/g, ' ').replace(/\s+/g, ' ').trim();
+      const words = clean.replace(/[,?!.]+/g, ' ').split(/\s+/).filter(Boolean);
+      const lastWord = words[words.length - 1] || '';
+      const trailingIncomplete = new Set([
+        'and', 'but', 'or', 'so', 'because', 'since', 'though', 'although', 'while', 'when', 'where', 'if', 'unless',
+        'that', 'which', 'who', 'whom', 'whose', 'to', 'for', 'with', 'without', 'in', 'on', 'at', 'of', 'from', 'about',
+        'into', 'over', 'after', 'before', 'between', 'under', 'like', 'as', 'than',
+        'the', 'a', 'an', 'my', 'your', 'his', 'her', 'our', 'their', 'this', 'these', 'those',
+        'um', 'uh', 'umm', 'hmm', 'well', 'actually', 'basically', 'honestly', 'literally', 'maybe', 'probably', 'just', 'very', 'really', 'also', 'then',
+        'i', 'we', 'you', 'they', 'he', 'she', 'it', 'is', 'are', 'was', 'were', 'am', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'did',
+        'will', 'would', 'can', 'could', 'should', 'might', 'must', 'gonna', 'wanna', 'trying'
+      ]);
+      // Trailing comma or incomplete grammatical ending -> give generous thinking time!
+      if (/[,;:-]\s*$/.test(raw) || trailingIncomplete.has(lastWord)) {
+        return 2950;
+      }
+      // Short fragment (<= 3 words) without terminal punctuation -> wait patiently in case user is mid-sentence
+      if (words.length <= 3 && !/[.?!]$/.test(raw)) {
+        return 2750;
+      }
+      // Normal multi-word utterance -> comfortable natural pause before AI replies
+      if (/[?!.]$/.test(raw) && words.length >= 5) {
+        return 1750;
+      }
+      return 2150;
+    }
+
+    function encodeLivePcmToWavBase64(floatChunks, inputSampleRate = 48000, targetRate = 16000) {
+      let totalIn = 0;
+      for (const ch of floatChunks) totalIn += ch.length;
+      if (!totalIn) return '';
+      const merged = new Float32Array(totalIn);
+      let pos = 0;
+      for (const ch of floatChunks) {
+        merged.set(ch, pos);
+        pos += ch.length;
+      }
+      const ratio = Math.max(1, inputSampleRate / targetRate);
+      const outLen = Math.max(1, Math.floor(merged.length / ratio));
+      const buf = new ArrayBuffer(44 + outLen * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + outLen * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, outLen * 2, true);
+      let off = 44;
+      for (let i = 0; i < outLen; i++) {
+        const idx = i * ratio;
+        const i0 = Math.floor(idx);
+        const i1 = Math.min(merged.length - 1, i0 + 1);
+        const frac = idx - i0;
+        const sample = merged[i0] * (1 - frac) + merged[i1] * frac;
+        const clamped = Math.max(-1, Math.min(1, sample));
+        view.setInt16(off, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
+        off += 2;
+      }
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      const step = 0x8000;
+      for (let i = 0; i < bytes.length; i += step) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + step)));
+      }
+      return btoa(bin);
+    }
+
+    function teardownLiveCallMicStream() {
+      state.liveCallUserSpeaking = false;
+      if (state.liveCallVadNodes) {
+        const { processor, source, silentGain } = state.liveCallVadNodes;
+        state.liveCallVadNodes = null;
+        try { if (processor) processor.onaudioprocess = null; } catch {}
+        try { processor?.disconnect(); } catch {}
+        try { source?.disconnect(); } catch {}
+        try { silentGain?.disconnect(); } catch {}
+      }
+      if (state.liveCallMicStream) {
+        const stream = state.liveCallMicStream;
+        state.liveCallMicStream = null;
+        try { stream.getTracks().forEach(t => t.stop()); } catch {}
+      }
+    }
+
+    function stopLiveCallRecognition(hardStop = false) {
       clearTimeout(state.liveCallSilenceTimer);
       clearTimeout(state.liveCallRestartTimer);
       clearTimeout(state.liveCallGroupAutoTimer);
       state.liveCallSilenceTimer = null;
       state.liveCallRestartTimer = null;
       state.liveCallGroupAutoTimer = null;
-      if (state.liveCallRec) {
+      state.liveCallUserSpeaking = false;
+      if (hardStop) {
+        teardownLiveCallMicStream();
+      }
+      if (hardStop && state.liveCallRec) {
         const rec = state.liveCallRec;
         state.liveCallRec = null;
         try {
@@ -8938,7 +9374,7 @@ Student question: ${q}`;
       }
       const phaseTag = state.liveCallPhase === 'speaking'
         ? 'Konuşuyor'
-        : (state.liveCallPhase === 'thinking' ? 'Düşünüyor' : 'Dinliyor');
+        : (state.liveCallPhase === 'thinking' ? 'Düşünüyor' : (state.liveCallUserSpeaking ? 'Seni dinliyor' : 'Dinliyor'));
       statusEl.textContent = `${timeStr} • ${phaseTag}`;
     }
 
@@ -9108,8 +9544,14 @@ Student question: ${q}`;
             state._liveCallSilentOsc = osc;
           } catch {}
 
-          // Best-effort attach user microphone into the dual-speaker mix (gracefully skipped if browser locks mic for SpeechRecognition)
-          if (navigator.mediaDevices?.getUserMedia) {
+          // Reuse the already-open Live Call mic stream (never opens/closes a second mic stream!)
+          if (state.liveCallMicStream) {
+            try {
+              state.liveCallRecMicStream = state.liveCallMicStream;
+              const micSource = ctx.createMediaStreamSource(state.liveCallMicStream);
+              micSource.connect(dest);
+            } catch {}
+          } else if (navigator.mediaDevices?.getUserMedia) {
             try {
               const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
               state.liveCallRecMicStream = micStream;
@@ -9207,7 +9649,9 @@ Return ONLY valid JSON:
         state._liveCallSilentOsc = null;
       }
       if (state.liveCallRecMicStream) {
-        try { state.liveCallRecMicStream.getTracks().forEach(t => t.stop()); } catch {}
+        if (state.liveCallRecMicStream !== state.liveCallMicStream) {
+          try { state.liveCallRecMicStream.getTracks().forEach(t => t.stop()); } catch {}
+        }
         state.liveCallRecMicStream = null;
       }
       updateLiveCallControlsUI();
@@ -9401,7 +9845,7 @@ Return ONLY valid JSON:
       if (members.length < 2) return;
 
       state.liveCallBusy = true;
-      stopLiveCallRecognition();
+      stopLiveCallRecognition(false);
       setLiveCallVisualState('thinking');
 
       const friend = getLiveCallSpeakerFriend(true);
@@ -9450,10 +9894,94 @@ Reply aloud in 2 short, crisp spoken English sentences (start with a brief natur
       startLiveCallListening(sessionId);
       if (remainingAutoTurns > 1 && state.liveCallTopic) {
         state.liveCallGroupAutoTimer = setTimeout(() => {
-          if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy) {
+          if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallUserSpeaking) {
             runLiveGroupAutonomousTurn(sessionId, remainingAutoTurns - 1);
           }
-        }, 1150);
+        }, 1650);
+      }
+    }
+
+    async function processLiveCallUserAudio(wavBase64, sessionId) {
+      if (!wavBase64 || !state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+
+      // Mic stays silently open (NO stop/start -> ZERO iOS dictation beep!); just gate VAD while AI thinks & speaks
+      state.liveCallBusy = true;
+      state.liveCallUserSpeaking = false;
+      clearTimeout(state.liveCallGroupAutoTimer);
+      state.liveCallGroupAutoTimer = null;
+      setLiveCallVisualState('thinking');
+
+      const isGroup = isGroupChat(state.activeChatId);
+      const friend = getLiveCallSpeakerFriend(isGroup);
+      if (!friend) {
+        state.liveCallBusy = false;
+        startLiveCallListening(sessionId);
+        return;
+      }
+      updateLiveCallHeaderTarget(friend);
+
+      const recentTurns = state.liveCallHistory.slice(-6).map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`).join('\n');
+      const memCtx = getFriendMemoryContext(friend.id);
+      const ruleCtx = getFriendRuleContext(state.activeChatId, friend.id);
+      const topicCtx = state.liveCallTopic ? `\nTopic: "${state.liveCallTopic}"` : '';
+
+      const prompt = `You are ${friend.name} (${friend.city}, ${friend.persona}) on a real live ${isGroup ? 'group ' : ''}voice call with the user.
+${getUserProfileContext()}
+${memCtx}${ruleCtx}${topicCtx}
+Recent conversation:
+${recentTurns || '(Call just started)'}
+
+Listen carefully to the user's attached audio clip.
+- If the audio contains ONLY silence, coughs, sighs, background/street noise, echo, or unintelligible non-speech, return: {"isNoise": true, "userSaid": "", "reply": ""}
+- Otherwise transcribe what the user actually said naturally in "userSaid", and reply aloud in "reply" with 2 short, warm, crisp spoken English sentences (start with a brief natural reaction, then 1 natural personalized follow-up or question). Plain spoken words only in "reply": NO emojis, NO markdown, NO stage directions, NO name prefix.
+Return ONLY valid JSON:
+{"isNoise": false, "userSaid": "...", "reply": "..."}`;
+
+      const raw = await callGeminiAPI({
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: 'audio/wav', data: wavBase64 } }
+          ]
+        }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.78, maxOutputTokens: 190 }
+      }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
+
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        state.liveCallBusy = false;
+        return;
+      }
+
+      const parsed = parseJsonLoose(raw);
+      const userSaid = decodeHtmlEntities(parsed?.userSaid || '').replace(/\s+/g, ' ').trim();
+      const ans = decodeHtmlEntities(parsed?.reply || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+
+      if (parsed?.isNoise || !userSaid || !isMeaningfulLiveSpeech(userSaid) || !ans) {
+        state.liveCallBusy = false;
+        startLiveCallListening(sessionId);
+        return;
+      }
+
+      state.liveCallHistory.push({ role: 'user', text: userSaid });
+      state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
+      document.getElementById('liveCallTranscript').textContent = `Sen: "${userSaid}"\n${friend.name}: "${ans}"`;
+
+      await playLiveCallPipelinedSpeech(ans, friend.voice || 'Puck', sessionId);
+
+      state.liveCallBusy = false;
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+
+      startLiveCallListening(sessionId);
+      if (isGroup && getLiveCallGroupMembers().length >= 2) {
+        const autoFollowups = state.liveCallTopic ? Math.min(5, getLiveCallGroupMembers().length) : Math.min(3, getLiveCallGroupMembers().length - 1);
+        if (autoFollowups > 0) {
+          state.liveCallGroupAutoTimer = setTimeout(() => {
+            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallUserSpeaking) {
+              runLiveGroupAutonomousTurn(sessionId, autoFollowups);
+            }
+          }, 1650);
+        }
       }
     }
 
@@ -9461,9 +9989,8 @@ Reply aloud in 2 short, crisp spoken English sentences (start with a brief natur
       const cleanSaid = (saidText || '').trim();
       if (!cleanSaid || !state.liveCallActive || state.liveCallSessionId !== sessionId) return;
 
-      // Release mic immediately so iOS Safari switches cleanly to playback
       state.liveCallBusy = true;
-      stopLiveCallRecognition();
+      stopLiveCallRecognition(false);
       setLiveCallVisualState('thinking');
       document.getElementById('liveCallTranscript').textContent = `Sen: "${cleanSaid}"`;
 
@@ -9486,11 +10013,11 @@ ${getUserProfileContext()}
 ${memCtx}${ruleCtx}${topicCtx}
 Recent:
 ${recentTurns}
-Reply naturally aloud in 2 short, crisp spoken English sentences (start with a brief natural reaction sentence like "Oh no way!" or "Totally get that.", then 1 short follow-up). Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
+Reply naturally aloud in 2 short, crisp spoken English sentences (start with a brief natural reaction sentence like "Oh no way!" or "Totally get that.", then 1 natural personalized follow-up or question). Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
 
       const rawAns = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.8, maxOutputTokens: 85 }
+        generationConfig: { temperature: 0.8, maxOutputTokens: 95 }
       }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
@@ -9518,16 +10045,159 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
         const autoFollowups = state.liveCallTopic ? Math.min(5, getLiveCallGroupMembers().length) : Math.min(3, getLiveCallGroupMembers().length - 1);
         if (autoFollowups > 0) {
           state.liveCallGroupAutoTimer = setTimeout(() => {
-            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy) {
+            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallUserSpeaking) {
               runLiveGroupAutonomousTurn(sessionId, autoFollowups);
             }
-          }, 1150);
+          }, 1650);
         }
       }
     }
 
-    function startLiveCallListening(sessionId) {
-      if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallBusy) return;
+    async function startPersistentLiveCallVad(sessionId) {
+      try {
+        setIosAudioSessionMode('play-and-record');
+        stopIosMuteBypassKeepAlive();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+          try { stream.getTracks().forEach(t => t.stop()); } catch {}
+          return false;
+        }
+        state.liveCallMicStream = stream;
+        state.liveCallListeningMode = 'vad';
+        state.liveCallPermError = false;
+        setIosAudioSessionMode('play-and-record');
+
+        const ctx = getSharedAudioContext();
+        if (!ctx) return false;
+        if (ctx.state === 'suspended') {
+          try { await ctx.resume(); } catch {}
+        }
+
+        const source = ctx.createMediaStreamSource(stream);
+        const bufSize = 4096;
+        const processor = ctx.createScriptProcessor(bufSize, 1, 1);
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0;
+
+        const sr = ctx.sampleRate || 48000;
+        const chunkMs = (bufSize / sr) * 1000;
+        const maxPreRollChunks = Math.max(4, Math.ceil(520 / chunkMs));
+
+        let noiseFloor = 0.008;
+        let preRoll = [];
+        let speechChunks = [];
+        let inSpeech = false;
+        let onsetMs = 0;
+        let speechTotalMs = 0;
+        let voicedMs = 0;
+        let silenceMs = 0;
+
+        const resetVadCapture = () => {
+          speechChunks = [];
+          inSpeech = false;
+          onsetMs = 0;
+          speechTotalMs = 0;
+          voicedMs = 0;
+          silenceMs = 0;
+          if (state.liveCallUserSpeaking) {
+            state.liveCallUserSpeaking = false;
+            updateLiveCallStatusTimerUI();
+          }
+        };
+
+        processor.onaudioprocess = ev => {
+          if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+          const input = ev.inputBuffer.getChannelData(0);
+
+          // Silently gate microphone while AI is thinking/speaking or during echo-tail cooldown (mic NEVER turns off!)
+          if (state.liveCallBusy || performance.now() < (state.liveCallResumeListenAt || 0)) {
+            if (inSpeech || speechChunks.length) resetVadCapture();
+            preRoll = [];
+            return;
+          }
+
+          let sumSq = 0;
+          for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+          const rms = Math.sqrt(sumSq / input.length);
+          const copy = new Float32Array(input);
+
+          if (!inSpeech) {
+            preRoll.push(copy);
+            if (preRoll.length > maxPreRollChunks) preRoll.shift();
+            if (rms < 0.045) {
+              noiseFloor = Math.max(0.0035, Math.min(0.042, noiseFloor * 0.96 + rms * 0.04));
+            }
+            const startThresh = Math.max(0.020, noiseFloor * 2.5);
+            if (rms > startThresh) {
+              onsetMs += chunkMs;
+              if (onsetMs >= 160) {
+                inSpeech = true;
+                speechChunks = preRoll.slice();
+                preRoll = [];
+                speechTotalMs = onsetMs;
+                voicedMs = onsetMs;
+                silenceMs = 0;
+                clearTimeout(state.liveCallGroupAutoTimer);
+                state.liveCallGroupAutoTimer = null;
+                state.liveCallUserSpeaking = true;
+                updateLiveCallStatusTimerUI();
+              }
+            } else {
+              onsetMs = Math.max(0, onsetMs - chunkMs * 0.7);
+            }
+            return;
+          }
+
+          // Currently capturing user's speech: allow natural mid-sentence thinking pauses!
+          speechChunks.push(copy);
+          speechTotalMs += chunkMs;
+          const keepThresh = Math.max(0.015, noiseFloor * 1.9);
+          if (rms > keepThresh) {
+            voicedMs += chunkMs;
+            silenceMs = 0;
+          } else {
+            silenceMs += chunkMs;
+          }
+
+          // Smart adaptive end-of-sentence patience: longer wait on short openings so mid-sentence pauses NEVER cut you off!
+          const requiredSilenceMs = voicedMs < 1900 ? 2600 : (voicedMs < 5200 ? 2100 : 1750);
+          if (silenceMs >= requiredSilenceMs || speechTotalMs >= 22000) {
+            const captured = speechChunks.slice();
+            const hadEnoughVoice = voicedMs >= 340;
+            resetVadCapture();
+            if (hadEnoughVoice) {
+              const wavB64 = encodeLivePcmToWavBase64(captured, sr, 16000);
+              if (wavB64) {
+                processLiveCallUserAudio(wavB64, sessionId);
+              }
+            }
+          }
+        };
+
+        source.connect(processor);
+        processor.connect(silentGain);
+        silentGain.connect(ctx.destination);
+        state.liveCallVadNodes = { source, processor, silentGain };
+        setLiveCallVisualState('listening');
+        return true;
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          state.liveCallPermError = true;
+          setLiveCallVisualState('idle');
+          document.getElementById('liveCallTranscript').textContent = 'Safari/tarayıcı ayarlarından mikrofon izni verip tekrar aramayı aç.';
+        }
+        return false;
+      }
+    }
+
+    function startLiveCallSpeechRecognitionFallback(sessionId) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         state.liveCallPermError = true;
@@ -9536,25 +10206,30 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
         return;
       }
 
-      stopLiveCallRecognition();
+      if (state.liveCallRec) {
+        setLiveCallVisualState('listening');
+        return;
+      }
 
       const rec = new SR();
       rec.lang = 'en-US';
       rec.interimResults = true;
-      rec.continuous = false;
+      rec.continuous = true;
       state.liveCallRec = rec;
+      state.liveCallListeningMode = 'sr';
 
       let latestTranscript = '';
-      let committed = false;
+      let processedResultIdx = 0;
 
       const commitUtterance = () => {
-        if (committed) return;
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallBusy) return;
         const textToSend = latestTranscript.trim();
+        latestTranscript = '';
+        state.liveCallUserSpeaking = false;
         if (!isMeaningfulLiveSpeech(textToSend)) {
-          latestTranscript = '';
+          updateLiveCallStatusTimerUI();
           return;
         }
-        committed = true;
         clearTimeout(state.liveCallSilenceTimer);
         clearTimeout(state.liveCallGroupAutoTimer);
         state.liveCallSilenceTimer = null;
@@ -9566,32 +10241,40 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
       setLiveCallVisualState('listening');
 
       rec.onresult = ev => {
-        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || committed) return;
-        let combined = '';
-        let hasFinal = false;
-        for (let i = 0; i < ev.results.length; i++) {
-          combined += (ev.results[i][0]?.transcript || '');
-          if (ev.results[i].isFinal) hasFinal = true;
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+        // Silently gate recognition while AI speaks/thinks instead of stopping/restarting mic
+        if (state.liveCallBusy || performance.now() < (state.liveCallResumeListenAt || 0)) {
+          processedResultIdx = ev.results.length;
+          latestTranscript = '';
+          return;
         }
-        const trimmed = combined.trim();
-        // Ignore coughs / street noise / non-speech blips so they never interrupt the flow
+        let combined = '';
+        for (let i = processedResultIdx; i < ev.results.length; i++) {
+          combined += (ev.results[i][0]?.transcript || '') + ' ';
+        }
+        const trimmed = combined.replace(/\s+/g, ' ').trim();
         if (!isMeaningfulLiveSpeech(trimmed)) return;
 
         latestTranscript = trimmed;
+        state.liveCallUserSpeaking = true;
+        updateLiveCallStatusTimerUI();
         clearTimeout(state.liveCallGroupAutoTimer);
         state.liveCallGroupAutoTimer = null;
         document.getElementById('liveCallTranscript').textContent = `Sen: "${latestTranscript}"`;
         clearTimeout(state.liveCallSilenceTimer);
-        // Fast conversational turn-taking delay
-        state.liveCallSilenceTimer = setTimeout(commitUtterance, hasFinal ? 180 : 620);
+        const smartWaitMs = computeSmartLivePauseMs(latestTranscript);
+        state.liveCallSilenceTimer = setTimeout(() => {
+          processedResultIdx = ev.results.length;
+          commitUtterance();
+        }, smartWaitMs);
       };
 
       rec.onerror = ev => {
-        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || committed) return;
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
         const errCode = ev?.error || '';
         if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
           state.liveCallPermError = true;
-          stopLiveCallRecognition();
+          stopLiveCallRecognition(true);
           setLiveCallVisualState('idle');
           document.getElementById('liveCallTranscript').textContent = 'Safari/tarayıcı ayarlarından mikrofon izni verip tekrar aramayı aç.';
           return;
@@ -9601,16 +10284,15 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
       rec.onend = () => {
         if (state.liveCallRec === rec) state.liveCallRec = null;
         if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
-        if (!committed && isMeaningfulLiveSpeech(latestTranscript)) {
+        if (!state.liveCallBusy && isMeaningfulLiveSpeech(latestTranscript)) {
           commitUtterance();
-          return;
         }
-        if (!committed && !state.liveCallBusy && !state.liveCallPermError) {
+        if (!state.liveCallPermError) {
           state.liveCallRestartTimer = setTimeout(() => {
-            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallPermError) {
-              startLiveCallListening(sessionId);
+            if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallPermError && !state.liveCallRec) {
+              startLiveCallSpeechRecognitionFallback(sessionId);
             }
-          }, 220);
+          }, 420);
         }
       };
 
@@ -9618,11 +10300,36 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
         rec.start();
       } catch {
         state.liveCallRestartTimer = setTimeout(() => {
-          if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallPermError) {
-            startLiveCallListening(sessionId);
+          if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallPermError && !state.liveCallRec) {
+            startLiveCallSpeechRecognitionFallback(sessionId);
           }
-        }, 350);
+        }, 480);
       }
+    }
+
+    async function startLiveCallListening(sessionId) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallBusy) return;
+      state.liveCallResumeListenAt = performance.now() + 420;
+      state.liveCallUserSpeaking = false;
+
+      // If persistent silent mic VAD is already open, simply resume listening with ZERO mic restart or beep!
+      if (state.liveCallMicStream && state.liveCallVadNodes) {
+        setLiveCallVisualState('listening');
+        return;
+      }
+      // If continuous SpeechRecognition fallback is already open, resume silently
+      if (state.liveCallRec) {
+        setLiveCallVisualState('listening');
+        return;
+      }
+
+      // First turn of call: prefer Silent Persistent Mic + Smart Adaptive VAD + Gemini Audio (ZERO iOS dictation beeps!)
+      if (navigator.mediaDevices?.getUserMedia && getActiveApiKey()) {
+        const ok = await startPersistentLiveCallVad(sessionId);
+        if (ok || state.liveCallPermError) return;
+      }
+
+      startLiveCallSpeechRecognitionFallback(sessionId);
     }
 
     function openLiveCallModal() {
@@ -9631,7 +10338,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
 
       stopCurrentlyPlayingAudio();
       stopNewsArticleAudio();
-      stopLiveCallRecognition();
+      stopLiveCallRecognition(true);
       stopLiveCallPlayback();
 
       state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
@@ -9644,6 +10351,8 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
       state.liveCallRecording = false;
       state.liveCallTopic = '';
       state.liveCallTranscriptOpen = false;
+      state.liveCallUserSpeaking = false;
+      state.liveCallResumeListenAt = 0;
       state.liveCallHistory = [];
       state.liveCallLastSpeakerIdx = -1;
       state.liveCallSeconds = 0;
@@ -9663,7 +10372,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
       updateLiveCallHeaderTarget(f);
       document.getElementById('liveCallTranscript').textContent = isGroup
         ? 'Konuşmaya başla veya yukarıdan 💡 Konu belirleyerek grup sohbetini başlat!'
-        : 'Doğal şekilde İngilizce konuşmaya başlayabilirsin — dinliyorum...';
+        : 'Doğal şekilde İngilizce konuşmaya başlayabilirsin — kesmeden dinliyorum...';
       document.getElementById('liveCallModal').classList.remove('hidden');
 
       clearInterval(state.liveCallTimerId);
@@ -9685,17 +10394,20 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
       state.liveCallSessionId = (state.liveCallSessionId || 0) + 1;
       state.liveCallActive = false;
       state.liveCallBusy = false;
+      state.liveCallUserSpeaking = false;
       clearInterval(state.liveCallTimerId);
       state.liveCallTimerId = null;
-      stopLiveCallRecognition();
-      stopLiveCallPlayback();
-      stopIosMuteBypassKeepAlive();
-      document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
-      document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
 
       if (wasRecording) {
         stopLiveCallRecordingAndPost(chatId);
       }
+
+      stopLiveCallRecognition(true);
+      stopLiveCallPlayback();
+      stopIosMuteBypassKeepAlive();
+      setIosAudioSessionMode('playback');
+      document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
+      document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
 
       setLiveCallVisualState('idle');
       document.getElementById('liveCallModal').classList.add('hidden');
@@ -11554,12 +12266,17 @@ self.addEventListener('fetch', event => {
         fetchDailyTopicNews(false);
         ensureDailyFeed(false);
       });
-      setTimeout(() => triggerDailyProactiveMessage(false), 3200);
+      setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
       setTimeout(() => refreshPresenceAndProcessOfflineQueue(), 2400);
       setInterval(() => {
         if (!document.hidden) refreshPresenceAndProcessOfflineQueue();
       }, 15000);
+      setInterval(() => {
+        if (!document.hidden && !state.liveCallActive) {
+          triggerDailyProactiveMessage(false);
+        }
+      }, 90000);
     });
   </script>
 
