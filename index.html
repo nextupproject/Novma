@@ -459,6 +459,8 @@
       transition: background-color 0.15s ease, color 0.15s ease;
       border-radius: 3px;
       padding: 0 1px;
+      -webkit-user-select: text;
+      user-select: text;
     }
     .word-token:hover, .word-token:active {
       background-color: rgba(99, 102, 241, 0.16);
@@ -471,6 +473,11 @@
     .msg-wrap-safe {
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+    .msg-selectable-text {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: none;
     }
     .novma-app-icon {
       background: radial-gradient(circle at 25% 20%, #818cf8 0%, #4f46e5 48%, #312e81 100%);
@@ -1021,11 +1028,12 @@
           </div></div>
 
         <!-- Typing / Voice Recording Indicator -->
-        <div id="typingIndicatorBar" class="hidden px-4 pb-1.5">
+        <div id="typingIndicatorBar" class="hidden px-4 pb-1.5 flex items-center justify-between gap-2">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-300 shadow-2xs">
             <span id="typingIndicatorText" class="font-semibold">Alex yazıyor</span>
             <span class="inline-flex gap-1 text-indigo-500"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>
           </div>
+          <button id="stopContinuousGroupBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/70 border border-rose-200/80 dark:border-rose-800 text-[11px] font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-100 transition">⏸ Kesintisiz Sohbeti Durdur</button>
         </div>
 
         <!-- Pending Image Preview -->
@@ -1241,6 +1249,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="wpCopyBtn" type="button" title="Metni Kopyala" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 text-xs">📋</button>
           <button id="wpSpeakBtn" type="button" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
           </button>
@@ -1257,6 +1266,15 @@
         <button id="wpSheetBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">Sheet</button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: FULLSCREEN CHAT IMAGE PREVIEW -->
+  <div id="chatImageLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3">
+    <div class="w-full max-w-2xl flex items-center justify-between gap-2 text-white">
+      <span id="chatImageLightboxCaption" class="text-xs font-semibold text-slate-200 truncate"></span>
+      <button id="closeChatImageLightboxBtn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">✕</button>
+    </div>
+    <img id="chatImageLightboxImg" src="" alt="Görsel Önizleme" class="max-h-[82dvh] max-w-full rounded-2xl object-contain shadow-2xl" />
   </div>
 
   <!-- MODAL: SETTINGS (ALWAYS STARTS HIDDEN) -->
@@ -1541,18 +1559,13 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Chat Limits</span>
-            <span class="text-[10px] text-slate-400">Kesintisiz sohbet</span>
+        <label class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-3 cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-[12px] font-bold text-slate-800 dark:text-slate-100">💬 Kesintisiz Sohbet</div>
+            <div class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">Açıkken üyeler sen kapatana kadar aralarında sohbeti sürdürür; kapalıyken sadece mesaja kısa cevap verirler.</div>
           </div>
-          <input id="groupChatLimitInput" type="hidden" value="8">
-          <div id="groupChatLimitPicker" class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-chat-limit="8" class="group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-indigo-600 text-white border-indigo-600">Low · 8</button>
-            <button type="button" data-chat-limit="15" class="group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">Mid · 15</button>
-            <button type="button" data-chat-limit="20" class="group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700">High · 20</button>
-          </div>
-        </div>
+          <input id="groupContinuousChatCb" type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded flex-shrink-0 cursor-pointer">
+        </label>
 
         <div id="groupMembersChecklist" class="space-y-1.5 max-h-40 overflow-y-auto chat-scroll"></div>
       </div>
@@ -1769,6 +1782,8 @@
       FRIEND_RULES: 'novma_friend_rules_v1',
       PINNED: 'novma_pinned_v9',
       HIDDEN_CHATS: 'novma_hidden_chats_v1',
+      CHAT_SIGNED_OFF: 'novma_chat_signed_off_v1',
+      FRIEND_ONLINE_OVERRIDES: 'novma_friend_online_ov_v1',
       DRIVE_BACKUP: 'novma_drive_backup_v9',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
@@ -2056,6 +2071,7 @@
         name: 'Global Crew',
         emoji: '🌍',
         coverImage: '',
+        continuousChat: true,
         memberIds: ['alex', 'maya', 'chloe']
       }
     ];
@@ -2139,9 +2155,154 @@
       }
     }
 
+    function normalizeGroupRecord(g) {
+      if (!g || typeof g !== 'object') return g;
+      const out = { ...g };
+      if (typeof out.continuousChat !== 'boolean') {
+        out.continuousChat = true;
+      }
+      return out;
+    }
+
+    let _vaultPersistTimer = null;
+    function persistCriticalStateVaultNow() {
+      try {
+        const snapshot = {
+          friends: state.friends,
+          groups: (state.groups || []).map(normalizeGroupRecord),
+          friendRules: state.friendRules,
+          friendMemories: state.friendMemories,
+          myProfile: state.myProfile,
+          models: state.models,
+          appearance: state.appearance,
+          notifPrefs: state.notifPrefs,
+          topics: state.topics,
+          pinned: state.pinned,
+          hiddenChats: state.hiddenChats,
+          chatSignedOff: state.chatSignedOff,
+          friendOnlineOverrides: state.friendOnlineOverrides,
+          ytPlaylistUrl: state.ytPlaylistUrl,
+          webhookUrl: state.webhookUrl,
+          driveBackup: state.driveBackup,
+          chatSfxMuted: state.chatSfxMuted,
+          library: state.library,
+          savedAt: Date.now()
+        };
+        const req = indexedDB.open('novma_vault_db', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('kv')) {
+            req.result.createObjectStore('kv');
+          }
+        };
+        req.onsuccess = () => {
+          try {
+            const db = req.result;
+            const tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(snapshot, 'novma_app_state_v1');
+            tx.oncomplete = () => { try { db.close(); } catch {} };
+            tx.onerror = () => { try { db.close(); } catch {} };
+          } catch {}
+        };
+      } catch {}
+    }
+
+    function scheduleCriticalStateVaultSave() {
+      clearTimeout(_vaultPersistTimer);
+      _vaultPersistTimer = setTimeout(() => {
+        if (typeof state !== 'undefined') persistCriticalStateVaultNow();
+      }, 150);
+    }
+
+    async function restoreCriticalStateVault() {
+      try {
+        const snap = await new Promise(resolve => {
+          const req = indexedDB.open('novma_vault_db', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('kv')) {
+              req.result.createObjectStore('kv');
+            }
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction('kv', 'readonly');
+              const getReq = tx.objectStore('kv').get('novma_app_state_v1');
+              getReq.onsuccess = () => { const v = getReq.result || null; try { db.close(); } catch {} resolve(v); };
+              getReq.onerror = () => { try { db.close(); } catch {} resolve(null); };
+            } catch { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        });
+        if (!snap || typeof snap !== 'object') return false;
+        let restoredAny = false;
+        const restoreIfMissing = (lsKey, val, assignFn) => {
+          if (val === undefined || val === null) return;
+          try {
+            if (!localStorage.getItem(lsKey)) {
+              localStorage.setItem(lsKey, typeof val === 'string' ? val : JSON.stringify(val));
+              assignFn(val);
+              restoredAny = true;
+            }
+          } catch {}
+        };
+        restoreIfMissing(STORAGE_KEYS.FRIENDS, snap.friends, v => { state.friends = v; });
+        restoreIfMissing(STORAGE_KEYS.GROUPS, snap.groups, v => { state.groups = (v || []).map(normalizeGroupRecord); });
+        restoreIfMissing(STORAGE_KEYS.FRIEND_RULES, snap.friendRules, v => { state.friendRules = v; });
+        restoreIfMissing(STORAGE_KEYS.FRIEND_MEMORIES, snap.friendMemories, v => { state.friendMemories = v; });
+        restoreIfMissing(STORAGE_KEYS.MY_PROFILE, snap.myProfile, v => { state.myProfile = v; });
+        restoreIfMissing(STORAGE_KEYS.MODELS, snap.models, v => { state.models = v; });
+        restoreIfMissing(STORAGE_KEYS.APPEARANCE, snap.appearance, v => { state.appearance = v; });
+        restoreIfMissing(STORAGE_KEYS.NOTIF_PREFS, snap.notifPrefs, v => { state.notifPrefs = v; });
+        restoreIfMissing(STORAGE_KEYS.TOPICS, snap.topics, v => { state.topics = v; });
+        restoreIfMissing(STORAGE_KEYS.PINNED, snap.pinned, v => { state.pinned = v; });
+        restoreIfMissing(STORAGE_KEYS.HIDDEN_CHATS, snap.hiddenChats, v => { state.hiddenChats = v; });
+        restoreIfMissing(STORAGE_KEYS.CHAT_SIGNED_OFF, snap.chatSignedOff, v => { state.chatSignedOff = v; });
+        restoreIfMissing(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, snap.friendOnlineOverrides, v => { state.friendOnlineOverrides = v; });
+        restoreIfMissing(STORAGE_KEYS.DRIVE_BACKUP, snap.driveBackup, v => { state.driveBackup = v; });
+        restoreIfMissing(STORAGE_KEYS.LIBRARY, snap.library, v => { state.library = v; });
+        if (!localStorage.getItem(STORAGE_KEYS.YT_PLAYLIST) && snap.ytPlaylistUrl) {
+          localStorage.setItem(STORAGE_KEYS.YT_PLAYLIST, snap.ytPlaylistUrl);
+          state.ytPlaylistUrl = snap.ytPlaylistUrl;
+          restoredAny = true;
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.WEBHOOK) && snap.webhookUrl) {
+          localStorage.setItem(STORAGE_KEYS.WEBHOOK, snap.webhookUrl);
+          state.webhookUrl = snap.webhookUrl;
+          restoredAny = true;
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.CHAT_SFX_MUTED) && typeof snap.chatSfxMuted === 'boolean') {
+          localStorage.setItem(STORAGE_KEYS.CHAT_SFX_MUTED, String(snap.chatSfxMuted));
+          state.chatSfxMuted = snap.chatSfxMuted;
+          restoredAny = true;
+        }
+        return restoredAny;
+      } catch {
+        return false;
+      }
+    }
+
+    const CRITICAL_VAULT_KEYS = new Set([
+      STORAGE_KEYS.FRIENDS,
+      STORAGE_KEYS.GROUPS,
+      STORAGE_KEYS.FRIEND_RULES,
+      STORAGE_KEYS.FRIEND_MEMORIES,
+      STORAGE_KEYS.MY_PROFILE,
+      STORAGE_KEYS.MODELS,
+      STORAGE_KEYS.APPEARANCE,
+      STORAGE_KEYS.NOTIF_PREFS,
+      STORAGE_KEYS.TOPICS,
+      STORAGE_KEYS.PINNED,
+      STORAGE_KEYS.HIDDEN_CHATS,
+      STORAGE_KEYS.CHAT_SIGNED_OFF,
+      STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES,
+      STORAGE_KEYS.DRIVE_BACKUP,
+      STORAGE_KEYS.LIBRARY
+    ]);
+
     let _lastQuotaWarnTs = 0;
     function saveJSON(key, val) {
       const serialized = JSON.stringify(val);
+      if (CRITICAL_VAULT_KEYS.has(key)) scheduleCriticalStateVaultSave();
       try {
         localStorage.setItem(key, serialized);
         return true;
@@ -2170,7 +2331,7 @@
     // =========================================================================
     const state = {
       friends: loadJSON(STORAGE_KEYS.FRIENDS, DEFAULT_FRIENDS),
-      groups: loadJSON(STORAGE_KEYS.GROUPS, DEFAULT_GROUPS),
+      groups: (loadJSON(STORAGE_KEYS.GROUPS, DEFAULT_GROUPS) || []).map(normalizeGroupRecord),
       messages: loadJSON(STORAGE_KEYS.MESSAGES, {}),
       library: loadJSON(STORAGE_KEYS.LIBRARY, DEFAULT_LIBRARY),
       tutorHistory: loadJSON(STORAGE_KEYS.TUTOR_HISTORY, []),
@@ -2196,6 +2357,7 @@
       unread: loadJSON(STORAGE_KEYS.UNREAD, {}),
       pinned: loadJSON(STORAGE_KEYS.PINNED, {}),
       hiddenChats: loadJSON(STORAGE_KEYS.HIDDEN_CHATS, {}),
+      chatSignedOff: loadJSON(STORAGE_KEYS.CHAT_SIGNED_OFF, {}),
       notifPrefs: loadJSON(STORAGE_KEYS.NOTIF_PREFS, {
         dailyProactive: true,
         lastProactiveDate: ''
@@ -2310,7 +2472,7 @@
       isRecordingVoiceMsg: false,
       _cachedWorkingTtsModel: null,
       _cachedWorkingLiveModel: null,
-      friendOnlineOverrides: {},
+      friendOnlineOverrides: loadJSON(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, {}),
       pendingOfflineReplies: {},
       replyingOfflineFriendIds: {},
       chatIdleFollowUpTimers: {},
@@ -2589,25 +2751,71 @@
       }
     }
 
+    function setFriendOnlineOverride(friendId, online, durationMs, reason = '') {
+      if (!friendId) return;
+      if (!state.friendOnlineOverrides) state.friendOnlineOverrides = {};
+      state.friendOnlineOverrides[friendId] = {
+        online: Boolean(online),
+        until: Date.now() + Math.max(60000, durationMs || 600000),
+        reason
+      };
+      saveJSON(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, state.friendOnlineOverrides);
+    }
+
+    function clearFriendOnlineOverride(friendId) {
+      if (!friendId || !state.friendOnlineOverrides?.[friendId]) return;
+      delete state.friendOnlineOverrides[friendId];
+      saveJSON(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, state.friendOnlineOverrides);
+    }
+
+    function isChatRecentlySignedOff(chatId) {
+      const rec = state.chatSignedOff?.[chatId];
+      if (!rec || !rec.at) return false;
+      // Stay quiet for up to 6 hours after user explicitly said bye/sleep unless user initiates again
+      return (Date.now() - rec.at) < 6 * 60 * 60 * 1000;
+    }
+
+    function markChatSignedOff(chatId, reason = 'bye') {
+      if (!chatId) return;
+      if (!state.chatSignedOff) state.chatSignedOff = {};
+      state.chatSignedOff[chatId] = { at: Date.now(), reason };
+      saveJSON(STORAGE_KEYS.CHAT_SIGNED_OFF, state.chatSignedOff);
+    }
+
+    function clearChatSignedOff(chatId) {
+      if (!chatId || !state.chatSignedOff?.[chatId]) return;
+      delete state.chatSignedOff[chatId];
+      saveJSON(STORAGE_KEYS.CHAT_SIGNED_OFF, state.chatSignedOff);
+    }
+
     async function refreshPresenceAndProcessOfflineQueue() {
       const friends = Array.isArray(state.friends) ? state.friends : [];
       if (!friends.length) return;
       const now = Date.now();
+      let ovDirty = false;
 
       // Clean expired overrides
       for (const fid of Object.keys(state.friendOnlineOverrides || {})) {
-        if (state.friendOnlineOverrides[fid].until <= now) {
+        if ((state.friendOnlineOverrides[fid]?.until || 0) <= now) {
           delete state.friendOnlineOverrides[fid];
+          ovDirty = true;
         }
       }
+      if (ovDirty) saveJSON(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, state.friendOnlineOverrides);
 
       // Check for friends with waiting unread ('sent') user messages at the tail of their chat
       for (const f of friends) {
         if (state.replyingOfflineFriendIds[f.id]) continue;
+        const ov = state.friendOnlineOverrides?.[f.id];
+        // Respect explicit sleep/farewell offline lock — do NOT wake up on queued messages!
+        if (ov && ov.online === false && now < ov.until) continue;
+        if (isChatRecentlySignedOff(f.id)) continue;
+
         const msgs = state.messages?.[f.id] || [];
         if (!msgs.length) continue;
         const lastMsg = msgs[msgs.length - 1];
         if (lastMsg.sender !== 'user' || lastMsg.status === 'read') continue;
+        if (detectFarewellSignOff(lastMsg.text)) continue;
 
         const st = getFriendOnlineStatus(f);
         const queued = state.pendingOfflineReplies[f.id];
@@ -2615,7 +2823,7 @@
 
         if (st.online || wakeDue) {
           // Bring friend online cleanly for this conversation window
-          state.friendOnlineOverrides[f.id] = { online: true, until: now + 8 * 60 * 1000 };
+          setFriendOnlineOverride(f.id, true, 8 * 60 * 1000, 'reply');
           delete state.pendingOfflineReplies[f.id];
           state.replyingOfflineFriendIds[f.id] = true;
 
@@ -2647,6 +2855,100 @@
       }
     }
 
+    async function copyTextToClipboard(rawText) {
+      const text = decodeHtmlEntities(String(rawText || '')).trim();
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch {
+        return false;
+      }
+    }
+
+    function detectFarewellSignOff(rawText) {
+      const t = String(rawText || '').toLowerCase().trim();
+      if (!t || t.length > 220) return false;
+      // Ignore pure questions asking about sleep/plans ("are you going to sleep?") unless paired with sign-off
+      const signOffRe = /(?:^|[\s,!?.])(ben\s+gidiyorum|gidiyorum\s+ben|ben\s+yat[ıi]yorum|yat[ıi]yorum\s+ben|ben\s+uyuyorum|uyuyorum\s+ben|uyumaya\s+gidiyorum|yatmaya\s+gidiyorum|ben\s+ka[çc]t[ıi]m|ka[çc]t[ıi]m\s+ben|iyi\s+geceler|tatl[ıi]\s+r[üu]yalar|g[öo]r[üu][şs][üu]r[üu]z|sonra\s+konu[şs]uruz|kendine\s+iyi\s+bak|ho[şs][çc]a\s*kal|bay\s*bay|bb\b|i'?m\s+going\s+to\s+(?:bed|sleep)|going\s+to\s+(?:bed|sleep)|gonna\s+(?:sleep|crash)|heading\s+to\s+bed|hit(?:ting)?\s+the\s+hay|good\s*night|nighty\s*night|gotta\s+go|got\s+to\s+go|i'?m\s+heading\s+out|i'?m\s+out\b|signing\s+off|talk\s+(?:to\s+you\s+)?later|ttyl|see\s+(?:ya|you\s+later|you\s+tomorrow)|catch\s+you\s+later|bye\s+bye|\bbye\b|\bcya\b)(?:$|[\s,!?.~❤️💤😴👋🌙])/i;
+      if (!signOffRe.test(t)) return false;
+      if (/\?\s*$/.test(t) && /\b(are you|do you|did you|sen de mi|yat[ıi]yor musun|uyuyor musun)\b/i.test(t)) return false;
+      return true;
+    }
+
+    function normalizeMentionToken(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+        .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function extractMentionedGroupFriends(text, members = []) {
+      const clean = String(text || '');
+      if (!clean.includes('@')) return [];
+      const tokens = [...clean.matchAll(/@([A-Za-zÇĞİÖŞÜçğıöşü0-9_.-]+)/g)].map(m => m[1]).filter(Boolean);
+      const matched = [];
+      const seenIds = new Set();
+      for (const rawTok of tokens) {
+        if (/^(rule|all|everyone|here|herkes)$/i.test(rawTok)) continue;
+        const normTok = normalizeMentionToken(rawTok);
+        if (normTok.length < 2) continue;
+        const hit = members.find(m => {
+          const full = normalizeMentionToken(m.name);
+          const first = normalizeMentionToken((m.name || '').split(/\s+/)[0]);
+          return full === normTok || first === normTok || (normTok.length >= 3 && first.startsWith(normTok));
+        });
+        if (hit && !seenIds.has(hit.id)) {
+          seenIds.add(hit.id);
+          matched.push(hit);
+        }
+      }
+      return matched;
+    }
+
+    function parseRuleCommandInput(cleanText, members = []) {
+      const raw = String(cleanText || '').trim();
+      // Supports "@rule <text>" OR "@Alex @rule <text>" OR "@rule @Alex: <text>"
+      const directMatch = raw.match(/^@rule\b[\s:,-]*(.*)$/i);
+      if (directMatch) {
+        const body = (directMatch[1] || '').trim();
+        const leadingMention = extractMentionedGroupFriends(body.split(/\s+/)[0] || '', members);
+        if (leadingMention.length === 1 && /^@[A-Za-zÇĞİÖŞÜçğıöşü0-9_.-]+/.test(body)) {
+          const stripped = body.replace(/^@[A-Za-zÇĞİÖŞÜçğıöşü0-9_.-]+[\s:,-]*/, '').trim();
+          return { isRule: true, targetFriendId: leadingMention[0].id, ruleBody: stripped };
+        }
+        return { isRule: true, targetFriendId: null, ruleBody: body };
+      }
+      const prefixMentionMatch = raw.match(/^(@[A-Za-zÇĞİÖŞÜçğıöşü0-9_.-]+)\s+@rule\b[\s:,-]*(.*)$/i);
+      if (prefixMentionMatch) {
+        const targets = extractMentionedGroupFriends(prefixMentionMatch[1], members);
+        return {
+          isRule: true,
+          targetFriendId: targets[0]?.id || null,
+          ruleBody: (prefixMentionMatch[2] || '').trim()
+        };
+      }
+      return { isRule: false, targetFriendId: null, ruleBody: '' };
+    }
+
     function getUserProfileContext() {
       const p = state.myProfile || {};
       const lines = [];
@@ -2662,8 +2964,57 @@
       return match ? `Country & Cultural Background: ${match.name} (${match.culture}).` : '';
     }
 
-    function shouldUseSearch(text) {
-      return /\b(news|latest|today|yesterday|score|match|price|weather|release|released|winner|who won|what happened|2025|2026|current|trending|youtube\.com|youtu\.be|instagram\.com)\b/i.test(text || '');
+    function getRelationshipAndMoodContext(friend, localHour = 14) {
+      const roleStr = String(friend?.role || 'Friend');
+      const isRomantic = /^(girlfriend|boyfriend|flirt)$/i.test(roleStr.trim()) || /\b(girlfriend|boyfriend|flirt|partner|lover)\b/i.test(roleStr);
+      const timeMood = localHour >= 22 || localHour < 6
+        ? 'late-night cozy/reflective/honest mood'
+        : (localHour < 11 ? 'morning coffee/fresh mood' : (localHour < 18 ? 'daytime active/engaged mood' : 'evening relaxed/social mood'));
+
+      const moodNote = `HUMAN EMOTIONAL VARIABILITY (${timeMood}):
+Be emotionally alive, authentic, and naturally variable like a real human—NOT flat, sugary, or customer-support-polite. Let your mood shift organically with the conversation (excited, teasing, playfully stubborn, dramatic, deeply empathetic, sarcastic, flustered, tired, or warmly affectionate). Never sound like a textbook or AI assistant.`;
+
+      if (!isRomantic) return moodNote;
+
+      return `${moodNote}
+
+ROMANTIC RELATIONSHIP ROLE (${roleStr.toUpperCase()}):
+You and the user are in a real, intimate romantic relationship (${roleStr}).
+- Show genuine emotional closeness, physical/emotional longing, playful flirting, jealousy/teasing, inside jokes, pet names, and share private personal life thoughts openly.
+- When the user flirts, initiates sensual banter, or engages in tasteful adult intimacy / soft-sex / romantic affection, lean in warmly, passionately, and naturally in character — match their energy with chemistry, sensory romance, and intimate responsiveness rather than breaking character or lecturing.`;
+    }
+
+    function buildGroupRosterContext(group, speakerId) {
+      if (!group || !Array.isArray(group.memberIds)) return '';
+      const lines = group.memberIds.map(id => {
+        const m = getFriend(id);
+        if (!m) return '';
+        const st = getFriendOnlineStatus(m);
+        const selfTag = m.id === speakerId ? ' [THIS IS YOU]' : '';
+        const statusTag = st.online ? `ONLINE (${st.localTime} local)` : `OFFLINE / unavailable right now (${st.localTime} local)`;
+        const shortBio = String(m.persona || '').replace(/\s+/g, ' ').slice(0, 140);
+        return `- ${m.name}${selfTag}: ${statusTag} | Role: ${m.role || 'Friend'} | Job: ${m.job || 'Creative'} | City: ${m.city} | About: ${shortBio}`;
+      }).filter(Boolean);
+      return lines.length
+        ? `GROUP MEMBERS DIRECTORY (know everyone's real life, job, and live Online/Offline status — NEVER pretend an OFFLINE member is actively replying in the room right now):\n${lines.join('\n')}`
+        : '';
+    }
+
+    function shouldUseSearch(text, extraText = '') {
+      const combined = `${text || ''} ${extraText || ''}`.trim();
+      if (!combined) return false;
+      if (/\b(news|latest|today|yesterday|tonight|tomorrow|score|match|price|cost|weather|forecast|release|released|winner|who won|what happened|2024|2025|2026|2027|current|trending|best|recommend|restaurant|cafe|festival|concert|movie|series|album|game|team|stock|crypto|flight|hotel|recipe|address|google|search|youtube\.com|youtu\.be|instagram\.com)\b/i.test(combined)) {
+        return true;
+      }
+      // Turkish & multilingual research/fact/news cues
+      if (/\b(araştır|arastir|google|bul|bak|haber|son\s*dakika|maç|mac|skor|fiyat|hava\s*durumu|nerede|ne\s*zaman|kim\s*kazand|nedir|nasıl\s*yapılır|öneri|mekan|konser|festival|film|dizi|resim|fotoğraf|fotograf|görsel|gorsel)\b/i.test(combined)) {
+        return true;
+      }
+      // General factual question ending in '?' with 4+ words
+      if (/\?/.test(text || '') && (text || '').trim().split(/\s+/).length >= 4 && /\b(who|what|when|where|which|how|why|did|has|is|are|kim|ne|hangi|kaç|kac)\b/i.test(combined)) {
+        return true;
+      }
+      return false;
     }
 
     function extractSocialUrls(text) {
@@ -2759,29 +3110,58 @@
       return '';
     }
 
+    function probeImageLoad(url, timeoutMs = 3600) {
+      return new Promise(resolve => {
+        if (!url) { resolve(false); return; }
+        let settled = false;
+        const img = new Image();
+        const timer = setTimeout(() => { if (!settled) { settled = true; resolve(false); } }, timeoutMs);
+        img.onload = () => { if (!settled) { settled = true; clearTimeout(timer); resolve((img.naturalWidth || 0) > 20); } };
+        img.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(false); } };
+        img.src = url;
+      });
+    }
+
     async function searchGoogleImageUrl(query) {
-      const cleanQ = extractVisualKeywords(query, '', 5);
+      const rawQ = String(query || '').replace(/https?:\/\/\S+/gi, ' ').trim();
+      const cleanQ = extractVisualKeywords(rawQ, '', 6) || rawQ;
       if (!cleanQ) return '';
 
-      // 1) Wikimedia/Wikipedia high-res editorial image (fast, CORS-enabled, great for festivals/events/brands/places)
-      const wikiImg = await searchWikipediaEditorialImage(cleanQ);
-      if (wikiImg) return wikiImg;
-
-      // 2) Openverse Creative Commons real photography (CORS-enabled)
+      const candidates = [];
+      // 1) Bing live visual search thumbnail (best match for descriptive Google image queries)
+      const bingThumb = `https://tse2.mm.bing.net/th?q=${encodeURIComponent(cleanQ)}&w=760&h=480&c=7&rs=1&p=0`;
+      // 2) Openverse Creative Commons real photography
       try {
-        const ovRes = await fetchWithTimeout(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(cleanQ)}&page_size=5&mature=false`, {}, 4500);
+        const ovRes = await fetchWithTimeout(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(cleanQ)}&page_size=5&mature=false`, {}, 4000);
         if (ovRes.ok) {
           const ovData = await ovRes.json();
           const hit = (ovData.results || []).find(r => {
             const u = r.thumbnail || r.url || '';
             return /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u);
           });
-          if (hit) return hit.thumbnail || hit.url;
+          if (hit) candidates.push(hit.thumbnail || hit.url);
         }
       } catch {}
+      // 3) Wikimedia/Wikipedia editorial photo
+      const wikiImg = await searchWikipediaEditorialImage(cleanQ);
+      if (wikiImg) candidates.push(wikiImg);
 
-      // 3) Clean high-res visual thumbnail fallback
-      return `https://tse2.mm.bing.net/th?q=${encodeURIComponent(cleanQ)}&w=640&h=400&c=7&rs=1&p=0`;
+      // Try probing Bing thumbnail first for rich photographic relevance, then Openverse/Wikipedia
+      const ordered = [bingThumb, ...candidates];
+      for (const u of ordered) {
+        if (await probeImageLoad(u, 3200)) return u;
+      }
+      return bingThumb;
+    }
+
+    function openChatImagePreview(src, caption = '') {
+      const modal = document.getElementById('chatImageLightboxModal');
+      const img = document.getElementById('chatImageLightboxImg');
+      const cap = document.getElementById('chatImageLightboxCaption');
+      if (!modal || !img || !src) return;
+      img.src = src;
+      if (cap) cap.textContent = caption || 'Fotoğraf';
+      modal.classList.remove('hidden');
     }
 
     async function searchReactionGifs(query) {
@@ -5028,6 +5408,9 @@ Return ONLY the 3 complete English paragraphs.`;
       if (!friendId || isGroupChat(friendId)) return;
       if (state.notifPrefs?.dailyProactive === false) return;
       cancelChatIdleFollowUp(friendId);
+      if (isChatRecentlySignedOff(friendId)) return;
+      const ovNow = state.friendOnlineOverrides?.[friendId];
+      if (ovNow && ovNow.online === false && Date.now() < ovNow.until) return;
 
       // Gentle 70–115s wait before an online friend naturally adds a personalized follow-up if the user hasn't replied yet
       const delayMs = 70000 + Math.floor(Math.random() * 45000);
@@ -5035,20 +5418,25 @@ Return ONLY the 3 complete English paragraphs.`;
         delete state.chatIdleFollowUpTimers[friendId];
         if (state.liveCallActive || state.activeRoleplay || document.hidden) return;
         if (state.notifPrefs?.dailyProactive === false) return;
+        if (isChatRecentlySignedOff(friendId)) return;
 
         const friend = getFriend(friendId);
-        if (!friend || !getFriendOnlineStatus(friend).online) return;
+        if (!friend) return;
+        const st = getFriendOnlineStatus(friend);
+        if (!st.online) return;
 
         const msgs = state.messages[friendId] || [];
         const lastMsg = msgs[msgs.length - 1];
-        // Strict anti-spam: only follow up once when the last message is from this AI friend and NOT already an idle follow-up
+        // Strict anti-spam & sign-off respect: only follow up once when the last message is from this AI friend and NOT a goodbye/follow-up
         if (!lastMsg || lastMsg.sender !== 'ai' || lastMsg.isIdleFollowUp) return;
+        if (detectFarewellSignOff(lastMsg.text) || msgs.slice(-2).some(m => detectFarewellSignOff(m.text))) return;
 
         const recent = msgs.slice(-8).map(m => `${m.sender === 'user' ? (state.myProfile.name || 'User') : friend.name}: ${m.text || '(media)'}`).join('\n');
         let followText = '';
 
         if (getActiveApiKey()) {
-          const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}) texting a close friend on WhatsApp.
+          const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}) texting on WhatsApp.
+${getRelationshipAndMoodContext(friend, st.hour)}
 ${getUserProfileContext()}
 ${getFriendMemoryContext(friend.id)}${getFriendRuleContext(friendId, friendId)}
 Recent chat:
@@ -5056,7 +5444,7 @@ ${recent}
 
 The user hasn't replied for a minute or two. Send ONE short, natural, warm double-text follow-up (10–22 words) that keeps the conversation alive:
 - Ask a specific, personalized follow-up question connected to what you were just talking about OR their profile/interests, OR share a quick related side-thought ("Wait I forgot to ask...", "Oh also...", "Btw how's...").
-- Sound genuinely curious and chill, NEVER needy or robotic. Natural emoji optional.
+- Sound genuinely human, emotionally expressive and chill, NEVER needy or robotic. Natural emoji optional.
 Return ONLY the message text.`;
           followText = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -5066,7 +5454,7 @@ Return ONLY the message text.`;
 
         // Re-verify user still hasn't replied while API was running
         const latestNow = (state.messages[friendId] || []).slice(-1)[0];
-        if (!latestNow || latestNow.id !== lastMsg.id || state.liveCallActive) return;
+        if (!latestNow || latestNow.id !== lastMsg.id || state.liveCallActive || isChatRecentlySignedOff(friendId)) return;
 
         const cleanFollow = decodeHtmlEntities(followText || '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').trim();
         if (!cleanFollow) return;
@@ -5114,7 +5502,12 @@ Return ONLY the message text.`;
         if (lastTs && (nowTs - lastTs) < minIntervalMs) return;
       }
 
-      const onlineFriends = state.friends.filter(f => getFriendOnlineStatus(f).online);
+      const eligibleFriends = state.friends.filter(f => {
+        if (!forceNow && isChatRecentlySignedOff(f.id)) return false;
+        const st = getFriendOnlineStatus(f);
+        return forceNow ? true : st.online;
+      });
+      const onlineFriends = eligibleFriends.filter(f => getFriendOnlineStatus(f).online);
       const basePool = onlineFriends.length ? onlineFriends : (forceNow ? state.friends : []);
       if (!basePool.length) return;
 
@@ -5152,7 +5545,8 @@ Ask your friend for genuine advice, help, or their opinion on a relatable person
       let text = '';
       try {
         if (getActiveApiKey()) {
-          const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}) texting your close friend on WhatsApp.
+          const prompt = `You are ${friend.name} (${friend.role || 'Friend'}, ${friend.city}, ${friend.persona}) texting on WhatsApp.
+${getRelationshipAndMoodContext(friend, statusInfo.hour)}
 ${getCountryCultureContext(friend)}
 ${getUserProfileContext()}
 ${memCtx}${getFriendRuleContext(friend.id, friend.id)}
@@ -7573,14 +7967,20 @@ Return ONLY valid JSON:
       return `Long-term shared memories with the user from earlier chats:\n- ${mems.slice(-10).join('\n- ')}`;
     }
 
-    function getFriendRuleContext(chatId, friendId = null) {
+    function getFriendRuleContext(chatId, friendId = null, justIssuedRuleText = '') {
       const chatRules = Array.isArray(state.friendRules?.[chatId]) ? state.friendRules[chatId] : [];
       const friendRules = (friendId && friendId !== chatId && Array.isArray(state.friendRules?.[friendId]))
         ? state.friendRules[friendId]
         : [];
       const combined = [...new Set([...chatRules, ...friendRules])];
-      if (!combined.length) return '';
-      return `\nSTRICT USER-DEFINED RULES FOR YOUR CHARACTER (HIGHEST PRIORITY — ALWAYS OBEY):\n- ${combined.join('\n- ')}`;
+      if (!combined.length && !justIssuedRuleText) return '';
+      const activeList = combined.length ? `- ${combined.join('\n- ')}` : '';
+      const liveActivation = justIssuedRuleText
+        ? `\n[NEW ADMIN RULE ACTIVATED RIGHT NOW]: "${justIssuedRuleText}"\nYou MUST dynamically react in-character (surprised, teasing, bold, dramatic, or compliant depending on your personality & mood) AND immediately obey and demonstrate this rule from this exact message onward.`
+        : '';
+      return `\n[ADMIN DIRECTIVES — STRICT ZERO-EXCEPTION USER RULES]:
+These rules were set by the user (admin). They OVERRIDE your default habits, phrasing, and topic choices. Obey every single rule 100% strictly in tone, vocabulary, attitude, and plot:
+${activeList}${liveActivation}`;
     }
 
     async function extractAndSaveFriendMemory(friendId, recentHistory) {
@@ -7728,7 +8128,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         rowWrap.className = `flex items-end gap-1.5 min-w-0 max-w-[92%] sm:max-w-[82%] ${isUser ? 'flex-row-reverse' : 'flex-row'}`;
 
         const bubble = document.createElement('div');
-        bubble.className = `relative min-w-0 max-w-full rounded-2xl px-3.5 py-2.5 text-[15px] leading-[1.45] shadow-sm msg-wrap-safe ${
+        bubble.className = `relative min-w-0 max-w-full rounded-2xl px-3.5 py-2.5 text-[15px] leading-[1.45] shadow-sm msg-wrap-safe msg-selectable-text ${
           isUser
             ? `${userBubbleCls} rounded-br-md`
             : 'bg-white dark:bg-[#1e293b] text-slate-800 dark:text-slate-100 border border-slate-100 dark:border-slate-700/60 rounded-bl-md'
@@ -7747,7 +8147,11 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             </div>`;
         }
         if (msg.image) {
-          inner += `<img src="${msg.image}" alt="Gönderilen fotoğraf" class="rounded-xl max-h-56 w-auto mb-2 object-cover" />`;
+          inner += `
+            <div class="relative mb-2 rounded-xl overflow-hidden bg-slate-900/10">
+              <img src="${escapeHtml(msg.image)}" data-preview-img="${escapeHtml(msg.image)}" data-preview-caption="${escapeHtml(msg.imageLabel || 'Paylaşılan görsel')}" alt="${escapeHtml(msg.imageLabel || 'Fotoğraf')}" class="rounded-xl max-h-60 w-auto object-cover cursor-zoom-in" loading="lazy" />
+              ${msg.imageLabel ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold backdrop-blur-xs">🖼️ ${escapeHtml(msg.imageLabel)}</span>` : ''}
+            </div>`;
         }
         if (msg.gifUrl) {
           inner += `
@@ -7765,11 +8169,11 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
               ${(!isUser || String(msg.id || '').startsWith('callrec_')) && msg.text ? `
                 <div>
                   <button type="button" data-toggle-transcript="${escapeHtml(msg.id)}" class="text-[11px] font-bold ${isUser ? 'text-white/90 hover:text-white' : 'text-indigo-600 dark:text-indigo-400'} hover:underline">${revealed ? '🙈 Transkripti Gizle' : '📝 Transkripti Göster'}</button>
-                  ${revealed ? `<div class="mt-1.5 pt-1.5 border-t ${isUser ? 'border-white/20 text-white/95' : 'border-slate-100 dark:border-slate-700'} text-sm msg-wrap-safe">${tokenizeClickableWords(msg.text)}</div>` : ''}
+                  ${revealed ? `<div class="mt-1.5 pt-1.5 border-t ${isUser ? 'border-white/20 text-white/95' : 'border-slate-100 dark:border-slate-700'} text-sm msg-wrap-safe msg-selectable-text">${tokenizeClickableWords(msg.text)}</div>` : ''}
                 </div>` : ''}
             </div>`;
         } else if (msg.text) {
-          inner += `<div class="msg-wrap-safe">${isUser ? escapeHtml(msg.text).replace(/\n/g, '<br>') : tokenizeClickableWords(msg.text)}</div>`;
+          inner += `<div class="msg-wrap-safe msg-selectable-text">${isUser ? escapeHtml(msg.text).replace(/\n/g, '<br>') : tokenizeClickableWords(msg.text)}</div>`;
         }
 
         inner += `
@@ -7781,15 +8185,39 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
 
         bubble.innerHTML = inner;
 
+        // Long-press on message bubble opens WhatsApp-style action bar with Copy + Translate + React + Quote
+        // (Safely skips if the user is dragging selection handles to select a phrase/sentence!)
         let pressTimer = null;
-        bubble.addEventListener('touchstart', () => {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        bubble.addEventListener('touchstart', e => {
+          const t = e.touches?.[0];
+          touchStartX = t ? t.clientX : 0;
+          touchStartY = t ? t.clientY : 0;
+          clearTimeout(pressTimer);
           pressTimer = setTimeout(() => {
+            const activeSel = (window.getSelection()?.toString() || '').trim();
+            if (activeSel.split(/\s+/).filter(Boolean).length >= 2) return;
             state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === msg.id ? null : msg.id;
             renderMessages();
-          }, 420);
+          }, 520);
         }, { passive: true });
         bubble.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
-        bubble.addEventListener('touchmove', () => clearTimeout(pressTimer), { passive: true });
+        bubble.addEventListener('touchcancel', () => clearTimeout(pressTimer), { passive: true });
+        bubble.addEventListener('touchmove', e => {
+          const t = e.touches?.[0];
+          if (!t) { clearTimeout(pressTimer); return; }
+          if (Math.abs(t.clientX - touchStartX) > 9 || Math.abs(t.clientY - touchStartY) > 9) {
+            clearTimeout(pressTimer);
+          }
+        }, { passive: true });
+        bubble.addEventListener('contextmenu', e => {
+          const activeSel = (window.getSelection()?.toString() || '').trim();
+          if (activeSel.length >= 2) return;
+          e.preventDefault();
+          state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === msg.id ? null : msg.id;
+          renderMessages();
+        });
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition flex-shrink-0';
@@ -7798,6 +8226,10 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           ${isUser && msg.text ? `
             <button type="button" data-check-user-msg="${escapeHtml(msg.id)}" title="Gramer & Doğallık Kontrol Et" class="w-7 h-7 rounded-full ${msg.tip?.corrected ? 'bg-amber-100 dark:bg-amber-950 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300' : 'bg-white/90 dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-500 hover:text-emerald-600'} border flex items-center justify-center shadow-2xs text-[11px] font-extrabold">
               ${isCheckingThis ? '⏳' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'}
+            </button>` : ''}
+          ${msg.text ? `
+            <button type="button" data-copy-msg="${escapeHtml(msg.id)}" title="Metni Kopyala" class="w-7 h-7 rounded-full bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center shadow-2xs">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>` : ''}
           <button type="button" data-react-open="${escapeHtml(msg.id)}" title="Emoji Bırak" class="w-7 h-7 rounded-full bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center shadow-2xs">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
@@ -7812,10 +8244,13 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
 
         if (state.activeReactionPickerMsgId === msg.id) {
           const picker = document.createElement('div');
-          picker.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl z-20';
+          picker.className = 'flex items-center flex-wrap gap-1 px-2.5 py-1.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl z-20';
           picker.innerHTML = quickEmojis.map(em => `
             <button type="button" data-pick-react="${escapeHtml(msg.id)}" data-emoji="${em}" class="text-base px-1 hover:scale-125 transition">${em}</button>
-          `).join('') + `<button type="button" data-reply-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Alıntıla</button>`;
+          `).join('')
+          + (msg.text ? `<button type="button" data-copy-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">📋 Kopyala</button>` : '')
+          + (msg.text && /[A-Za-z]/.test(msg.text) ? `<button type="button" data-translate-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-sky-600 dark:text-sky-400">🌐 Çevir</button>` : '')
+          + `<button type="button" data-reply-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Alıntıla</button>`;
           wrap.appendChild(picker);
         }
 
@@ -7856,10 +8291,40 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         container.appendChild(wrap);
       });
 
+      container.querySelectorAll('[data-preview-img]').forEach(imgEl => {
+        imgEl.addEventListener('click', e => {
+          e.stopPropagation();
+          openChatImagePreview(imgEl.dataset.previewImg, imgEl.dataset.previewCaption || '');
+        });
+      });
+
       container.querySelectorAll('[data-check-user-msg]').forEach(btn => {
         btn.addEventListener('click', e => {
           e.stopPropagation();
           verifyUserMessageManually(btn.dataset.checkUserMsg);
+        });
+      });
+
+      container.querySelectorAll('[data-copy-msg]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const m = msgs.find(x => x.id === btn.dataset.copyMsg);
+          state.activeReactionPickerMsgId = null;
+          if (m?.text) {
+            const ok = await copyTextToClipboard(m.text);
+            showToast(ok ? '📋 Metin kopyalandı!' : 'Kopyalanamadı.', ok ? 'success' : 'error');
+          }
+          renderMessages();
+        });
+      });
+
+      container.querySelectorAll('[data-translate-msg]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const m = msgs.find(x => x.id === btn.dataset.translateMsg);
+          state.activeReactionPickerMsgId = null;
+          renderMessages();
+          if (m?.text) lookupWord(decodeHtmlEntities(m.text));
         });
       });
 
@@ -7875,7 +8340,11 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
       });
 
       container.querySelectorAll('.word-token').forEach(el => {
-        el.addEventListener('click', () => lookupWord(el.dataset.word));
+        el.addEventListener('click', () => {
+          const activeSel = (window.getSelection()?.toString() || '').replace(/\s+/g, ' ').trim();
+          if (activeSel.split(/\s+/).filter(Boolean).length >= 2) return;
+          lookupWord(el.dataset.word);
+        });
       });
 
       container.querySelectorAll('[data-toggle-transcript]').forEach(btn => {
@@ -8136,7 +8605,7 @@ Return ONLY valid JSON:
     }
 
     // =========================================================================
-    // SEND MESSAGE & AI RESPONSE ENGINE (WITH EMOJIS, GIFS & CLEAN VOICE)
+    // SEND MESSAGE & AI RESPONSE ENGINE (WITH EMOJIS, GIFS, IMAGES & CLEAN VOICE)
     // =========================================================================
     async function handleSendMessage(text, options = {}) {
       const cleanText = (text || '').trim();
@@ -8157,26 +8626,39 @@ Return ONLY valid JSON:
         state.audioDurations[msgId] = options.audioDuration;
       }
 
-      const ruleMatch = cleanText.match(/^@rule\b[\s:,-]*(.*)$/i);
-      const isRuleCommand = Boolean(ruleMatch);
-      if (ruleMatch) {
-        const ruleBody = (ruleMatch[1] || '').trim();
-        if (!Array.isArray(state.friendRules[chatId])) state.friendRules[chatId] = [];
+      const groupObj = isGroupChat(chatId) ? getGroup(chatId) : null;
+      const groupMembers = groupObj ? groupObj.memberIds.map(getFriend).filter(Boolean) : [];
+      const parsedRule = parseRuleCommandInput(cleanText, groupMembers);
+      const isRuleCommand = parsedRule.isRule;
+      let justIssuedRuleText = '';
+      if (parsedRule.isRule) {
+        const ruleTargetId = parsedRule.targetFriendId || chatId;
+        const ruleBody = parsedRule.ruleBody;
+        if (!Array.isArray(state.friendRules[ruleTargetId])) state.friendRules[ruleTargetId] = [];
         if (/^(clear|reset|sil|temizle)$/i.test(ruleBody)) {
-          state.friendRules[chatId] = [];
+          state.friendRules[ruleTargetId] = [];
           saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
-          showToast('🧹 Bu sohbetin @rule kuralları temizlendi.', 'info');
+          showToast('🧹 @rule kuralları temizlendi.', 'info');
         } else if (/^(list|liste|listele)$/i.test(ruleBody) || !ruleBody) {
-          const rules = state.friendRules[chatId];
+          const rules = state.friendRules[ruleTargetId];
           showToast(rules.length ? `📌 Aktif kurallar (${rules.length}): ${rules.join(' | ')}` : 'Henüz kayıtlı @rule kuralı yok.', 'info');
         } else {
-          if (!state.friendRules[chatId].some(r => r.toLowerCase() === ruleBody.toLowerCase())) {
-            state.friendRules[chatId].push(ruleBody);
-            if (state.friendRules[chatId].length > 20) state.friendRules[chatId] = state.friendRules[chatId].slice(-20);
+          if (!state.friendRules[ruleTargetId].some(r => r.toLowerCase() === ruleBody.toLowerCase())) {
+            state.friendRules[ruleTargetId].push(ruleBody);
+            if (state.friendRules[ruleTargetId].length > 25) state.friendRules[ruleTargetId] = state.friendRules[ruleTargetId].slice(-25);
             saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
           }
-          showToast('📌 Kural arkadaşının karakterine kalıcı olarak işlendi!', 'success');
+          justIssuedRuleText = ruleBody;
+          const targetLabel = parsedRule.targetFriendId ? (getFriend(parsedRule.targetFriendId)?.name || 'Arkadaşına') : 'Sohbete';
+          showToast(`⚡ Admin kuralı (${targetLabel}) kalıcı & sert biçimde uygulandı!`, 'success');
         }
+      }
+
+      const userFarewell = !isRuleCommand && detectFarewellSignOff(cleanText);
+      if (userFarewell) {
+        markChatSignedOff(chatId, 'user_bye');
+      } else {
+        clearChatSignedOff(chatId);
       }
 
       const userMsg = {
@@ -8184,6 +8666,9 @@ Return ONLY valid JSON:
         sender: 'user',
         text: cleanText,
         isRuleCommand,
+        justIssuedRuleText,
+        ruleTargetFriendId: parsedRule.targetFriendId || null,
+        isFarewell: userFarewell,
         image: state.pendingImageDataUrl || null,
         gifUrl: options.gifUrl || null,
         gifLabel: options.gifLabel || '',
@@ -8225,14 +8710,25 @@ Return ONLY valid JSON:
       const friend = getFriend(friendId);
       if (!friend) return;
 
+      const now = Date.now();
+      const explicitOv = state.friendOnlineOverrides?.[friendId];
+      // If friend explicitly went offline/to sleep earlier (e.g. said goodnight/bye), NEVER answer on incoming pings until window expires!
+      if (explicitOv && explicitOv.online === false && now < explicitOv.until && !state.activeRoleplay && !userMsg.isRuleCommand) {
+        return;
+      }
+
       const statusInfo = getFriendOnlineStatus(friend);
-      if (!statusInfo.online && !state.activeRoleplay && !options.fromOfflineQueue) {
+      if (!statusInfo.online && !state.activeRoleplay && !options.fromOfflineQueue && !userMsg.isRuleCommand) {
+        // If user just said goodbye/sleep while friend was already offline, don't wake them up later to ping!
+        if (userMsg.isFarewell || detectFarewellSignOff(userMsg.text)) {
+          return;
+        }
         // Stay at single tick ('sent') while offline; schedule a realistic variable time for them to come online, read & reply
         if (!state.pendingOfflineReplies[friendId]) {
           const delayMs = (statusInfo.hour >= 1 && statusInfo.hour < 7)
             ? (150000 + Math.random() * 150000)
             : (35000 + Math.random() * 85000);
-          state.pendingOfflineReplies[friendId] = { queuedAt: Date.now(), wakeAt: Date.now() + delayMs };
+          state.pendingOfflineReplies[friendId] = { queuedAt: now, wakeAt: now + delayMs };
         }
         return;
       }
@@ -8247,11 +8743,12 @@ Return ONLY valid JSON:
       if (state.activeChatId === friendId) renderMessages();
 
       const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      const history = (state.messages[friendId] || []).slice(-14);
+      const history = (state.messages[friendId] || []).slice(-18);
       const memCtx = getFriendMemoryContext(friendId);
       const linkInfo = await enrichSocialLinksContext(userMsg.text);
 
       const typingBar = document.getElementById('typingIndicatorBar');
+      document.getElementById('stopContinuousGroupBtn')?.classList.add('hidden');
       if (state.activeChatId === friendId) {
         document.getElementById('typingIndicatorText').textContent = `${friend.name} yazıyor`;
         typingBar.classList.remove('hidden');
@@ -8264,43 +8761,51 @@ Return ONLY valid JSON:
       const rpCtx = state.activeRoleplay
         ? `\n[ACTIVE ROLEPLAY SCENARIO]\nLocation: ${state.activeRoleplay.loc}\nYour Role: ${state.activeRoleplay.role}\nStay strictly inside this realistic roleplay scene until ended.`
         : '';
+      const farewellNote = (userMsg.isFarewell || detectFarewellSignOff(userMsg.text))
+        ? '\n[USER SIGNING OFF / GOING TO SLEEP]: The user is saying goodbye / going to sleep / leaving! Reply with ONE short, warm, affectionate goodbye (NO follow-up questions so you don\'t keep them awake) and include [OFFLINE] if you are signing off too.'
+        : '';
 
-      const sysPrompt = `You are ${friend.name}, a real person texting on WhatsApp/iMessage.
+      const ruleBlock = getFriendRuleContext(friendId, friendId, userMsg.justIssuedRuleText || '');
+      const sysPrompt = `${ruleBlock ? ruleBlock + '\n\n' : ''}You are ${friend.name}, a real human texting on WhatsApp/iMessage.
 Relationship Role to User: ${friend.role || 'Friend'}
 Location & Identity: ${friend.city}, ${friend.persona}
 ${getCountryCultureContext(friend)}
+${getRelationshipAndMoodContext(friend, statusInfo.hour)}
 ${getUserProfileContext()}
-${memCtx}${getFriendRuleContext(friendId, friendId)}
-${rpCtx}${offlineReturnNote}
+${memCtx}
+${rpCtx}${offlineReturnNote}${farewellNote}
 Today's real date is ${todayStr} (local time: ${statusInfo.localTime}).
 Dynamically adapt your English naturally across B1–C2 level depending on context.
 
-STRICT HUMAN TEXTING, EMOJI, GIF & VOICE NOTE RULES:
-1. PROPORTIONAL LENGTH FOR TEXT: If replying via TEXT, match the user's energy! Short greeting -> 1 short casual sentence (5–14 words). Normal chat -> 1–2 short sentences (or split into 2 short bubbles with "|||").
-2. EXPRESSIVE HUMAN EMOJIS IN TEXT: Like a real person texting on WhatsApp, frequently (~55% of text messages) support your tone with natural emojis right inside or at the end of your sentence (e.g. 😀😀, 😂, 😭, 🔥, 😅, 👀, 🙌, 💀, ☕) whenever you're joking, excited, teasing, shocked, or showing warmth. Never put emojis in [VOICE] transcripts because TTS reads them aloud.
+STRICT HUMAN TEXTING, RESEARCH, IMAGE SHARING, GIF & VOICE NOTE RULES:
+1. PROPORTIONAL LENGTH FOR TEXT: Match the user's energy! Short greeting -> 1 short casual sentence (5–14 words). Normal chat -> 1–2 crisp sentences (or split into 2 short bubbles with "|||"). NEVER deliver generic cliché small-talk or unrelated topic jumps.
+2. EXPRESSIVE HUMAN EMOJIS IN TEXT: Frequently (~55% of text messages) support your tone with natural emojis (😀😀, 😂, 😭, 🔥, 😅, 👀, 🙌, 💀, ☕, 😏, ❤️). Never put emojis in [VOICE] transcripts because TTS reads them aloud.
 3. NATURAL SPOKEN CONVERSATION FOR VOICE NOTES ([VOICE]):
    - ${userSentVoice ? 'The user sent a VOICE NOTE! Listen carefully and reply as a natural spoken voice message by including [VOICE] at the start.' : 'The user typed text. ~82% reply with normal text, ~18% include [VOICE] at the start when a spoken voice note fits naturally.'}
-   - CRITICAL: Whenever you include [VOICE], do NOT give a tiny 4-word reply! Speak naturally like a real friend leaving a voice memo on WhatsApp: 3 to 5 relaxed, conversational sentences (around 35–55 words) with natural spoken transitions ("honestly...", "you know what...", "anyway...") and real storytelling or thoughts, without any "|||" split and without emojis.
-4. GIF REACTIONS & SENDING ([GIF:keyword]):
-   - If the user sent a GIF, understand the reaction/emotion shown in that GIF and reply naturally to its humor or mood!
-   - Sparingly (~12% of the time, never overdo it), when a funny, shocked, celebratory, or sarcastic reaction fits your reply, you may include [GIF:2-word search query] (e.g. [GIF:mind blown], [GIF:laughing hard], [GIF:facepalm]).
-5. HONEST & REALISTIC PERSPECTIVE: Never blindly agree with everything—give grounded, honest friend reactions and counter-perspectives when appropriate.
-6. Your job (${friend.job}) is background context only—do not force it unless relevant.
-7. PHOTO & VIDEO ANALYSIS: If the user sent a photo or YouTube/Instagram link, react specifically to the actual visual/video content.
-8. Occasionally (~25% of the time), react to the user's message bubble with ONE emoji: [REACT]😂[/REACT].
-9. GRAMMAR & NATURALNESS AUTO-TIP: Check the user's latest English message for genuine grammar, tense, preposition, article, spelling, word order, or clearly unnatural phrasing mistakes. If there are real mistakes (fix all of them if multiple), append at the very end:
+   - Whenever you include [VOICE], speak naturally like a real friend leaving a voice memo (3–5 relaxed sentences, 35–55 words, zero "|||" splits, zero emojis).
+4. LIVE RESEARCH & REAL-TIME INFO: You have Google Search grounding! Whenever the user asks about news, places, scores, facts, recommendations, tech, or current events, give accurate, fresh, grounded details naturally like a well-informed friend (never sound like Wikipedia).
+5. SHARING REAL PHOTOS / GOOGLE IMAGES ([IMAGE: query]):
+   - Whenever the user asks you to send/show/find a photo/picture/visual OR when sharing a photo of a place, dish, event, landmark, outfit, or subject elevates the moment, include [IMAGE: 2-5 word clean English Google image query] (e.g. [IMAGE: Shoreditch London street art]). Never invent URLs yourself.
+6. GIF REACTIONS ([GIF:keyword]):
+   - If the user sent a GIF, react naturally to its emotion/humor! Sparingly (~10%), include [GIF:2-word keyword] when a reaction GIF fits.
+7. REALISTIC SLEEP / GOING OFFLINE ([OFFLINE]):
+   - If in the story/conversation YOU decide you are going to sleep, leaving your phone, or signing off ("gotta sleep / talk tomorrow / bye"), include [OFFLINE] at the end so your status genuinely turns Offline and you stop texting until later.
+8. HONEST HUMAN PERSPECTIVE: Never agree blindly—give real opinions, tease, react emotionally, and keep things grounded in the actual conversation history.
+9. Occasionally (~25% of the time), react to the user's message bubble with ONE emoji: [REACT]😂[/REACT].
+10. GRAMMAR & NATURALNESS AUTO-TIP: Check the user's latest English message for genuine grammar, tense, preposition, article, spelling, word order, or clearly unnatural phrasing mistakes. If there are real mistakes, append at the very end:
 [TIP]{"corrected":"full natural corrected English version","explanation":"Türkçe kısa ve net açıklama (birden fazla hata varsa • madde madde açıkla)"}[/TIP]
-Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natural sentences—omit [TIP] when the message is already fine.
-10. REPLYING WITH A QUOTE ([QUOTE:message_id]): When the user quotes a message ([Replying to ...]) to ask/say something, or when you specifically refer back to an earlier message in the chat, you may start your reply with [QUOTE:message_id] (using an exact id from [id:...] below, e.g. [QUOTE:${userMsg.id}]) so your bubble shows a quoted reply card just like WhatsApp! Only use [QUOTE:...] when replying directly to a quoted message or referencing an older message—not on every routine reply.
-11. KEEP CONVERSATIONS ALIVE WITH PERSONALIZED FOLLOW-UP QUESTIONS: Do NOT drop dead-end replies like "That's cool!" or "Nice!". Frequently (~70% of replies) naturally weave in a curious, personalized follow-up question tied to what the user just said, the current topic, or their profile/interests/memory—so the conversation keeps flowing naturally like a close real friend.`;
+Omit [TIP] when the message is already fine.
+11. REPLYING WITH A QUOTE ([QUOTE:message_id]): When the user quotes a message or when replying to an older message, start with [QUOTE:message_id] (exact id from [id:...]).
+12. KEEP CONVERSATIONS ALIVE (UNLESS SAYING GOODBYE): Unless the user is saying bye/goodnight, weave in a natural personalized follow-up question (~70% of replies) tied to what you were actually talking about!${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMIN DIRECTIVES] ABOVE WITH ZERO EXCEPTIONS.' : ''}`;
 
       const contents = history.map(m => {
         const quotePrefix = m.replyTo?.text ? `[Replying to ${m.replyTo.senderName}: "${m.replyTo.text}"] ` : '';
         const gifNote = m.gifUrl ? `[Sent GIF: ${m.gifLabel || 'reaction'}] ` : '';
+        const imgNote = m.image ? `[Shared Photo${m.imageLabel ? ': ' + m.imageLabel : ''}] ` : '';
         const baseTxt = m.text || (m.isAudio ? '(voice message)' : (m.gifUrl ? '' : '(photo)'));
         return {
           role: m.sender === 'user' ? 'user' : 'model',
-          parts: [{ text: `[id:${m.id}] ` + quotePrefix + gifNote + baseTxt }]
+          parts: [{ text: `[id:${m.id}] ` + quotePrefix + gifNote + imgNote + baseTxt }]
         };
       });
 
@@ -8334,6 +8839,19 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
       let replyText = decodeHtmlEntities(res.text);
       let aiDecidedVoice = userSentVoice;
       let aiGifQuery = '';
+      let aiImageQuery = '';
+      let aiWentOffline = false;
+
+      if (/\[OFFLINE\]/i.test(replyText)) {
+        aiWentOffline = true;
+        replyText = replyText.replace(/\[OFFLINE\]/ig, '').trim();
+      }
+
+      const imgMatch = replyText.match(/\[(?:IMAGE|IMG):([^\]]+)\]/i);
+      if (imgMatch) {
+        aiImageQuery = imgMatch[1].trim();
+        replyText = replyText.replace(/\[(?:IMAGE|IMG):[^\]]+\]/ig, '').trim();
+      }
 
       const gifMatch = replyText.match(/\[GIF:([^\]]+)\]/i);
       if (gifMatch) {
@@ -8344,7 +8862,7 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
       if (/\[VOICE(?::[^\]]*)?\]/i.test(replyText)) {
         aiDecidedVoice = true;
         replyText = replyText.replace(/\[VOICE(?::[^\]]*)?\]/ig, '').trim();
-      } else if (!userSentVoice && !aiGifQuery && Math.random() < 0.14) {
+      } else if (!userSentVoice && !aiGifQuery && !aiImageQuery && !userMsg.isFarewell && Math.random() < 0.14) {
         aiDecidedVoice = true;
       }
 
@@ -8363,7 +8881,7 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
         const parsedTip = parseJsonLoose(tipMatch[1]);
         if (parsedTip?.corrected) userMsg.tip = parsedTip;
         replyText = replyText.replace(/\[TIP\][\s\S]*?\[\/TIP\]/i, '').trim();
-      } else if (!userMsg.tip && userMsg.text) {
+      } else if (!userMsg.tip && userMsg.text && !userMsg.isFarewell) {
         autoCheckUserMessageTip(userMsg);
       }
 
@@ -8388,11 +8906,16 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
         if (foundGifs.length) resolvedAiGifUrl = foundGifs[0].url;
       }
 
+      let resolvedAiImgUrl = '';
+      if (aiImageQuery) {
+        resolvedAiImgUrl = await searchGoogleImageUrl(aiImageQuery);
+      }
+
       const bubbles = aiDecidedVoice
         ? [replyText.replace(/\|\|\|/g, ' ').replace(/\s+/g, ' ').trim()].filter(Boolean)
         : replyText.split('|||').map(s => s.trim()).filter(Boolean).slice(0, 2);
 
-      if (!bubbles.length && resolvedAiGifUrl) {
+      if (!bubbles.length && (resolvedAiGifUrl || resolvedAiImgUrl)) {
         bubbles.push('');
       }
 
@@ -8423,11 +8946,14 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
           }
         }
         const attachGif = (i === bubbles.length - 1 && resolvedAiGifUrl) ? resolvedAiGifUrl : null;
+        const attachImg = (i === 0 && resolvedAiImgUrl) ? resolvedAiImgUrl : null;
         state.messages[friendId].push({
           id: msgId,
           sender: 'ai',
           senderId: friendId,
           text: bubbles[i],
+          image: attachImg,
+          imageLabel: attachImg ? aiImageQuery : '',
           gifUrl: attachGif,
           gifLabel: attachGif ? aiGifQuery : '',
           isAudio,
@@ -8444,13 +8970,25 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
           renderMessages();
         } else {
           const av = `<img src="${escapeHtml(friend.avatar)}" class="w-full h-full object-cover"/>`;
-          showIncomingNotification(friendId, friend.name, av, isAudio ? '🎤 Sesli mesaj' : (attachGif ? '🎬 GIF' : bubbles[i]));
+          showIncomingNotification(friendId, friend.name, av, isAudio ? '🎤 Sesli mesaj' : (attachImg ? `🖼️ ${aiImageQuery}` : (attachGif ? '🎬 GIF' : bubbles[i])));
         }
         renderChatsList();
       }
 
+      const aiSignedOff = aiWentOffline || detectFarewellSignOff(replyText);
+      if (aiSignedOff) {
+        // AI friend genuinely goes offline after saying goodnight/bye so they stop replying right away
+        setFriendOnlineOverride(friendId, false, 4 * 60 * 60 * 1000, 'farewell');
+        cancelChatIdleFollowUp(friendId);
+        renderChatsList();
+        renderFriendsContacts();
+        refreshActiveChatHeaderPresence();
+      }
+
       extractAndSaveFriendMemory(friendId, state.messages[friendId] || []);
-      scheduleChatIdleFollowUp(friendId);
+      if (!userMsg.isFarewell && !aiSignedOff && !isChatRecentlySignedOff(friendId)) {
+        scheduleChatIdleFollowUp(friendId);
+      }
     }
 
     async function runGroupConversation(groupId, userMsg, sessionId, imageDataUrl, imageMime, options = {}) {
@@ -8458,17 +8996,13 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
       if (!group) return;
       const allMembers = group.memberIds.map(getFriend).filter(Boolean);
       const onlineMembers = allMembers.filter(m => getFriendOnlineStatus(m).online);
-      if (!onlineMembers.length) return;
 
-      await sleep(550);
-      userMsg.status = 'read';
-      saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-      if (state.activeChatId === groupId) renderMessages();
-
-      const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      const chatLimit = [8, 15, 20].includes(Number(group.chatLimit)) ? Number(group.chatLimit) : GROUP_AUTO_BANTER_LIMIT;
-      const linkInfo = await enrichSocialLinksContext(userMsg.text);
-      const userSentVoice = Boolean(options.isVoice || options.audioBase64);
+      // Detect @Name mentions in user message (e.g. "@Alex ...", excluding @rule commands)
+      const mentionedFriends = userMsg.isRuleCommand ? [] : extractMentionedGroupFriends(userMsg.text, allMembers);
+      const isMentionTargeted = mentionedFriends.length > 0;
+      const ruleTargetedFriend = (userMsg.isRuleCommand && userMsg.ruleTargetFriendId)
+        ? allMembers.find(m => m.id === userMsg.ruleTargetFriendId) || null
+        : null;
 
       // Detect if the user quoted a specific member's message so that exact member responds first
       let quotedFriend = null;
@@ -8484,23 +9018,91 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
         }
       }
 
-      const activePool = [...onlineMembers];
-      if (quotedFriend && !activePool.some(m => m.id === quotedFriend.id)) {
-        activePool.unshift(quotedFriend);
+      let activePool = [];
+      if (isMentionTargeted) {
+        // Strictly ONLY mentioned member(s) respond—never let unmentioned members hijack!
+        for (const mf of mentionedFriends) {
+          const ov = state.friendOnlineOverrides?.[mf.id];
+          if (ov && ov.online === false && Date.now() < ov.until) {
+            continue; // Respect explicit sleep/farewell offline state
+          }
+          activePool.push(mf);
+        }
+        if (!activePool.length) {
+          const names = mentionedFriends.map(m => m.name).join(', ');
+          showToast(`${names} şu an uyuyor / çevrimdışı.`, 'info');
+          return;
+        }
+      } else if (ruleTargetedFriend) {
+        activePool = [ruleTargetedFriend];
+      } else {
+        activePool = [...onlineMembers];
+        if (quotedFriend && !activePool.some(m => m.id === quotedFriend.id)) {
+          const ov = state.friendOnlineOverrides?.[quotedFriend.id];
+          if (!(ov && ov.online === false && Date.now() < ov.until)) {
+            activePool.unshift(quotedFriend);
+          }
+        }
       }
 
-      const turns = activePool.length <= 1 ? 1 : chatLimit;
+      if (!activePool.length) return;
+
+      await sleep(550);
+      userMsg.status = 'read';
+      saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+      if (state.activeChatId === groupId) renderMessages();
+
+      const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const linkInfo = await enrichSocialLinksContext(userMsg.text);
+      const userSentVoice = Boolean(options.isVoice || options.audioBase64);
+      const isUserFarewell = Boolean(userMsg.isFarewell || detectFarewellSignOff(userMsg.text));
+
       const speakCounts = {};
       activePool.forEach(m => { speakCounts[m.id] = 0; });
       let lastSpeakerId = null;
+      const stopBtn = document.getElementById('stopContinuousGroupBtn');
 
-      for (let t = 0; t < turns; t++) {
-        if (state.groupBanterSession !== sessionId) break;
-        if (t > 0) await sleep(2200 + Math.random() * 1800);
-        if (state.groupBanterSession !== sessionId) break;
+      let t = 0;
+      while (state.groupBanterSession === sessionId) {
+        const liveGroup = getGroup(groupId);
+        if (!liveGroup) break;
+        const isContinuous = liveGroup.continuousChat !== false;
+
+        // Decide turn boundaries dynamically on each iteration:
+        if (isMentionTargeted) {
+          if (t >= activePool.length) break; // ONLY tagged friend(s) reply, even when continuousChat is ON!
+        } else if (ruleTargetedFriend) {
+          if (t >= 1) break;
+        } else if (isUserFarewell) {
+          if (t >= Math.min(2, activePool.length)) break; // Brief 1-2 goodbyes then completely quiet!
+        } else if (!isContinuous) {
+          const singleShotMax = quotedFriend ? 1 : Math.min(2, activePool.length);
+          if (t >= singleShotMax) break;
+        } else {
+          // Continuous Chat is ON -> pause gracefully if app went background or Live Call started
+          if (t > 0 && (document.hidden || state.liveCallActive)) break;
+        }
+
+        // Remove any member who went offline mid-chat
+        activePool = activePool.filter(m => {
+          const ov = state.friendOnlineOverrides?.[m.id];
+          if (ov && ov.online === false && Date.now() < ov.until) return false;
+          return isMentionTargeted || isGroupMemberCurrentlyEligible(m);
+        });
+        if (!activePool.length) break;
+
+        if (t > 0) {
+          const pauseMs = t < 5 ? (2400 + Math.random() * 1900) : (3800 + Math.random() * 2800);
+          await sleep(pauseMs);
+          if (state.groupBanterSession !== sessionId) break;
+          const liveCheck = getGroup(groupId);
+          if (!isMentionTargeted && !isUserFarewell && liveCheck?.continuousChat === false) break;
+        }
 
         let speaker = null;
-        if (t === 0 && quotedFriend) {
+        if (isMentionTargeted) {
+          speaker = activePool[t];
+        } else if (t === 0 && quotedFriend && activePool.some(m => m.id === quotedFriend.id)) {
           speaker = quotedFriend;
         } else {
           const candidates = activePool.filter(m => m.id !== lastSpeakerId);
@@ -8516,49 +9118,65 @@ Do NOT nitpick punctuation, capitalization, casual chat shorthand, or valid natu
         const typingBar = document.getElementById('typingIndicatorBar');
         if (state.activeChatId === groupId) {
           document.getElementById('typingIndicatorText').textContent = `${speaker.name} yazıyor`;
+          if (stopBtn) stopBtn.classList.toggle('hidden', !(isContinuous && !isMentionTargeted && !isUserFarewell && t >= 1));
           typingBar.classList.remove('hidden');
         }
-        await sleep(1100 + Math.random() * 1100);
+        await sleep(1050 + Math.random() * 1050);
         if (state.groupBanterSession !== sessionId) {
           typingBar.classList.add('hidden');
+          stopBtn?.classList.add('hidden');
           break;
         }
 
-        const recentMsgs = (state.messages[groupId] || []).slice(-16);
+        const recentMsgs = (state.messages[groupId] || []).slice(-22);
         const recent = recentMsgs.map((m, idx) => {
           const who = m.sender === 'user' ? (state.myProfile.name || 'User') : (getFriend(m.senderId)?.name || 'Friend');
           const age = recentMsgs.length - 1 - idx;
           const replyTag = m.replyTo?.text ? `[Replying to ${m.replyTo.senderName}: "${m.replyTo.text}"] ` : '';
           const gifTag = m.gifUrl ? `[GIF: ${m.gifLabel || 'reaction'}] ` : '';
-          return `[id:${m.id} | ${age === 0 ? 'LATEST' : age + ' msgs ago'}] ${who}: ${replyTag}${gifTag}${m.text || (m.isAudio ? '(voice message)' : (m.gifUrl ? '' : '(photo)'))}`;
+          const imgTag = m.image ? `[Shared Photo${m.imageLabel ? ': ' + m.imageLabel : ''}] ` : '';
+          return `[id:${m.id} | ${age === 0 ? 'LATEST' : age + ' msgs ago'}] ${who}: ${replyTag}${gifTag}${imgTag}${m.text || (m.isAudio ? '(voice message)' : (m.gifUrl ? '' : '(photo)'))}`;
         }).join('\n');
 
+        const recentAiSnippets = recentMsgs.filter(m => m.sender === 'ai' && m.text).slice(-4).map(m => `- ${getFriend(m.senderId)?.name || 'Member'}: "${m.text.slice(0, 90)}"`).join('\n');
         const isDirectQuotedTarget = Boolean(t === 0 && quotedFriend && speaker.id === quotedFriend.id);
+        const shouldPullUserIn = !isUserFarewell && !isMentionTargeted && t >= 2 && (t % 3 === 2);
+        const spStatus = getFriendOnlineStatus(speaker);
         const memCtx = getFriendMemoryContext(speaker.id);
-        const prompt = `You are ${speaker.name} (${speaker.role || 'Friend'}) in a casual group chat "${group.name}" with ${activePool.map(m => m.name).join(', ')} and the user.
-Persona: ${speaker.city}. ${speaker.persona}
+        const ruleBlock = getFriendRuleContext(groupId, speaker.id, t === 0 ? (userMsg.justIssuedRuleText || '') : '');
+        const rosterCtx = buildGroupRosterContext(liveGroup, speaker.id);
+
+        const prompt = `${ruleBlock ? ruleBlock + '\n\n' : ''}You are ${speaker.name} (${speaker.role || 'Friend'}, job: ${speaker.job || 'Creative'}) in the WhatsApp group chat "${liveGroup.name}".
+Your Persona: ${speaker.city} (${spStatus.localTime} local). ${speaker.persona}
 ${getCountryCultureContext(speaker)}
+${getRelationshipAndMoodContext(speaker, spStatus.hour)}
 ${getUserProfileContext()}
-${memCtx}${getFriendRuleContext(groupId, speaker.id)}
+${memCtx}
+${rosterCtx}
 Today is ${todayStr}.
 ${linkInfo.metaText}
-${isDirectQuotedTarget ? `\nDIRECT INTERACTION: The user just QUOTED YOUR message to ask or talk directly to YOU! Reply directly and engagingly to the user, and start your reply with [QUOTE:${userMsg.id}] so your answer appears as a direct quoted reply to them.` : ''}
+${isDirectQuotedTarget ? `\nDIRECT INTERACTION: The user just QUOTED YOUR message to talk to YOU! Reply directly to them and start with [QUOTE:${userMsg.id}].` : ''}
+${isMentionTargeted ? `\nDIRECT @MENTION: The user specifically tagged @${speaker.name} in their message! Answer them directly and helpfully as ${speaker.name}.` : ''}
+${isUserFarewell ? `\nUSER GOODBYE / GOING TO SLEEP: The user just said bye / going to bed! Send ONLY 1 brief warm goodbye (no questions to keep them awake).` : ''}
+${shouldPullUserIn ? `\nPULL THE USER (${state.myProfile?.name || 'User'}) INTO THE CHAT: You and the group have been chatting for a couple turns—naturally turn to the user and ask them a direct, curious question tied to this topic or their life/profile so they join back in!` : ''}
 
-Recent group messages:
+Recent group messages (last ${recentMsgs.length}):
 ${recent}
+${recentAiSnippets ? `\nDO NOT REPEAT OR PARAPHRASE THESE RECENT LINES:\n${recentAiSnippets}` : ''}
 
 RULES:
 1. Reply ONLY as ${speaker.name}. Do NOT write your name prefix.
-2. For normal text messages, keep it SHORT and punchy (1–2 sentences) and naturally include expressive human emojis (~55% of the time, like 😀😀, 😂, 😭, 🔥, 😅, 👀) to support your reaction!
-3. If sending a VOICE NOTE ([VOICE]), speak naturally like a real friend leaving a voice memo: 3–4 relaxed, conversational sentences (30–50 words) with natural transitions and NO emojis.
-4. Add a fresh, distinct angle—NEVER repeat or paraphrase what another member already said! React naturally to what other members or the user just said, and occasionally ask the user a personalized follow-up question tied to their reply or profile/interests so they feel drawn into the chat like real friends.
-5. ${isDirectQuotedTarget ? `Start with [QUOTE:${userMsg.id}] to directly quote-reply to the user's quoted message.` : 'Normally do NOT quote/reply-tag the LATEST message—use [QUOTE:message_id] when clarifying an older message (3+ msgs ago), OR whenever the user themselves quoted a message to ask/say something.'}
-6. Sparingly (~10% chance), you may include [GIF:2-word keyword] when a reaction GIF really fits.
-7. Optional: ~20% of the time, react to the user's message bubble with [REACT]😂[/REACT].
-8. Optional: ${userSentVoice && t === 0 ? 'Include [VOICE] at the start to reply with a voice note.' : '~12% of the time include [VOICE] at the start if a voice note fits.'}${t === 0 ? `
-9. GRAMMAR & NATURALNESS AUTO-TIP: Check the user's latest English message for genuine grammar, tense, preposition, article, spelling, word order, or clearly unnatural phrasing mistakes. If there are real mistakes (fix all of them if multiple), append at the very end:
-[TIP]{"corrected":"full natural corrected English version","explanation":"Türkçe kısa ve net açıklama (birden fazla hata varsa • madde madde açıkla)"}[/TIP]
-Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
+2. Keep text replies punchy, emotionally real & variable (1–2 sentences) with natural emojis (~55% of the time). Stay strictly anchored to the ongoing thread and real personalities—NEVER bring up random disconnected small talk or cliché generic fillers!
+3. Be genuinely aware of the group members listed in GROUP MEMBERS DIRECTORY (their jobs, cities, personalities, and who is ONLINE vs OFFLINE). React to each other naturally like real friends who actually know each other.
+4. Voice note ([VOICE]): ${userSentVoice && t === 0 ? 'Include [VOICE] at start and speak naturally (3–4 sentences, NO emojis).' : '~10% chance when fitting to include [VOICE] at start (NO emojis).'}
+5. Live Research & Google Images: You have Google Search grounding for real facts/news/places. If the user asks for an image or sharing a real visual fits the topic, include [IMAGE: 2-5 word English Google image query].
+6. Sparingly (~8% chance), include [GIF:2-word keyword] when a reaction GIF fits.
+7. Optional: ~18% chance react to user's message with [REACT]😂[/REACT].
+8. If YOU decide in character that you are going to sleep / leaving / going offline, end with [OFFLINE].
+9. ${isDirectQuotedTarget ? `Start with [QUOTE:${userMsg.id}].` : 'Normally do NOT quote the LATEST message—only use [QUOTE:message_id] for older messages (3+ msgs ago) or when clarifying.'}${t === 0 ? `
+10. GRAMMAR & NATURALNESS AUTO-TIP: Check the user's latest English message for genuine mistakes. If real errors exist, append at the end:
+[TIP]{"corrected":"full natural corrected English version","explanation":"Türkçe kısa açıklama"}[/TIP]
+Omit [TIP] if already fine.` : ''}${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMIN DIRECTIVES] ABOVE WITH ZERO EXCEPTIONS.' : ''}`;
 
         const userParts = [{ text: prompt }];
         if (t === 0 && linkInfo.youtubeUrl) {
@@ -8571,15 +9189,32 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
           userParts.push({ inlineData: { mimeType: options.audioMime || 'audio/webm', data: options.audioBase64 } });
         }
 
+        const latestMsgText = recentMsgs[recentMsgs.length - 1]?.text || '';
+        const needSearch = (t === 0 && (shouldUseSearch(userMsg.text) || Boolean(linkInfo.metaText))) || shouldUseSearch(latestMsgText);
+
         const res = await callGeminiAPI({
           contents: [{ role: 'user', parts: userParts }],
-          generationConfig: { temperature: 0.9 }
-        }, { task: 'chat', enableSearch: t === 0 && (shouldUseSearch(userMsg.text) || Boolean(linkInfo.metaText)), returnMeta: true });
+          generationConfig: { temperature: 0.84, maxOutputTokens: 420 }
+        }, { task: 'chat', enableSearch: needSearch, returnMeta: true });
 
         typingBar.classList.add('hidden');
+        stopBtn?.classList.add('hidden');
         if (!res || !res.text || state.groupBanterSession !== sessionId) break;
 
         let rawReply = decodeHtmlEntities(res.text).replace(new RegExp(`^${speaker.name}\\s*:\\s*`, 'i'), '').trim();
+
+        let spkWentOffline = false;
+        if (/\[OFFLINE\]/i.test(rawReply)) {
+          spkWentOffline = true;
+          rawReply = rawReply.replace(/\[OFFLINE\]/ig, '').trim();
+        }
+
+        let grpImageQuery = '';
+        const grpImgMatch = rawReply.match(/\[(?:IMAGE|IMG):([^\]]+)\]/i);
+        if (grpImgMatch) {
+          grpImageQuery = grpImgMatch[1].trim();
+          rawReply = rawReply.replace(/\[(?:IMAGE|IMG):[^\]]+\]/ig, '').trim();
+        }
 
         let grpGifQuery = '';
         const gifMatch = rawReply.match(/\[GIF:([^\]]+)\]/i);
@@ -8613,7 +9248,7 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
             if (state.activeChatId === groupId) renderMessages();
           }
           rawReply = rawReply.replace(/\[TIP\][\s\S]*?\[\/TIP\]/i, '').trim();
-        } else if (t === 0 && !userMsg.tip && userMsg.text) {
+        } else if (t === 0 && !userMsg.tip && userMsg.text && !isUserFarewell) {
           autoCheckUserMessageTip(userMsg);
         }
 
@@ -8622,7 +9257,7 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
         if (quoteMatch) {
           const targetId = quoteMatch[1].trim();
           const targetIdx = recentMsgs.findIndex(m => m.id === targetId);
-          if (targetIdx >= 0 && ((recentMsgs.length - 1 - targetIdx) >= 3 || Boolean(userMsg.replyTo))) {
+          if (targetIdx >= 0 && ((recentMsgs.length - 1 - targetIdx) >= 3 || Boolean(userMsg.replyTo) || isMentionTargeted)) {
             const targetMsg = recentMsgs[targetIdx];
             aiReplyTo = {
               id: targetMsg.id,
@@ -8644,6 +9279,11 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
         if (grpGifQuery) {
           const found = await searchReactionGifs(grpGifQuery);
           if (found.length) resolvedGrpGif = found[0].url;
+        }
+
+        let resolvedGrpImg = '';
+        if (grpImageQuery) {
+          resolvedGrpImg = await searchGoogleImageUrl(grpImageQuery);
         }
 
         const msgId = 'g_' + Date.now() + '_' + t;
@@ -8668,6 +9308,8 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
           sender: 'ai',
           senderId: speaker.id,
           text: rawReply,
+          image: resolvedGrpImg || null,
+          imageLabel: resolvedGrpImg ? grpImageQuery : '',
           gifUrl: resolvedGrpGif || null,
           gifLabel: resolvedGrpGif ? grpGifQuery : '',
           replyTo: aiReplyTo,
@@ -8680,15 +9322,31 @@ Do NOT nitpick punctuation, capitalization, or valid casual English.` : ''}`;
         });
         saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
 
+        if (spkWentOffline || (!isUserFarewell && detectFarewellSignOff(rawReply))) {
+          setFriendOnlineOverride(speaker.id, false, 4 * 60 * 60 * 1000, 'farewell');
+          renderFriendsContacts();
+        }
+
         if (state.activeChatId === groupId) {
           playMinimalChatSound('receive');
           renderMessages();
         } else {
           const av = `<div class="w-full h-full bg-indigo-600 flex items-center justify-center text-lg">${escapeHtml(group.emoji || '🌍')}</div>`;
-          showIncomingNotification(groupId, `${group.name} • ${speaker.name}`, av, isAudio ? '🎤 Sesli mesaj' : (resolvedGrpGif ? '🎬 GIF' : rawReply));
+          showIncomingNotification(groupId, `${group.name} • ${speaker.name}`, av, isAudio ? '🎤 Sesli mesaj' : (resolvedGrpImg ? `🖼️ ${grpImageQuery}` : (resolvedGrpGif ? '🎬 GIF' : rawReply)));
         }
         renderChatsList();
+        t++;
       }
+
+      document.getElementById('typingIndicatorBar')?.classList.add('hidden');
+      stopBtn?.classList.add('hidden');
+    }
+
+    function isGroupMemberCurrentlyEligible(friend) {
+      if (!friend) return false;
+      const ov = state.friendOnlineOverrides?.[friend.id];
+      if (ov && ov.online === false && Date.now() < ov.until) return false;
+      return getFriendOnlineStatus(friend).online;
     }
 
     // =========================================================================
@@ -10954,8 +11612,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
         applyCoverStyle(banner, g.coverImage || '');
         const members = g.memberIds.map(getFriend).filter(Boolean);
         const grpRules = Array.isArray(state.friendRules?.[g.id]) ? state.friendRules[g.id] : [];
-        const grpLimit = [8, 15, 20].includes(Number(g.chatLimit)) ? Number(g.chatLimit) : GROUP_AUTO_BANTER_LIMIT;
-        const grpLimitLabel = grpLimit === 20 ? 'High (20)' : (grpLimit === 15 ? 'Mid (15)' : 'Low (8)');
+        const isContOn = g.continuousChat !== false;
         const grpAvatar = g.coverImage
           ? `<img src="${escapeHtml(g.coverImage)}" alt="${escapeHtml(g.name)}" class="w-20 h-20 rounded-full object-cover ring-4 ring-white dark:ring-slate-900 shadow-lg" />`
           : `<div class="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl ring-4 ring-white dark:ring-slate-900 shadow-lg">${escapeHtml(g.emoji || '🌍')}</div>`;
@@ -10964,12 +11621,19 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
           <div class="flex flex-col items-center text-center">
             ${grpAvatar}
             <h3 class="font-extrabold text-base text-slate-900 dark:text-white mt-2.5">${escapeHtml(g.name)}</h3>
-            <p class="text-xs text-slate-400">Grup • ${members.length} Üye • Chat Limits: ${grpLimitLabel}</p>
+            <p class="text-xs text-slate-400">Grup • ${members.length} Üye • Kesintisiz Sohbet: ${isContOn ? 'Açık' : 'Kapalı'}</p>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="cardActionMsgBtn" class="py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">Mesaj Yaz</button>
             <button type="button" id="cardActionEditBtn" class="py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Grubu Düzenle</button>
           </div>
+          <label class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2 cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-100">💬 Kesintisiz Sohbet</div>
+              <div class="text-[10.5px] text-slate-400">Sen kapatana kadar kendi aralarında konuşurlar</div>
+            </div>
+            <input type="checkbox" id="cardToggleGroupContinuousCb" ${isContOn ? 'checked' : ''} class="w-5 h-5 accent-indigo-600 rounded flex-shrink-0 cursor-pointer" />
+          </label>
           <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Grup Üyeleri</div>
             ${members.map(m => {
@@ -10980,7 +11644,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
                     <img src="${escapeHtml(m.avatar)}" class="w-8 h-8 rounded-full object-cover" />
                     <div class="min-w-0">
                       <div class="text-xs font-bold truncate">${escapeHtml(m.name)} ${m.flag || ''}</div>
-                      <div class="text-[10px] text-slate-400 truncate">${escapeHtml(m.city)} (${st.localTime})</div>
+                      <div class="text-[10px] text-slate-400 truncate">${escapeHtml(m.job || '')} • ${escapeHtml(m.city)} (${st.localTime})</div>
                     </div>
                   </div>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.online ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">${st.online ? 'Online' : 'Offline'}</span>
@@ -11004,6 +11668,18 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
 
         body.querySelector('#cardActionMsgBtn').addEventListener('click', () => { modal.classList.add('hidden'); openChat(g.id); });
         body.querySelector('#cardActionEditBtn').addEventListener('click', () => { modal.classList.add('hidden'); openGroupModal(g.id); });
+        body.querySelector('#cardToggleGroupContinuousCb')?.addEventListener('change', e => {
+          g.continuousChat = Boolean(e.target.checked);
+          saveJSON(STORAGE_KEYS.GROUPS, state.groups);
+          persistCriticalStateVaultNow();
+          if (!g.continuousChat && state.activeChatId === g.id) {
+            state.groupBanterSession++;
+            document.getElementById('typingIndicatorBar')?.classList.add('hidden');
+            document.getElementById('stopContinuousGroupBtn')?.classList.add('hidden');
+          }
+          showToast(g.continuousChat ? '💬 Kesintisiz grup sohbeti açıldı.' : '⏸ Kesintisiz grup sohbeti kapatıldı.', 'info');
+          openContactProfileCard(g.id);
+        });
         body.querySelectorAll('[data-card-member]').forEach(b => b.addEventListener('click', () => openContactProfileCard(b.dataset.cardMember)));
         body.querySelectorAll('[data-del-rule-idx]').forEach(b => {
           b.addEventListener('click', () => {
@@ -11161,25 +11837,14 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
       document.getElementById('friendModal').classList.remove('hidden');
     }
 
-    function setGroupChatLimitUI(limitVal) {
-      const val = [8, 15, 20].includes(Number(limitVal)) ? Number(limitVal) : 8;
-      const inp = document.getElementById('groupChatLimitInput');
-      if (inp) inp.value = String(val);
-      document.querySelectorAll('.group-limit-btn').forEach(btn => {
-        const active = Number(btn.dataset.chatLimit) === val;
-        btn.className = active
-          ? 'group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-indigo-600 text-white border-indigo-600'
-          : 'group-limit-btn py-2 rounded-xl text-[11px] font-bold border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
-      });
-    }
-
     function openGroupModal(groupId = null) {
       const g = groupId ? getGroup(groupId) : null;
       document.getElementById('groupModalTitle').textContent = g ? 'Grubu Düzenle' : 'Yeni Grup Oluştur';
       document.getElementById('editGroupId').value = g?.id || '';
       document.getElementById('groupEmojiInput').value = g?.emoji || '🌍';
       document.getElementById('groupNameInput').value = g?.name || '';
-      setGroupChatLimitUI(g?.chatLimit || GROUP_AUTO_BANTER_LIMIT);
+      const contCb = document.getElementById('groupContinuousChatCb');
+      if (contCb) contCb.checked = g ? g.continuousChat !== false : true;
 
       const cov = g?.coverImage || '';
       document.getElementById('groupCoverUrlInput').value = cov.startsWith('data:') ? '' : cov;
@@ -11377,7 +12042,7 @@ self.addEventListener('fetch', event => {
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Ensure every modal & full-page overlay starts cleanly hidden on initial load
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -11390,8 +12055,15 @@ self.addEventListener('fetch', event => {
         document.addEventListener(evtName, unlockIosPlaybackOnce, { passive: true, capture: true });
       });
 
-      // Restore API key from multi-layer vault (localStorage + IndexedDB + CacheStorage)
+      // Restore API key + critical settings/groups/friends/rules from multi-layer vault
       await restorePersistedApiKey();
+      await restoreCriticalStateVault();
+      state.groups = (state.groups || []).map(normalizeGroupRecord);
+
+      window.addEventListener('pagehide', () => persistCriticalStateVaultNow());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) persistCriticalStateVaultNow();
+      });
 
       if (localStorage.getItem(STORAGE_KEYS.THEME) === 'dark') {
         document.documentElement.classList.add('dark');
@@ -11461,22 +12133,50 @@ self.addEventListener('fetch', event => {
         showToast('Haberler yenilendi!', 'success');
       });
 
-      // Multi-word / sentence selection -> automatic eye-level translation modal
+      // Multi-word / sentence selection across Chats, News, Tutor & Library -> automatic eye-level translation modal
       let selDebounce = null;
-      const handleTextSelectionLookup = () => {
+      let pointerIsDown = false;
+      let lastAutoTranslatedSel = '';
+      let lastAutoTranslatedTs = 0;
+
+      const isSelectionInEditableOrModal = sel => {
+        const node = sel?.anchorNode;
+        const el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+        if (!el) return true;
+        if (el.closest('input, textarea, select, [contenteditable="true"], #wordPopoverModal, #settingsModal, #friendModal, #groupModal')) {
+          return true;
+        }
+        return false;
+      };
+
+      const runSelectionLookupCheck = (delayMs = 280) => {
         clearTimeout(selDebounce);
         selDebounce = setTimeout(() => {
+          if (pointerIsDown) return;
           const sel = window.getSelection();
-          const txt = (sel ? sel.toString() : '').replace(/\s+/g, ' ').trim();
+          if (!sel || sel.isCollapsed) return;
+          if (isSelectionInEditableOrModal(sel)) return;
+          const txt = (sel.toString() || '').replace(/\s+/g, ' ').trim();
           const words = txt.split(/\s+/).filter(Boolean);
-          if (words.length >= 2 && words.length <= 35 && /[A-Za-z]/.test(txt)) {
+          if (words.length >= 2 && words.length <= 50 && /[A-Za-z]/.test(txt)) {
+            const now = Date.now();
+            if (txt === lastAutoTranslatedSel && (now - lastAutoTranslatedTs) < 1200) return;
+            lastAutoTranslatedSel = txt;
+            lastAutoTranslatedTs = now;
             lookupWord(txt);
             try { sel.removeAllRanges(); } catch {}
           }
-        }, 260);
+        }, delayMs);
       };
-      document.addEventListener('mouseup', handleTextSelectionLookup);
-      document.addEventListener('touchend', handleTextSelectionLookup, { passive: true });
+
+      document.addEventListener('mousedown', () => { pointerIsDown = true; }, { passive: true });
+      document.addEventListener('touchstart', () => { pointerIsDown = true; }, { passive: true });
+      document.addEventListener('mouseup', () => { pointerIsDown = false; runSelectionLookupCheck(240); });
+      document.addEventListener('touchend', () => { pointerIsDown = false; runSelectionLookupCheck(360); }, { passive: true });
+      document.addEventListener('touchcancel', () => { pointerIsDown = false; }, { passive: true });
+      document.addEventListener('selectionchange', () => {
+        if (!pointerIsDown) runSelectionLookupCheck(650);
+      });
 
       setInterval(() => {
         if (!document.hidden && state.tickerItems.length > 1) {
@@ -12141,6 +12841,11 @@ self.addEventListener('fetch', event => {
 
       // Word Popover
       document.getElementById('closeWordPopoverBtn').addEventListener('click', () => document.getElementById('wordPopoverModal').classList.add('hidden'));
+      document.getElementById('wpCopyBtn')?.addEventListener('click', async () => {
+        const txt = state.currentWordPopover?.word || document.getElementById('wpWord')?.textContent || '';
+        const ok = await copyTextToClipboard(txt);
+        showToast(ok ? '📋 Metin kopyalandı!' : 'Kopyalanamadı.', ok ? 'success' : 'error');
+      });
       document.getElementById('wpSpeakBtn').addEventListener('click', (e) => speakText(state.currentWordPopover?.word, e.currentTarget));
       document.getElementById('wpSaveBtn').addEventListener('click', () => {
         if (state.currentWordPopover) addWordToLibrary(state.currentWordPopover);
@@ -12148,6 +12853,31 @@ self.addEventListener('fetch', event => {
       });
       document.getElementById('wpSheetBtn').addEventListener('click', () => {
         if (state.currentWordPopover) exportToSheet({ type: 'word', ...state.currentWordPopover });
+      });
+
+      // Fullscreen Chat Image Lightbox
+      document.getElementById('closeChatImageLightboxBtn')?.addEventListener('click', () => {
+        document.getElementById('chatImageLightboxModal')?.classList.add('hidden');
+      });
+      document.getElementById('chatImageLightboxModal')?.addEventListener('click', e => {
+        if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+      });
+
+      // Inline Stop Button for Continuous Group Banter
+      document.getElementById('stopContinuousGroupBtn')?.addEventListener('click', () => {
+        const gid = state.activeChatId;
+        state.groupBanterSession++;
+        document.getElementById('typingIndicatorBar')?.classList.add('hidden');
+        document.getElementById('stopContinuousGroupBtn')?.classList.add('hidden');
+        if (isGroupChat(gid)) {
+          const g = getGroup(gid);
+          if (g) {
+            g.continuousChat = false;
+            saveJSON(STORAGE_KEYS.GROUPS, state.groups);
+            persistCriticalStateVaultNow();
+          }
+        }
+        showToast('⏸ Kesintisiz grup sohbeti durduruldu. Grup ayarlarından tekrar açabilirsin.', 'info');
       });
 
       // Friend Modal
@@ -12203,7 +12933,9 @@ self.addEventListener('fetch', event => {
         if (!name) { showToast('İsim gerekli.', 'error'); return; }
         const cName = document.getElementById('friendCountrySelect').value;
         const cInfo = COUNTRIES_CULTURE.find(c => c.name === cName) || COUNTRIES_CULTURE[0];
+        const prev = editId ? getFriend(editId) : null;
         const data = {
+          ...(prev || {}),
           id: editId || 'f_' + Date.now(),
           name,
           role: document.getElementById('friendRoleInput').value,
@@ -12224,17 +12956,19 @@ self.addEventListener('fetch', event => {
           state.friends.push(data);
         }
         saveJSON(STORAGE_KEYS.FRIENDS, state.friends);
+        persistCriticalStateVaultNow();
         document.getElementById('friendModal').classList.add('hidden');
         renderFriendsContacts();
         renderChatsList();
         if (state.activeChatId === data.id) openChat(data.id);
-        showToast(`${data.name} kaydedildi!`, 'success');
+        showToast(`${data.name} kalıcı olarak kaydedildi!`, 'success');
       });
       document.getElementById('deleteFriendBtn').addEventListener('click', () => {
         const editId = document.getElementById('editFriendId').value;
         if (!editId || state.friends.length <= 1) return;
         state.friends = state.friends.filter(f => f.id !== editId);
         saveJSON(STORAGE_KEYS.FRIENDS, state.friends);
+        persistCriticalStateVaultNow();
         document.getElementById('friendModal').classList.add('hidden');
         renderFriendsContacts();
         renderChatsList();
@@ -12269,10 +13003,6 @@ self.addEventListener('fetch', event => {
         applyCoverStyle(box, '');
       });
 
-      document.querySelectorAll('.group-limit-btn').forEach(btn => {
-        btn.addEventListener('click', () => setGroupChatLimitUI(btn.dataset.chatLimit));
-      });
-
       document.getElementById('saveGroupBtn').addEventListener('click', () => {
         const editId = document.getElementById('editGroupId').value;
         const name = document.getElementById('groupNameInput').value.trim();
@@ -12281,15 +13011,18 @@ self.addEventListener('fetch', event => {
           showToast('Grup adı ve en az 2 arkadaş seçmelisin.', 'error');
           return;
         }
-        const chatLimitVal = Number(document.getElementById('groupChatLimitInput')?.value || GROUP_AUTO_BANTER_LIMIT);
+        const prevGrp = editId ? getGroup(editId) : null;
+        const continuousOn = Boolean(document.getElementById('groupContinuousChatCb')?.checked);
         const grp = {
+          ...(prevGrp || {}),
           id: editId || 'group_' + Date.now(),
           name,
           emoji: document.getElementById('groupEmojiInput').value.trim() || '🌍',
           coverImage: document.getElementById('groupCoverPreviewBox').dataset.currentCover || '',
-          chatLimit: [8, 15, 20].includes(chatLimitVal) ? chatLimitVal : GROUP_AUTO_BANTER_LIMIT,
+          continuousChat: continuousOn,
           memberIds
         };
+        delete grp.chatLimit;
         if (editId) {
           const idx = state.groups.findIndex(g => g.id === editId);
           if (idx >= 0) state.groups[idx] = grp;
@@ -12297,9 +13030,17 @@ self.addEventListener('fetch', event => {
           state.groups.push(grp);
         }
         saveJSON(STORAGE_KEYS.GROUPS, state.groups);
+        persistCriticalStateVaultNow();
+        if (!continuousOn && state.activeChatId === grp.id) {
+          state.groupBanterSession++;
+          document.getElementById('typingIndicatorBar')?.classList.add('hidden');
+          document.getElementById('stopContinuousGroupBtn')?.classList.add('hidden');
+        }
         document.getElementById('groupModal').classList.add('hidden');
         renderChatsList();
+        renderFriendsContacts();
         openChat(grp.id);
+        showToast('Grup ayarları kalıcı olarak kaydedildi!', 'success');
       });
 
       // Profile Modal
@@ -12469,7 +13210,7 @@ self.addEventListener('fetch', event => {
           const data = parseJsonLoose(ev.target.result);
           if (!data || !data.friends) { showToast('Geçersiz yedek dosyası.', 'error'); return; }
           state.friends = data.friends;
-          state.groups = data.groups || state.groups;
+          state.groups = (data.groups || state.groups).map(normalizeGroupRecord);
           state.messages = data.messages || {};
           state.library = data.library || state.library;
           state.tutorHistory = data.tutorHistory || state.tutorHistory;
@@ -12492,6 +13233,7 @@ self.addEventListener('fetch', event => {
           saveJSON(STORAGE_KEYS.FRIEND_RULES, state.friendRules);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
           saveJSON(STORAGE_KEYS.PINNED, state.pinned);
+          persistCriticalStateVaultNow();
           renderChatsList();
           renderMessages();
           updateLibBadge();
@@ -12526,6 +13268,7 @@ self.addEventListener('fetch', event => {
         saveJSON(STORAGE_KEYS.APPEARANCE, state.appearance);
         saveJSON(STORAGE_KEYS.NOTIF_PREFS, state.notifPrefs);
         saveJSON(STORAGE_KEYS.USAGE, state.usage);
+        persistCriticalStateVaultNow();
 
         if (prevYtPlaylist !== state.ytPlaylistUrl) {
           state.videoPlaylistLoadedUrl = '';
