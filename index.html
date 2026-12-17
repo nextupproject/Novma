@@ -4146,50 +4146,55 @@ Return ONLY the 3 complete English paragraphs.`;
     function playWritingKeySound(variant = 'char') {
       if (state.chatSfxMuted) return;
       const nowMs = performance.now();
-      if (nowMs - _lastWritingKeySfxTs < 24) return;
+      if (nowMs - _lastWritingKeySfxTs < 26) return;
       _lastWritingKeySfxTs = nowMs;
       try {
         const ctx = getSharedAudioContext();
         if (!ctx) return;
         const now = ctx.currentTime;
-        const jitter = 0.94 + Math.random() * 0.12;
+        const jitter = 0.96 + Math.random() * 0.08;
         const isDeep = variant === 'space' || variant === 'enter' || variant === 'backspace';
 
-        // 1) Crisp, soft keycap transient click (short bandpass-filtered noise)
-        const nLen = Math.floor(ctx.sampleRate * 0.016);
+        // 1) Whisper-soft cushioned felt membrane tap (gentle low-pass noise, zero harsh click)
+        const nLen = Math.floor(ctx.sampleRate * 0.011);
         const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
         const data = nBuf.getChannelData(0);
         for (let i = 0; i < nLen; i++) {
-          const env = Math.exp(-(i / nLen) * 6.5);
+          const t = i / nLen;
+          const env = Math.sin(Math.PI * Math.min(1, t * 2.2)) * Math.exp(-t * 5.2);
           data[i] = (Math.random() * 2 - 1) * env;
         }
         const noise = ctx.createBufferSource();
         noise.buffer = nBuf;
         const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime((isDeep ? 1750 : 2650) * jitter, now);
-        filter.Q.setValueAtTime(1.8, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime((isDeep ? 820 : 1150) * jitter, now);
+        filter.Q.setValueAtTime(0.65, now);
         const nGain = ctx.createGain();
-        nGain.gain.setValueAtTime(isDeep ? 0.055 : 0.044, now);
-        nGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.016);
+        nGain.gain.setValueAtTime(0.0005, now);
+        nGain.gain.linearRampToValueAtTime(isDeep ? 0.023 : 0.017, now + 0.002);
+        nGain.gain.exponentialRampToValueAtTime(0.0003, now + 0.013);
         noise.connect(filter);
         filter.connect(nGain);
         nGain.connect(ctx.destination);
         noise.start(now);
 
-        // 2) Warm tactile keycap bottom-out thock
+        // 2) Modern muted silicone/macbook-style warm sine sub-thump
         const osc = ctx.createOscillator();
         const oGain = ctx.createGain();
-        osc.type = 'triangle';
-        const baseF = (isDeep ? 155 : 225) * jitter;
-        osc.frequency.setValueAtTime(baseF * 1.35, now);
-        osc.frequency.exponentialRampToValueAtTime(baseF * 0.58, now + 0.024);
-        oGain.gain.setValueAtTime(isDeep ? 0.068 : 0.048, now);
-        oGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.028);
+        osc.type = 'sine';
+        const startF = (isDeep ? 104 : 132) * jitter;
+        const endF = (isDeep ? 46 : 58) * jitter;
+        const decayDur = isDeep ? 0.022 : 0.018;
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(endF, now + decayDur);
+        oGain.gain.setValueAtTime(0.0005, now);
+        oGain.gain.linearRampToValueAtTime(isDeep ? 0.040 : 0.032, now + 0.0022);
+        oGain.gain.exponentialRampToValueAtTime(0.0003, now + decayDur + 0.005);
         osc.connect(oGain);
         oGain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.032);
+        osc.stop(now + decayDur + 0.008);
       } catch {}
     }
 
@@ -4767,10 +4772,10 @@ Return ONLY the 3 complete English paragraphs.`;
 
       const task = options.task || 'chat';
       const primaryModel = options.liveFast
-        ? 'gemini-3.8-flash'
+        ? 'gemini-3.5-flash-lite'
         : normalizeModelId(state.models?.[task] || 'gemini-3.5-flash-lite');
       let candidates = options.liveFast
-        ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']
+        ? ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview']
         : getModelFallbackChain(primaryModel);
       if (options.liveFast && state._cachedWorkingLiveModel) {
         candidates = [state._cachedWorkingLiveModel, ...candidates.filter(m => m !== state._cachedWorkingLiveModel)];
@@ -4862,6 +4867,90 @@ Return ONLY the 3 complete English paragraphs.`;
         showToast(`API yanıt veremedi (${lastErr.slice(0, 95)}).`, 'error');
       }
       return options.returnError ? { error: lastErr } : null;
+    }
+
+    async function streamGeminiLiveResponse(payload, onPartialText = null) {
+      const key = getActiveApiKey();
+      if (!key) return null;
+      let candidates = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'];
+      if (state._cachedWorkingLiveModel) {
+        candidates = [state._cachedWorkingLiveModel, ...candidates.filter(m => m !== state._cachedWorkingLiveModel)];
+      }
+      const safetySettings = [
+        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+      ];
+
+      for (const model of candidates) {
+        const extraPassOrder = state._cachedLiveSkipExtras ? [false] : [true, false];
+        for (const withExtras of extraPassOrder) {
+          const body = JSON.parse(JSON.stringify(payload));
+          body.safetySettings = safetySettings;
+          if (!body.generationConfig) body.generationConfig = {};
+          if (withExtras) {
+            body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+          } else {
+            delete body.generationConfig.thinkingConfig;
+          }
+          const target = buildGeminiRequestTarget(model, key);
+          const streamUrl = target.url.replace(':generateContent', ':streamGenerateContent?alt=sse');
+          try {
+            const res = await fetch(streamUrl, {
+              method: 'POST',
+              headers: target.headers,
+              body: JSON.stringify(body)
+            });
+            if (!res.ok || !res.body) {
+              if (res.status === 400 && withExtras) continue;
+              break;
+            }
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let sseBuf = '';
+            let fullText = '';
+            let lastUsage = null;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              sseBuf += decoder.decode(value, { stream: true });
+              const lines = sseBuf.split('\n');
+              sseBuf = lines.pop() || '';
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith('data:')) continue;
+                const jsonStr = trimmed.slice(5).trim();
+                if (!jsonStr || jsonStr === '[DONE]') continue;
+                try {
+                  const chunk = JSON.parse(jsonStr);
+                  if (chunk.usageMetadata) lastUsage = chunk.usageMetadata;
+                  const parts = chunk.candidates?.[0]?.content?.parts || [];
+                  const delta = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+                  if (delta) {
+                    fullText += delta;
+                    if (typeof onPartialText === 'function') onPartialText(fullText);
+                  }
+                } catch {}
+              }
+            }
+            if (fullText.trim()) {
+              state._cachedWorkingLiveModel = model;
+              if (!withExtras) state._cachedLiveSkipExtras = true;
+              if (lastUsage) recordApiUsage(model, lastUsage);
+              return fullText.trim();
+            }
+            break;
+          } catch {
+            break;
+          }
+        }
+      }
+
+      // Seamless fallback to standard non-streaming liveFast call
+      const fallback = await callGeminiAPI(payload, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
+      if (fallback && typeof onPartialText === 'function') onPartialText(fallback);
+      return fallback;
     }
 
     async function generateGeminiTTS(text, voiceName = 'Aoede', options = {}) {
@@ -8878,9 +8967,9 @@ Return ONLY valid JSON:
                 </div>
                 <button type="button" data-tutor-play-sample="${idx}" class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center flex-shrink-0">▶</button>
               </div>` : ''}
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button type="button" data-tutor-next-step="${idx}" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">➡️ Sonraki Adıma Geç</button>
-              <button type="button" data-save-tutor-tip="${idx}" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 text-xs font-bold">🔖 Save</button>
+            <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+              <button type="button" data-tutor-next-step="${idx}" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition text-left">➡️ ${escapeHtml(item.nextStepLabel ? `Sonraki Adım: ${item.nextStepLabel}` : 'Sonraki Adıma Geç')}</button>
+              <button type="button" data-save-tutor-tip="${idx}" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 text-xs font-bold flex-shrink-0">🔖 Save</button>
             </div>
           </div>
         </div>`).join('');
@@ -8930,10 +9019,45 @@ Return ONLY valid JSON:
           const idx = Number(btn.dataset.tutorNextStep);
           const item = state.tutorHistory[idx];
           if (!item) return;
-          const baseTopic = /^Harika,\s*şimdi/i.test(item.q)
-            ? extractTopicFromHistory(state.tutorHistory.slice(0, idx + 1), item.q)
-            : item.q;
-          askTutorQuestion(`Harika, şimdi "${baseTopic}" konusunda bir sonraki öğretim adımına geç: önceki adımla kısa bağ kurup bu adımın kilit kuralını/nüansını, yaygın hatayı veya mini pekiştirmeyi bir öğretmen gibi netçe özetle ve yeni 1 doğal sesli örnek cümle ver.`);
+          const historySlice = state.tutorHistory.slice(0, idx + 1);
+          const rootTopic = item.rootTopic || extractTopicFromHistory(historySlice, item.q);
+          const nextStepNum = (Number(item.stepNumber) || 1) + 1;
+          const fallbackStages = [
+            {
+              label: 'İnce Nüanslar & Karşılaştırma',
+              prompt: `"${rootTopic}" konusunda 2. başlığa geç: Önceki temel açıklamayı tekrarlama; bunun yerine yakın anlamlı yapılarla/kelimelerle ince farkları ve hangi durumda hangisinin seçileceğini net başlıklarla anlat, yeni bir sesli örnek ver.`
+            },
+            {
+              label: 'Günlük Konuşma Kalıpları',
+              prompt: `"${rootTopic}" konusunda 3. başlığa geç: Ana dilini İngilizce konuşanların günlük hayatta en sık kullandığı doğal kalıpları, deyimleri ve konuşma kısaltmalarını yeni örneklerle öğret.`
+            },
+            {
+              label: 'Sık Yapılan Hatalar & Tuzaklar',
+              prompt: `"${rootTopic}" konusunda 4. başlığa geç: Türk öğrencilerin bu konuda en sık yaptığı 2–3 somut hatayı (❌ Yanlış → ✅ Doğru) şeklinde göster ve nedenini netçe açıkla; yeni bir sesli örnek ver.`
+            },
+            {
+              label: 'Olumsuz, Soru & Zaman Çeşitleri',
+              prompt: `"${rootTopic}" konusunda 5. başlığa geç: Henüz değinilmeyen soru/olumsuz yapıları, istisnaları veya farklı zaman/bağlam kullanımlarını kısa başlıklar halinde öğret ve yeni bir sesli örnek ver.`
+            },
+            {
+              label: 'Mini Alıştırma & Pekiştirme',
+              prompt: `"${rootTopic}" konusunda 6. başlığa geç: Şimdi beni test et! Önceki anlatılanları tekrar etmek yerine, cevaplamam için 3 kısa boşluk doldurma veya cümle kurma sorusu sor ve ipucu ver; cevapları henüz verme.`
+            },
+            {
+              label: 'İleri Seviye (C1) Doğal Diyalog',
+              prompt: `"${rootTopic}" konusunda ileri aşamaya geç: Bu konuyu/kelimeyi B2–C1 seviyesinde profesyonel veya doğal bir mini diyalog içinde göster, henüz değinilmeyen ince bir nüansı vurgula ve yeni bir sesli örnek ver.`
+            }
+          ];
+          const stageObj = fallbackStages[(nextStepNum - 2) % fallbackStages.length];
+          const dynamicPrompt = (item.nextStepPrompt && item.nextStepPrompt.trim().length >= 12)
+            ? item.nextStepPrompt.trim()
+            : stageObj.prompt;
+          askTutorQuestion(dynamicPrompt, {
+            isNextStep: true,
+            rootTopic,
+            stepNumber: nextStepNum,
+            displayLabel: item.nextStepLabel || stageObj.label
+          });
         });
       });
 
@@ -8969,53 +9093,89 @@ Return ONLY valid JSON:
     function extractTopicFromHistory(recentItems, currentQ) {
       for (let i = recentItems.length - 1; i >= 0; i--) {
         const h = recentItems[i];
-        if (h.audioSample) return h.audioSample;
-        const quoted = (h.q || '').match(/"([^"]+)"/);
-        if (quoted) return quoted[1];
-        const engWords = (h.a || '').match(/\*\*([A-Za-z\s'-]{2,30})\*\*/);
-        if (engWords) return engWords[1];
+        if (h?.rootTopic && h.rootTopic.trim()) return h.rootTopic.trim();
+        const quoted = (h?.q || '').match(/"([^"]{2,70})"/);
+        if (quoted) return quoted[1].trim();
+        if (h?.q && !/^(Harika|Sonraki|Devam|➡️)/i.test(h.q.trim())) {
+          return h.q.trim().slice(0, 80);
+        }
       }
-      return currentQ;
+      const qQuoted = (currentQ || '').match(/"([^"]{2,70})"/);
+      if (qQuoted) return qQuoted[1].trim();
+      return String(currentQ || '').trim().slice(0, 80);
     }
 
     function userAskedForDetail(q) {
       return /\b(detay|detayl[ıi]|ayr[ıi]nt[ıi]|ayr[ıi]nt[ıi]l[ıi]|kapsaml[ıi]|b[öo]l[üu]m\s*b[öo]l[üu]m|ders\s*gibi|t[üu]m[üu]n[üu]|hepsini|ba[şs]tan\s*sona|derinlemesine|geni[şs]\s*anlat|uzun\s*anlat)\b/i.test(q || '');
     }
 
-    async function askTutorQuestion(question) {
+    async function askTutorQuestion(question, opts = {}) {
       const q = (question || '').trim();
       if (!q) return;
       const wantsVisual = userAskedForVisual(q);
       const wantsDetail = userAskedForDetail(q);
-      const recentItems = state.tutorHistory.slice(-3);
-      const prevContext = recentItems.map(h => `Student: ${h.q}\nTutor: ${h.a}`).join('\n');
+      const recentItems = state.tutorHistory.slice(-6);
+      const rootTopic = opts.rootTopic || (opts.isNextStep ? extractTopicFromHistory(recentItems, q) : (q.match(/"([^"]{2,70})"/)?.[1] || q.slice(0, 80)));
+      const stepNumber = opts.stepNumber || (opts.isNextStep ? ((Number(recentItems[recentItems.length - 1]?.stepNumber) || 1) + 1) : 1);
+      const prevContext = recentItems.map((h, i) => `[Adım ${h.stepNumber || (i + 1)}] Öğrenci: ${h.q}\nTutor: ${h.a}`).join('\n\n');
+      const displayBubbleQ = opts.isNextStep && opts.displayLabel
+        ? `➡️ ${opts.displayLabel} — ${q}`
+        : q;
 
-      state.tutorHistory.push({ q, a: '⏳ Hazırlanıyor...', audioSample: '', imageUrl: '', imageQuery: '' });
+      state.tutorHistory.push({
+        q: displayBubbleQ,
+        a: '⏳ Hazırlanıyor...',
+        audioSample: '',
+        imageUrl: '',
+        imageQuery: '',
+        rootTopic,
+        stepNumber,
+        nextStepLabel: '',
+        nextStepPrompt: ''
+      });
       saveJSON(STORAGE_KEYS.TUTOR_HISTORY, state.tutorHistory);
       renderTutorHistory();
 
       const instructionBlock = wantsDetail
         ? `The student explicitly asked for a DETAILED, COMPREHENSIVE explanation. Do NOT cut it short or split it into tiny 2-line steps!
 Deliver a thorough, well-structured Turkish mini-lesson divided into clear numbered sections (e.g. **1. Temel Mantık & Kullanım**, **2. Yapı / Formül ve İnce Farklar**, **3. Günlük Hayattan Çoklu Örnekler (İngilizce + Türkçe çeviri)**, **4. Sık Yapılan Hatalar & Püf Noktaları**). Use **bold** highlights for key English terms and give multiple rich, realistic examples.`
-        : `Act like a skilled, encouraging English teacher: teach STEP BY STEP in clear, well-structured Turkish (around 4–7 concise lines—not overly long, but thorough enough to truly summarize the core rule/meaning, key nuance, or common pitfall) using **bold** highlights for key English words/rules.`;
+        : `Act like a skilled, structured English curriculum teacher (this is Step ${stepNumber} on topic "${rootTopic}"):
+- Teach strictly NEW, UNCOVERED aspects of "${rootTopic}"! NEVER repeat, rephrase, or re-explain definitions, rules, or example sentences that already appeared in "Recent lesson context" above.
+- Start with a clear bold Turkish section heading for this exact step (e.g. **${stepNumber}. <Başlık>**), followed by crisp, high-value teaching in 4–7 structured lines with **bold** English highlights and fresh concrete examples.`;
 
-      const prompt = `You are NOVMA Tutor, an expert, friendly English teacher for a Turkish learner.
-Recent lesson context:
-${prevContext || 'None'}
+      const prompt = `You are NOVMA Tutor, an expert, structured English teacher for a Turkish learner.
+Active lesson topic: "${rootTopic}" (Current step: ${stepNumber})
+Recent lesson context (ALREADY COVERED — DO NOT REPEAT):
+${prevContext || 'None (this is the first step)'}
 
 ${instructionBlock}
-At the end, include 1 natural English example sentence inside [AUDIO_EXAMPLE]...[/AUDIO_EXAMPLE].
-${wantsVisual ? 'The student specifically asked for a visual/image! Based on the recent lesson context, output a clear 2-5 word English visual scene query inside [IMAGE_QUERY]...[/IMAGE_QUERY] (e.g., [IMAGE_QUERY]cozy rainy day bookshop discovery[/IMAGE_QUERY]).' : ''}
-Student question: ${q}`;
+
+REQUIRED TAGS AT THE VERY END:
+1. Include 1 brand-new natural English example sentence (different from all previous examples) inside [AUDIO_EXAMPLE]...[/AUDIO_EXAMPLE].
+2. Design the NEXT logical uncovered teaching step for "${rootTopic}" (e.g. an uncovered sub-rule, comparison with a confusing twin, everyday spoken collocations/idioms, common Turkish-speaker trap, or a short interactive quiz/practice) and output valid JSON inside [NEXT_STEP]{"label":"3-5 kelimelik net Türkçe alt başlık","prompt":"Bir sonraki tıklamada bana sorulacak spesifik, dinamik Türkçe öğretim komutu (henüz anlatılmamış alt başlık için)"}[/NEXT_STEP].
+${wantsVisual ? '3. The student specifically asked for a visual/image! Based on the recent lesson context, output a clear 2-5 word English visual scene query inside [IMAGE_QUERY]...[/IMAGE_QUERY].' : ''}
+Student request: ${q}`;
 
       const ans = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.35, maxOutputTokens: wantsDetail ? 2600 : 1200 }
+        generationConfig: { temperature: 0.42, maxOutputTokens: wantsDetail ? 2600 : 1350 }
       }, { task: 'tutor', enableSearch: false, fastMode: !wantsDetail });
 
       let cleanText = ans || 'Yanıt alınamadı. Ayarlar\'dan API anahtarını kontrol et.';
       let audioSample = '';
       let imageQuery = '';
+      let nextStepLabel = '';
+      let nextStepPrompt = '';
+
+      const nextStepMatch = cleanText.match(/\[NEXT_STEP\]([\s\S]*?)\[\/NEXT_STEP\]/i);
+      if (nextStepMatch) {
+        const parsedNext = parseJsonLoose(nextStepMatch[1]);
+        if (parsedNext) {
+          nextStepLabel = decodeHtmlEntities(parsedNext.label || '').trim().slice(0, 56);
+          nextStepPrompt = decodeHtmlEntities(parsedNext.prompt || '').trim();
+        }
+        cleanText = cleanText.replace(/\[NEXT_STEP\][\s\S]*?\[\/NEXT_STEP\]/i, '').trim();
+      }
 
       const audioMatch = cleanText.match(/\[AUDIO_EXAMPLE\]([\s\S]*?)\[\/AUDIO_EXAMPLE\]/i);
       if (audioMatch) {
@@ -9033,6 +9193,8 @@ Student question: ${q}`;
       state.tutorHistory[lastIdx].a = cleanText;
       state.tutorHistory[lastIdx].audioSample = audioSample;
       state.tutorHistory[lastIdx].imageQuery = imageQuery;
+      state.tutorHistory[lastIdx].nextStepLabel = nextStepLabel;
+      state.tutorHistory[lastIdx].nextStepPrompt = nextStepPrompt;
 
       if (wantsVisual) {
         const searchTerm = imageQuery || audioSample || extractTopicFromHistory(recentItems, q);
@@ -9211,7 +9373,7 @@ Student question: ${q}`;
 
     function computeSmartLivePauseMs(transcript = '') {
       const raw = String(transcript || '').trim();
-      if (!raw) return 2200;
+      if (!raw) return 1050;
       const clean = raw.toLowerCase().replace(/[^a-z0-9'\s,?!.]/g, ' ').replace(/\s+/g, ' ').trim();
       const words = clean.replace(/[,?!.]+/g, ' ').split(/\s+/).filter(Boolean);
       const lastWord = words[words.length - 1] || '';
@@ -9224,22 +9386,22 @@ Student question: ${q}`;
         'i', 'we', 'you', 'they', 'he', 'she', 'it', 'is', 'are', 'was', 'were', 'am', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'did',
         'will', 'would', 'can', 'could', 'should', 'might', 'must', 'gonna', 'wanna', 'trying'
       ]);
-      // Trailing comma or incomplete grammatical ending -> give generous thinking time!
+      // Trailing comma or incomplete grammatical ending -> short extra breath without feeling sluggish
       if (/[,;:-]\s*$/.test(raw) || trailingIncomplete.has(lastWord)) {
-        return 2950;
+        return 1500;
       }
-      // Short fragment (<= 3 words) without terminal punctuation -> wait patiently in case user is mid-sentence
+      // Short fragment (<= 3 words) without terminal punctuation -> balanced wait
       if (words.length <= 3 && !/[.?!]$/.test(raw)) {
-        return 2750;
+        return 1200;
       }
-      // Normal multi-word utterance -> comfortable natural pause before AI replies
-      if (/[?!.]$/.test(raw) && words.length >= 5) {
-        return 1750;
+      // Complete sentence -> snappy handoff
+      if (/[?!.]$/.test(raw) && words.length >= 4) {
+        return 850;
       }
-      return 2150;
+      return 1050;
     }
 
-    function encodeLivePcmToWavBase64(floatChunks, inputSampleRate = 48000, targetRate = 16000) {
+    function encodeLivePcmToWavBase64(floatChunks, inputSampleRate = 48000, targetRate = 8000) {
       let totalIn = 0;
       for (const ch of floatChunks) totalIn += ch.length;
       if (!totalIn) return '';
@@ -9269,11 +9431,20 @@ Student question: ${q}`;
       view.setUint32(40, outLen * 2, true);
       let off = 44;
       for (let i = 0; i < outLen; i++) {
-        const idx = i * ratio;
-        const i0 = Math.floor(idx);
-        const i1 = Math.min(merged.length - 1, i0 + 1);
-        const frac = idx - i0;
-        const sample = merged[i0] * (1 - frac) + merged[i1] * frac;
+        let sample = 0;
+        if (ratio >= 2) {
+          const start = Math.floor(i * ratio);
+          const end = Math.min(merged.length, Math.max(start + 1, Math.floor((i + 1) * ratio)));
+          let sum = 0;
+          for (let j = start; j < end; j++) sum += merged[j];
+          sample = sum / (end - start);
+        } else {
+          const idx = i * ratio;
+          const i0 = Math.floor(idx);
+          const i1 = Math.min(merged.length - 1, i0 + 1);
+          const frac = idx - i0;
+          sample = merged[i0] * (1 - frac) + merged[i1] * frac;
+        }
         const clamped = Math.max(-1, Math.min(1, sample));
         view.setInt16(off, clamped < 0 ? clamped * 32768 : clamped * 32767, true);
         off += 2;
@@ -9804,29 +9975,127 @@ Return ONLY valid JSON:
       return chunks.slice(0, 4);
     }
 
-    async function playLiveCallPipelinedSpeech(fullText, voiceName, sessionId) {
-      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+    function cleanLiveSpokenText(rawText = '', friendName = '') {
+      let s = decodeHtmlEntities(String(rawText || ''))
+        .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+        .replace(/[*_`~#]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (friendName) {
+        const escaped = friendName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        s = s.replace(new RegExp(`^${escaped}\\s*:\\s*`, 'i'), '').trim();
+      }
+      return s.replace(/^["'“”]+|["'“”]+$/g, '').trim();
+    }
+
+    function extractEarlyLiveSentence(partialText = '', friendName = '', expectReplyTag = false) {
+      const text = String(partialText || '').trim();
+      if (!text || /^NOISE\b/i.test(text)) return null;
+      let candidate = text;
+      if (expectReplyTag) {
+        const m = text.match(/(?:^|\n)\s*REPLY\s*:\s*([^\n]*)/i);
+        if (!m) return null;
+        candidate = m[1].trim();
+        if (!candidate || /^NOISE\b/i.test(candidate)) return null;
+      } else {
+        candidate = text.split('\n')[0].trim();
+      }
+      const sentMatch = candidate.match(/^([^.!?…]{4,180}[.!?…])(?:\s|$)/);
+      if (!sentMatch) return null;
+      const cleanFirst = cleanLiveSpokenText(sentMatch[1], friendName);
+      if (!cleanFirst || cleanFirst.length < 4 || /^NOISE\b/i.test(cleanFirst)) return null;
+      return cleanFirst;
+    }
+
+    function parseLiveStreamReplyAndUser(rawText = '', friendName = '') {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed || /^NOISE\b/i.test(trimmed)) {
+        return { isNoise: true, userSaid: '', reply: '' };
+      }
+      if (trimmed.startsWith('{')) {
+        const parsed = parseJsonLoose(trimmed);
+        if (parsed) {
+          return {
+            isNoise: Boolean(parsed.isNoise),
+            userSaid: decodeHtmlEntities(parsed.userSaid || '').replace(/\s+/g, ' ').trim(),
+            reply: cleanLiveSpokenText(parsed.reply || '', friendName)
+          };
+        }
+      }
+      const replyMatch = trimmed.match(/(?:^|\n)\s*REPLY\s*:\s*([\s\S]*?)(?=\n\s*USER\s*:|$)/i);
+      const userMatch = trimmed.match(/(?:^|\n)\s*USER\s*:\s*([\s\S]*?)$/i);
+      let replyRaw = replyMatch ? replyMatch[1] : '';
+      let userRaw = userMatch ? userMatch[1] : '';
+      if (!replyRaw && !userRaw) {
+        const lines = trimmed.split('\n').map(l => l.trim()).filter(Boolean);
+        replyRaw = lines[0] || '';
+        userRaw = lines[1] || '';
+      }
+      const reply = cleanLiveSpokenText(replyRaw, friendName);
+      const userSaid = decodeHtmlEntities(userRaw || '').replace(/^["'“”]+|["'“”]+$/g, '').replace(/\s+/g, ' ').trim();
+      if (/^NOISE\b/i.test(reply) || !reply) {
+        return { isNoise: true, userSaid, reply: '' };
+      }
+      return { isNoise: false, userSaid, reply };
+    }
+
+    function releasePrewarmedLiveChunk(prewarmed) {
+      if (!prewarmed?.promise) return;
+      prewarmed.promise.then(pack => {
+        if (pack?.objectUrl) revokeEphemeralAudioUrl(pack.objectUrl);
+      }).catch(() => {});
+    }
+
+    async function playLiveCallPipelinedSpeech(fullText, voiceName, sessionId, prewarmedChunk0 = null) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        releasePrewarmedLiveChunk(prewarmedChunk0);
+        return;
+      }
       const chunks = splitLiveSpeechChunks(fullText);
-      if (!chunks.length) return;
+      if (!chunks.length) {
+        releasePrewarmedLiveChunk(prewarmedChunk0);
+        return;
+      }
 
       const hasKey = Boolean(getActiveApiKey());
       if (!hasKey) {
+        releasePrewarmedLiveChunk(prewarmedChunk0);
         setLiveCallVisualState('speaking');
         await playLiveCallSpeech(null, fullText, sessionId);
         return;
       }
 
-      // Fire all sentence TTS requests in parallel so Chunk 0 starts playing ASAP while Chunk 1+ synthesize in the background
-      const ttsPromises = chunks.map(chunk =>
-        generateGeminiTTS(chunk, voiceName || 'Puck', { liveFast: true }).catch(() => null)
+      const normKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const canReusePrewarm = Boolean(
+        prewarmedChunk0?.promise &&
+        prewarmedChunk0?.text &&
+        normKey(chunks[0]) === normKey(prewarmedChunk0.text)
+      );
+      if (prewarmedChunk0 && !canReusePrewarm) {
+        releasePrewarmedLiveChunk(prewarmedChunk0);
+      }
+
+      // Reuse already-inflight Chunk 0 TTS from SSE stream while remaining chunks synthesize in parallel
+      const ttsPromises = chunks.map((chunk, idx) =>
+        (idx === 0 && canReusePrewarm)
+          ? prewarmedChunk0.promise
+          : generateGeminiTTS(chunk, voiceName || 'Puck', { liveFast: true }).catch(() => null)
       );
 
       let startedSpeaking = false;
       for (let i = 0; i < chunks.length; i++) {
-        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) break;
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+          for (let j = i; j < ttsPromises.length; j++) {
+            ttsPromises[j].then(p => { if (p?.objectUrl) revokeEphemeralAudioUrl(p.objectUrl); }).catch(() => {});
+          }
+          break;
+        }
         const ttsPack = await ttsPromises[i];
         if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
           if (ttsPack?.objectUrl) revokeEphemeralAudioUrl(ttsPack.objectUrl);
+          for (let j = i + 1; j < ttsPromises.length; j++) {
+            ttsPromises[j].then(p => { if (p?.objectUrl) revokeEphemeralAudioUrl(p.objectUrl); }).catch(() => {});
+          }
           break;
         }
         if (!startedSpeaking) {
@@ -9864,20 +10133,33 @@ ${getFriendMemoryContext(friend.id)}${getFriendRuleContext(state.activeChatId, f
 ${topicLine}
 Recent:
 ${recentTurns || '(Start with a quick engaging thought!)'}
-Reply aloud in 2 short, crisp spoken English sentences (start with a brief natural reaction sentence, then 1 short follow-up). Plain spoken words only: no emojis, no markdown, no name prefix.`;
+Reply aloud in 2 short, crisp spoken English sentences (start with a tiny 2-5 word natural reaction sentence, then 1 short follow-up). Plain spoken words only: no emojis, no markdown, no name prefix.`;
 
-      const rawAns = await callGeminiAPI({
+      const voice = friend.voice || 'Puck';
+      let earlyChunk0 = null;
+      const rawAns = await streamGeminiLiveResponse({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.85, maxOutputTokens: 85 }
-      }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
+      }, partial => {
+        if (earlyChunk0 || !state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+        const firstSent = extractEarlyLiveSentence(partial, friend.name, false);
+        if (firstSent) {
+          earlyChunk0 = {
+            text: firstSent,
+            promise: generateGeminiTTS(firstSent, voice, { liveFast: true }).catch(() => null)
+          };
+        }
+      });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        releasePrewarmedLiveChunk(earlyChunk0);
         state.liveCallBusy = false;
         return;
       }
 
-      const ans = decodeHtmlEntities(rawAns || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      const ans = cleanLiveSpokenText(rawAns || '', friend.name);
       if (!ans) {
+        releasePrewarmedLiveChunk(earlyChunk0);
         state.liveCallBusy = false;
         startLiveCallListening(sessionId);
         return;
@@ -9886,7 +10168,7 @@ Reply aloud in 2 short, crisp spoken English sentences (start with a brief natur
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
       document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
 
-      await playLiveCallPipelinedSpeech(ans, friend.voice || 'Puck', sessionId);
+      await playLiveCallPipelinedSpeech(ans, voice, sessionId, earlyChunk0);
 
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
@@ -9897,7 +10179,7 @@ Reply aloud in 2 short, crisp spoken English sentences (start with a brief natur
           if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallUserSpeaking) {
             runLiveGroupAutonomousTurn(sessionId, remainingAutoTurns - 1);
           }
-        }, 1650);
+        }, 1450);
       }
     }
 
@@ -9928,16 +10210,18 @@ Reply aloud in 2 short, crisp spoken English sentences (start with a brief natur
       const prompt = `You are ${friend.name} (${friend.city}, ${friend.persona}) on a real live ${isGroup ? 'group ' : ''}voice call with the user.
 ${getUserProfileContext()}
 ${memCtx}${ruleCtx}${topicCtx}
-Recent conversation:
+Recent:
 ${recentTurns || '(Call just started)'}
 
-Listen carefully to the user's attached audio clip.
-- If the audio contains ONLY silence, coughs, sighs, background/street noise, echo, or unintelligible non-speech, return: {"isNoise": true, "userSaid": "", "reply": ""}
-- Otherwise transcribe what the user actually said naturally in "userSaid", and reply aloud in "reply" with 2 short, warm, crisp spoken English sentences (start with a brief natural reaction, then 1 natural personalized follow-up or question). Plain spoken words only in "reply": NO emojis, NO markdown, NO stage directions, NO name prefix.
-Return ONLY valid JSON:
-{"isNoise": false, "userSaid": "...", "reply": "..."}`;
+Listen to the user's attached audio clip.
+If the audio is ONLY silence, cough, breath, echo, or background noise, output ONLY: NOISE
+Otherwise output EXACTLY two lines in this order (REPLY FIRST):
+REPLY: <2 short crisp spoken English sentences — start with a tiny 2-5 word natural reaction sentence like "Oh no way!" or "Totally get that.", then 1 short follow-up or question. Plain spoken words only: no emojis, no markdown, no name prefix.>
+USER: <short natural transcript of what the user said>`;
 
-      const raw = await callGeminiAPI({
+      const voice = friend.voice || 'Puck';
+      let earlyChunk0 = null;
+      const raw = await streamGeminiLiveResponse({
         contents: [{
           role: 'user',
           parts: [
@@ -9945,29 +10229,44 @@ Return ONLY valid JSON:
             { inlineData: { mimeType: 'audio/wav', data: wavBase64 } }
           ]
         }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.78, maxOutputTokens: 190 }
-      }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
+        generationConfig: { temperature: 0.78, maxOutputTokens: 150 }
+      }, partial => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+        if (!earlyChunk0) {
+          const firstSent = extractEarlyLiveSentence(partial, friend.name, true);
+          if (firstSent) {
+            earlyChunk0 = {
+              text: firstSent,
+              promise: generateGeminiTTS(firstSent, voice, { liveFast: true }).catch(() => null)
+            };
+          }
+        }
+      });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        releasePrewarmedLiveChunk(earlyChunk0);
         state.liveCallBusy = false;
         return;
       }
 
-      const parsed = parseJsonLoose(raw);
-      const userSaid = decodeHtmlEntities(parsed?.userSaid || '').replace(/\s+/g, ' ').trim();
-      const ans = decodeHtmlEntities(parsed?.reply || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      const parsed = parseLiveStreamReplyAndUser(raw, friend.name);
+      const userSaid = parsed.userSaid;
+      const ans = parsed.reply;
 
-      if (parsed?.isNoise || !userSaid || !isMeaningfulLiveSpeech(userSaid) || !ans) {
+      if (parsed.isNoise || !ans || (userSaid && !isMeaningfulLiveSpeech(userSaid))) {
+        releasePrewarmedLiveChunk(earlyChunk0);
         state.liveCallBusy = false;
         startLiveCallListening(sessionId);
         return;
       }
 
-      state.liveCallHistory.push({ role: 'user', text: userSaid });
+      if (userSaid) state.liveCallHistory.push({ role: 'user', text: userSaid });
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
-      document.getElementById('liveCallTranscript').textContent = `Sen: "${userSaid}"\n${friend.name}: "${ans}"`;
+      document.getElementById('liveCallTranscript').textContent = userSaid
+        ? `Sen: "${userSaid}"\n${friend.name}: "${ans}"`
+        : `${friend.name}: "${ans}"`;
 
-      await playLiveCallPipelinedSpeech(ans, friend.voice || 'Puck', sessionId);
+      await playLiveCallPipelinedSpeech(ans, voice, sessionId, earlyChunk0);
 
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
@@ -9980,7 +10279,7 @@ Return ONLY valid JSON:
             if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallUserSpeaking) {
               runLiveGroupAutonomousTurn(sessionId, autoFollowups);
             }
-          }, 1650);
+          }, 1450);
         }
       }
     }
@@ -10013,20 +10312,33 @@ ${getUserProfileContext()}
 ${memCtx}${ruleCtx}${topicCtx}
 Recent:
 ${recentTurns}
-Reply naturally aloud in 2 short, crisp spoken English sentences (start with a brief natural reaction sentence like "Oh no way!" or "Totally get that.", then 1 natural personalized follow-up or question). Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
+Reply naturally aloud in 2 short, crisp spoken English sentences (start with a tiny 2-5 word natural reaction sentence like "Oh no way!" or "Totally get that.", then 1 natural personalized follow-up or question). Plain spoken words only: no emojis, no markdown, no stage directions, no name prefix.`;
 
-      const rawAns = await callGeminiAPI({
+      const voice = friend.voice || 'Puck';
+      let earlyChunk0 = null;
+      const rawAns = await streamGeminiLiveResponse({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.8, maxOutputTokens: 95 }
-      }, { task: 'chat', fastMode: true, liveFast: true, suppressErrorToast: true });
+        generationConfig: { temperature: 0.8, maxOutputTokens: 90 }
+      }, partial => {
+        if (earlyChunk0 || !state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+        const firstSent = extractEarlyLiveSentence(partial, friend.name, false);
+        if (firstSent) {
+          earlyChunk0 = {
+            text: firstSent,
+            promise: generateGeminiTTS(firstSent, voice, { liveFast: true }).catch(() => null)
+          };
+        }
+      });
 
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+        releasePrewarmedLiveChunk(earlyChunk0);
         state.liveCallBusy = false;
         return;
       }
 
-      const ans = decodeHtmlEntities(rawAns || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').replace(/\s+/g, ' ').trim();
+      const ans = cleanLiveSpokenText(rawAns || '', friend.name);
       if (!ans) {
+        releasePrewarmedLiveChunk(earlyChunk0);
         state.liveCallBusy = false;
         startLiveCallListening(sessionId);
         return;
@@ -10035,7 +10347,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
       state.liveCallHistory.push({ role: 'ai', speaker: friend.name, text: ans });
       document.getElementById('liveCallTranscript').textContent = `${friend.name}: "${ans}"`;
 
-      await playLiveCallPipelinedSpeech(ans, friend.voice || 'Puck', sessionId);
+      await playLiveCallPipelinedSpeech(ans, voice, sessionId, earlyChunk0);
 
       state.liveCallBusy = false;
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
@@ -10048,7 +10360,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
             if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallBusy && !state.liveCallUserSpeaking) {
               runLiveGroupAutonomousTurn(sessionId, autoFollowups);
             }
-          }, 1650);
+          }, 1450);
         }
       }
     }
@@ -10087,7 +10399,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
 
         const sr = ctx.sampleRate || 48000;
         const chunkMs = (bufSize / sr) * 1000;
-        const maxPreRollChunks = Math.max(4, Math.ceil(520 / chunkMs));
+        const maxPreRollChunks = Math.max(4, Math.ceil(460 / chunkMs));
 
         let noiseFloor = 0.008;
         let preRoll = [];
@@ -10097,6 +10409,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
         let speechTotalMs = 0;
         let voicedMs = 0;
         let silenceMs = 0;
+        let consecutiveVoicedFrames = 0;
 
         const resetVadCapture = () => {
           speechChunks = [];
@@ -10105,6 +10418,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
           speechTotalMs = 0;
           voicedMs = 0;
           silenceMs = 0;
+          consecutiveVoicedFrames = 0;
           if (state.liveCallUserSpeaking) {
             state.liveCallUserSpeaking = false;
             updateLiveCallStatusTimerUI();
@@ -10130,49 +10444,60 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
           if (!inSpeech) {
             preRoll.push(copy);
             if (preRoll.length > maxPreRollChunks) preRoll.shift();
-            if (rms < 0.045) {
-              noiseFloor = Math.max(0.0035, Math.min(0.042, noiseFloor * 0.96 + rms * 0.04));
+            if (rms < 0.05) {
+              noiseFloor = Math.max(0.004, Math.min(0.042, noiseFloor * 0.95 + rms * 0.05));
             }
-            const startThresh = Math.max(0.020, noiseFloor * 2.5);
+            const startThresh = Math.max(0.023, noiseFloor * 2.55);
             if (rms > startThresh) {
               onsetMs += chunkMs;
-              if (onsetMs >= 160) {
+              if (onsetMs >= 150) {
                 inSpeech = true;
                 speechChunks = preRoll.slice();
                 preRoll = [];
                 speechTotalMs = onsetMs;
                 voicedMs = onsetMs;
                 silenceMs = 0;
+                consecutiveVoicedFrames = 2;
                 clearTimeout(state.liveCallGroupAutoTimer);
                 state.liveCallGroupAutoTimer = null;
                 state.liveCallUserSpeaking = true;
                 updateLiveCallStatusTimerUI();
               }
             } else {
-              onsetMs = Math.max(0, onsetMs - chunkMs * 0.7);
+              onsetMs = Math.max(0, onsetMs - chunkMs * 0.75);
             }
             return;
           }
 
-          // Currently capturing user's speech: allow natural mid-sentence thinking pauses!
+          // Currently capturing user's speech: require 2 consecutive voiced frames to reset silence so ambient hum never traps "Dinliyor"
           speechChunks.push(copy);
           speechTotalMs += chunkMs;
-          const keepThresh = Math.max(0.015, noiseFloor * 1.9);
+          const keepThresh = Math.max(0.022, noiseFloor * 2.25);
           if (rms > keepThresh) {
+            consecutiveVoicedFrames += 1;
             voicedMs += chunkMs;
-            silenceMs = 0;
+            if (consecutiveVoicedFrames >= 2) {
+              silenceMs = 0;
+            }
           } else {
+            consecutiveVoicedFrames = 0;
             silenceMs += chunkMs;
           }
 
-          // Smart adaptive end-of-sentence patience: longer wait on short openings so mid-sentence pauses NEVER cut you off!
-          const requiredSilenceMs = voicedMs < 1900 ? 2600 : (voicedMs < 5200 ? 2100 : 1750);
-          if (silenceMs >= requiredSilenceMs || speechTotalMs >= 22000) {
-            const captured = speechChunks.slice();
-            const hadEnoughVoice = voicedMs >= 340;
+          // Snappy natural end-of-turn detection (brief patience on very short openings, instant handoff after full thoughts)
+          const requiredSilenceMs = voicedMs < 950 ? 1250 : (voicedMs < 3200 ? 980 : 820);
+          if (silenceMs >= requiredSilenceMs || speechTotalMs >= 20000) {
+            // Trim trailing dead silence so the uploaded WAV is tiny and fast
+            const keepTailChunks = Math.max(2, Math.ceil(220 / chunkMs));
+            const trimSilenceChunks = Math.max(0, Math.floor((silenceMs / chunkMs) - keepTailChunks));
+            const captured = trimSilenceChunks > 0 && speechChunks.length > trimSilenceChunks + 3
+              ? speechChunks.slice(0, speechChunks.length - trimSilenceChunks)
+              : speechChunks.slice();
+            const hadEnoughVoice = voicedMs >= 300;
             resetVadCapture();
             if (hadEnoughVoice) {
-              const wavB64 = encodeLivePcmToWavBase64(captured, sr, 16000);
+              // 8 kHz telephony speech WAV = 2x smaller & faster upload + faster Gemini audio processing
+              const wavB64 = encodeLivePcmToWavBase64(captured, sr, 8000);
               if (wavB64) {
                 processLiveCallUserAudio(wavB64, sessionId);
               }
@@ -10292,7 +10617,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
             if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallPermError && !state.liveCallRec) {
               startLiveCallSpeechRecognitionFallback(sessionId);
             }
-          }, 420);
+          }, 360);
         }
       };
 
@@ -10303,13 +10628,13 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a b
           if (state.liveCallActive && state.liveCallSessionId === sessionId && !state.liveCallPermError && !state.liveCallRec) {
             startLiveCallSpeechRecognitionFallback(sessionId);
           }
-        }, 480);
+        }, 420);
       }
     }
 
     async function startLiveCallListening(sessionId) {
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallBusy) return;
-      state.liveCallResumeListenAt = performance.now() + 420;
+      state.liveCallResumeListenAt = performance.now() + 260;
       state.liveCallUserSpeaking = false;
 
       // If persistent silent mic VAD is already open, simply resume listening with ZERO mic restart or beep!
