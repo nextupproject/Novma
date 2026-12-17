@@ -36,7 +36,6 @@
     }
     html, body {
       height: 100%;
-      height: var(--app-vh, 100dvh);
       width: 100%;
       margin: 0;
       padding: 0;
@@ -48,16 +47,29 @@
     @media (max-width: 767px) {
       html, body {
         position: fixed;
-        inset: 0;
-        height: var(--app-vh, 100dvh);
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+      }
+      html.ios-kb-open,
+      html.ios-kb-open body,
+      html.ios-kb-open #novmaAppRoot {
+        bottom: auto;
+        height: var(--app-vh, 100dvh) !important;
       }
       html.ios-kb-open #chatComposerBar {
-        padding-bottom: 6px !important;
+        padding-bottom: 4px !important;
       }
     }
     #novmaAppRoot {
       height: 100%;
-      height: var(--app-vh, 100dvh);
+      width: 100%;
+    }
+    #homeTutorBottomBar {
+      padding-bottom: 0 !important;
     }
     input, textarea, select {
       font-size: 16px !important;
@@ -250,6 +262,13 @@
         width: 100%;
         margin-left: auto;
         margin-right: auto;
+      }
+      #tabVideo:not(.hidden) #videoPlayerPinnedSlot:not(.hidden) {
+        max-width: 68rem;
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0.75rem 1.5rem 0.5rem;
       }
       #tabVideo:not(.hidden) #videoContentContainer {
         max-width: 68rem;
@@ -525,7 +544,7 @@
       </nav>
 
       <!-- LEFT SIDEBAR PANEL (LOCKED CLEAN UX/UI DESIGN) -->
-      <aside id="sidebarPanel" class="w-full md:w-[355px] lg:w-[385px] h-full flex flex-col border-r border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-[#0f172a] flex-shrink-0 transition-all">
+      <aside id="sidebarPanel" class="w-full md:w-[355px] lg:w-[385px] h-full min-h-0 overflow-hidden flex flex-col border-r border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-[#0f172a] flex-shrink-0 transition-all">
 
         <!-- Top Brand & Utility Bar -->
         <header class="px-4 safe-top pb-2.5 flex items-center justify-between gap-2">
@@ -821,7 +840,7 @@
               <p class="text-[13px] text-slate-400">Günün öne çıkan videosu, oynatma listen, video arama &amp; akıllı öneriler</p>
             </div>
           </header>
-          <div id="videoSubTabsBar" class="px-3 py-2 space-y-2 flex-shrink-0">
+          <div id="videoSubTabsBar" class="px-3 py-2 space-y-2 flex-shrink-0 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80 z-10">
             <div class="flex items-center gap-2 overflow-x-auto chat-scroll">
               <button type="button" id="videoModePlaylistBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">📋 Oynatma Listem</button>
               <button type="button" id="videoModeRecommendBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 whitespace-nowrap transition">✨ Öner</button>
@@ -836,11 +855,12 @@
               <button type="submit" id="videoNormalSearchSubmitBtn" class="min-h-[42px] px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-extrabold whitespace-nowrap shadow-xs transition">Ara</button>
             </form>
           </div>
-          <div id="videoContentContainer" class="flex-1 min-h-0 overflow-y-auto friends-scroll px-3 pb-4 space-y-3.5"></div>
+          <div id="videoPlayerPinnedSlot" class="hidden flex-shrink-0 px-3 pt-2 pb-1.5 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80 z-10"></div>
+          <div id="videoContentContainer" class="flex-1 min-h-0 overflow-y-auto friends-scroll px-3 pt-2.5 pb-4 space-y-3.5"></div>
         </div>
 
         <!-- Bottom Mini Tutor Bar (Locked Centered 3D Mascot Home Button) -->
-        <div id="homeTutorBottomBar" class="relative px-3.5 pt-7 pb-1 border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/95">
+        <div id="homeTutorBottomBar" class="relative px-3 pt-6 pb-0 flex-shrink-0 border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900">
           <button id="openTutorAvatarBtn" type="button" title="Tutor Koçunu Aç" class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 flex items-center justify-center shadow-xl shadow-indigo-500/35 ring-4 ring-white dark:ring-[#0f172a] active:scale-95 transition z-10">
             <svg class="w-10 h-10" viewBox="0 0 44 44" fill="none">
               <defs>
@@ -860,9 +880,9 @@
               <path d="M18.5 27.5c1.8 1.6 5.2 1.6 7 0" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"></path>
             </svg>
           </button>
-          <form id="miniTutorForm" class="flex items-center gap-2">
-            <input id="miniTutorInput" type="text" placeholder="Tutor'a sor (ör: since vs for)..." class="flex-1 min-w-0 min-h-[50px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 px-4 py-3 text-[16px] outline-none focus:border-indigo-500 shadow-2xs">
-            <button type="submit" class="min-h-[50px] px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold flex-shrink-0 shadow-sm transition">Sor</button>
+          <form id="miniTutorForm" class="flex items-center gap-2 pb-1">
+            <input id="miniTutorInput" type="text" placeholder="Tutor'a sor (ör: since vs for)..." class="flex-1 min-w-0 min-h-[48px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 px-4 py-2.5 text-[16px] outline-none focus:border-indigo-500 shadow-2xs">
+            <button type="submit" class="min-h-[48px] px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold flex-shrink-0 shadow-sm transition">Sor</button>
           </form>
         </div>
       </aside>
@@ -1618,9 +1638,9 @@
   <div id="deleteActionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5 text-center">
       <h3 class="font-bold text-sm">Sohbet İşlemleri</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Ne yapmak istersin?</p>
-      <button id="confirmClearChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-bold text-xs hover:opacity-90 transition">Sohbeti Temizle</button>
-      <button id="confirmDeleteChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">Sohbeti / Grubu Sil</button>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Arkadaşın veya grubun silinmez; yalnızca sohbet mesajları veya Chats listesindeki görünürlüğü düzenlenir.</p>
+      <button id="confirmClearChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-bold text-xs hover:opacity-90 transition">Sohbeti Temizle (Listede Kalsın)</button>
+      <button id="confirmDeleteChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">Chatlerden Sil</button>
       <button id="cancelDeleteActionBtn" type="button" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs">Vazgeç</button>
     </div>
   </div>
@@ -1666,6 +1686,7 @@
       FRIEND_MEMORIES: 'novma_friend_memories_v9',
       FRIEND_RULES: 'novma_friend_rules_v1',
       PINNED: 'novma_pinned_v9',
+      HIDDEN_CHATS: 'novma_hidden_chats_v1',
       DRIVE_BACKUP: 'novma_drive_backup_v9',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
@@ -2092,6 +2113,7 @@
       }),
       unread: loadJSON(STORAGE_KEYS.UNREAD, {}),
       pinned: loadJSON(STORAGE_KEYS.PINNED, {}),
+      hiddenChats: loadJSON(STORAGE_KEYS.HIDDEN_CHATS, {}),
       notifPrefs: loadJSON(STORAGE_KEYS.NOTIF_PREFS, {
         dailyProactive: true,
         lastProactiveDate: ''
@@ -5492,6 +5514,7 @@ STRICT RULES:
 
     function renderVideoTab() {
       const container = document.getElementById('videoContentContainer');
+      const playerSlot = document.getElementById('videoPlayerPinnedSlot');
       if (!container) return;
 
       const isRec = state.videoViewMode === 'recommended';
@@ -5519,46 +5542,60 @@ STRICT RULES:
         }`;
       }
 
-      let html = '';
-
-      // 1) In-App YouTube Player (uses www.youtube.com/embed so Safari recognizes YouTube Premium login + MediaSession)
-      if (state.activeVideoPlayer && isValidYoutubeId(state.activeVideoPlayer.videoId)) {
-        const pv = state.activeVideoPlayer;
-        const saved = isLibraryVideoSaved(pv.videoId);
-        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(pv.videoId)}?rel=0&playsinline=1&autoplay=1&enablejsapi=1`;
-        html += `
-          <div id="inAppVideoPlayerCard" class="rounded-3xl overflow-hidden bg-slate-950 text-white border border-slate-800 shadow-xl">
-            <div class="relative w-full aspect-video bg-black">
-              <iframe
-                src="${embedSrc}"
-                title="${escapeHtml(pv.title)}"
-                class="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen
-                referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            </div>
-            <div class="p-4 space-y-2.5 bg-slate-900/95">
-              <div class="flex items-start justify-between gap-2.5">
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-semibold text-indigo-300 truncate mb-0.5">${escapeHtml(pv.author || 'YouTube')}</div>
-                  <h3 class="font-extrabold text-[15px] sm:text-base leading-snug text-white">${escapeHtml(pv.title)}</h3>
+      // 1) Pinned In-App YouTube Player (always stays fixed above the scrolling video list!)
+      if (playerSlot) {
+        if (state.activeVideoPlayer && isValidYoutubeId(state.activeVideoPlayer.videoId)) {
+          const pv = state.activeVideoPlayer;
+          const saved = isLibraryVideoSaved(pv.videoId);
+          const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(pv.videoId)}?rel=0&playsinline=1&autoplay=1&enablejsapi=1`;
+          playerSlot.innerHTML = `
+            <div id="inAppVideoPlayerCard" class="rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950 text-white border border-slate-800 shadow-xl md:grid md:grid-cols-12 md:items-stretch">
+              <div class="relative w-full aspect-video max-h-[210px] md:max-h-[240px] md:col-span-6 bg-black">
+                <iframe
+                  src="${embedSrc}"
+                  title="${escapeHtml(pv.title)}"
+                  class="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <div class="p-3 sm:p-4 md:col-span-6 flex flex-col justify-between gap-2 bg-slate-900/95">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold text-indigo-300 truncate">${escapeHtml(pv.author || 'YouTube')}</div>
+                    <h3 class="font-extrabold text-[14.5px] sm:text-base leading-snug text-white line-clamp-2">${escapeHtml(pv.title)}</h3>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" data-save-video-player title="${saved ? 'Kayıtlı Videolardan Çıkar' : 'Library → Video\'ya Kaydet'}" class="min-h-[34px] px-2.5 py-1 rounded-xl ${saved ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'} text-xs font-bold inline-flex items-center gap-1 transition">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                      <span>${saved ? 'Kaydedildi' : 'Kaydet'}</span>
+                    </button>
+                    <button type="button" data-close-video-player title="Oynatıcıyı Kapat" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">✕</button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                  <button type="button" data-save-video-player title="${saved ? 'Kayıtlı Videolardan Çıkar' : 'Library → Video\'ya Kaydet'}" class="min-h-[36px] px-3 py-1.5 rounded-xl ${saved ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'} text-xs font-bold inline-flex items-center gap-1.5 transition">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-                    <span>${saved ? 'Kaydedildi' : 'Kaydet'}</span>
-                  </button>
-                  <button type="button" data-close-video-player title="Oynatıcıyı Kapat" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">✕</button>
+                <p class="hidden sm:line-clamp-2 text-xs text-slate-300 leading-relaxed">${escapeHtml(cleanVideoDescription(pv.description || '', 170))}</p>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <a href="${safeExternalUrl(pv.url || `https://www.youtube.com/watch?v=${pv.videoId}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-xs font-bold text-rose-300 transition">YouTube'da Aç ↗</a>
+                  <button type="button" data-quick-recommend-from-player class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 text-xs font-bold transition">✨ Buna Benzer Öner</button>
                 </div>
               </div>
-              <p class="text-[13px] text-slate-300 leading-relaxed line-clamp-2">${escapeHtml(cleanVideoDescription(pv.description || '', 190))}</p>
-              <div class="flex items-center justify-between pt-1 gap-2 flex-wrap">
-                <a href="${safeExternalUrl(pv.url || `https://www.youtube.com/watch?v=${pv.videoId}`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-xs font-bold text-rose-300 transition">YouTube'da Aç ↗</a>
-                <button type="button" data-quick-recommend-from-player class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 text-xs font-bold transition">✨ Buna Benzer Öner</button>
-              </div>
-            </div>
-          </div>`;
+            </div>`;
+          playerSlot.classList.remove('hidden');
+          playerSlot.querySelector('[data-close-video-player]')?.addEventListener('click', closeInAppVideoPlayer);
+          playerSlot.querySelector('[data-save-video-player]')?.addEventListener('click', () => {
+            if (state.activeVideoPlayer) toggleSaveLibraryVideo(state.activeVideoPlayer);
+          });
+          playerSlot.querySelector('[data-quick-recommend-from-player]')?.addEventListener('click', () => {
+            state.videoViewMode = 'recommended';
+            fetchRecommendedSimilarVideos(true);
+          });
+        } else {
+          playerSlot.innerHTML = '';
+          playerSlot.classList.add('hidden');
+        }
       }
+
+      let html = '';
 
       // 2) Normal YouTube Video Search Results Mode
       if (isSearch) {
@@ -6022,7 +6059,12 @@ STRICT RULES:
       }
       if (state.activeNav === 'video' && nav !== 'video' && state.activeVideoPlayer) {
         state.activeVideoPlayer = null;
-        document.getElementById('inAppVideoPlayerCard')?.remove();
+        updateVideoMediaSession(null);
+        const slot = document.getElementById('videoPlayerPinnedSlot');
+        if (slot) {
+          slot.innerHTML = '';
+          slot.classList.add('hidden');
+        }
       }
       state.activeNav = nav;
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
@@ -6052,9 +6094,10 @@ STRICT RULES:
       const container = document.getElementById('chatsListContainer');
       if (!container) return;
 
+      const hiddenMap = state.hiddenChats || {};
       const entries = [
-        ...state.groups.map(g => ({ kind: 'group', id: g.id, item: g })),
-        ...state.friends.map(f => ({ kind: 'friend', id: f.id, item: f }))
+        ...state.groups.filter(g => !hiddenMap[g.id]).map(g => ({ kind: 'group', id: g.id, item: g })),
+        ...state.friends.filter(f => !hiddenMap[f.id]).map(f => ({ kind: 'friend', id: f.id, item: f }))
       ];
 
       entries.sort((a, b) => {
@@ -6065,6 +6108,11 @@ STRICT RULES:
         const lastB = (state.messages[b.id] || []).slice(-1)[0]?.ts || 0;
         return lastB - lastA;
       });
+
+      if (!entries.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 space-y-1.5"><div>Chats listen şu an boş.</div><div>Friends sekmesinden bir arkadaşına yazarak veya <strong>+ Grup</strong> ile sohbet başlatabilirsin.</div></div>`;
+        return;
+      }
 
       let html = '';
       entries.forEach(({ kind, id, item }) => {
@@ -6138,7 +6186,7 @@ STRICT RULES:
 
     function renderFriendsContacts() {
       const container = document.getElementById('friendsListContainer');
-      container.innerHTML = state.friends.map(f => {
+      const friendsHtml = state.friends.map(f => {
         const st = getFriendOnlineStatus(f);
         return `
         <div class="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center gap-3">
@@ -6165,9 +6213,40 @@ STRICT RULES:
         </div>`;
       }).join('');
 
+      const groupsHtml = state.groups.length ? `
+        <div class="pt-3 pb-1 px-1 flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Grupların (${state.groups.length})</span>
+        </div>
+        ${state.groups.map(g => {
+          const memberNames = g.memberIds.map(mid => getFriend(mid)?.name).filter(Boolean).join(', ');
+          const grpAv = g.coverImage
+            ? `<img src="${escapeHtml(g.coverImage)}" alt="${escapeHtml(g.name)}" class="w-11 h-11 rounded-full object-cover flex-shrink-0" />`
+            : `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg flex-shrink-0">${escapeHtml(g.emoji || '🌍')}</div>`;
+          return `
+            <div class="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center gap-3">
+              <button type="button" data-chat-group="${escapeHtml(g.id)}" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+                ${grpAv}
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(g.name)}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(memberNames || 'Grup sohbeti')}</div>
+                </div>
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-chat-group="${escapeHtml(g.id)}" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Aç</button>
+                <button type="button" data-edit-group="${escapeHtml(g.id)}" title="Düzenle" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            </div>`;
+        }).join('')}` : '';
+
+      container.innerHTML = friendsHtml + groupsHtml;
+
       container.querySelectorAll('[data-profile-card]').forEach(b => b.addEventListener('click', () => openContactProfileCard(b.dataset.profileCard)));
       container.querySelectorAll('[data-chat-friend]').forEach(b => b.addEventListener('click', () => openChat(b.dataset.chatFriend)));
       container.querySelectorAll('[data-edit-friend]').forEach(b => b.addEventListener('click', () => openFriendModal(b.dataset.editFriend)));
+      container.querySelectorAll('[data-chat-group]').forEach(b => b.addEventListener('click', () => openChat(b.dataset.chatGroup)));
+      container.querySelectorAll('[data-edit-group]').forEach(b => b.addEventListener('click', () => openGroupModal(b.dataset.editGroup)));
     }
 
     function updateLibBadge() {
@@ -6636,6 +6715,10 @@ Return ONLY valid JSON:
     function openChat(chatId) {
       state.activeChatId = chatId;
       state.unread[chatId] = 0;
+      if (state.hiddenChats?.[chatId]) {
+        delete state.hiddenChats[chatId];
+        saveJSON(STORAGE_KEYS.HIDDEN_CHATS, state.hiddenChats);
+      }
       clearReplyToMessage();
       state.activeReactionPickerMsgId = null;
       saveJSON(STORAGE_KEYS.UNREAD, state.unread);
@@ -9773,7 +9856,7 @@ self.addEventListener('fetch', event => {
         if (el) el.classList.add('hidden');
       });
       // Strip live personal chat messages, dynamic lists, notifications & input values before exporting for public GitHub Pages
-      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'videoContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars'].forEach(id => {
+      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'videoPlayerPinnedSlot', 'videoContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.innerHTML = '';
       });
@@ -10262,22 +10345,36 @@ self.addEventListener('fetch', event => {
         document.getElementById('deleteActionModal').classList.add('hidden');
         renderMessages();
         renderChatsList();
+        showToast('Sohbet mesajları temizlendi.', 'info');
       });
       document.getElementById('confirmDeleteChatBtn').addEventListener('click', () => {
         const id = state.activeChatId;
-        if (isGroupChat(id)) {
-          state.groups = state.groups.filter(g => g.id !== id);
-          saveJSON(STORAGE_KEYS.GROUPS, state.groups);
-        } else if (state.friends.length > 1) {
-          state.friends = state.friends.filter(f => f.id !== id);
-          saveJSON(STORAGE_KEYS.FRIENDS, state.friends);
-        }
         delete state.messages[id];
+        delete state.unread[id];
+        delete state.pinned[id];
+        if (!state.hiddenChats) state.hiddenChats = {};
+        state.hiddenChats[id] = true;
         saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        saveJSON(STORAGE_KEYS.UNREAD, state.unread);
+        saveJSON(STORAGE_KEYS.PINNED, state.pinned);
+        saveJSON(STORAGE_KEYS.HIDDEN_CHATS, state.hiddenChats);
         document.getElementById('deleteActionModal').classList.add('hidden');
-        const nextId = state.friends[0]?.id || state.groups[0]?.id;
-        if (nextId) openChat(nextId);
-        renderChatsList();
+
+        const hiddenMap = state.hiddenChats || {};
+        const nextId = state.friends.find(f => !hiddenMap[f.id])?.id || state.groups.find(g => !hiddenMap[g.id])?.id;
+        if (nextId) {
+          openChat(nextId);
+        } else {
+          renderMessages();
+          renderChatsList();
+          if (window.innerWidth < 768) {
+            document.getElementById('chatPanel').classList.add('hidden');
+            document.getElementById('chatPanel').classList.remove('flex');
+            document.getElementById('sidebarPanel').classList.remove('hidden');
+            document.getElementById('sidebarPanel').classList.add('flex');
+          }
+        }
+        showToast('Sohbet Chats listesinden kaldırıldı. Arkadaşın/grubun silinmedi.', 'info');
       });
 
       // Composer: Text, Emoji & GIF Drawer, Image, Voice Recording + iOS Safari visualViewport keyboard lock
