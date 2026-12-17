@@ -58,9 +58,16 @@
       html.ios-kb-open body,
       html.ios-kb-open #novmaAppRoot {
         bottom: auto;
+        top: var(--app-vv-top, 0px);
         height: var(--app-vh, 100dvh) !important;
       }
-      html.ios-kb-open #chatComposerBar {
+      html.ios-kb-open #tutorFullPage:not(.hidden) {
+        top: var(--app-vv-top, 0px) !important;
+        bottom: auto !important;
+        height: var(--app-vh, 100dvh) !important;
+      }
+      html.ios-kb-open #chatComposerBar,
+      html.ios-kb-open #tutorComposerBar {
         padding-bottom: 4px !important;
       }
     }
@@ -74,6 +81,25 @@
     input, textarea, select {
       font-size: 16px !important;
       font-family: var(--app-font);
+    }
+    .novma-editable {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default;
+      -webkit-user-modify: read-write-plaintext-only;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-size: 16px !important;
+      font-family: var(--app-font);
+      cursor: text;
+    }
+    .novma-editable:empty::before,
+    .novma-editable.is-empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+      display: block;
     }
     .safe-top {
       padding-top: max(26px, calc(env(safe-area-inset-top, 0px) + 18px));
@@ -840,23 +866,25 @@
               <p class="text-[13px] text-slate-400">Günün öne çıkan videosu, oynatma listen, video arama &amp; akıllı öneriler</p>
             </div>
           </header>
-          <div id="videoSubTabsBar" class="px-3 py-2 space-y-2 flex-shrink-0 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80 z-10">
-            <div class="flex items-center gap-2 overflow-x-auto chat-scroll">
-              <button type="button" id="videoModePlaylistBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">📋 Oynatma Listem</button>
-              <button type="button" id="videoModeRecommendBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 whitespace-nowrap transition">✨ Öner</button>
-              <button type="button" id="videoRefreshBtn" title="Videoları Yenile" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap ml-auto transition">↻</button>
-            </div>
-            <form id="videoNormalSearchForm" class="flex items-center gap-2">
-              <div class="relative flex-1 min-w-0">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input id="videoNormalSearchInput" type="search" enterkeyhint="search" placeholder="YouTube'da video ara (ör: London vlog, AI, TED talk)..." class="w-full min-h-[42px] pl-10 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[15px] text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition">
-                <button type="button" id="videoNormalSearchClearBtn" title="Aramayı Temizle" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center">✕</button>
+          <div id="videoScrollBody" class="flex-1 min-h-0 overflow-y-auto friends-scroll">
+            <div id="videoSubTabsBar" class="px-3 py-2 space-y-2 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80">
+              <div class="flex items-center gap-2 overflow-x-auto chat-scroll">
+                <button type="button" id="videoModePlaylistBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">📋 Oynatma Listem</button>
+                <button type="button" id="videoModeRecommendBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 whitespace-nowrap transition">✨ Öner</button>
+                <button type="button" id="videoRefreshBtn" title="Videoları Yenile" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap ml-auto transition">↻</button>
               </div>
-              <button type="submit" id="videoNormalSearchSubmitBtn" class="min-h-[42px] px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-extrabold whitespace-nowrap shadow-xs transition">Ara</button>
-            </form>
+              <form id="videoNormalSearchForm" class="flex items-center gap-2">
+                <div class="relative flex-1 min-w-0">
+                  <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input id="videoNormalSearchInput" type="search" enterkeyhint="search" placeholder="YouTube'da video ara (ör: London vlog, AI, TED talk)..." class="w-full min-h-[42px] pl-10 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[15px] text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition">
+                  <button type="button" id="videoNormalSearchClearBtn" title="Aramayı Temizle" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center">✕</button>
+                </div>
+                <button type="submit" id="videoNormalSearchSubmitBtn" class="min-h-[42px] px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-extrabold whitespace-nowrap shadow-xs transition">Ara</button>
+              </form>
+            </div>
+            <div id="videoPlayerPinnedSlot" class="hidden px-3 pt-2 pb-1.5 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80"></div>
+            <div id="videoContentContainer" class="px-3 pt-2.5 pb-6 space-y-3.5"></div>
           </div>
-          <div id="videoPlayerPinnedSlot" class="hidden flex-shrink-0 px-3 pt-2 pb-1.5 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80 z-10"></div>
-          <div id="videoContentContainer" class="flex-1 min-h-0 overflow-y-auto friends-scroll px-3 pt-2.5 pb-4 space-y-3.5"></div>
         </div>
 
         <!-- Bottom Mini Tutor Bar (Locked Centered 3D Mascot Home Button) -->
@@ -880,10 +908,10 @@
               <path d="M18.5 27.5c1.8 1.6 5.2 1.6 7 0" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"></path>
             </svg>
           </button>
-          <form id="miniTutorForm" class="flex items-center gap-2 pb-1">
-            <input id="miniTutorInput" type="text" placeholder="Tutor'a sor (ör: since vs for)..." class="flex-1 min-w-0 min-h-[48px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 px-4 py-2.5 text-[16px] outline-none focus:border-indigo-500 shadow-2xs">
-            <button type="submit" class="min-h-[48px] px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold flex-shrink-0 shadow-sm transition">Sor</button>
-          </form>
+          <div id="miniTutorForm" class="flex items-end gap-2 pb-1">
+            <div id="miniTutorInput" contenteditable="true" role="textbox" aria-multiline="false" aria-label="Tutor'a sor" enterkeyhint="send" spellcheck="true" autocorrect="on" autocapitalize="sentences" data-placeholder="Tutor'a sor (ör: since vs for)..." class="novma-editable is-empty flex-1 min-w-0 min-h-[48px] max-h-24 overflow-y-auto rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 px-4 py-2.5 text-[16px] text-slate-900 dark:text-white outline-none focus:border-indigo-500 shadow-2xs leading-snug"></div>
+            <button id="miniTutorSubmitBtn" type="button" class="min-h-[48px] px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold flex-shrink-0 shadow-sm transition">Sor</button>
+          </div>
         </div>
       </aside>
 
@@ -1044,7 +1072,7 @@
             </button>
 
             <div class="flex-1 min-w-0 flex items-end rounded-3xl bg-slate-100 dark:bg-slate-800/95 border border-slate-200/60 dark:border-slate-700/70 px-3.5 py-1.5">
-              <textarea id="messageInput" rows="1" enterkeyhint="send" autocomplete="off" autocorrect="on" spellcheck="true" placeholder="Type something" class="flex-1 min-w-0 bg-transparent text-[16px] text-slate-900 dark:text-white placeholder-slate-400 outline-none resize-none max-h-28 py-1"></textarea>
+              <div id="messageInput" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mesaj yaz" enterkeyhint="send" spellcheck="true" autocorrect="on" autocapitalize="sentences" data-placeholder="Type something" class="novma-editable is-empty flex-1 min-w-0 bg-transparent text-[16px] text-slate-900 dark:text-white outline-none max-h-28 overflow-y-auto py-1 leading-snug"></div>
               <button id="toggleQuickEmojiBtn" type="button" title="Emoji &amp; GIF" class="w-7 h-7 rounded-full text-slate-400 hover:text-indigo-500 flex items-center justify-center flex-shrink-0 mb-0.5 transition">
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
               </button>
@@ -1110,11 +1138,11 @@
     <!-- Tutor Chat Feed -->
     <div id="tutorHistoryContainer" class="flex-1 overflow-y-auto chat-scroll p-4 space-y-3.5 max-w-2xl w-full mx-auto"></div>
 
-    <div class="p-3.5 safe-bottom border-t border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
-      <form id="fullTutorForm" class="max-w-2xl mx-auto flex items-center gap-2.5">
-        <input id="fullTutorInput" type="text" placeholder="Tutor'a sor (ör: 'bununla alakalı görsel göster')..." class="flex-1 min-h-[52px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 text-[16px] outline-none focus:border-indigo-500">
-        <button type="submit" class="min-h-[52px] px-6 py-3 rounded-2xl bg-indigo-600 text-white text-[15px] font-bold">Sor</button>
-      </form>
+    <div id="tutorComposerBar" class="p-3.5 safe-bottom border-t border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex-shrink-0">
+      <div id="fullTutorForm" class="max-w-2xl mx-auto flex items-end gap-2.5">
+        <div id="fullTutorInput" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Tutor'a sor" enterkeyhint="send" spellcheck="true" autocorrect="on" autocapitalize="sentences" data-placeholder="Tutor'a sor (ör: 'bununla alakalı görsel göster')..." class="novma-editable is-empty flex-1 min-w-0 min-h-[52px] max-h-28 overflow-y-auto rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 text-[16px] text-slate-900 dark:text-white outline-none focus:border-indigo-500 leading-snug"></div>
+        <button id="fullTutorSubmitBtn" type="button" class="min-h-[52px] px-6 py-3 rounded-2xl bg-indigo-600 text-white text-[15px] font-bold flex-shrink-0">Sor</button>
+      </div>
     </div>
   </div>
 
@@ -5492,6 +5520,88 @@ STRICT RULES:
       } catch {}
     }
 
+    function getEditableValue(el) {
+      if (!el) return '';
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        return el.value || '';
+      }
+      return (el.innerText || el.textContent || '').replace(/\u00A0/g, ' ').replace(/\r\n/g, '\n');
+    }
+
+    function syncEditableEmptyState(el) {
+      if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+      const raw = (el.innerText || el.textContent || '').replace(/\u200B/g, '');
+      const isEmpty = raw.replace(/\n/g, '').trim() === '';
+      if (isEmpty && el.innerHTML !== '') {
+        el.innerHTML = '';
+      }
+      el.classList.toggle('is-empty', isEmpty);
+    }
+
+    function setEditableValue(el, text) {
+      if (!el) return;
+      const val = String(text ?? '');
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        el.value = val;
+        return;
+      }
+      el.textContent = val;
+      syncEditableEmptyState(el);
+    }
+
+    function placeEditableCaretAtEnd(el) {
+      if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      } catch {}
+    }
+
+    function appendEditableText(el, snippet) {
+      if (!el) return;
+      const next = getEditableValue(el) + String(snippet ?? '');
+      setEditableValue(el, next);
+      el.focus();
+      placeEditableCaretAtEnd(el);
+    }
+
+    function bindPlainContentEditable(el, options = {}) {
+      if (!el || el.dataset.ceBound === '1') return;
+      el.dataset.ceBound = '1';
+      syncEditableEmptyState(el);
+      el.addEventListener('input', () => {
+        syncEditableEmptyState(el);
+        if (typeof options.onInput === 'function') options.onInput(el);
+      });
+      el.addEventListener('blur', () => syncEditableEmptyState(el));
+      el.addEventListener('paste', e => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+        if (text) {
+          if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+            document.execCommand('insertText', false, text);
+          } else {
+            appendEditableText(el, text);
+          }
+        }
+        syncEditableEmptyState(el);
+      });
+      if (options.submitOnEnter && typeof options.onSubmit === 'function') {
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            options.onSubmit(getEditableValue(el));
+          }
+        });
+      }
+    }
+
     function openInAppVideoPlayer(vid) {
       if (!vid || !isValidYoutubeId(vid.videoId)) {
         if (vid?.url) window.open(safeExternalUrl(vid.url), '_blank', 'noopener');
@@ -5501,8 +5611,8 @@ STRICT RULES:
       state.activeVideoPlayer = { ...vid };
       updateVideoMediaSession(vid);
       renderVideoTab();
-      const container = document.getElementById('videoContentContainer');
-      if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
+      const scrollBody = document.getElementById('videoScrollBody') || document.getElementById('videoContentContainer');
+      if (scrollBody) scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeInAppVideoPlayer() {
@@ -6079,6 +6189,7 @@ STRICT RULES:
       document.getElementById('tabFriends').classList.toggle('hidden', nav !== 'friends');
       document.getElementById('tabLibrary').classList.toggle('hidden', nav !== 'library');
       document.getElementById('tabVideo')?.classList.toggle('hidden', nav !== 'video');
+      document.getElementById('homeTutorBottomBar')?.classList.toggle('hidden', nav === 'video' || nav === 'library');
       syncDesktopRailNav();
 
       if (nav === 'chats') renderChatsList();
@@ -6466,24 +6577,30 @@ STRICT RULES:
               </div>`).join('')}
           </div>` : '';
 
+        const initialDraft = state.lastWritingResult?.draft || '';
         container.innerHTML = `
           <div class="space-y-3">
             <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
               <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Kayıtlı kelimelerine dokunup cümlene ekle:</div>
               <div class="flex flex-wrap gap-1.5">${wordChips || '<span class="text-xs text-slate-400">Henüz kayıtlı kelime yok.</span>'}</div>
-              <textarea id="writingDiaryTextarea" rows="9" placeholder="Write your daily journal, thoughts, or a short essay using your saved words..." class="w-full min-h-[210px] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-sm leading-relaxed outline-none focus:border-indigo-500">${escapeHtml(state.lastWritingResult?.draft || '')}</textarea>
+              <div id="writingDiaryTextarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Writing diary" spellcheck="true" autocorrect="on" autocapitalize="sentences" data-placeholder="Write your daily journal, thoughts, or a short essay using your saved words..." class="novma-editable ${initialDraft.trim() ? '' : 'is-empty'} w-full min-h-[210px] max-h-[380px] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white p-3.5 text-[16px] leading-relaxed outline-none focus:border-indigo-500">${escapeHtml(initialDraft)}</div>
               <button type="button" id="checkWritingBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Kontrol Et</button>
             </div>
             ${resultHtml}
             ${savedWritingsHtml}
           </div>`;
 
+        const writingEl = document.getElementById('writingDiaryTextarea');
+        bindPlainContentEditable(writingEl);
+
         container.querySelectorAll('[data-insert-word]').forEach(btn => {
           btn.addEventListener('click', () => {
             const ta = document.getElementById('writingDiaryTextarea');
             const w = btn.dataset.insertWord;
-            ta.value = ta.value ? `${ta.value.trim()} ${w} ` : `${w} `;
+            const cur = getEditableValue(ta).trim();
+            setEditableValue(ta, cur ? `${cur} ${w} ` : `${w} `);
             ta.focus();
+            placeEditableCaretAtEnd(ta);
           });
         });
 
@@ -6626,7 +6743,7 @@ Return ONLY valid JSON:
 
     async function checkUserWriting() {
       const ta = document.getElementById('writingDiaryTextarea');
-      const draft = (ta?.value || '').trim();
+      const draft = getEditableValue(ta).trim();
       if (!draft) {
         showToast('Önce kontrol edilecek bir metin yaz.', 'error');
         return;
@@ -7411,8 +7528,9 @@ Return ONLY valid JSON:
       clearReplyToMessage();
       document.getElementById('pendingImageBar').classList.add('hidden');
       document.getElementById('quickEmojiBar').classList.add('hidden');
-      document.getElementById('messageInput').value = '';
-      document.getElementById('messageInput').style.height = 'auto';
+      const sentMsgEl = document.getElementById('messageInput');
+      setEditableValue(sentMsgEl, '');
+      if (sentMsgEl) sentMsgEl.style.height = 'auto';
 
       playMinimalChatSound('send');
       saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
@@ -9871,6 +9989,10 @@ self.addEventListener('fetch', event => {
         inp.removeAttribute('value');
         if (inp.tagName === 'TEXTAREA') inp.textContent = '';
       });
+      clonedDoc.querySelectorAll('[contenteditable="true"]').forEach(el => {
+        el.innerHTML = '';
+        el.classList.add('is-empty');
+      });
       clonedDoc.querySelectorAll('script[data-bard-client-injected="true"]').forEach(s => s.remove());
 
       const fullHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
@@ -10080,23 +10202,26 @@ self.addEventListener('fetch', event => {
 
       // Tutor Full Page & Chips
       document.getElementById('openTutorAvatarBtn').addEventListener('click', () => openTutorFullPage(''));
-      document.getElementById('miniTutorForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('miniTutorInput');
-        const q = inp.value.trim();
-        inp.value = '';
+      const miniTutorEl = document.getElementById('miniTutorInput');
+      const submitMiniTutor = () => {
+        const q = getEditableValue(miniTutorEl).trim();
+        setEditableValue(miniTutorEl, '');
         openTutorFullPage(q);
-      });
-      document.getElementById('fullTutorForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('fullTutorInput');
-        const q = inp.value.trim();
-        inp.value = '';
+      };
+      bindPlainContentEditable(miniTutorEl, { submitOnEnter: true, onSubmit: submitMiniTutor });
+      document.getElementById('miniTutorSubmitBtn')?.addEventListener('click', submitMiniTutor);
+
+      const fullTutorEl = document.getElementById('fullTutorInput');
+      const submitFullTutor = () => {
+        const q = getEditableValue(fullTutorEl).trim();
+        setEditableValue(fullTutorEl, '');
         if (q) {
           closeTutorChipPanel();
           askTutorQuestion(q);
         }
-      });
+      };
+      bindPlainContentEditable(fullTutorEl, { submitOnEnter: true, onSubmit: submitFullTutor });
+      document.getElementById('fullTutorSubmitBtn')?.addEventListener('click', submitFullTutor);
       document.getElementById('closeTutorPageBtn').addEventListener('click', () => {
         document.getElementById('tutorFullPage').classList.add('hidden');
       });
@@ -10377,27 +10502,52 @@ self.addEventListener('fetch', event => {
         showToast('Sohbet Chats listesinden kaldırıldı. Arkadaşın/grubun silinmedi.', 'info');
       });
 
-      // Composer: Text, Emoji & GIF Drawer, Image, Voice Recording + iOS Safari visualViewport keyboard lock
+      // Composer: Text, Emoji & GIF Drawer, Image, Voice Recording + Global iOS Safari visualViewport keyboard lock (Chat, Tutor & Writing)
       const msgInput = document.getElementById('messageInput');
+      const isEditableFocusTarget = el => Boolean(
+        el && (
+          el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.isContentEditable ||
+          el.getAttribute?.('contenteditable') === 'true'
+        )
+      );
       const syncMobileVisualViewport = () => {
         const rootEl = document.documentElement;
         if (window.innerWidth >= 768 || !window.visualViewport) {
           rootEl.style.removeProperty('--app-vh');
+          rootEl.style.removeProperty('--app-vv-top');
           rootEl.classList.remove('ios-kb-open');
           return;
         }
         const vv = window.visualViewport;
-        const h = Math.max(260, Math.round(vv.height));
+        const h = Math.max(240, Math.round(vv.height));
+        const vvTop = Math.max(0, Math.round(vv.offsetTop || 0));
         rootEl.style.setProperty('--app-vh', `${h}px`);
-        const kbOpen = (window.innerHeight - vv.height) > 110;
+        rootEl.style.setProperty('--app-vv-top', `${vvTop}px`);
+        const kbOpen = (window.innerHeight - vv.height) > 100;
         rootEl.classList.toggle('ios-kb-open', kbOpen);
         if (window.scrollY !== 0 || window.scrollX !== 0) {
           window.scrollTo(0, 0);
         }
         if (kbOpen) {
-          const msgBox = document.getElementById('messagesContainer');
-          if (msgBox) {
-            requestAnimationFrame(() => { msgBox.scrollTop = msgBox.scrollHeight; });
+          const activeEl = document.activeElement;
+          if (activeEl?.id === 'messageInput') {
+            const msgBox = document.getElementById('messagesContainer');
+            if (msgBox) requestAnimationFrame(() => { msgBox.scrollTop = msgBox.scrollHeight; });
+          } else if (activeEl?.id === 'fullTutorInput') {
+            const tutorBox = document.getElementById('tutorHistoryContainer');
+            if (tutorBox) requestAnimationFrame(() => { tutorBox.scrollTop = tutorBox.scrollHeight; });
+          } else if (activeEl?.id === 'writingDiaryTextarea') {
+            const libBox = document.getElementById('libraryContentContainer');
+            if (libBox) {
+              requestAnimationFrame(() => {
+                const targetTop = Math.max(0, activeEl.offsetTop - 24);
+                if (libBox.scrollTop > targetTop || (activeEl.offsetTop + 90) > (libBox.scrollTop + libBox.clientHeight)) {
+                  libBox.scrollTo({ top: targetTop, behavior: 'auto' });
+                }
+              });
+            }
           }
         }
       };
@@ -10406,29 +10556,34 @@ self.addEventListener('fetch', event => {
         window.visualViewport.addEventListener('scroll', syncMobileVisualViewport);
       }
       window.addEventListener('resize', syncMobileVisualViewport);
-      msgInput.addEventListener('focus', () => {
-        setTimeout(syncMobileVisualViewport, 60);
-        setTimeout(syncMobileVisualViewport, 260);
+      document.addEventListener('focusin', e => {
+        if (window.innerWidth >= 768 || !isEditableFocusTarget(e.target)) return;
+        setTimeout(syncMobileVisualViewport, 40);
+        setTimeout(syncMobileVisualViewport, 160);
+        setTimeout(syncMobileVisualViewport, 320);
       });
-      msgInput.addEventListener('blur', () => {
+      document.addEventListener('focusout', e => {
+        if (window.innerWidth >= 768 || !isEditableFocusTarget(e.target)) return;
         setTimeout(() => {
           syncMobileVisualViewport();
           if (window.innerWidth < 768) window.scrollTo(0, 0);
         }, 80);
+        setTimeout(() => {
+          syncMobileVisualViewport();
+          if (window.innerWidth < 768) window.scrollTo(0, 0);
+        }, 220);
       });
 
-      msgInput.addEventListener('input', () => {
-        msgInput.style.height = 'auto';
-        msgInput.style.height = Math.min(msgInput.scrollHeight, 112) + 'px';
-      });
-      msgInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          handleSendMessage(msgInput.value);
-        }
+      bindPlainContentEditable(msgInput, {
+        submitOnEnter: true,
+        onInput: el => {
+          el.style.height = 'auto';
+          el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+        },
+        onSubmit: val => handleSendMessage(val)
       });
       document.getElementById('sendMessageBtn')?.addEventListener('click', () => {
-        handleSendMessage(msgInput.value);
+        handleSendMessage(getEditableValue(msgInput));
       });
 
       document.getElementById('toggleQuickEmojiBtn').addEventListener('click', () => {
@@ -10481,8 +10636,7 @@ self.addEventListener('fetch', event => {
       });
       document.querySelectorAll('.quick-emoji-item').forEach(btn => {
         btn.addEventListener('click', () => {
-          msgInput.value += btn.textContent;
-          msgInput.focus();
+          appendEditableText(msgInput, btn.textContent);
         });
       });
 
