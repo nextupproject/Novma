@@ -57,18 +57,68 @@
       html.ios-kb-open,
       html.ios-kb-open body,
       html.ios-kb-open #novmaAppRoot {
-        bottom: auto;
-        top: var(--app-vv-top, 0px);
-        height: var(--app-vh, 100dvh) !important;
-      }
-      html.ios-kb-open #tutorFullPage:not(.hidden) {
-        top: var(--app-vv-top, 0px) !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         bottom: auto !important;
         height: var(--app-vh, 100dvh) !important;
+        max-height: var(--app-vh, 100dvh) !important;
+        overflow: hidden !important;
+      }
+      html.ios-kb-open #tutorFullPage:not(.hidden) {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: auto !important;
+        height: var(--app-vh, 100dvh) !important;
+        max-height: var(--app-vh, 100dvh) !important;
+        overflow: hidden !important;
       }
       html.ios-kb-open #chatComposerBar,
       html.ios-kb-open #tutorComposerBar {
+        padding-top: 8px !important;
+        padding-bottom: 6px !important;
+      }
+      /* Keep Writing & Mini Tutor rock-solid above the iOS keyboard (just like Chats) */
+      html.ios-kb-open.ios-kb-writing #sidebarNewsTicker,
+      html.ios-kb-open.ios-kb-writing #sidebarNavTabs,
+      html.ios-kb-open.ios-kb-mini-tutor #sidebarNewsTicker,
+      html.ios-kb-open.ios-kb-mini-tutor #openTutorAvatarBtn,
+      html.ios-kb-open.ios-kb-full-tutor #tutorChipsBar,
+      html.ios-kb-open.ios-kb-full-tutor #tutorDynamicReminderBanner {
+        display: none !important;
+      }
+      html.ios-kb-open.ios-kb-writing #sidebarTopHeader {
+        padding-top: max(12px, env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: 6px !important;
+      }
+      html.ios-kb-open.ios-kb-writing #librarySubTabsBar {
+        padding-top: 4px !important;
         padding-bottom: 4px !important;
+      }
+      html.ios-kb-open.ios-kb-writing #writingCardWrap {
+        padding: 10px !important;
+        gap: 8px !important;
+      }
+      html.ios-kb-open.ios-kb-writing #writingWordChipsRow {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        padding-bottom: 2px;
+      }
+      html.ios-kb-open.ios-kb-writing #writingDiaryTextarea {
+        min-height: 112px !important;
+        max-height: 155px !important;
+        padding: 10px 12px !important;
+      }
+      html.ios-kb-open.ios-kb-mini-tutor #homeTutorBottomBar {
+        padding-top: 8px !important;
+        padding-bottom: 6px !important;
+      }
+      html.ios-kb-open.ios-kb-full-tutor #tutorFullPage > header {
+        padding-top: max(12px, env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: 8px !important;
       }
     }
     #novmaAppRoot {
@@ -573,7 +623,7 @@
       <aside id="sidebarPanel" class="w-full md:w-[355px] lg:w-[385px] h-full min-h-0 overflow-hidden flex flex-col border-r border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-[#0f172a] flex-shrink-0 transition-all">
 
         <!-- Top Brand & Utility Bar -->
-        <header class="px-4 safe-top pb-2.5 flex items-center justify-between gap-2">
+        <header id="sidebarTopHeader" class="px-4 safe-top pb-2.5 flex items-center justify-between gap-2 flex-shrink-0">
           <button id="openDailyFeedBtn" type="button" title="Bildirimler &amp; Günlük Keşif" class="relative flex items-center gap-2.5 text-left group active:scale-95 transition">
             <div class="relative w-11 h-11 rounded-2xl novma-app-icon flex items-center justify-center flex-shrink-0">
               <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
@@ -607,7 +657,7 @@
         </header>
 
         <!-- Horizontal Daily News & Personal Activity Ticker Bar -->
-        <div class="px-4 pb-2.5">
+        <div id="sidebarNewsTicker" class="px-4 pb-2.5 flex-shrink-0">
           <div class="flex items-center gap-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 px-2.5 py-2">
             <button id="tickerLinkEl" type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left">
               <span id="tickerEmoji" class="text-sm flex-shrink-0">🗞️</span>
@@ -624,7 +674,7 @@
         </div>
 
         <!-- Primary Navigation Tabs (Chats / Friends / Library / Video) -->
-        <div class="px-3.5 pb-2.5">
+        <div id="sidebarNavTabs" class="px-3.5 pb-2.5 flex-shrink-0">
           <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90">
             <button type="button" data-nav="chats" class="nav-tab-btn min-h-[44px] py-2.5 px-1 rounded-xl text-[13px] font-bold flex items-center justify-center gap-1 transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">
               <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
@@ -647,13 +697,13 @@
         </div>
 
         <!-- TAB 1: CHATS & GROUPS -->
-        <div id="tabChats" class="flex-1 flex flex-col min-h-0">
-          <div class="px-4 py-1.5 flex items-center justify-between">
+        <div id="tabChats" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div class="px-4 py-1.5 flex items-center justify-between flex-shrink-0">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Sohbetler &amp; Gruplar</span>
             <button id="openNewGroupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/90 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 transition">+ Grup</button>
           </div>
-          <div id="pullRefreshHint" class="hidden text-center text-[11px] font-semibold text-indigo-500 py-1">↻ Yenileniyor...</div>
-          <div id="chatsListContainer" class="flex-1 overflow-y-auto chat-scroll px-3 pb-3 space-y-1.5">
+          <div id="pullRefreshHint" class="hidden text-center text-[11px] font-semibold text-indigo-500 py-1 flex-shrink-0">↻ Yenileniyor...</div>
+          <div id="chatsListContainer" class="flex-1 min-h-0 overflow-y-auto chat-scroll px-3 pb-3 space-y-1.5">
             <button type="button" data-open-chat="group_global_crew" class="w-full p-3 rounded-2xl flex items-center gap-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
               <div class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl flex-shrink-0 shadow-sm">🌍</div>
               <div class="min-w-0 flex-1">
@@ -831,7 +881,7 @@
         </div>
 
         <!-- TAB 3: LIBRARY (Kelimeler, Tips, Writing, Exercise, Saved, Sheet) -->
-        <div id="tabLibrary" class="hidden flex-1 flex flex-col min-h-0">
+        <div id="tabLibrary" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
           <header id="desktopLibraryFullHeader" class="hidden md:flex px-5 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 items-center gap-3 bg-white dark:bg-[#0f172a] flex-shrink-0">
             <button id="closeDesktopLibraryBtn" type="button" title="Kapat" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 flex-shrink-0 transition">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -851,7 +901,7 @@
             <button type="button" data-lib-sub="videos" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎬 Video</button>
             <button type="button" id="syncAllSheetBtn" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 whitespace-nowrap ml-auto">📊 Sheet</button>
           </div>
-          <div id="libraryContentContainer" class="flex-1 overflow-y-auto chat-scroll px-3 pb-4 space-y-3"></div>
+          <div id="libraryContentContainer" class="flex-1 min-h-0 overflow-y-auto chat-scroll px-3 pb-4 space-y-3"></div>
         </div>
 
         <!-- TAB 4: VIDEO (Daily Highlight, Auto Settings Playlist, Normal Search, Smart Öner & Premium Embed Player) -->
@@ -964,7 +1014,7 @@
         </div>
 
         <!-- Messages Feed -->
-        <div id="messagesContainer" class="flex-1 overflow-y-auto overflow-x-hidden chat-scroll px-3 sm:px-5 py-4 space-y-3">
+        <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden chat-scroll px-3 sm:px-5 py-4 space-y-3">
           <div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 text-slate-400">
             <svg class="w-9 h-9 mb-2.5 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
             <p class="text-xs font-medium max-w-xs leading-relaxed">Henüz mesaj yok. İlk mesajı sen yazarak sohbeti başlatabilir veya arkadaşının sana yazmasını bekleyebilirsin.</p>
@@ -1092,8 +1142,8 @@
   </div>
 
   <!-- FULL-PAGE VIEW: TUTOR (Chat-First + Suggestion Chips + On-Demand Images) -->
-  <div id="tutorFullPage" class="hidden fixed inset-0 z-40 bg-white dark:bg-[#0f172a] flex flex-col">
-    <header class="px-4 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-3 bg-white dark:bg-[#0f172a]">
+  <div id="tutorFullPage" class="hidden fixed inset-0 z-40 bg-white dark:bg-[#0f172a] flex flex-col overflow-hidden">
+    <header class="px-4 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-3 bg-white dark:bg-[#0f172a] flex-shrink-0">
       <button id="closeTutorPageBtn" type="button" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 flex-shrink-0">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
@@ -1115,7 +1165,7 @@
     </header>
 
     <!-- Tutor Suggestion Chips Bar -->
-    <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto chat-scroll bg-slate-50/60 dark:bg-slate-900/50">
+    <div id="tutorChipsBar" class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto chat-scroll bg-slate-50/60 dark:bg-slate-900/50 flex-shrink-0">
       <button type="button" data-tutor-chip="saved" class="tutor-chip-btn px-3.5 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap shadow-2xs">🔖 Kaydedilenler (<span id="tutorSavedChipCount">0</span>)</button>
       <button type="button" data-tutor-chip="dailyWords" class="tutor-chip-btn px-3.5 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap shadow-2xs">📚 Günlük Kelime</button>
       <button type="button" data-tutor-chip="miniGame" class="tutor-chip-btn px-3.5 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap shadow-2xs">🎮 Mini Oyun</button>
@@ -1125,7 +1175,7 @@
     </div>
 
     <!-- Dynamic Ephemeral Daily Reminder Banner -->
-    <div id="tutorDynamicReminderBanner" class="hidden mx-auto max-w-2xl w-full px-4 pt-2.5">
+    <div id="tutorDynamicReminderBanner" class="hidden mx-auto max-w-2xl w-full px-4 pt-2.5 flex-shrink-0">
       <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 text-xs">
         <span id="tutorDynamicReminderText" class="font-bold text-amber-900 dark:text-amber-200"></span>
         <button id="tutorDynamicReminderAction" type="button" class="px-3 py-1 rounded-xl bg-amber-500 text-white font-bold flex-shrink-0">Başla</button>
@@ -1133,10 +1183,10 @@
     </div>
 
     <!-- Interactive Chip Workspace -->
-    <div id="tutorChipInteractivePanel" class="hidden overflow-y-auto chat-scroll p-4 max-w-2xl w-full mx-auto space-y-4"></div>
+    <div id="tutorChipInteractivePanel" class="hidden flex-1 min-h-0 overflow-y-auto chat-scroll p-4 max-w-2xl w-full mx-auto space-y-4"></div>
 
     <!-- Tutor Chat Feed -->
-    <div id="tutorHistoryContainer" class="flex-1 overflow-y-auto chat-scroll p-4 space-y-3.5 max-w-2xl w-full mx-auto"></div>
+    <div id="tutorHistoryContainer" class="flex-1 min-h-0 overflow-y-auto chat-scroll p-4 space-y-3.5 max-w-2xl w-full mx-auto"></div>
 
     <div id="tutorComposerBar" class="p-3.5 safe-bottom border-t border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex-shrink-0">
       <div id="fullTutorForm" class="max-w-2xl mx-auto flex items-end gap-2.5">
@@ -6580,9 +6630,9 @@ STRICT RULES:
         const initialDraft = state.lastWritingResult?.draft || '';
         container.innerHTML = `
           <div class="space-y-3">
-            <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+            <div id="writingCardWrap" class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 flex flex-col gap-2.5">
               <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Kayıtlı kelimelerine dokunup cümlene ekle:</div>
-              <div class="flex flex-wrap gap-1.5">${wordChips || '<span class="text-xs text-slate-400">Henüz kayıtlı kelime yok.</span>'}</div>
+              <div id="writingWordChipsRow" class="flex flex-wrap gap-1.5 chat-scroll">${wordChips || '<span class="text-xs text-slate-400">Henüz kayıtlı kelime yok.</span>'}</div>
               <div id="writingDiaryTextarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Writing diary" spellcheck="true" autocorrect="on" autocapitalize="sentences" data-placeholder="Write your daily journal, thoughts, or a short essay using your saved words..." class="novma-editable ${initialDraft.trim() ? '' : 'is-empty'} w-full min-h-[210px] max-h-[380px] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white p-3.5 text-[16px] leading-relaxed outline-none focus:border-indigo-500">${escapeHtml(initialDraft)}</div>
               <button type="button" id="checkWritingBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Kontrol Et</button>
             </div>
@@ -10512,42 +10562,51 @@ self.addEventListener('fetch', event => {
           el.getAttribute?.('contenteditable') === 'true'
         )
       );
+      let mobileBaseVh = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
       const syncMobileVisualViewport = () => {
         const rootEl = document.documentElement;
+        const clearKbClasses = () => {
+          rootEl.classList.remove('ios-kb-open', 'ios-kb-writing', 'ios-kb-mini-tutor', 'ios-kb-full-tutor');
+        };
         if (window.innerWidth >= 768 || !window.visualViewport) {
           rootEl.style.removeProperty('--app-vh');
           rootEl.style.removeProperty('--app-vv-top');
-          rootEl.classList.remove('ios-kb-open');
+          clearKbClasses();
           return;
         }
         const vv = window.visualViewport;
         const h = Math.max(240, Math.round(vv.height));
-        const vvTop = Math.max(0, Math.round(vv.offsetTop || 0));
-        rootEl.style.setProperty('--app-vh', `${h}px`);
-        rootEl.style.setProperty('--app-vv-top', `${vvTop}px`);
-        const kbOpen = (window.innerHeight - vv.height) > 100;
+        const activeEl = document.activeElement;
+        const activeId = activeEl?.id || '';
+        const focusedEditable = isEditableFocusTarget(activeEl);
+        if (!focusedEditable && Math.max(window.innerHeight || 0, h) > mobileBaseVh) {
+          mobileBaseVh = Math.max(window.innerHeight || 0, h);
+        }
+        const baseline = Math.max(mobileBaseVh, window.innerHeight || 0);
+        const shrinkPx = baseline - vv.height;
+        const kbOpen = shrinkPx > 90 || (focusedEditable && (activeId === 'writingDiaryTextarea' || activeId === 'miniTutorInput' || activeId === 'fullTutorInput' || activeId === 'messageInput'));
+        if (kbOpen) {
+          rootEl.style.setProperty('--app-vh', `${h}px`);
+        } else {
+          rootEl.style.removeProperty('--app-vh');
+        }
         rootEl.classList.toggle('ios-kb-open', kbOpen);
+        rootEl.classList.toggle('ios-kb-writing', kbOpen && activeId === 'writingDiaryTextarea');
+        rootEl.classList.toggle('ios-kb-mini-tutor', kbOpen && activeId === 'miniTutorInput');
+        rootEl.classList.toggle('ios-kb-full-tutor', kbOpen && activeId === 'fullTutorInput');
         if (window.scrollY !== 0 || window.scrollX !== 0) {
           window.scrollTo(0, 0);
         }
         if (kbOpen) {
-          const activeEl = document.activeElement;
-          if (activeEl?.id === 'messageInput') {
+          if (activeId === 'messageInput') {
             const msgBox = document.getElementById('messagesContainer');
             if (msgBox) requestAnimationFrame(() => { msgBox.scrollTop = msgBox.scrollHeight; });
-          } else if (activeEl?.id === 'fullTutorInput') {
+          } else if (activeId === 'fullTutorInput') {
             const tutorBox = document.getElementById('tutorHistoryContainer');
             if (tutorBox) requestAnimationFrame(() => { tutorBox.scrollTop = tutorBox.scrollHeight; });
-          } else if (activeEl?.id === 'writingDiaryTextarea') {
+          } else if (activeId === 'writingDiaryTextarea') {
             const libBox = document.getElementById('libraryContentContainer');
-            if (libBox) {
-              requestAnimationFrame(() => {
-                const targetTop = Math.max(0, activeEl.offsetTop - 24);
-                if (libBox.scrollTop > targetTop || (activeEl.offsetTop + 90) > (libBox.scrollTop + libBox.clientHeight)) {
-                  libBox.scrollTo({ top: targetTop, behavior: 'auto' });
-                }
-              });
-            }
+            if (libBox) requestAnimationFrame(() => { libBox.scrollTop = 0; });
           }
         }
       };
@@ -10556,22 +10615,29 @@ self.addEventListener('fetch', event => {
         window.visualViewport.addEventListener('scroll', syncMobileVisualViewport);
       }
       window.addEventListener('resize', syncMobileVisualViewport);
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth < 768 && document.documentElement.classList.contains('ios-kb-open')) {
+          if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+        }
+      }, { passive: true });
       document.addEventListener('focusin', e => {
         if (window.innerWidth >= 768 || !isEditableFocusTarget(e.target)) return;
-        setTimeout(syncMobileVisualViewport, 40);
-        setTimeout(syncMobileVisualViewport, 160);
-        setTimeout(syncMobileVisualViewport, 320);
+        syncMobileVisualViewport();
+        setTimeout(syncMobileVisualViewport, 50);
+        setTimeout(syncMobileVisualViewport, 180);
+        setTimeout(syncMobileVisualViewport, 350);
+        setTimeout(syncMobileVisualViewport, 520);
       });
       document.addEventListener('focusout', e => {
         if (window.innerWidth >= 768 || !isEditableFocusTarget(e.target)) return;
         setTimeout(() => {
           syncMobileVisualViewport();
           if (window.innerWidth < 768) window.scrollTo(0, 0);
-        }, 80);
+        }, 60);
         setTimeout(() => {
           syncMobileVisualViewport();
           if (window.innerWidth < 768) window.scrollTo(0, 0);
-        }, 220);
+        }, 260);
       });
 
       bindPlainContentEditable(msgInput, {
