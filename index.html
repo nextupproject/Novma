@@ -474,10 +474,22 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .msg-selectable-text {
-      -webkit-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: none;
+    .msg-selectable-text,
+    #messagesContainer .msg-wrap-safe,
+    #articleReaderTitle,
+    #articleReaderBody,
+    #newsReaderScope h1,
+    #newsReaderScope p,
+    #newsPageContent h3,
+    #newsPageContent p {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+    .chat-row-hold-safe {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
     }
     .novma-app-icon {
       background: radial-gradient(circle at 25% 20%, #818cf8 0%, #4f46e5 48%, #312e81 100%);
@@ -1236,7 +1248,7 @@
 
   <!-- POPUP: EYE-LEVEL CENTERED WORD & PHRASE TRANSLATION -->
   <div id="wordPopoverModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-3">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-sm max-h-[85dvh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-3">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -1732,10 +1744,10 @@
   <!-- MODAL: CLEAR / DELETE CHAT -->
   <div id="deleteActionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5 text-center">
-      <h3 class="font-bold text-sm">Sohbet İşlemleri</h3>
+      <h3 id="deleteActionTitle" class="font-bold text-sm text-slate-900 dark:text-white">Sohbet İşlemleri</h3>
       <p class="text-xs text-slate-500 dark:text-slate-400">Arkadaşın veya grubun silinmez; yalnızca sohbet mesajları veya Chats listesindeki görünürlüğü düzenlenir.</p>
-      <button id="confirmClearChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-bold text-xs hover:opacity-90 transition">Sohbeti Temizle (Listede Kalsın)</button>
-      <button id="confirmDeleteChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">Chatlerden Sil</button>
+      <button id="confirmClearChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-bold text-xs hover:opacity-90 transition">🧹 Sohbeti Temizle</button>
+      <button id="confirmDeleteChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">🗑️ Sohbeti Sil</button>
       <button id="cancelDeleteActionBtn" type="button" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs">Vazgeç</button>
     </div>
   </div>
@@ -2496,7 +2508,10 @@
       replyingOfflineFriendIds: {},
       chatIdleFollowUpTimers: {},
       spontaneousInFlight: false,
-      _lastPresenceSignature: ''
+      _lastPresenceSignature: '',
+      pendingChatActionId: null,
+      _lastSelectionLookupTs: 0,
+      _lastSelectionChangeTs: 0
     };
 
     if (!state.library.writings) state.library.writings = [];
@@ -4027,7 +4042,7 @@ Context: "${cleanBody}"`;
             const bodyEl = document.getElementById('articleReaderBody');
             if (bodyEl) {
               bodyEl.innerHTML = tokenizeClickableWords(cleanBody);
-              bodyEl.querySelectorAll('.word-token').forEach(el => el.addEventListener('click', () => lookupWord(el.dataset.word)));
+              bindWordTokens(bodyEl);
             }
           }
         }
@@ -4144,15 +4159,15 @@ Context: "${cleanBody}"`;
                 <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold">${escapeHtml(art.topic || 'News')} • ${escapeHtml(decodeHtmlEntities(art.source || ''))}${art.kind === 'blog' ? ' • Blog' : ''}</span>
                 ${safeSrcLink !== '#' ? `<a href="${escapeHtml(safeSrcLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Kaynak ↗</a>` : ''}
               </div>
-              <h1 id="articleReaderTitle" class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug">${tokenizeClickableWords(cleanTitle)}</h1>
+              <h1 id="articleReaderTitle" class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug msg-selectable-text">${tokenizeClickableWords(cleanTitle)}</h1>
             </div>
-            <div id="articleReaderBody" class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-[16px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed space-y-3">
+            <div id="articleReaderBody" class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-[16px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed space-y-3 msg-selectable-text">
               ${tokenizeClickableWords(cleanBody)}
             </div>
             <p class="text-[11px] text-slate-400 text-center">İpucu: Herhangi bir kelimeye dokunarak anlamını görebilir veya 2+ kelime seçerek cümleyi çevirebilirsin.</p>
           </div>`;
 
-        container.querySelectorAll('.word-token').forEach(el => el.addEventListener('click', () => lookupWord(el.dataset.word)));
+        bindWordTokens(container);
         document.getElementById('backToNewsListBtn').addEventListener('click', () => {
           stopNewsArticleAudio();
           state.readingArticle = null;
@@ -4229,8 +4244,8 @@ Context: "${cleanBody}"`;
                 ${featured.kind === 'blog' ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Blog</span>' : ''}
                 <span class="text-[11px] text-slate-400 truncate">${escapeHtml(decodeHtmlEntities(featured.source || ''))}</span>
               </div>
-              <h3 class="font-extrabold text-[15px] text-slate-900 dark:text-white leading-snug">${tokenizeClickableWords(featTitle)}</h3>
-              <p class="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">${tokenizeClickableWords(featSummary)}</p>
+              <h3 class="font-extrabold text-[15px] text-slate-900 dark:text-white leading-snug msg-selectable-text">${tokenizeClickableWords(featTitle)}</h3>
+              <p class="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed msg-selectable-text">${tokenizeClickableWords(featSummary)}</p>
             </div>
           </div>
           <div class="flex items-center gap-2 pt-1">
@@ -4268,7 +4283,7 @@ Context: "${cleanBody}"`;
         renderTopicsChips();
         document.getElementById('topicsModal').classList.remove('hidden');
       });
-      container.querySelectorAll('.word-token').forEach(el => el.addEventListener('click', () => lookupWord(el.dataset.word)));
+      bindWordTokens(container);
       document.getElementById('openFeaturedReaderBtn').addEventListener('click', () => openInAppArticleReader({ ...featured, title: featTitle, summary: featSummary, coverImage: featCover }));
       document.getElementById('saveFeaturedNewsBtn').addEventListener('click', () => {
         if (!state.library.savedNews.some(x => decodeHtmlEntities(x.title) === featTitle)) {
@@ -7295,7 +7310,7 @@ Return ONLY a JSON array (no markdown):
             : `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl flex-shrink-0 shadow-sm">${escapeHtml(g.emoji || '🌍')}</div>`;
 
           html += `
-            <button type="button" data-open-chat="${escapeHtml(g.id)}" class="w-full p-3 rounded-2xl flex items-center gap-3 text-left transition ${
+            <button type="button" data-open-chat="${escapeHtml(g.id)}" class="chat-row-hold-safe w-full p-3 rounded-2xl flex items-center gap-3 text-left transition ${
               active ? 'bg-indigo-50/90 dark:bg-indigo-950/60' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
             }">
               ${grpAv}
@@ -7318,7 +7333,7 @@ Return ONLY a JSON array (no markdown):
             : `${f.city} • ${f.role || 'Friend'}`;
 
           html += `
-            <button type="button" data-open-chat="${escapeHtml(f.id)}" class="w-full p-3 rounded-2xl flex items-center gap-3 text-left transition ${
+            <button type="button" data-open-chat="${escapeHtml(f.id)}" class="chat-row-hold-safe w-full p-3 rounded-2xl flex items-center gap-3 text-left transition ${
               active ? 'bg-indigo-50/90 dark:bg-indigo-950/60' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
             }">
               <div class="relative w-12 h-12 rounded-full flex-shrink-0">
@@ -7341,8 +7356,90 @@ Return ONLY a JSON array (no markdown):
 
       container.innerHTML = html;
       container.querySelectorAll('[data-open-chat]').forEach(btn => {
-        btn.addEventListener('click', () => openChat(btn.dataset.openChat));
+        const chatId = btn.dataset.openChat;
+        let holdTimer = null;
+        let suppressClick = false;
+        let startX = 0;
+        let startY = 0;
+
+        const triggerHoldMenu = () => {
+          suppressClick = true;
+          try { navigator.vibrate?.(12); } catch {}
+          openChatDeleteActionModal(chatId);
+        };
+
+        const cancelHold = () => {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        };
+
+        btn.addEventListener('touchstart', e => {
+          const t = e.touches?.[0];
+          startX = t ? t.clientX : 0;
+          startY = t ? t.clientY : 0;
+          suppressClick = false;
+          cancelHold();
+          holdTimer = setTimeout(triggerHoldMenu, 480);
+        }, { passive: true });
+        btn.addEventListener('touchmove', e => {
+          const t = e.touches?.[0];
+          if (!t) { cancelHold(); return; }
+          if (Math.abs(t.clientX - startX) > 9 || Math.abs(t.clientY - startY) > 9) {
+            cancelHold();
+          }
+        }, { passive: true });
+        btn.addEventListener('touchend', () => cancelHold(), { passive: true });
+        btn.addEventListener('touchcancel', () => cancelHold(), { passive: true });
+
+        btn.addEventListener('mousedown', e => {
+          if (e.button !== 0) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          suppressClick = false;
+          cancelHold();
+          holdTimer = setTimeout(triggerHoldMenu, 480);
+        });
+        btn.addEventListener('mousemove', e => {
+          if (!holdTimer) return;
+          if (Math.abs(e.clientX - startX) > 9 || Math.abs(e.clientY - startY) > 9) {
+            cancelHold();
+          }
+        });
+        btn.addEventListener('mouseup', () => cancelHold());
+        btn.addEventListener('mouseleave', () => cancelHold());
+
+        btn.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          cancelHold();
+          triggerHoldMenu();
+        });
+
+        btn.addEventListener('click', e => {
+          if (suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClick = false;
+            return;
+          }
+          openChat(chatId);
+        });
       });
+    }
+
+    function openChatDeleteActionModal(chatId) {
+      if (!chatId) return;
+      state.pendingChatActionId = chatId;
+      const titleEl = document.getElementById('deleteActionTitle');
+      if (titleEl) {
+        if (isGroupChat(chatId)) {
+          const g = getGroup(chatId);
+          titleEl.textContent = g ? `${g.name} — Sohbet İşlemleri` : 'Grup Sohbet İşlemleri';
+        } else {
+          const f = getFriend(chatId);
+          titleEl.textContent = f ? `${f.name} ${f.flag || ''} — Sohbet İşlemleri`.trim() : 'Sohbet İşlemleri';
+        }
+      }
+      document.getElementById('deleteActionModal')?.classList.remove('hidden');
     }
 
     function renderFriendsContacts() {
@@ -7980,6 +8077,22 @@ Return ONLY valid JSON:
         .replace(/\n/g, '<br>');
     }
 
+    function hasMultiWordSelection() {
+      const activeSel = (window.getSelection()?.toString() || '').replace(/\s+/g, ' ').trim();
+      return activeSel.split(/\s+/).filter(Boolean).length >= 2;
+    }
+
+    function bindWordTokens(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('.word-token').forEach(el => {
+        el.addEventListener('click', () => {
+          if (hasMultiWordSelection()) return;
+          if (Date.now() - (state._lastSelectionLookupTs || 0) < 450) return;
+          lookupWord(el.dataset.word);
+        });
+      });
+    }
+
     function getFriendMemoryContext(friendId) {
       const mems = state.friendMemories?.[friendId] || [];
       if (!mems.length) return '';
@@ -8204,22 +8317,25 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
 
         bubble.innerHTML = inner;
 
-        // Long-press on message bubble opens WhatsApp-style action bar with Copy + Translate + React + Quote
-        // (Safely skips if the user is dragging selection handles to select a phrase/sentence!)
+        // Long-press on message bubble opens WhatsApp-style action bar (Copy + React + Quote)
+        // Strictly skips if native cursor text selection began or any text is selected
         let pressTimer = null;
         let touchStartX = 0;
         let touchStartY = 0;
+        let touchStartTs = 0;
         bubble.addEventListener('touchstart', e => {
           const t = e.touches?.[0];
           touchStartX = t ? t.clientX : 0;
           touchStartY = t ? t.clientY : 0;
+          touchStartTs = Date.now();
           clearTimeout(pressTimer);
           pressTimer = setTimeout(() => {
+            if ((state._lastSelectionChangeTs || 0) >= touchStartTs) return;
             const activeSel = (window.getSelection()?.toString() || '').trim();
-            if (activeSel.split(/\s+/).filter(Boolean).length >= 2) return;
+            if (activeSel.length >= 2) return;
             state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === msg.id ? null : msg.id;
             renderMessages();
-          }, 520);
+          }, 640);
         }, { passive: true });
         bubble.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
         bubble.addEventListener('touchcancel', () => clearTimeout(pressTimer), { passive: true });
@@ -8268,7 +8384,6 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             <button type="button" data-pick-react="${escapeHtml(msg.id)}" data-emoji="${em}" class="text-base px-1 hover:scale-125 transition">${em}</button>
           `).join('')
           + (msg.text ? `<button type="button" data-copy-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">📋 Kopyala</button>` : '')
-          + (msg.text && /[A-Za-z]/.test(msg.text) ? `<button type="button" data-translate-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-sky-600 dark:text-sky-400">🌐 Çevir</button>` : '')
           + `<button type="button" data-reply-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Alıntıla</button>`;
           wrap.appendChild(picker);
         }
@@ -8337,16 +8452,6 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         });
       });
 
-      container.querySelectorAll('[data-translate-msg]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          const m = msgs.find(x => x.id === btn.dataset.translateMsg);
-          state.activeReactionPickerMsgId = null;
-          renderMessages();
-          if (m?.text) lookupWord(decodeHtmlEntities(m.text));
-        });
-      });
-
       container.querySelectorAll('[data-close-tip-msg]').forEach(btn => {
         btn.addEventListener('click', () => {
           const m = msgs.find(x => x.id === btn.dataset.closeTipMsg);
@@ -8358,13 +8463,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         });
       });
 
-      container.querySelectorAll('.word-token').forEach(el => {
-        el.addEventListener('click', () => {
-          const activeSel = (window.getSelection()?.toString() || '').replace(/\s+/g, ' ').trim();
-          if (activeSel.split(/\s+/).filter(Boolean).length >= 2) return;
-          lookupWord(el.dataset.word);
-        });
-      });
+      bindWordTokens(container);
 
       container.querySelectorAll('[data-toggle-transcript]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -9401,7 +9500,11 @@ Omit [TIP] if already fine.` : ''}${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMI
       if (!clean) return;
       const isPhrase = clean.split(/\s+/).length >= 2;
       const modal = document.getElementById('wordPopoverModal');
-      document.getElementById('wpWord').textContent = clean;
+      const wpWordEl = document.getElementById('wpWord');
+      wpWordEl.textContent = clean;
+      wpWordEl.className = isPhrase
+        ? 'font-extrabold text-base leading-snug text-indigo-600 dark:text-indigo-400 break-words'
+        : 'font-extrabold text-xl text-indigo-600 dark:text-indigo-400 break-words';
       document.getElementById('wpLevel').textContent = isPhrase ? 'CÜMLE' : '...';
       document.getElementById('wpPhoneticRow').classList.toggle('hidden', isPhrase);
       document.getElementById('wpIpa').textContent = '...';
@@ -9409,6 +9512,7 @@ Omit [TIP] if already fine.` : ''}${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMI
       document.getElementById('wpMeaning').textContent = 'Çeviri getiriliyor...';
       document.getElementById('wpExampleEn').textContent = '';
       document.getElementById('wpExampleTr').textContent = '';
+      document.getElementById('wpExampleBox').classList.add('hidden');
       modal.classList.remove('hidden');
 
       if (!isPhrase) {
@@ -9430,7 +9534,7 @@ Omit [TIP] if already fine.` : ''}${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMI
       const prompt = isPhrase
         ? `Translate and briefly explain this English phrase/sentence for a Turkish learner: "${clean}"
 Return ONLY valid JSON:
-{"word": "${clean.replace(/"/g, '\\"')}", "level": "İfade", "ipa": "", "trPhonetic": "", "meaning": "Doğal Türkçe çevirisi", "exampleEn": "", "exampleTr": "Kısa gramer / deyim açıklaması"}`
+{"word": "${clean.replace(/"/g, '\\"')}", "level": "CÜMLE", "ipa": "", "trPhonetic": "", "meaning": "Doğal Türkçe çevirisi", "exampleEn": "", "exampleTr": "Kısa gramer / deyim açıklaması"}`
         : `Define the English word "${clean}" for a Turkish learner.
 Return ONLY valid JSON:
 {"word": "${clean}", "level": "B2", "ipa": "/.../", "trPhonetic": "türkçe harflerle okunuş", "meaning": "net Türkçe anlamı", "exampleEn": "Natural everyday English sentence.", "exampleTr": "Örnek cümlenin Türkçe çevirisi."}`;
@@ -9440,7 +9544,11 @@ Return ONLY valid JSON:
         generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
       }, { task: 'word', enableSearch: false, fastMode: true });
 
-      const parsed = parseJsonLoose(raw) || { word: clean, level: isPhrase ? 'İfade' : 'B2', ipa: '', trPhonetic: '', meaning: 'Çeviri alınamadı', exampleEn: '', exampleTr: '' };
+      const parsed = parseJsonLoose(raw) || { word: clean, level: isPhrase ? 'CÜMLE' : 'B2', ipa: '', trPhonetic: '', meaning: 'Çeviri alınamadı', exampleEn: '', exampleTr: '' };
+      if (isPhrase) {
+        parsed.word = clean;
+        if (!parsed.level) parsed.level = 'CÜMLE';
+      }
       state.currentWordPopover = parsed;
       fillWordPopover(parsed);
     }
@@ -12935,20 +13043,20 @@ self.addEventListener('fetch', event => {
         showToast('Haberler yenilendi!', 'success');
       });
 
-      // Multi-word / sentence selection across Chats, News, Tutor & Library -> automatic eye-level translation modal
+      // Multi-word / sentence cursor selection across Chats, Group chats, News, Tutor & Library -> automatic word-translator modal
       let selDebounce = null;
       let pointerIsDown = false;
       let lastAutoTranslatedSel = '';
       let lastAutoTranslatedTs = 0;
 
-      const isSelectionInEditableOrModal = sel => {
+      const isSelectionTranslatable = sel => {
         const node = sel?.anchorNode;
         const el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
-        if (!el) return true;
-        if (el.closest('input, textarea, select, [contenteditable="true"], #wordPopoverModal, #settingsModal, #friendModal, #groupModal')) {
-          return true;
+        if (!el) return false;
+        if (el.closest('input, textarea, select, [contenteditable="true"], #wordPopoverModal, #settingsModal, #friendModal, #groupModal, #deleteActionModal, #contactProfileCardModal, #topicsModal, #liveCallModal, #chatsListContainer, #friendsListContainer')) {
+          return false;
         }
-        return false;
+        return Boolean(el.closest('#messagesContainer, #newsPageContent, #newsFullPage, #tutorHistoryContainer, #dailyFeedBody, #libraryContentContainer, .msg-selectable-text'));
       };
 
       const runSelectionLookupCheck = (delayMs = 280) => {
@@ -12957,14 +13065,15 @@ self.addEventListener('fetch', event => {
           if (pointerIsDown) return;
           const sel = window.getSelection();
           if (!sel || sel.isCollapsed) return;
-          if (isSelectionInEditableOrModal(sel)) return;
+          if (!isSelectionTranslatable(sel)) return;
           const txt = (sel.toString() || '').replace(/\s+/g, ' ').trim();
           const words = txt.split(/\s+/).filter(Boolean);
-          if (words.length >= 2 && words.length <= 50 && /[A-Za-z]/.test(txt)) {
+          if (words.length >= 2 && words.length <= 120 && /[A-Za-z]/.test(txt)) {
             const now = Date.now();
             if (txt === lastAutoTranslatedSel && (now - lastAutoTranslatedTs) < 1200) return;
             lastAutoTranslatedSel = txt;
             lastAutoTranslatedTs = now;
+            state._lastSelectionLookupTs = now;
             lookupWord(txt);
             try { sel.removeAllRanges(); } catch {}
           }
@@ -12973,11 +13082,12 @@ self.addEventListener('fetch', event => {
 
       document.addEventListener('mousedown', () => { pointerIsDown = true; }, { passive: true });
       document.addEventListener('touchstart', () => { pointerIsDown = true; }, { passive: true });
-      document.addEventListener('mouseup', () => { pointerIsDown = false; runSelectionLookupCheck(240); });
-      document.addEventListener('touchend', () => { pointerIsDown = false; runSelectionLookupCheck(360); }, { passive: true });
+      document.addEventListener('mouseup', () => { pointerIsDown = false; runSelectionLookupCheck(180); });
+      document.addEventListener('touchend', () => { pointerIsDown = false; runSelectionLookupCheck(520); }, { passive: true });
       document.addEventListener('touchcancel', () => { pointerIsDown = false; }, { passive: true });
       document.addEventListener('selectionchange', () => {
-        if (!pointerIsDown) runSelectionLookupCheck(650);
+        state._lastSelectionChangeTs = Date.now();
+        if (!pointerIsDown) runSelectionLookupCheck(880);
       });
 
       setInterval(() => {
@@ -13295,21 +13405,34 @@ self.addEventListener('fetch', event => {
         else openFriendModal(state.activeChatId);
       });
       document.getElementById('headerDeleteChatBtn').addEventListener('click', () => {
-        document.getElementById('deleteActionModal').classList.remove('hidden');
+        openChatDeleteActionModal(state.activeChatId);
       });
       document.getElementById('cancelDeleteActionBtn').addEventListener('click', () => {
+        state.pendingChatActionId = null;
         document.getElementById('deleteActionModal').classList.add('hidden');
       });
+      document.getElementById('deleteActionModal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) {
+          state.pendingChatActionId = null;
+          e.currentTarget.classList.add('hidden');
+        }
+      });
       document.getElementById('confirmClearChatBtn').addEventListener('click', () => {
-        state.messages[state.activeChatId] = [];
+        const id = state.pendingChatActionId || state.activeChatId;
+        state.pendingChatActionId = null;
+        state.messages[id] = [];
+        state.unread[id] = 0;
         saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        saveJSON(STORAGE_KEYS.UNREAD, state.unread);
         document.getElementById('deleteActionModal').classList.add('hidden');
-        renderMessages();
+        if (state.activeChatId === id) renderMessages();
         renderChatsList();
         showToast('Sohbet mesajları temizlendi.', 'info');
       });
       document.getElementById('confirmDeleteChatBtn').addEventListener('click', () => {
-        const id = state.activeChatId;
+        const id = state.pendingChatActionId || state.activeChatId;
+        state.pendingChatActionId = null;
+        const wasActive = state.activeChatId === id;
         delete state.messages[id];
         delete state.unread[id];
         delete state.pinned[id];
@@ -13321,19 +13444,23 @@ self.addEventListener('fetch', event => {
         saveJSON(STORAGE_KEYS.HIDDEN_CHATS, state.hiddenChats);
         document.getElementById('deleteActionModal').classList.add('hidden');
 
-        const hiddenMap = state.hiddenChats || {};
-        const nextId = state.friends.find(f => !hiddenMap[f.id])?.id || state.groups.find(g => !hiddenMap[g.id])?.id;
-        if (nextId) {
-          openChat(nextId);
-        } else {
-          renderMessages();
-          renderChatsList();
-          if (window.innerWidth < 768) {
-            document.getElementById('chatPanel').classList.add('hidden');
-            document.getElementById('chatPanel').classList.remove('flex');
-            document.getElementById('sidebarPanel').classList.remove('hidden');
-            document.getElementById('sidebarPanel').classList.add('flex');
+        if (wasActive) {
+          const hiddenMap = state.hiddenChats || {};
+          const nextId = state.friends.find(f => !hiddenMap[f.id])?.id || state.groups.find(g => !hiddenMap[g.id])?.id;
+          if (nextId) {
+            openChat(nextId);
+          } else {
+            renderMessages();
+            renderChatsList();
+            if (window.innerWidth < 768) {
+              document.getElementById('chatPanel').classList.add('hidden');
+              document.getElementById('chatPanel').classList.remove('flex');
+              document.getElementById('sidebarPanel').classList.remove('hidden');
+              document.getElementById('sidebarPanel').classList.add('flex');
+            }
           }
+        } else {
+          renderChatsList();
         }
         showToast('Sohbet Chats listesinden kaldırıldı. Arkadaşın/grubun silinmedi.', 'info');
       });
