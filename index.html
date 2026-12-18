@@ -2469,6 +2469,25 @@
       liveCallListeningMode: 'vad',
       liveCallResumeListenAt: 0,
       liveCallUserSpeaking: false,
+      liveCallWs: null,
+      liveCallWsReady: false,
+      liveCallWsModel: '',
+      _cachedWorkingWsLiveModel: null,
+      liveCallWsConnectTimer: null,
+      liveCallWsMicNodes: null,
+      liveCallWorkletUrl: null,
+      liveCallPlaybackGain: null,
+      liveCallNextPlayTime: 0,
+      liveCallActiveAudioSources: new Set(),
+      liveCallModelTurnDone: true,
+      liveCallTranscriptRaf: 0,
+      liveCallPendingUserTx: '',
+      liveCallPendingAiTx: '',
+      liveCallLastFinalUserTx: '',
+      liveCallLastFinalAiTx: '',
+      liveCallWsSpeakerName: '',
+      liveCallWsReconnects: 0,
+      liveCallUserVoiceIdleTimer: null,
       isRecordingVoiceMsg: false,
       _cachedWorkingTtsModel: null,
       _cachedWorkingLiveModel: null,
@@ -9984,6 +10003,61 @@ Student request: ${q}`;
       }
     }
 
+    function ensureLiveCallPlaybackGain(ctx = null) {
+      const audioCtx = ctx || getSharedAudioContext();
+      if (!audioCtx) return null;
+      if (!state.liveCallPlaybackGain || state.liveCallPlaybackGain.context !== audioCtx) {
+        try {
+          const g = audioCtx.createGain();
+          g.gain.value = state.liveCallSpeakerOn ? 1.0 : 0.28;
+          g.connect(audioCtx.destination);
+          state.liveCallPlaybackGain = g;
+        } catch {
+          return null;
+        }
+      }
+      if (state.liveCallRecording && state.liveCallRecDest && state.liveCallPlaybackGain) {
+        try {
+          if (state.liveCallPlaybackGain._novmaConnectedRecDest !== state.liveCallRecDest) {
+            state.liveCallPlaybackGain.connect(state.liveCallRecDest);
+            state.liveCallPlaybackGain._novmaConnectedRecDest = state.liveCallRecDest;
+          }
+        } catch {}
+      }
+      return state.liveCallPlaybackGain;
+    }
+
+    function syncLiveCallSpeakerGain() {
+      const targetVol = state.liveCallSpeakerOn ? 1.0 : 0.28;
+      const liveAudio = document.getElementById('novmaLiveCallAudio');
+      if (liveAudio) {
+        liveAudio.muted = false;
+        liveAudio.volume = targetVol;
+      }
+      if (state.liveCallPlaybackGain && state.liveCallPlaybackGain.context) {
+        try {
+          const ctx = state.liveCallPlaybackGain.context;
+          if (typeof state.liveCallPlaybackGain.gain.setTargetAtTime === 'function') {
+            state.liveCallPlaybackGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.015);
+          } else {
+            state.liveCallPlaybackGain.gain.value = targetVol;
+          }
+        } catch {}
+      }
+    }
+
+    function flushLiveWsPlaybackQueue() {
+      if (state.liveCallActiveAudioSources && state.liveCallActiveAudioSources.size) {
+        state.liveCallActiveAudioSources.forEach(src => {
+          try { src.onended = null; } catch {}
+          try { src.stop(0); } catch {}
+          try { src.disconnect(); } catch {}
+        });
+        state.liveCallActiveAudioSources.clear();
+      }
+      state.liveCallNextPlayTime = 0;
+    }
+
     function unlockLiveCallAudioOnTap() {
       ensureIosPlaybackAudioSession(true);
       const liveAudio = document.getElementById('novmaLiveCallAudio');
@@ -10010,8 +10084,20 @@ Student request: ${q}`;
         }
       }
       const ctx = getSharedAudioContext();
-      if (ctx && ctx.state === 'suspended') {
-        try { ctx.resume(); } catch {}
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch {}
+        }
+        // Synchronously fire a 1-sample silent buffer inside the tap gesture so iOS Safari unlocks Web Audio playback immediately
+        try {
+          const silentBuf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = silentBuf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch {}
+        ensureLiveCallPlaybackGain(ctx);
+        syncLiveCallSpeakerGain();
       }
       return liveAudio;
     }
@@ -10118,6 +10204,18 @@ Student request: ${q}`;
 
     function teardownLiveCallMicStream() {
       state.liveCallUserSpeaking = false;
+      clearTimeout(state.liveCallUserVoiceIdleTimer);
+      state.liveCallUserVoiceIdleTimer = null;
+      if (state.liveCallWsMicNodes) {
+        const { workletNode, processor, source, silentGain } = state.liveCallWsMicNodes;
+        state.liveCallWsMicNodes = null;
+        try { if (workletNode && workletNode.port) workletNode.port.onmessage = null; } catch {}
+        try { workletNode?.disconnect(); } catch {}
+        try { if (processor) processor.onaudioprocess = null; } catch {}
+        try { processor?.disconnect(); } catch {}
+        try { source?.disconnect(); } catch {}
+        try { silentGain?.disconnect(); } catch {}
+      }
       if (state.liveCallVadNodes) {
         const { processor, source, silentGain } = state.liveCallVadNodes;
         state.liveCallVadNodes = null;
@@ -10133,16 +10231,46 @@ Student request: ${q}`;
       }
     }
 
+    function stopLiveCallWebSocketSession(closeMic = true) {
+      clearTimeout(state.liveCallWsConnectTimer);
+      state.liveCallWsConnectTimer = null;
+      if (state.liveCallTranscriptRaf) {
+        try { cancelAnimationFrame(state.liveCallTranscriptRaf); } catch {}
+        state.liveCallTranscriptRaf = 0;
+      }
+      state.liveCallWsReady = false;
+      state.liveCallModelTurnDone = true;
+      if (state.liveCallWs) {
+        const ws = state.liveCallWs;
+        state.liveCallWs = null;
+        try {
+          ws.onopen = null;
+          ws.onmessage = null;
+          ws.onerror = null;
+          ws.onclose = null;
+          if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+            ws.close(1000, 'call_ended');
+          }
+        } catch {}
+      }
+      flushLiveWsPlaybackQueue();
+      if (closeMic) {
+        teardownLiveCallMicStream();
+      }
+    }
+
     function stopLiveCallRecognition(hardStop = false) {
       clearTimeout(state.liveCallSilenceTimer);
       clearTimeout(state.liveCallRestartTimer);
       clearTimeout(state.liveCallGroupAutoTimer);
+      clearTimeout(state.liveCallUserVoiceIdleTimer);
       state.liveCallSilenceTimer = null;
       state.liveCallRestartTimer = null;
       state.liveCallGroupAutoTimer = null;
+      state.liveCallUserVoiceIdleTimer = null;
       state.liveCallUserSpeaking = false;
       if (hardStop) {
-        teardownLiveCallMicStream();
+        stopLiveCallWebSocketSession(true);
       }
       if (hardStop && state.liveCallRec) {
         const rec = state.liveCallRec;
@@ -10159,6 +10287,7 @@ Student request: ${q}`;
     }
 
     function stopLiveCallPlayback() {
+      flushLiveWsPlaybackQueue();
       const liveAudio = document.getElementById('novmaLiveCallAudio');
       if (liveAudio) {
         try {
@@ -10361,6 +10490,7 @@ Student request: ${q}`;
           if (ctx.state === 'suspended') await ctx.resume();
           const dest = ctx.createMediaStreamDestination();
           state.liveCallRecDest = dest;
+          ensureLiveCallPlaybackGain(ctx);
 
           // Keep mixer stream clock alive with ultra-quiet silent oscillator so MediaRecorder never stalls between turns
           try {
@@ -11290,10 +11420,676 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
       }
     }
 
+    // =========================================================================
+    // NOVMA LIVE — BIDIRECTIONAL GEMINI LIVE WEBSOCKET + AUDIOWORKLET ENGINE
+    // =========================================================================
+    const GEMINI_LIVE_WS_MODELS = [
+      'gemini-3.8-live',
+      'gemini-4-live',
+      'gemini-2.5-flash-native-audio-latest',
+      'gemini-2.5-flash-native-audio-preview-12-2025'
+    ];
+
+    function bytesToBase64Fast(uint8) {
+      let bin = '';
+      const step = 0x8000;
+      for (let i = 0; i < uint8.length; i += step) {
+        bin += String.fromCharCode.apply(null, uint8.subarray(i, Math.min(uint8.length, i + step)));
+      }
+      return btoa(bin);
+    }
+
+    function base64Pcm16ToFloat32(base64Str) {
+      if (!base64Str) return new Float32Array(0);
+      const bin = atob(base64Str);
+      const byteLen = bin.length & ~1;
+      if (byteLen <= 0) return new Float32Array(0);
+      const bytes = new Uint8Array(byteLen);
+      for (let i = 0; i < byteLen; i++) bytes[i] = bin.charCodeAt(i) & 0xff;
+      const view = new DataView(bytes.buffer);
+      const sampleCount = byteLen >> 1;
+      const out = new Float32Array(sampleCount);
+      for (let i = 0; i < sampleCount; i++) {
+        out[i] = view.getInt16(i * 2, true) / 32768;
+      }
+      return out;
+    }
+
+    function parsePcmSampleRate(mimeType = '', fallback = 24000) {
+      const m = String(mimeType || '').match(/rate\s*=\s*(\d+)/i);
+      if (m) {
+        const r = parseInt(m[1], 10);
+        if (r >= 8000 && r <= 48000) return r;
+      }
+      return fallback;
+    }
+
+    function downsampleFloat32ToInt16Pcm(floatInput, inputRate = 48000, targetRate = 16000) {
+      if (!floatInput || !floatInput.length) return new Int16Array(0);
+      const ratio = inputRate / targetRate;
+      if (Math.abs(ratio - 1) < 0.01) {
+        const out = new Int16Array(floatInput.length);
+        for (let i = 0; i < floatInput.length; i++) {
+          const s = Math.max(-1, Math.min(1, floatInput[i]));
+          out[i] = s < 0 ? s * 32768 : s * 32767;
+        }
+        return out;
+      }
+      const outLen = Math.max(1, Math.floor(floatInput.length / ratio));
+      const out = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        let sample = 0;
+        if (ratio >= 2) {
+          const start = Math.floor(i * ratio);
+          const end = Math.min(floatInput.length, Math.max(start + 1, Math.floor((i + 1) * ratio)));
+          let sum = 0;
+          for (let j = start; j < end; j++) sum += floatInput[j];
+          sample = sum / (end - start);
+        } else {
+          const idx = i * ratio;
+          const i0 = Math.floor(idx);
+          const i1 = Math.min(floatInput.length - 1, i0 + 1);
+          const frac = idx - i0;
+          sample = floatInput[i0] * (1 - frac) + floatInput[i1] * frac;
+        }
+        const clamped = Math.max(-1, Math.min(1, sample));
+        out[i] = clamped < 0 ? clamped * 32768 : clamped * 32767;
+      }
+      return out;
+    }
+
+    function appendLiveTranscriptPiece(prev, piece) {
+      const p = decodeHtmlEntities(String(piece || ''));
+      if (!p) return prev;
+      if (!prev) return p.replace(/^\s+/, '');
+      const needsSpace = !/\s$/.test(prev) && !/^[\s.,!?;:'"’)\-]/.test(p);
+      return (prev + (needsSpace ? ' ' : '') + p).replace(/\s{2,}/g, ' ');
+    }
+
+    function scheduleLiveWsTranscriptRender() {
+      if (state.liveCallTranscriptRaf) return;
+      state.liveCallTranscriptRaf = requestAnimationFrame(() => {
+        state.liveCallTranscriptRaf = 0;
+        if (!state.liveCallActive) return;
+        const el = document.getElementById('liveCallTranscript');
+        if (!el) return;
+        const userLine = (state.liveCallPendingUserTx || state.liveCallLastFinalUserTx || '').trim();
+        const aiLine = (state.liveCallPendingAiTx || state.liveCallLastFinalAiTx || '').trim();
+        const spk = state.liveCallWsSpeakerName || 'Friend';
+        const lines = [];
+        if (userLine) lines.push(`Sen: "${userLine}"`);
+        if (aiLine) lines.push(`${spk}: "${aiLine}"`);
+        if (lines.length) {
+          el.textContent = lines.join('\n');
+        }
+      });
+    }
+
+    function commitLiveWsTurnToHistory(friendName) {
+      const uTx = (state.liveCallPendingUserTx || '').trim();
+      const aTx = cleanLiveSpokenText(state.liveCallPendingAiTx || '', friendName);
+      if (uTx) {
+        state.liveCallHistory.push({ role: 'user', text: uTx });
+        state.liveCallLastFinalUserTx = uTx;
+      }
+      if (aTx) {
+        state.liveCallHistory.push({ role: 'ai', speaker: friendName, text: aTx });
+        state.liveCallLastFinalAiTx = aTx;
+      }
+      state.liveCallPendingUserTx = '';
+      state.liveCallPendingAiTx = '';
+      scheduleLiveWsTranscriptRender();
+    }
+
+    function enqueueLiveWsPcmChunk(base64Data, mimeType, sessionId) {
+      if (!base64Data || !state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+      const ctx = getSharedAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const gainNode = ensureLiveCallPlaybackGain(ctx);
+      if (!gainNode) return;
+
+      const sampleRate = parsePcmSampleRate(mimeType, 24000);
+      const samples = base64Pcm16ToFloat32(base64Data);
+      if (!samples.length) return;
+
+      const now = ctx.currentTime;
+      const isFreshBurst = !state.liveCallNextPlayTime || state.liveCallNextPlayTime <= now + 0.004;
+      if (isFreshBurst) {
+        // Tiny 1.5ms fade-in on burst onset eliminates speaker pops without adding latency
+        const fadeIn = Math.min(36, Math.floor(samples.length / 4));
+        for (let i = 0; i < fadeIn; i++) {
+          samples[i] *= (i / fadeIn);
+        }
+      }
+
+      const audioBuf = ctx.createBuffer(1, samples.length, sampleRate);
+      audioBuf.copyToChannel(samples, 0);
+
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(gainNode);
+
+      const startAt = isFreshBurst ? (now + 0.018) : state.liveCallNextPlayTime;
+      state.liveCallNextPlayTime = startAt + audioBuf.duration;
+      state.liveCallModelTurnDone = false;
+
+      if (!state.liveCallActiveAudioSources) state.liveCallActiveAudioSources = new Set();
+      state.liveCallActiveAudioSources.add(src);
+
+      if (state.liveCallPhase !== 'speaking') {
+        state.liveCallUserSpeaking = false;
+        setLiveCallVisualState('speaking');
+      }
+
+      src.onended = () => {
+        state.liveCallActiveAudioSources?.delete(src);
+        try { src.disconnect(); } catch {}
+        if (
+          state.liveCallActive &&
+          state.liveCallSessionId === sessionId &&
+          state.liveCallModelTurnDone &&
+          (!state.liveCallActiveAudioSources || state.liveCallActiveAudioSources.size === 0)
+        ) {
+          state.liveCallNextPlayTime = 0;
+          if (state.liveCallPhase !== 'listening') {
+            setLiveCallVisualState('listening');
+          }
+        }
+      };
+
+      try {
+        src.start(startAt);
+      } catch {
+        state.liveCallActiveAudioSources?.delete(src);
+      }
+    }
+
+    function buildLiveWsSystemInstruction(friend) {
+      const st = getFriendOnlineStatus(friend);
+      const localHour = st?.localHour ?? 14;
+      const recentChat = (state.messages[state.activeChatId] || [])
+        .slice(-6)
+        .filter(m => m && m.text)
+        .map(m => `${m.sender === 'user' ? 'User' : (getFriend(m.senderId)?.name || friend.name)}: ${String(m.text).replace(/\s+/g, ' ').slice(0, 180)}`)
+        .join('\n');
+      const liveRecap = (state.liveCallHistory || [])
+        .slice(-8)
+        .map(t => `${t.role === 'user' ? 'User' : t.speaker}: ${t.text}`)
+        .join('\n');
+
+      return `You are ${friend.name} (${friend.city}, ${friend.role || 'Friend'}). Persona: ${friend.persona}
+${getCountryCultureContext(friend)}
+Your local time right now is ${st.localTime}.
+${getUserProfileContext()}
+${getFriendMemoryContext(friend.id)}${getFriendRuleContext(state.activeChatId, friend.id)}
+${getRelationshipAndMoodContext(friend, localHour)}
+${recentChat ? `\nRecent text messages between you two (keep continuity naturally):\n${recentChat}` : ''}${liveRecap ? `\nEarlier in this same live phone call:\n${liveRecap}` : ''}
+
+LIVE PHONE CALL STYLE RULES:
+- You are on a real, live voice phone call with the user. Speak naturally in conversational English.
+- Keep each spoken turn crisp, warm, and natural (1 to 3 short spoken sentences) so back-and-forth conversation flows effortlessly.
+- React like a real human on the phone — use natural vocal energy, warmth, humor, curiosity, and follow-up questions.
+- Never read out markdown, asterisks, emojis, stage directions, or your own name prefix.
+- Ignore brief non-speech sounds like coughs, throat clears, or background bumps; if the user interrupts you with speech, stop immediately and respond to what they just said.`;
+    }
+
+    function buildLiveWsSetupPayload(friend, modelName) {
+      const cleanModel = String(modelName || GEMINI_LIVE_WS_MODELS[0]).replace(/^models\//, '');
+      return {
+        setup: {
+          model: `models/${cleanModel}`,
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: friend?.voice || 'Puck'
+                }
+              }
+            }
+          },
+          systemInstruction: {
+            parts: [{ text: buildLiveWsSystemInstruction(friend) }]
+          },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {}
+        }
+      };
+    }
+
+    function getLiveAudioWorkletBlobUrl() {
+      if (state.liveCallWorkletUrl) return state.liveCallWorkletUrl;
+      const workletCode = `
+        class NovmaLivePcmProcessor extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this._targetRate = 16000;
+            this._chunkSize = 1600;
+            this._out = new Int16Array(this._chunkSize);
+            this._outPos = 0;
+            this._sumSq = 0;
+            this._fracPos = 0;
+          }
+          process(inputs) {
+            const input = inputs && inputs[0] && inputs[0][0];
+            if (!input || !input.length) return true;
+            const ratio = sampleRate / this._targetRate;
+            let idx = this._fracPos;
+            const len = input.length;
+            while (idx < len) {
+              const i0 = idx | 0;
+              const i1 = i0 + 1 < len ? i0 + 1 : i0;
+              const frac = idx - i0;
+              const s = input[i0] * (1 - frac) + input[i1] * frac;
+              const c = s > 1 ? 1 : (s < -1 ? -1 : s);
+              this._sumSq += c * c;
+              this._out[this._outPos++] = c < 0 ? (c * 32768) | 0 : (c * 32767) | 0;
+              if (this._outPos >= this._chunkSize) {
+                const rms = Math.sqrt(this._sumSq / this._chunkSize);
+                const payload = this._out;
+                this._out = new Int16Array(this._chunkSize);
+                this._outPos = 0;
+                this._sumSq = 0;
+                this.port.postMessage({ pcm: payload.buffer, rms }, [payload.buffer]);
+              }
+              idx += ratio;
+            }
+            this._fracPos = idx - len;
+            return true;
+          }
+        }
+        registerProcessor('novma-live-pcm-processor', NovmaLivePcmProcessor);
+      `;
+      state.liveCallWorkletUrl = URL.createObjectURL(new Blob([workletCode], { type: 'application/javascript' }));
+      return state.liveCallWorkletUrl;
+    }
+
+    async function startLiveWsMicCapture(sessionId, onPcmChunk) {
+      if (state.liveCallMicStream && state.liveCallWsMicNodes) {
+        state.liveCallWsMicNodes.onPcmChunk = onPcmChunk;
+        return true;
+      }
+      try {
+        setIosAudioSessionMode('play-and-record');
+        stopIosMuteBypassKeepAlive();
+
+        const stream = state.liveCallMicStream || await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1
+          }
+        });
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) {
+          if (stream !== state.liveCallMicStream) {
+            try { stream.getTracks().forEach(t => t.stop()); } catch {}
+          }
+          return false;
+        }
+        state.liveCallMicStream = stream;
+        state.liveCallPermError = false;
+        setIosAudioSessionMode('play-and-record');
+
+        const ctx = getSharedAudioContext();
+        if (!ctx) return false;
+        if (ctx.state === 'suspended') {
+          try { await ctx.resume(); } catch {}
+        }
+        ensureLiveCallPlaybackGain(ctx);
+
+        const source = ctx.createMediaStreamSource(stream);
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0;
+        const holder = { source, silentGain, workletNode: null, processor: null, onPcmChunk };
+
+        // Primary path: AudioWorklet (dedicated real-time audio thread, ideal for iOS Safari 14.5+)
+        let usedWorklet = false;
+        if (ctx.audioWorklet && typeof window.AudioWorkletNode === 'function') {
+          try {
+            if (!ctx._novmaLiveWorkletLoaded) {
+              await ctx.audioWorklet.addModule(getLiveAudioWorkletBlobUrl());
+              ctx._novmaLiveWorkletLoaded = true;
+            }
+            if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return false;
+            const workletNode = new AudioWorkletNode(ctx, 'novma-live-pcm-processor', {
+              numberOfInputs: 1,
+              numberOfOutputs: 1,
+              channelCount: 1
+            });
+            workletNode.port.onmessage = ev => {
+              if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+              const d = ev.data;
+              if (d && d.pcm && typeof holder.onPcmChunk === 'function') {
+                holder.onPcmChunk(d.pcm, d.rms || 0);
+              }
+            };
+            source.connect(workletNode);
+            workletNode.connect(silentGain);
+            silentGain.connect(ctx.destination);
+            holder.workletNode = workletNode;
+            usedWorklet = true;
+          } catch {
+            usedWorklet = false;
+          }
+        }
+
+        // Optimized fallback: ScriptProcessorNode with 16 kHz Int16 chunk accumulator
+        if (!usedWorklet) {
+          const bufSize = 2048;
+          const processor = ctx.createScriptProcessor(bufSize, 1, 1);
+          const sr = ctx.sampleRate || 48000;
+          const targetChunkSamples = 1600;
+          let acc = new Int16Array(targetChunkSamples);
+          let accPos = 0;
+          let rmsSum = 0;
+          let rmsCnt = 0;
+
+          processor.onaudioprocess = ev => {
+            if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+            const input = ev.inputBuffer.getChannelData(0);
+            let sq = 0;
+            for (let i = 0; i < input.length; i++) sq += input[i] * input[i];
+            rmsSum += sq;
+            rmsCnt += input.length;
+
+            const pcm16 = downsampleFloat32ToInt16Pcm(input, sr, 16000);
+            let offset = 0;
+            while (offset < pcm16.length) {
+              const take = Math.min(targetChunkSamples - accPos, pcm16.length - offset);
+              acc.set(pcm16.subarray(offset, offset + take), accPos);
+              accPos += take;
+              offset += take;
+              if (accPos >= targetChunkSamples) {
+                const rms = rmsCnt > 0 ? Math.sqrt(rmsSum / rmsCnt) : 0;
+                const ready = acc;
+                acc = new Int16Array(targetChunkSamples);
+                accPos = 0;
+                rmsSum = 0;
+                rmsCnt = 0;
+                if (typeof holder.onPcmChunk === 'function') {
+                  holder.onPcmChunk(ready.buffer, rms);
+                }
+              }
+            }
+          };
+          source.connect(processor);
+          processor.connect(silentGain);
+          silentGain.connect(ctx.destination);
+          holder.processor = processor;
+        }
+
+        state.liveCallWsMicNodes = holder;
+        return true;
+      } catch (err) {
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          state.liveCallPermError = true;
+          setLiveCallVisualState('idle');
+          document.getElementById('liveCallTranscript').textContent = 'Safari/tarayıcı ayarlarından mikrofon izni verip tekrar aramayı aç.';
+        }
+        return false;
+      }
+    }
+
+    async function startLiveCallWebSocketSession(sessionId, modelAttemptIdx = 0) {
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return false;
+      const apiKey = getActiveApiKey();
+      const friend = getLiveCallSpeakerFriend(false);
+      if (!apiKey || !friend || typeof window.WebSocket !== 'function') return false;
+
+      state.liveCallWsSpeakerName = friend.name || 'Friend';
+      const orderedModels = [];
+      if (state._cachedWorkingWsLiveModel) orderedModels.push(state._cachedWorkingWsLiveModel);
+      GEMINI_LIVE_WS_MODELS.forEach(m => {
+        if (!orderedModels.includes(m)) orderedModels.push(m);
+      });
+
+      if (modelAttemptIdx >= orderedModels.length) {
+        // Exhausted WebSocket models — gracefully fall back to existing persistent-mic VAD + SSE pipeline
+        stopLiveCallWebSocketSession(true);
+        if (state.liveCallActive && state.liveCallSessionId === sessionId) {
+          const ok = await startPersistentLiveCallVad(sessionId);
+          if (!ok && !state.liveCallPermError) {
+            startLiveCallSpeechRecognitionFallback(sessionId);
+          }
+        }
+        return false;
+      }
+
+      // Ensure mic capture is open before opening socket (prompts permission once on first tap)
+      let bargeInHighChunks = 0;
+      const handleMicPcmChunk = (pcmArrayBuffer, rms) => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+        const ws = state.liveCallWs;
+        if (!ws || ws.readyState !== WebSocket.OPEN || !state.liveCallWsReady) return;
+
+        // Instant local barge-in when user speaks clearly over AI audio (~200ms sustained voice ignores brief coughs/clicks)
+        const aiCurrentlyPlaying = Boolean(state.liveCallActiveAudioSources && state.liveCallActiveAudioSources.size > 0);
+        if (aiCurrentlyPlaying) {
+          if (rms > 0.068) {
+            bargeInHighChunks += 1;
+            if (bargeInHighChunks >= 2) {
+              bargeInHighChunks = 0;
+              flushLiveWsPlaybackQueue();
+              state.liveCallModelTurnDone = true;
+              state.liveCallUserSpeaking = true;
+              setLiveCallVisualState('listening');
+            }
+          } else {
+            bargeInHighChunks = 0;
+          }
+        } else {
+          bargeInHighChunks = 0;
+          if (rms > 0.024) {
+            if (!state.liveCallUserSpeaking) {
+              state.liveCallUserSpeaking = true;
+              updateLiveCallStatusTimerUI();
+            }
+            clearTimeout(state.liveCallUserVoiceIdleTimer);
+            state.liveCallUserVoiceIdleTimer = setTimeout(() => {
+              if (state.liveCallUserSpeaking && state.liveCallPhase === 'listening') {
+                state.liveCallUserSpeaking = false;
+                updateLiveCallStatusTimerUI();
+              }
+            }, 680);
+          }
+        }
+
+        try {
+          ws.send(JSON.stringify({
+            realtimeInput: {
+              audio: {
+                mimeType: 'audio/pcm;rate=16000',
+                data: bytesToBase64Fast(new Uint8Array(pcmArrayBuffer))
+              }
+            }
+          }));
+        } catch {}
+      };
+
+      const micOk = await startLiveWsMicCapture(sessionId, handleMicPcmChunk);
+      if (!micOk) {
+        return false;
+      }
+      if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return false;
+
+      const modelName = orderedModels[modelAttemptIdx];
+      state.liveCallListeningMode = 'ws';
+      state.liveCallWsModel = modelName;
+      state.liveCallWsReady = false;
+      state.liveCallModelTurnDone = true;
+
+      // Close any previous socket cleanly without tearing down mic
+      stopLiveCallWebSocketSession(false);
+
+      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+      let ws;
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch {
+        return startLiveCallWebSocketSession(sessionId, modelAttemptIdx + 1);
+      }
+
+      state.liveCallWs = ws;
+      let didSetupComplete = false;
+      let settledFailure = false;
+
+      const handleAttemptFailure = () => {
+        if (settledFailure) return;
+        settledFailure = true;
+        clearTimeout(state.liveCallWsConnectTimer);
+        state.liveCallWsConnectTimer = null;
+        if (state.liveCallWs === ws) {
+          state.liveCallWs = null;
+          state.liveCallWsReady = false;
+        }
+        try {
+          ws.onopen = null;
+          ws.onmessage = null;
+          ws.onerror = null;
+          ws.onclose = null;
+          if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) ws.close();
+        } catch {}
+
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId) return;
+
+        if (!didSetupComplete) {
+          startLiveCallWebSocketSession(sessionId, modelAttemptIdx + 1);
+        } else if (state.liveCallWsReconnects < 2) {
+          // Automatic silent reconnect on mid-call mobile network drop (e.g. Wi-Fi -> 5G)
+          state.liveCallWsReconnects += 1;
+          setTimeout(() => {
+            if (state.liveCallActive && state.liveCallSessionId === sessionId) {
+              startLiveCallWebSocketSession(sessionId, 0);
+            }
+          }, 450);
+        } else {
+          // After retries, fall back seamlessly to VAD+SSE so the call continues
+          stopLiveCallWebSocketSession(true);
+          startPersistentLiveCallVad(sessionId);
+        }
+      };
+
+      state.liveCallWsConnectTimer = setTimeout(() => {
+        if (!didSetupComplete) handleAttemptFailure();
+      }, 7500);
+
+      ws.onopen = () => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallWs !== ws) {
+          try { ws.close(); } catch {}
+          return;
+        }
+        try {
+          ws.send(JSON.stringify(buildLiveWsSetupPayload(friend, modelName)));
+        } catch {
+          handleAttemptFailure();
+        }
+      };
+
+      ws.onmessage = async ev => {
+        if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallWs !== ws) return;
+        let rawStr = '';
+        try {
+          if (typeof ev.data === 'string') {
+            rawStr = ev.data;
+          } else if (ev.data instanceof Blob) {
+            rawStr = await ev.data.text();
+          } else if (ev.data instanceof ArrayBuffer) {
+            rawStr = new TextDecoder().decode(ev.data);
+          }
+        } catch {
+          return;
+        }
+        if (!rawStr) return;
+
+        let msg;
+        try {
+          msg = JSON.parse(rawStr);
+        } catch {
+          return;
+        }
+
+        if (msg.setupComplete) {
+          didSetupComplete = true;
+          clearTimeout(state.liveCallWsConnectTimer);
+          state.liveCallWsConnectTimer = null;
+          state.liveCallWsReady = true;
+          state.liveCallWsReconnects = 0;
+          state._cachedWorkingWsLiveModel = modelName;
+          setLiveCallVisualState('listening');
+          return;
+        }
+
+        const sc = msg.serverContent;
+        if (!sc) return;
+
+        // Server-side barge-in interruption: cut off queued AI speech immediately
+        if (sc.interrupted) {
+          flushLiveWsPlaybackQueue();
+          state.liveCallModelTurnDone = true;
+          commitLiveWsTurnToHistory(friend.name);
+          setLiveCallVisualState('listening');
+          return;
+        }
+
+        // Streaming native PCM audio parts -> schedule immediately with zero waiting
+        const parts = sc.modelTurn?.parts;
+        if (Array.isArray(parts) && parts.length) {
+          for (const part of parts) {
+            const inl = part?.inlineData;
+            if (inl?.data && /audio/i.test(inl.mimeType || '')) {
+              enqueueLiveWsPcmChunk(inl.data, inl.mimeType, sessionId);
+            }
+          }
+        }
+
+        // Asynchronous live transcription updates (painted via rAF so audio thread is never stalled)
+        if (sc.inputTranscription?.text) {
+          state.liveCallPendingUserTx = appendLiveTranscriptPiece(state.liveCallPendingUserTx, sc.inputTranscription.text);
+          state.liveCallUserSpeaking = true;
+          scheduleLiveWsTranscriptRender();
+        }
+        if (sc.outputTranscription?.text) {
+          state.liveCallPendingAiTx = appendLiveTranscriptPiece(state.liveCallPendingAiTx, sc.outputTranscription.text);
+          scheduleLiveWsTranscriptRender();
+        }
+
+        if (sc.turnComplete) {
+          state.liveCallModelTurnDone = true;
+          commitLiveWsTurnToHistory(friend.name);
+          if (!state.liveCallActiveAudioSources || state.liveCallActiveAudioSources.size === 0) {
+            state.liveCallNextPlayTime = 0;
+            if (state.liveCallPhase !== 'listening') {
+              setLiveCallVisualState('listening');
+            }
+          }
+        }
+      };
+
+      ws.onerror = () => handleAttemptFailure();
+      ws.onclose = () => handleAttemptFailure();
+      return true;
+    }
+
     async function startLiveCallListening(sessionId) {
       if (!state.liveCallActive || state.liveCallSessionId !== sessionId || state.liveCallBusy) return;
       state.liveCallResumeListenAt = performance.now() + 260;
       state.liveCallUserSpeaking = false;
+
+      const isGroup = isGroupChat(state.activeChatId);
+
+      // 1-on-1 NOVMA LIVE: True full-duplex Gemini Live WebSocket + AudioWorklet streaming
+      if (!isGroup && typeof window.WebSocket === 'function' && navigator.mediaDevices?.getUserMedia && getActiveApiKey()) {
+        if (state.liveCallWs && state.liveCallWs.readyState === WebSocket.OPEN && state.liveCallWsReady) {
+          setLiveCallVisualState('listening');
+          return;
+        }
+        const ok = await startLiveCallWebSocketSession(sessionId, 0);
+        if (ok || state.liveCallPermError) return;
+      }
 
       // If persistent silent mic VAD is already open, simply resume listening with ZERO mic restart or beep!
       if (state.liveCallMicStream && state.liveCallVadNodes) {
@@ -11306,7 +12102,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
         return;
       }
 
-      // First turn of call: prefer Silent Persistent Mic + Smart Adaptive VAD + Gemini Audio (ZERO iOS dictation beeps!)
+      // Group Live Call (multi-speaker voices) or WebSocket fallback: Silent Persistent Mic + Adaptive VAD
       if (navigator.mediaDevices?.getUserMedia && getActiveApiKey()) {
         const ok = await startPersistentLiveCallVad(sessionId);
         if (ok || state.liveCallPermError) return;
@@ -11339,8 +12135,14 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
       state.liveCallHistory = [];
       state.liveCallLastSpeakerIdx = -1;
       state.liveCallSeconds = 0;
+      state.liveCallPendingUserTx = '';
+      state.liveCallPendingAiTx = '';
+      state.liveCallLastFinalUserTx = '';
+      state.liveCallLastFinalAiTx = '';
+      state.liveCallWsReconnects = 0;
+      state.liveCallModelTurnDone = true;
 
-      // Unlock audio synchronously inside user click gesture so iOS Safari allows live audio output even when physical mute switch is ON!
+      // Unlock audio & AudioContext synchronously inside user tap gesture so iOS Safari never blocks streaming playback!
       unlockLiveCallAudioOnTap();
 
       const isGroup = isGroupChat(state.activeChatId);
@@ -11355,7 +12157,7 @@ Reply naturally aloud in 2 short, crisp spoken English sentences (start with a t
       updateLiveCallHeaderTarget(f);
       document.getElementById('liveCallTranscript').textContent = isGroup
         ? 'Konuşmaya başla veya yukarıdan 💡 Konu belirleyerek grup sohbetini başlat!'
-        : 'Doğal şekilde İngilizce konuşmaya başlayabilirsin — kesmeden dinliyorum...';
+        : 'Canlı ses bağlantısı hazır — doğal şekilde İngilizce konuşmaya başlayabilirsin...';
       document.getElementById('liveCallModal').classList.remove('hidden');
 
       clearInterval(state.liveCallTimerId);
@@ -12289,11 +13091,7 @@ self.addEventListener('fetch', event => {
       document.getElementById('liveCallSpeakerBtn').addEventListener('click', () => {
         unlockLiveCallAudioOnTap();
         state.liveCallSpeakerOn = !state.liveCallSpeakerOn;
-        const liveAudio = document.getElementById('novmaLiveCallAudio');
-        if (liveAudio) {
-          liveAudio.muted = false;
-          liveAudio.volume = state.liveCallSpeakerOn ? 1.0 : 0.28;
-        }
+        syncLiveCallSpeakerGain();
         updateLiveCallControlsUI();
       });
       document.getElementById('liveCallRecordBtn').addEventListener('click', () => {
