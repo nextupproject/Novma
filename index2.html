@@ -1848,6 +1848,93 @@
       max-height: 280px;
     }
     .v2-post-media img { width: 100%; height: 100%; max-height: 280px; object-fit: cover; display: block; }
+    .v2-post-embed {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--v2-line);
+      background-color: #000;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      position: relative;
+    }
+    .v2-post-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .v2-pod-inline-state {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background-color: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .v2-pod-mini {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(76px, calc(env(safe-area-inset-bottom, 0px) + 66px));
+      max-width: 560px;
+      margin: 0 auto;
+      z-index: 56;
+      background-color: color-mix(in srgb, var(--v2-surface) 96%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(91, 78, 245, 0.28);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px -10px rgba(17, 15, 24, 0.28);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: v2SheetUp 0.18s var(--v2-ease);
+    }
+    .v2-pod-mini.hidden { display: none !important; }
+    .v2-pod-mini-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--v2-surface-soft);
+    }
+    .v2-pod-mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink);
+      border: 1px solid var(--v2-line);
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .v2-pod-mini-btn.is-play {
+      width: 38px;
+      height: 38px;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      border: none;
+      box-shadow: var(--v2-shadow-brand);
+    }
+    .v2-pod-seek {
+      width: 100%;
+      accent-color: #5b4ef5;
+      height: 4px;
+      cursor: pointer;
+    }
     .v2-post-actions {
       display: flex;
       align-items: center;
@@ -3594,6 +3681,30 @@
 
   <!-- PERSISTENT DOM AUDIO ELEMENT FOR IOS SAFARI LOCK-SCREEN / BACKGROUND PLAYBACK -->
   <audio id="novmaBgNewsAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
+  <audio id="novmaPodcastAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
+  <div id="v2PodcastMiniPlayer" class="hidden v2-pod-mini" role="region" aria-label="Podcast oynatıcı">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img id="v2PodMiniThumb" src="" alt="" class="v2-pod-mini-thumb" />
+      <div class="min-w-0 flex-1">
+        <div id="v2PodMiniTitle" class="text-[13px] font-bold truncate" style="color:var(--v2-ink)">Podcast</div>
+        <div id="v2PodMiniSub" class="text-[11px] truncate" style="color:var(--v2-ink-muted)">Sadece ses • Arka plan aktif</div>
+      </div>
+      <button id="v2PodMiniBackBtn" type="button" class="v2-pod-mini-btn" title="15 sn geri" aria-label="15 saniye geri">-15</button>
+      <button id="v2PodMiniPlayBtn" type="button" class="v2-pod-mini-btn is-play" title="Oynat / Duraklat" aria-label="Oynat veya Duraklat">
+        <svg id="v2PodMiniPlayIcon" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <svg id="v2PodMiniPauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button id="v2PodMiniFwdBtn" type="button" class="v2-pod-mini-btn" title="30 sn ileri" aria-label="30 saniye ileri">+30</button>
+      <button id="v2PodMiniCloseBtn" type="button" class="v2-pod-mini-btn" title="Kapat" aria-label="Podcast kapat">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="v2PodMiniCur" class="text-[10.5px] font-semibold tabular-nums" style="color:var(--v2-ink-muted);min-width:34px">0:00</span>
+      <input id="v2PodMiniSeek" type="range" min="0" max="100" value="0" step="0.1" class="v2-pod-seek" aria-label="İlerleme çubuğu" />
+      <span id="v2PodMiniDur" class="text-[10.5px] font-semibold tabular-nums text-right" style="color:var(--v2-ink-muted);min-width:34px">0:00</span>
+    </div>
+  </div>
   <audio id="novmaLiveCallAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
   <audio id="novmaMuteBypassAudio" playsinline="" webkit-playsinline="" loop="" preload="auto" class="hidden"></audio>
   <audio id="novmaVoiceNoteAudio" playsinline="" webkit-playsinline="" preload="auto" class="hidden"></audio>
@@ -7130,12 +7241,21 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
       }
     }
 
+    function isGoogleNewsItem(item) {
+      if (!item) return false;
+      const u = String(item.url || '').toLowerCase();
+      const s = String(item.source || '').toLowerCase();
+      const id = String(item.id || '').toLowerCase();
+      return u.includes('news.google.com') || /google\s*news/i.test(s) || id.includes('gnews');
+    }
+
     async function fetchDailyTopicNews(force = false) {
       const todayKey = getTodayDateKey();
       const topics = (state.topics || []).filter(Boolean);
       const topicsKey = topics.join('|');
-      if (!force && state.newsCache && state.newsCache.date === todayKey && state.newsCache.topicsKey === topicsKey && state.newsCache.cacheVersion === 'v2_30' && state.newsCache.items?.length) {
+      if (!force && state.newsCache && state.newsCache.date === todayKey && state.newsCache.topicsKey === topicsKey && state.newsCache.cacheVersion === 'v2_30_nogn' && state.newsCache.items?.length) {
         const validCached = state.newsCache.items.filter(it => {
+          if (isGoogleNewsItem(it)) return false;
           it.title = decodeHtmlEntities(it.title || '');
           it.fullText = stripArticleHtmlToPlain(it.fullText || it.summary || '');
           it.summary = buildCleanArticleSummary(it.fullText, 260);
@@ -7168,6 +7288,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
 
       const mapRssToArticle = (item, tInfo, kindLabel = 'news', allowCompact = false) => {
         const directUrl = extractDirectNewsUrl(item);
+        if (String(directUrl || '').toLowerCase().includes('news.google.com')) return null;
         const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
         if (!cleanTitle) return null;
         // Prefer full article content (content:encoded / WP content.rendered) over truncated excerpt/description!
@@ -7176,7 +7297,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
         const candidates = [cleanContent, cleanDesc].filter(Boolean).sort((a, b) => b.length - a.length);
         let bestFullText = candidates.find(txt => isSubstantiveCompleteArticle(txt, cleanTitle)) || '';
         let usedCompact = false;
-        // For sparse proper nouns (artists, venues, cities, countries), accept clean Google/Bing News summaries rather than dropping them all
+        // For sparse proper nouns (artists, venues, cities, countries), accept clean direct Bing/blog summaries rather than dropping them all
         if (!bestFullText && allowCompact) {
           bestFullText = candidates.find(txt => {
             const flat = txt.replace(/\s+/g, ' ').trim();
@@ -7191,6 +7312,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
         const sourceGuess = decodeHtmlEntities(item.author || '').trim() || (() => {
           try { return directUrl ? new URL(directUrl).hostname.replace(/^www\./, '') : ''; } catch { return ''; }
         })() || (tInfo.isDomain ? tInfo.host : 'News');
+        if (/google\s*news/i.test(sourceGuess)) return null;
 
         return {
           id: 'news_' + Math.random().toString(36).slice(2, 9),
@@ -7211,7 +7333,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
 
       const targetPerTopic = topicInfos.length <= 3 ? 10 : (topicInfos.length <= 6 ? 7 : 5);
 
-      // Step 1: Polite-staggered multi-source RSS discovery per topic/site/proper-noun
+      // Step 1: Polite-staggered multi-source RSS discovery per topic/site/proper-noun (NO Google News!)
       for (const tInfo of topicInfos) {
         const bucket = perTopicBuckets[tInfo.display];
         try {
@@ -7223,54 +7345,29 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
               const art = mapRssToArticle(it, tInfo, 'blog', false);
               if (art) bucket.push(art);
             }
-            // 1B) Fallback to Bing/Google News site: query if direct feed returned fewer than needed
+            // 1B) Fallback to Bing News site: query if direct feed returned fewer than needed
             if (bucket.length < Math.min(4, targetPerTopic)) {
               const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&format=rss`, 5000);
-              for (const it of bItems.slice(0, 14)) {
-                if (bucket.length >= targetPerTopic) break;
-                const art = mapRssToArticle(it, tInfo, 'news', true);
-                if (art) bucket.push(art);
-              }
-            }
-            if (bucket.length < Math.min(4, targetPerTopic)) {
-              const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gItems.slice(0, 14)) {
+              for (const it of bItems.slice(0, 18)) {
                 if (bucket.length >= targetPerTopic) break;
                 const art = mapRssToArticle(it, tInfo, 'news', true);
                 if (art) bucket.push(art);
               }
             }
           } else {
-            // For #tags & proper nouns (artists, venues, specific cities/countries), query Bing News, Google News, broad blog/guide RSS, and TR Google News when helpful
-            const hasTrChars = /[çğıöşüÇĞİÖŞÜ]/.test(tInfo.clean);
+            // For #tags & proper nouns (artists, venues, specific cities/countries), query Bing News RSS + broad blog/interview Bing RSS (NO Google News)
             const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(tInfo.clean)}&format=rss`, 5000);
-            for (const it of bItems.slice(force ? 1 : 0, 16)) {
+            for (const it of bItems.slice(force ? 1 : 0, 20)) {
               if (bucket.length >= targetPerTopic) break;
-              const art = mapRssToArticle(it, tInfo, 'news', false);
+              const art = mapRssToArticle(it, tInfo, 'news', true);
               if (art) bucket.push(art);
             }
-            if (bucket.length < targetPerTopic) {
-              const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(tInfo.clean)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gItems.slice(force ? 1 : 0, 16)) {
-                if (bucket.length >= targetPerTopic) break;
-                const art = mapRssToArticle(it, tInfo, 'news', true);
-                if (art) bucket.push(art);
-              }
-            }
-            if (bucket.length < Math.min(5, targetPerTopic)) {
-              const broadQ = `"${tInfo.clean}" (blog OR news OR interview OR guide OR review)`;
-              const gBroad = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(broadQ)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gBroad.slice(0, 12)) {
+            if (bucket.length < Math.min(6, targetPerTopic)) {
+              const broadQ = `"${tInfo.clean}" (blog OR interview OR guide OR review)`;
+              const bBroad = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(broadQ)}&format=rss`, 5000);
+              for (const it of bBroad.slice(0, 16)) {
                 if (bucket.length >= targetPerTopic) break;
                 const art = mapRssToArticle(it, tInfo, 'blog', true);
-                if (art) bucket.push(art);
-              }
-            }
-            if ((hasTrChars || bucket.length < 3) && bucket.length < targetPerTopic) {
-              const gTr = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(tInfo.clean)}&hl=tr&gl=TR&ceid=TR:tr`, 5000);
-              for (const it of gTr.slice(0, 12)) {
-                if (bucket.length >= targetPerTopic) break;
-                const art = mapRssToArticle(it, tInfo, 'news', true);
                 if (art) bucket.push(art);
               }
             }
@@ -7349,7 +7446,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
       }
 
       state.newsLoading = false;
-      state.newsCache = { date: todayKey, topicsKey, cacheVersion: 'v2_30', items: collected };
+      state.newsCache = { date: todayKey, topicsKey, cacheVersion: 'v2_30_nogn', items: collected };
       saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
       buildTickerItems();
       if (typeof renderV2Stories === 'function') renderV2Stories();
@@ -7662,6 +7759,7 @@ Context: "${cleanBody}"`;
       const normalizedFilter = (activeFilter || 'all').toLowerCase().replace(/^#+/, '').replace(/^https?:\/\//, '');
       const pool = allItems.map((n, idx) => ({ n, idx, score: scoreFeedArticleHype(n) }))
         .filter(({ n }) => {
+          if (isGoogleNewsItem(n)) return false;
           if (normalizedFilter === 'all') return true;
           const hay = `${n.topic || ''} ${n.source || ''} ${n.url || ''} ${n.title || ''}`.toLowerCase();
           return hay.includes(normalizedFilter);
@@ -7693,6 +7791,39 @@ Context: "${cleanBody}"`;
 
     const FEED_PODCAST_RE = /\b(podcast|interview|talk|conversation|discussion|episode|ep\.?\s*\d+|roportaj|röportaj|sohbet|konuşma|keynote|panel|chat\s+with)\b/i;
 
+    async function fetchApplePodcastEpisodes(query, maxCount = 2) {
+      const cleanQ = String(query || '').trim();
+      if (!cleanQ) return [];
+      try {
+        const res = await fetchWithTimeout(`https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=${Math.max(2, maxCount * 2)}&term=${encodeURIComponent(cleanQ)}`, {}, 5500);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const hits = Array.isArray(data?.results) ? data.results : [];
+        return hits
+          .filter(r => r && /^https:\/\//i.test(r.episodeUrl || ''))
+          .slice(0, maxCount)
+          .map(r => {
+            const durSec = Math.round((Number(r.trackTimeMillis) || 0) / 1000);
+            const durTxt = durSec > 0 ? formatPodTime(durSec) : '';
+            const trackId = String(r.trackId || Math.random().toString(36).slice(2, 9));
+            return {
+              videoId: `pod_${trackId}`,
+              isApplePodcast: true,
+              audioUrl: r.episodeUrl,
+              title: decodeHtmlEntities(r.trackName || 'Podcast Episode'),
+              author: decodeHtmlEntities(r.collectionName || r.artistName || 'Apple Podcasts'),
+              description: decodeHtmlEntities(r.description || '').slice(0, 180),
+              durationText: durTxt,
+              feedKind: 'podcast',
+              url: r.trackViewUrl || r.collectionViewUrl || '',
+              thumb: r.artworkUrl600 || r.artworkUrl160 || r.artworkUrl100 || ''
+            };
+          });
+      } catch {
+        return [];
+      }
+    }
+
     async function ensureFeedTopicVideos(force = false, focusTopic = '') {
       const topics = (state.topics || []).filter(Boolean);
       const rawSeeds = [];
@@ -7711,7 +7842,7 @@ Context: "${cleanBody}"`;
       }
       if (!querySeeds.length) querySeeds.push('AI technology', 'Design');
 
-      const key = `podcast_v2|${querySeeds.join('|').toLowerCase()}`;
+      const key = `podcast_v3|${querySeeds.join('|').toLowerCase()}`;
       if (!force && state.v2FeedVideoCache.key === key && state.v2FeedVideoCache.items?.length && (Date.now() - state.v2FeedVideoCache.ts < 30 * 60 * 1000)) {
         return state.v2FeedVideoCache.items;
       }
@@ -7721,10 +7852,19 @@ Context: "${cleanBody}"`;
       const seen = new Set();
 
       for (const seed of querySeeds) {
-        const [vidRes, podRes] = await Promise.allSettled([
+        const [vidRes, applePodRes] = await Promise.allSettled([
           fetchRealYoutubeSearch(seed, 5),
-          fetchRealYoutubeSearch(`${seed} podcast interview talk`, 6)
+          fetchApplePodcastEpisodes(seed, 2)
         ]);
+
+        if (applePodRes.status === 'fulfilled' && applePodRes.value?.length) {
+          applePodRes.value.forEach(p => {
+            if (p && p.audioUrl && !seen.has(p.videoId)) {
+              seen.add(p.videoId);
+              podcastVideos.push({ ...p, matchedTopic: seed });
+            }
+          });
+        }
 
         if (vidRes.status === 'fulfilled' && vidRes.value?.length) {
           try {
@@ -7732,30 +7872,9 @@ Context: "${cleanBody}"`;
             verified.forEach(v => {
               if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
                 seen.add(v.videoId);
-                const isPod = FEED_PODCAST_RE.test(`${v.title || ''} ${v.author || ''}`);
-                const entry = {
+                regularVideos.push({
                   ...v,
-                  feedKind: isPod ? 'podcast' : 'video',
-                  matchedTopic: seed,
-                  url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
-                  thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
-                };
-                if (isPod) podcastVideos.push(entry);
-                else regularVideos.push(entry);
-              }
-            });
-          } catch {}
-        }
-
-        if (podRes.status === 'fulfilled' && podRes.value?.length) {
-          try {
-            const verifiedPod = await verifyRealYoutubeSearchResults(podRes.value, '', seen, 2);
-            verifiedPod.forEach(v => {
-              if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
-                seen.add(v.videoId);
-                podcastVideos.push({
-                  ...v,
-                  feedKind: 'podcast',
+                  feedKind: 'video',
                   matchedTopic: seed,
                   url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
                   thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
@@ -7766,7 +7885,7 @@ Context: "${cleanBody}"`;
         }
       }
 
-      // Interleave podcast/talk videos and regular topic videos smoothly
+      // Interleave audio-only Apple Podcasts (lock-screen safe!) and inline YouTube videos smoothly
       const collected = [];
       const maxLen = Math.max(podcastVideos.length, regularVideos.length);
       for (let i = 0; i < maxLen; i++) {
@@ -7778,6 +7897,280 @@ Context: "${cleanBody}"`;
         state.v2FeedVideoCache = { key, items: collected, ts: Date.now() };
       }
       return collected;
+    }
+
+    // === NOVMA v2: Inline Feed Video & Audio-Only Lock-Screen Podcast Player ===
+    state.v2PlayingInlineVideoId = null;
+    state.v2Podcast = { video: null, url: '', loading: false, playing: false, fallbackEmbedId: null };
+    state._v2PodcastRunId = 0;
+
+    function formatPodTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    async function resolvePodcastAudioStream(videoOrId) {
+      const video = typeof videoOrId === 'object' ? videoOrId : { videoId: videoOrId };
+      if (video?.audioUrl && /^https:\/\//i.test(video.audioUrl)) return video.audioUrl;
+      const videoId = video?.videoId || '';
+      if (!isValidYoutubeId(videoId)) return '';
+      const pickBestAudio = (streams) => {
+        const list = (streams || []).filter(s => s && /^https:\/\//i.test(s.url || ''));
+        if (!list.length) return '';
+        const mp4s = list.filter(s => /mp4|m4a/i.test(s.mimeType || s.type || s.format || '')).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+        if (mp4s.length) return mp4s[0].url;
+        list.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+        return list[0].url;
+      };
+
+      const tryPipedAudio = async () => {
+        const res = await fetchWithTimeout(`https://api.piped.private.coffee/streams/${encodeURIComponent(videoId)}`, {}, 5000);
+        if (!res.ok) return '';
+        const data = await res.json();
+        return pickBestAudio((data?.audioStreams || []).map(a => ({ url: a.url, mimeType: a.mimeType, format: a.format, bitrate: Number(a.bitrate) || 0 })));
+      };
+
+      const tryInvidiousAudio = async () => {
+        const res = await fetchWithTimeout(`https://invidious.f5.si/api/v1/videos/${encodeURIComponent(videoId)}`, {}, 5000);
+        if (!res.ok) return '';
+        const data = await res.json();
+        const fmts = (data?.adaptiveFormats || []).filter(f => String(f.type || '').startsWith('audio/'));
+        return pickBestAudio(fmts.map(f => ({ url: f.url, mimeType: f.type, bitrate: Number(f.bitrate) || 0 })));
+      };
+
+      try {
+        const results = await Promise.allSettled([tryPipedAudio(), tryInvidiousAudio()]);
+        for (const r of results) {
+          if (r.status === 'fulfilled' && r.value) return r.value;
+        }
+      } catch {}
+
+      // Fallback to official Apple Podcasts search by title/author
+      const fallbackQ = `${video?.author || ''} ${video?.title || ''}`.trim();
+      if (fallbackQ) {
+        const eps = await fetchApplePodcastEpisodes(fallbackQ, 1);
+        if (eps[0]?.audioUrl) return eps[0].audioUrl;
+      }
+      return '';
+    }
+
+    function updatePodcastMediaSession(video, isPlaying) {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        const audioEl = document.getElementById('novmaPodcastAudio');
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        if (video && typeof MediaMetadata !== 'undefined') {
+          const thumb = video.thumb || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: decodeHtmlEntities(video.title || 'Podcast'),
+            artist: decodeHtmlEntities(video.author || 'NOVMA Podcast'),
+            album: video.matchedTopic ? `#${video.matchedTopic}` : 'NOVMA Podcast',
+            artwork: [{ src: thumb, sizes: '480x360', type: 'image/jpeg' }]
+          });
+        }
+        navigator.mediaSession.setActionHandler('play', () => {
+          if (audioEl?.src) audioEl.play().catch(() => {});
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (audioEl) audioEl.pause();
+        });
+        navigator.mediaSession.setActionHandler('seekbackward', (details) => {
+          if (!audioEl) return;
+          const skip = details?.seekOffset || 15;
+          audioEl.currentTime = Math.max(0, (audioEl.currentTime || 0) - skip);
+        });
+        navigator.mediaSession.setActionHandler('seekforward', (details) => {
+          if (!audioEl) return;
+          const skip = details?.seekOffset || 30;
+          const dur = isFinite(audioEl.duration) ? audioEl.duration : Infinity;
+          audioEl.currentTime = Math.min(dur, (audioEl.currentTime || 0) + skip);
+        });
+        navigator.mediaSession.setActionHandler('seekto', (details) => {
+          if (!audioEl || typeof details?.seekTime !== 'number') return;
+          audioEl.currentTime = Math.max(0, details.seekTime);
+        });
+      } catch {}
+    }
+
+    function syncPodcastMiniPlayerUI() {
+      const bar = document.getElementById('v2PodcastMiniPlayer');
+      if (!bar) return;
+      const p = state.v2Podcast;
+      if (!p?.video) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const thumb = document.getElementById('v2PodMiniThumb');
+      const title = document.getElementById('v2PodMiniTitle');
+      const sub = document.getElementById('v2PodMiniSub');
+      const playIco = document.getElementById('v2PodMiniPlayIcon');
+      const pauseIco = document.getElementById('v2PodMiniPauseIcon');
+      if (thumb) thumb.src = p.video.thumb || `https://i.ytimg.com/vi/${p.video.videoId}/hqdefault.jpg`;
+      if (title) title.textContent = decodeHtmlEntities(p.video.title || 'Podcast');
+      if (sub) {
+        const author = decodeHtmlEntities(p.video.author || 'YouTube');
+        sub.textContent = p.loading
+          ? 'Ses akışı hazırlanıyor...'
+          : (p.playing ? `${author} • Kilit ekranda çalar` : `${author} • Duraklatıldı`);
+      }
+      if (playIco && pauseIco) {
+        playIco.classList.toggle('hidden', Boolean(p.playing));
+        pauseIco.classList.toggle('hidden', !p.playing);
+      }
+    }
+
+    function bindPodcastAudioElementEvents() {
+      const audioEl = document.getElementById('novmaPodcastAudio');
+      if (!audioEl || audioEl.dataset.v2PodBound === '1') return;
+      audioEl.dataset.v2PodBound = '1';
+
+      const curEl = document.getElementById('v2PodMiniCur');
+      const durEl = document.getElementById('v2PodMiniDur');
+      const seekEl = document.getElementById('v2PodMiniSeek');
+
+      audioEl.addEventListener('play', () => {
+        state.v2Podcast.playing = true;
+        updatePodcastMediaSession(state.v2Podcast.video, true);
+        syncPodcastMiniPlayerUI();
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+      });
+      audioEl.addEventListener('pause', () => {
+        state.v2Podcast.playing = false;
+        updatePodcastMediaSession(state.v2Podcast.video, false);
+        syncPodcastMiniPlayerUI();
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+      });
+      audioEl.addEventListener('timeupdate', () => {
+        const cur = audioEl.currentTime || 0;
+        const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+        if (curEl) curEl.textContent = formatPodTime(cur);
+        if (durEl) durEl.textContent = dur ? formatPodTime(dur) : '--:--';
+        if (seekEl && dur && !seekEl.dataset.dragging) {
+          seekEl.value = String(Math.min(100, (cur / dur) * 100));
+        }
+        try {
+          if (dur && 'mediaSession' in navigator && typeof navigator.mediaSession.setPositionState === 'function') {
+            navigator.mediaSession.setPositionState({ duration: dur, playbackRate: audioEl.playbackRate || 1, position: Math.min(cur, dur) });
+          }
+        } catch {}
+      });
+      audioEl.addEventListener('ended', () => {
+        state.v2Podcast.playing = false;
+        syncPodcastMiniPlayerUI();
+      });
+
+      document.getElementById('v2PodMiniPlayBtn')?.addEventListener('click', () => {
+        if (!audioEl.src) return;
+        if (audioEl.paused) audioEl.play().catch(() => {});
+        else audioEl.pause();
+      });
+      document.getElementById('v2PodMiniBackBtn')?.addEventListener('click', () => {
+        audioEl.currentTime = Math.max(0, (audioEl.currentTime || 0) - 15);
+      });
+      document.getElementById('v2PodMiniFwdBtn')?.addEventListener('click', () => {
+        const dur = isFinite(audioEl.duration) ? audioEl.duration : Infinity;
+        audioEl.currentTime = Math.min(dur, (audioEl.currentTime || 0) + 30);
+      });
+      document.getElementById('v2PodMiniCloseBtn')?.addEventListener('click', stopPodcastAudio);
+      if (seekEl) {
+        seekEl.addEventListener('pointerdown', () => { seekEl.dataset.dragging = '1'; });
+        seekEl.addEventListener('pointerup', () => { delete seekEl.dataset.dragging; });
+        seekEl.addEventListener('input', () => {
+          const dur = isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+          if (dur) audioEl.currentTime = (Number(seekEl.value) / 100) * dur;
+        });
+      }
+    }
+
+    function stopPodcastAudio() {
+      state._v2PodcastRunId = (state._v2PodcastRunId || 0) + 1;
+      const audioEl = document.getElementById('novmaPodcastAudio');
+      if (audioEl) {
+        try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch {}
+      }
+      state.v2Podcast = { video: null, url: '', loading: false, playing: false, fallbackEmbedId: null };
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = 'none'; } catch {}
+      }
+      syncPodcastMiniPlayerUI();
+      if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+    }
+
+    async function togglePodcastAudioOnly(video) {
+      if (!video || !video.videoId) return;
+      bindPodcastAudioElementEvents();
+      const audioEl = document.getElementById('novmaPodcastAudio');
+      if (!audioEl) return;
+
+      // Toggle play/pause if the exact same podcast is already loaded
+      if (state.v2Podcast.video?.videoId === video.videoId && state.v2Podcast.url && audioEl.src) {
+        if (audioEl.paused) {
+          audioEl.play().catch(() => {});
+        } else {
+          audioEl.pause();
+        }
+        return;
+      }
+
+      // Stop conflicting news TTS or inline video iframe
+      try { if (typeof stopNewsArticleAudio === 'function') stopNewsArticleAudio(); } catch {}
+      state.v2PlayingInlineVideoId = null;
+
+      const runId = ++state._v2PodcastRunId;
+
+      // Fast path (Apple Podcasts direct audio URL): play synchronously inside user tap so iOS Safari never blocks audio!
+      if (video.audioUrl && /^https:\/\//i.test(video.audioUrl)) {
+        state.v2Podcast = { video, url: video.audioUrl, loading: false, playing: false, fallbackEmbedId: null };
+        audioEl.muted = false;
+        audioEl.src = video.audioUrl;
+        audioEl.load();
+        updatePodcastMediaSession(video, true);
+        syncPodcastMiniPlayerUI();
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+        audioEl.play().catch(() => {
+          syncPodcastMiniPlayerUI();
+          showToast('Başlatmak için alt oynatıcıdaki Oynat tuşuna dokun', 'info');
+        });
+        return;
+      }
+
+      state.v2Podcast = { video, url: '', loading: true, playing: false, fallbackEmbedId: null };
+      syncPodcastMiniPlayerUI();
+      if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+
+      const streamUrl = await resolvePodcastAudioStream(video);
+      if (state._v2PodcastRunId !== runId) return;
+
+      if (!streamUrl) {
+        if (isValidYoutubeId(video.videoId)) {
+          state.v2Podcast = { video: null, url: '', loading: false, playing: false, fallbackEmbedId: video.videoId };
+          state.v2PlayingInlineVideoId = video.videoId;
+          syncPodcastMiniPlayerUI();
+          showToast('Arka plan ses akışı alınamadı; oynatıcı Feed içinde açıldı', 'info');
+        } else {
+          state.v2Podcast = { video: null, url: '', loading: false, playing: false, fallbackEmbedId: null };
+          syncPodcastMiniPlayerUI();
+          showToast('Podcast ses akışı yüklenemedi', 'error');
+        }
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+        return;
+      }
+
+      state.v2Podcast = { video, url: streamUrl, loading: false, playing: false, fallbackEmbedId: null };
+      audioEl.muted = false;
+      audioEl.src = streamUrl;
+      audioEl.load();
+      updatePodcastMediaSession(video, true);
+      syncPodcastMiniPlayerUI();
+      audioEl.play().catch(() => {
+        syncPodcastMiniPlayerUI();
+        showToast('Başlatmak için alt oynatıcıdaki Oynat tuşuna dokun', 'info');
+      });
     }
 
     function bindV2ReaderTapTranslate(rootEl) {
@@ -8250,7 +8643,7 @@ Return ONLY the 3 complete English paragraphs.`;
 
     function isAudioUrlCurrentlyInUse(url) {
       if (!url) return false;
-      const activeIds = ['novmaBgNewsAudio', 'novmaLiveCallAudio', 'novmaVoiceNoteAudio', 'novmaSfxAudio', 'novmaMuteBypassAudio'];
+      const activeIds = ['novmaBgNewsAudio', 'novmaPodcastAudio', 'novmaLiveCallAudio', 'novmaVoiceNoteAudio', 'novmaSfxAudio', 'novmaMuteBypassAudio'];
       for (const id of activeIds) {
         const el = document.getElementById(id);
         if (el && el.src === url && !el.paused) return true;
@@ -10974,6 +11367,9 @@ Return ONLY a JSON array (no markdown):
       const container = document.getElementById('dailyFeedContent');
       const feed = state.dailyFeed;
       if (!container) return;
+      const curFeedViewKey = `${state.v2FeedTab || 'stream'}|${state.v2FeedTopicFilter || 'all'}`;
+      const keepFeedScrollTop = (state._lastFeedViewKey === curFeedViewKey) ? (container.scrollTop || 0) : 0;
+      state._lastFeedViewKey = curFeedViewKey;
 
       if (state.v2FeedTab === 'daily') {
         if (feed) {
@@ -11003,6 +11399,7 @@ Return ONLY a JSON array (no markdown):
 
       const topics = (state.topics || []).filter(Boolean);
       const newsItems = (state.newsCache?.items || []).filter(n => n && n.title);
+      let feedVideos = [];
       let html = `<div class="v2-feed-column">`;
 
       if (state.v2FeedTab === 'stream') {
@@ -11033,13 +11430,13 @@ Return ONLY a JSON array (no markdown):
         // Show full curated Feed (up to 30 stories — NOT restricted to just featured!)
         const activeFilter = (state.v2FeedTopicFilter || 'all').toLowerCase();
         const filtered = getCuratedFeedNews(newsItems, activeFilter);
-        const feedVideos = (state.v2FeedVideoCache?.items || []).filter(v => {
+        feedVideos = (state.v2FeedVideoCache?.items || []).filter(v => {
           if (activeFilter === 'all') return true;
           const needle = activeFilter.replace(/^#+/, '').replace(/^https?:\/\//, '');
           return `${v.matchedTopic || ''} ${v.title || ''}`.toLowerCase().includes(needle);
         });
         // Trigger background topic video & podcast fetch cleanly when Feed opens or cache predates podcasts
-        const needsPodRefresh = !state.v2FeedVideoCache?.items?.length || !String(state.v2FeedVideoCache?.key || '').startsWith('podcast_v2|');
+        const needsPodRefresh = !state.v2FeedVideoCache?.items?.length || !String(state.v2FeedVideoCache?.key || '').startsWith('podcast_v3|');
         if (!state._v2FeedVideoFetching && needsPodRefresh) {
           state._v2FeedVideoFetching = true;
           ensureFeedTopicVideos(false, activeFilter !== 'all' ? state.v2FeedTopicFilter : '').then(vids => {
@@ -11123,7 +11520,15 @@ Return ONLY a JSON array (no markdown):
             if ((pos + 1) % 2 === 0 && vidCursor < feedVideos.length) {
               const v = feedVideos[vidCursor++];
               const isPodcast = v.feedKind === 'podcast';
+              const isInlinePlaying = state.v2PlayingInlineVideoId === v.videoId;
+              const isPodCurrent = state.v2Podcast?.video?.videoId === v.videoId;
+              const isPodPlaying = isPodCurrent && Boolean(state.v2Podcast?.playing);
+              const isPodLoading = isPodCurrent && Boolean(state.v2Podcast?.loading);
               const vThumb = escapeHtml(v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`);
+              const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(v.videoId)}?autoplay=1&rel=0&playsinline=1`;
+              const actionLabel = isPodcast
+                ? (isPodLoading ? 'Hazırlanıyor...' : (isPodPlaying ? 'Duraklat' : (isPodCurrent ? 'Devam et' : 'Sadece Dinle')))
+                : (isInlinePlaying ? 'Oynatıcıyı kapat' : 'İzle');
               html += `
                 <article class="v2-post-row v2-post-video">
                   <div class="v2-post-rail">
@@ -11138,26 +11543,40 @@ Return ONLY a JSON array (no markdown):
                     <div class="v2-post-meta">
                       <span class="v2-post-source truncate">${escapeHtml(decodeHtmlEntities(v.author || 'YouTube'))}</span>
                       <span class="v2-post-topic">#${escapeHtml(v.matchedTopic || (isPodcast ? 'Podcast' : 'Video'))}</span>
-                      <span class="v2-hype-badge ${isPodcast ? 'is-pod' : 'is-vid'}">${isPodcast ? 'Podcast / Sohbet' : 'Video'}</span>
+                      <span class="v2-hype-badge ${isPodcast ? 'is-pod' : 'is-vid'}">${isPodcast ? 'Podcast • Ses' : 'Video'}</span>
                       ${v.durationText ? `<span class="text-[11.5px] ml-auto" style="color:var(--v2-ink-subtle)">${escapeHtml(v.durationText)}</span>` : ''}
                     </div>
-                    <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-content text-left w-full">
-                      <h3 class="v2-post-title">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
-                      <div class="v2-post-media relative">
-                        <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" />
-                        <div class="v2-vid-play-overlay">
-                          <span class="v2-vid-play-btn">
-                            <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                          </span>
+                    <h3 class="v2-post-title" style="cursor:pointer" data-feed-play-video="${vidCursor - 1}">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
+                    ${isInlinePlaying ? `
+                      <div class="v2-post-embed">
+                        <iframe src="${embedSrc}" title="${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>
+                      </div>` : `
+                      <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-content text-left w-full">
+                        <div class="v2-post-media relative">
+                          <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" />
+                          <div class="v2-vid-play-overlay">
+                            <span class="v2-vid-play-btn">
+                              ${isPodcast
+                                ? (isPodPlaying
+                                  ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
+                                  : `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`)
+                                : `<svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </button>
+                      </button>`}
+                    ${isPodCurrent ? `
+                      <div class="v2-pod-inline-state">
+                        <span>${isPodLoading ? '⏳ Ses akışı hazırlanıyor...' : (isPodPlaying ? '🎧 Sadece ses çalıyor • Kilit ekranda devam eder' : '⏸ Podcast duraklatıldı')}</span>
+                      </div>` : ''}
                     <div class="v2-post-actions">
                       <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-action-btn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                        <span>${isPodcast ? 'Dinle / İzle' : 'İzle'}</span>
+                        ${isPodcast
+                          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`
+                          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`}
+                        <span>${actionLabel}</span>
                       </button>
-                      <a href="${escapeHtml(safeExternalUrl(v.url || ''))}" target="_blank" rel="noopener noreferrer" class="v2-post-action-btn ml-auto" title="YouTube'da aç">
+                      <a href="${escapeHtml(safeExternalUrl(v.url || ''))}" target="_blank" rel="noopener noreferrer" class="v2-post-action-btn ml-auto" title="${v.isApplePodcast ? "Apple Podcasts'ta aç" : "YouTube'da aç"}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
                       </a>
                     </div>
@@ -11250,6 +11669,9 @@ Return ONLY a JSON array (no markdown):
 
       html += `</div>`;
       container.innerHTML = html;
+      if (keepFeedScrollTop > 0) {
+        container.scrollTop = keepFeedScrollTop;
+      }
 
       // Wire Feed tabs, add-topic composer, filter chips, unfollow, read, share, save
       document.querySelectorAll('[data-v2-feed-tab]').forEach(btn => {
@@ -11322,9 +11744,24 @@ Return ONLY a JSON array (no markdown):
         btn.addEventListener('click', () => {
           const v = feedVideos[Number(btn.dataset.feedPlayVideo)];
           if (!v) return;
-          document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
-          switchSidebarNav('video');
-          openInAppVideoPlayer(v);
+          if (v.feedKind === 'podcast') {
+            togglePodcastAudioOnly(v);
+            return;
+          }
+          // Regular YouTube video: embed & play inline right inside the Feed!
+          const prevScroll = container.scrollTop || 0;
+          if (state.v2PlayingInlineVideoId === v.videoId) {
+            state.v2PlayingInlineVideoId = null;
+          } else {
+            // Pause podcast audio so video & podcast never overlap
+            if (state.v2Podcast?.playing) {
+              const podEl = document.getElementById('novmaPodcastAudio');
+              try { podEl?.pause(); } catch {}
+            }
+            state.v2PlayingInlineVideoId = v.videoId;
+          }
+          renderDailyFeedPage();
+          requestAnimationFrame(() => { container.scrollTop = prevScroll; });
         });
       });
       document.getElementById('v2FeedSeeAllNewsBtn')?.addEventListener('click', () => {
