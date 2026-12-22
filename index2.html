@@ -2777,8 +2777,18 @@
       color: #dc2626;
     }
     html.dark .v2-hype-badge.is-vid { background-color: rgba(248, 113, 113, 0.16); color: #fca5a5; }
+    .v2-hype-badge.is-pod {
+      background-color: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+    }
+    html.dark .v2-hype-badge.is-pod { background-color: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
     .v2-post-avatar-vid {
       background: linear-gradient(135deg, #ef4444, #f43f5e) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+    .v2-post-avatar-pod {
+      background: var(--v2-brand-grad) !important;
       color: #fff !important;
       border-color: transparent !important;
     }
@@ -3725,12 +3735,18 @@
 
         <!-- TAB 2: FRIENDS -->
         <div id="tabFriends" class="flex-1 flex flex-col min-h-0 overflow-hidden hidden">
-          <div class="px-5 pt-1 pb-2 flex items-center justify-between flex-shrink-0">
+          <div class="px-5 pt-1 pb-2 flex items-center justify-between gap-2 flex-shrink-0">
             <span class="v2-section-title">Arkadaşlar</span>
-            <button id="openNewFriendBtn" type="button" class="v2-pill-action">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
-              <span>Ekle</span>
-            </button>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button id="openFriendsProfileBtn" type="button" class="v2-pill-action">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                <span>Profilim</span>
+              </button>
+              <button id="openNewFriendBtn" type="button" class="v2-pill-action">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                <span>Ekle</span>
+              </button>
+            </div>
           </div>
           <div id="friendsListContainer" class="flex-1 min-h-0 overflow-y-auto friends-scroll px-3 pb-3 space-y-2">
         <div class="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center gap-3">
@@ -4565,17 +4581,81 @@
   </div>
 
   <!-- MODAL: MY PROFILE -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-3 text-xs">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-sm">Benim Profilim (Kişiselleştirme)</h3>
-        <button id="closeProfileBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+  <div id="profileModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4">
+    <div class="v2-modal-sheet w-full sm:max-w-[440px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="v2-sheet-handle sm:hidden" aria-hidden="true"></div>
+      <div class="v2-modal-header">
+        <div>
+          <h3 class="v2-modal-title">Profilim</h3>
+          <p class="text-[12px] mt-0.5" style="color:var(--v2-ink-muted)">AI arkadaşların seni tanıyıp buna göre konuşur</p>
+        </div>
+        <button id="closeProfileBtn" type="button" class="v2-modal-close" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
-      <input id="myNameInput" type="text" placeholder="Adın" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
-      <input id="myCityJobInput" type="text" placeholder="Şehir &amp; Meslek (ör: Istanbul, Product Designer)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
-      <input id="myInterestsInput" type="text" placeholder="İlgi alanların (ör: music, startups, travel, coffee)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
-      <textarea id="myNotesInput" rows="3" placeholder="AI arkadaşlarının bilmesini istediğin notlar..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none"></textarea>
-      <button id="saveProfileBtn" type="button" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white font-bold">Profili Kaydet</button>
+      <div class="flex-1 min-h-0 overflow-y-auto chat-scroll v2-modal-body">
+        <div class="v2-form-stack">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="v2-field-group">
+              <label for="myNameInput" class="v2-label">İsim</label>
+              <input id="myNameInput" type="text" placeholder="Ör: Ahmet" class="v2-field">
+            </div>
+            <div class="v2-field-group">
+              <label for="myJobInput" class="v2-label">İş / Meslek</label>
+              <input id="myJobInput" type="text" placeholder="Ör: Product Designer" class="v2-field">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="v2-field-group">
+              <label for="myCityInput" class="v2-label">Şehir</label>
+              <input id="myCityInput" type="text" placeholder="Ör: İstanbul" class="v2-field">
+            </div>
+            <div class="v2-field-group">
+              <label for="myCountryInput" class="v2-label">Ülke</label>
+              <select id="myCountryInput" class="v2-field"></select>
+            </div>
+          </div>
+          <div class="v2-field-group">
+            <div class="flex items-center justify-between gap-2">
+              <label for="myTimezoneInput" class="v2-label">Saat Dilimi / Saatin</label>
+              <span id="myLocalTimePreview" class="text-[11.5px] font-semibold" style="color:var(--v2-brand-ink)"></span>
+            </div>
+            <select id="myTimezoneInput" class="v2-field">
+              <option value="">Otomatik (Cihaz saati)</option>
+              <option value="Europe/Istanbul">Türkiye (Europe/Istanbul)</option>
+              <option value="Europe/London">İngiltere / İskoçya (Europe/London)</option>
+              <option value="Europe/Dublin">İrlanda (Europe/Dublin)</option>
+              <option value="Europe/Berlin">Almanya (Europe/Berlin)</option>
+              <option value="Europe/Paris">Fransa (Europe/Paris)</option>
+              <option value="Europe/Amsterdam">Hollanda (Europe/Amsterdam)</option>
+              <option value="Europe/Rome">İtalya (Europe/Rome)</option>
+              <option value="Europe/Madrid">İspanya (Europe/Madrid)</option>
+              <option value="Europe/Stockholm">İsveç (Europe/Stockholm)</option>
+              <option value="America/New_York">ABD Doğu (New York)</option>
+              <option value="America/Los_Angeles">ABD Batı (Los Angeles)</option>
+              <option value="America/Toronto">Kanada (Toronto)</option>
+              <option value="Asia/Tokyo">Japonya (Tokyo)</option>
+              <option value="Asia/Seoul">Güney Kore (Seoul)</option>
+              <option value="Australia/Melbourne">Avustralya (Melbourne)</option>
+            </select>
+          </div>
+          <div class="v2-field-group">
+            <label for="myCultureInput" class="v2-label">Kültür &amp; Yaşam Özelliklerin</label>
+            <input id="myCultureInput" type="text" placeholder="Ör: Türk kahvesi, samimi mizah, gece kuşu, misafirperver" class="v2-field">
+          </div>
+          <div class="v2-field-group">
+            <label for="myInterestsInput" class="v2-label">İlgi Alanların</label>
+            <input id="myInterestsInput" type="text" placeholder="Ör: müzik, girişimcilik, seyahat, AI, tasarım" class="v2-field">
+          </div>
+          <div class="v2-field-group">
+            <label for="myNotesInput" class="v2-label">AI Arkadaşlarına Notlar</label>
+            <textarea id="myNotesInput" rows="3" placeholder="Bilmelerini istediğin alışkanlıklar, hedefler, konuşma tarzı tercihlerin..." class="v2-field"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t flex-shrink-0" style="border-color:var(--v2-line)">
+        <button id="saveProfileBtn" type="button" class="w-full min-h-[46px] rounded-full bg-indigo-600 text-white font-bold text-[14px]">Profili Kaydet</button>
+      </div>
     </div>
   </div>
 
@@ -5567,7 +5647,7 @@
       messages: loadJSON(STORAGE_KEYS.MESSAGES, {}),
       library: loadJSON(STORAGE_KEYS.LIBRARY, DEFAULT_LIBRARY),
       tutorHistory: loadJSON(STORAGE_KEYS.TUTOR_HISTORY, []),
-      myProfile: loadJSON(STORAGE_KEYS.MY_PROFILE, { name: '', cityJob: '', interests: '', notes: '' }),
+      myProfile: loadJSON(STORAGE_KEYS.MY_PROFILE, { name: '', job: '', city: '', timezone: '', country: '', culture: '', cityJob: '', interests: '', notes: '' }),
       apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || localStorage.getItem('novma_apikey_backup_v1') || DEFAULT_USER_API_KEY,
       webhookUrl: localStorage.getItem(STORAGE_KEYS.WEBHOOK) || '',
       ytPlaylistUrl: localStorage.getItem(STORAGE_KEYS.YT_PLAYLIST) || '',
@@ -6203,14 +6283,50 @@
       return { isRule: false, targetFriendId: null, ruleBody: '' };
     }
 
+    function getUserLiveLocalTimeString(preferredTz = '') {
+      let tz = String(preferredTz || '').trim();
+      if (!tz) {
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { tz = ''; }
+      }
+      try {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          ...(tz ? { timeZone: tz } : {}),
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+        return { text: fmt.format(new Date()), tz: tz || 'local' };
+      } catch {
+        return { text: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }), tz: 'local' };
+      }
+    }
+
     function getUserProfileContext() {
       const p = state.myProfile || {};
       const lines = [];
-      if (p.name) lines.push(`User's name: ${p.name}`);
-      if (p.cityJob) lines.push(`User's city & job: ${p.cityJob}`);
-      if (p.interests) lines.push(`User's interests: ${p.interests}`);
-      if (p.notes) lines.push(`Personal context: ${p.notes}`);
-      return lines.length ? `User profile:\n${lines.join('\n')}` : '';
+      if (p.name) lines.push(`- Name: ${p.name}`);
+      if (p.job) lines.push(`- Job / Profession: ${p.job}`);
+      if (p.city) lines.push(`- City: ${p.city}`);
+      if (!p.city && !p.job && p.cityJob) lines.push(`- City & Job: ${p.cityJob}`);
+      if (p.country) lines.push(`- Country: ${p.country}`);
+      const cMatch = p.country ? COUNTRIES_CULTURE.find(c => c.name === p.country) : null;
+      const tzChoice = p.timezone || cMatch?.tz || '';
+      const hasAnyProfile = Boolean(p.name || p.job || p.city || p.cityJob || p.country || p.timezone || p.culture || p.interests || p.notes);
+      if (hasAnyProfile || tzChoice) {
+        const tInfo = getUserLiveLocalTimeString(tzChoice);
+        lines.push(`- User's current local time: ${tInfo.text} (${tInfo.tz})`);
+      }
+      if (p.culture) {
+        lines.push(`- Cultural background & lifestyle traits: ${p.culture}`);
+      } else if (cMatch?.culture) {
+        lines.push(`- Cultural context (${cMatch.name}): ${cMatch.culture}`);
+      }
+      if (p.interests) lines.push(`- Interests: ${p.interests}`);
+      if (p.notes) lines.push(`- Personal notes: ${p.notes}`);
+      return lines.length
+        ? `User profile (know the user naturally and adapt your timing, references, and tone to fit them — do NOT robotically list these back):\n${lines.join('\n')}`
+        : '';
     }
 
     function getCountryCultureContext(friend) {
@@ -6835,30 +6951,30 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
     async function fetchGeminiWebAndBlogNews(topicInfos, neededMap = {}) {
       if (!getActiveApiKey() || !topicInfos.length) return [];
       const targetSpecs = topicInfos.map(t => {
-        const need = Math.max(1, neededMap[t.display] || 2);
+        const need = Math.max(1, neededMap[t.display] || 3);
         return t.isDomain
           ? `- Website "${t.host}" (find ${need} recent substantive, full-length real articles/blog posts from ${t.host})`
-          : `- Topic "${t.display}" (find ${need} recent substantive, full-length real articles, festival/lifestyle/tech blog posts, or news stories across Google Web & blogs about "${t.clean}")`;
+          : `- Topic / Proper Name "${t.display}" (may be an artist, band, DJ, venue/place, festival, specific city, country, brand, or interest — search broadly across Google News, blogs, magazines, official sites, and web guides for ${need} recent substantive real stories/guides/articles about "${t.clean}")`;
       }).join('\n');
 
-      const prompt = `Use Google Search to find REAL, recent, SUBSTANTIVE full-length English news articles and blog posts (skip very short blurbs, photo captions, stubs, or paywalled teasers) for these user-tracked topics/sites:
+      const prompt = `Use Google Search to find REAL, recent, SUBSTANTIVE full-length news articles, interviews, travel/venue guides, artist features, and blog posts (skip ultra-short blurbs, photo captions, stubs, or paywalled teasers) for these user-tracked topics, proper names, and websites:
 ${targetSpecs}
 
 Return ONLY a valid JSON array (no markdown fences) where each item has:
 {
-  "topic": "exact topic label from the list above (e.g. #tomorrowland or weraveyou.com)",
+  "topic": "exact topic label from the list above (e.g. #tomorrowland, #Berghain, #Osaka, or weraveyou.com)",
   "kind": "blog" or "news",
   "title": "clean real headline (plain text, no HTML entities)",
   "fullText": "complete, self-contained 2 to 3 paragraph English article (minimum 90 words, clean complete sentences, NEVER use [...], [..], […], or 'Read more')",
-  "source": "website or blog name (e.g. We Rave You, Tomorrowland Official, The Verge)",
+  "source": "website, magazine, or blog name (e.g. We Rave You, Resident Advisor, Lonely Planet, The Verge)",
   "url": "direct https:// URL of the real article or blog post (never a google redirect)",
   "imageQuery": "4-5 specific visual English keywords describing the best real photo for this article (e.g. Tomorrowland Belgium mainstage festival night lights)"
 }
-Return 4 to 8 substantive full items total covering ALL listed topics/sites fairly.`;
+Return 8 to 14 substantive full items total covering ALL listed topics, proper names, and sites fairly.`;
 
       const metaRes = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.35, maxOutputTokens: 2800 }
+        generationConfig: { temperature: 0.35, maxOutputTokens: 4096 }
       }, { task: 'word', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
 
       const rawText = typeof metaRes === 'string' ? metaRes : (metaRes?.text || '');
@@ -6905,7 +7021,7 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
       const todayKey = getTodayDateKey();
       const topics = (state.topics || []).filter(Boolean);
       const topicsKey = topics.join('|');
-      if (!force && state.newsCache && state.newsCache.date === todayKey && state.newsCache.topicsKey === topicsKey && state.newsCache.items?.length) {
+      if (!force && state.newsCache && state.newsCache.date === todayKey && state.newsCache.topicsKey === topicsKey && state.newsCache.cacheVersion === 'v2_30' && state.newsCache.items?.length) {
         const validCached = state.newsCache.items.filter(it => {
           it.title = decodeHtmlEntities(it.title || '');
           it.fullText = stripArticleHtmlToPlain(it.fullText || it.summary || '');
@@ -6914,7 +7030,7 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
           if (!it.coverImage || !isGoodCoverImageUrl(it.coverImage)) {
             it.coverImage = buildInstantHeadlineImage(it.imageQuery || it.title, it.topic);
           }
-          return isSubstantiveCompleteArticle(it.fullText, it.title);
+          return isSubstantiveCompleteArticle(it.fullText, it.title) || (Boolean(it.isCompactProper) && it.fullText.length >= 85);
         });
         if (validCached.length >= 2) {
           state.newsCache.items = validCached;
@@ -6933,11 +7049,11 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
         renderDailyFeedPage();
       }
 
-      const topicInfos = topics.slice(0, 8).map(normalizeTopicEntry).filter(Boolean);
+      const topicInfos = topics.slice(0, 12).map(normalizeTopicEntry).filter(Boolean);
       const perTopicBuckets = {};
       topicInfos.forEach(t => { perTopicBuckets[t.display] = []; });
 
-      const mapRssToArticle = (item, tInfo, kindLabel = 'news') => {
+      const mapRssToArticle = (item, tInfo, kindLabel = 'news', allowCompact = false) => {
         const directUrl = extractDirectNewsUrl(item);
         const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
         if (!cleanTitle) return null;
@@ -6945,8 +7061,17 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
         const cleanContent = stripArticleHtmlToPlain(item.content || '');
         const cleanDesc = stripArticleHtmlToPlain(item.description || '');
         const candidates = [cleanContent, cleanDesc].filter(Boolean).sort((a, b) => b.length - a.length);
-        const bestFullText = candidates.find(txt => isSubstantiveCompleteArticle(txt, cleanTitle)) || '';
-        // Exclude very short blurbs or truncated [..]/[...]/[…] snippets that cannot be read completely
+        let bestFullText = candidates.find(txt => isSubstantiveCompleteArticle(txt, cleanTitle)) || '';
+        let usedCompact = false;
+        // For sparse proper nouns (artists, venues, cities, countries), accept clean Google/Bing News summaries rather than dropping them all
+        if (!bestFullText && allowCompact) {
+          bestFullText = candidates.find(txt => {
+            const flat = txt.replace(/\s+/g, ' ').trim();
+            const wCount = flat.split(' ').filter(Boolean).length;
+            return wCount >= 12 && flat.length >= 85 && flat.toLowerCase() !== cleanTitle.toLowerCase();
+          }) || '';
+          if (bestFullText) usedCompact = true;
+        }
         if (!bestFullText) return null;
 
         const rssCover = extractRssCoverImage(item);
@@ -6966,71 +7091,92 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
           url: directUrl,
           imageQuery: extractVisualKeywords(cleanTitle, tInfo.clean, 5),
           coverImage: rssCover || buildInstantHeadlineImage(cleanTitle, tInfo.clean),
-          needsHdCover: !rssCover
+          needsHdCover: !rssCover,
+          isCompactProper: usedCompact
         };
       };
 
-      // Step 1: Polite-staggered multi-source RSS discovery per topic/site (scans more candidates to replace skipped short/truncated stubs!)
+      const targetPerTopic = topicInfos.length <= 3 ? 10 : (topicInfos.length <= 6 ? 7 : 5);
+
+      // Step 1: Polite-staggered multi-source RSS discovery per topic/site/proper-noun
       for (const tInfo of topicInfos) {
         const bucket = perTopicBuckets[tInfo.display];
         try {
           if (tInfo.isDomain) {
             // 1A) Direct WordPress JSON / site RSS feed FIRST -> full article text + real direct URLs + HD cover photos!
             const directItems = await fetchDirectSiteRssItems(tInfo);
-            for (const it of directItems.slice(force ? 1 : 0, 12)) {
-              if (bucket.length >= 4) break;
-              const art = mapRssToArticle(it, tInfo, 'blog');
+            for (const it of directItems.slice(force ? 1 : 0, 20)) {
+              if (bucket.length >= targetPerTopic) break;
+              const art = mapRssToArticle(it, tInfo, 'blog', false);
               if (art) bucket.push(art);
             }
-            // 1B) Fallback to Bing/Google News site: query only if direct feed returned < 2 complete articles
-            if (bucket.length < 2) {
+            // 1B) Fallback to Bing/Google News site: query if direct feed returned fewer than needed
+            if (bucket.length < Math.min(4, targetPerTopic)) {
               const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&format=rss`, 5000);
-              for (const it of bItems.slice(0, 10)) {
-                if (bucket.length >= 3) break;
-                const art = mapRssToArticle(it, tInfo, 'news');
+              for (const it of bItems.slice(0, 14)) {
+                if (bucket.length >= targetPerTopic) break;
+                const art = mapRssToArticle(it, tInfo, 'news', true);
                 if (art) bucket.push(art);
               }
             }
-            if (bucket.length < 2) {
+            if (bucket.length < Math.min(4, targetPerTopic)) {
               const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gItems.slice(0, 10)) {
-                if (bucket.length >= 3) break;
-                const art = mapRssToArticle(it, tInfo, 'news');
+              for (const it of gItems.slice(0, 14)) {
+                if (bucket.length >= targetPerTopic) break;
+                const art = mapRssToArticle(it, tInfo, 'news', true);
                 if (art) bucket.push(art);
               }
             }
           } else {
-            // For #tags (e.g. #tomorrowland), try Bing News RSS then Google News RSS, keeping only complete non-truncated articles
+            // For #tags & proper nouns (artists, venues, specific cities/countries), query Bing News, Google News, broad blog/guide RSS, and TR Google News when helpful
+            const hasTrChars = /[çğıöşüÇĞİÖŞÜ]/.test(tInfo.clean);
             const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(tInfo.clean)}&format=rss`, 5000);
-            for (const it of bItems.slice(force ? 1 : 0, 12)) {
-              if (bucket.length >= 4) break;
-              const art = mapRssToArticle(it, tInfo, 'news');
+            for (const it of bItems.slice(force ? 1 : 0, 16)) {
+              if (bucket.length >= targetPerTopic) break;
+              const art = mapRssToArticle(it, tInfo, 'news', false);
               if (art) bucket.push(art);
             }
-            if (bucket.length < 3) {
+            if (bucket.length < targetPerTopic) {
               const gItems = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(tInfo.clean)}&hl=en-US&gl=US&ceid=US:en`, 5000);
-              for (const it of gItems.slice(force ? 1 : 0, 10)) {
-                if (bucket.length >= 4) break;
-                const art = mapRssToArticle(it, tInfo, 'news');
+              for (const it of gItems.slice(force ? 1 : 0, 16)) {
+                if (bucket.length >= targetPerTopic) break;
+                const art = mapRssToArticle(it, tInfo, 'news', true);
+                if (art) bucket.push(art);
+              }
+            }
+            if (bucket.length < Math.min(5, targetPerTopic)) {
+              const broadQ = `"${tInfo.clean}" (blog OR news OR interview OR guide OR review)`;
+              const gBroad = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(broadQ)}&hl=en-US&gl=US&ceid=US:en`, 5000);
+              for (const it of gBroad.slice(0, 12)) {
+                if (bucket.length >= targetPerTopic) break;
+                const art = mapRssToArticle(it, tInfo, 'blog', true);
+                if (art) bucket.push(art);
+              }
+            }
+            if ((hasTrChars || bucket.length < 3) && bucket.length < targetPerTopic) {
+              const gTr = await fetchRssItemsViaJson(`https://news.google.com/rss/search?q=${encodeURIComponent(tInfo.clean)}&hl=tr&gl=TR&ceid=TR:tr`, 5000);
+              for (const it of gTr.slice(0, 12)) {
+                if (bucket.length >= targetPerTopic) break;
+                const art = mapRssToArticle(it, tInfo, 'news', true);
                 if (art) bucket.push(art);
               }
             }
           }
         } catch {}
-        await sleep(160);
+        await sleep(140);
       }
 
-      // Step 2: Smart Gemini Google Search Grounding for blogs, niche #tags (like #tomorrowland) & sparse sites!
+      // Step 2: Smart Gemini Google Search Grounding for blogs, custom sites & proper nouns (artists, venues, cities, countries)!
       if (getActiveApiKey() && topicInfos.length) {
         const neededMap = {};
         const aiTargets = [];
         for (const tInfo of topicInfos) {
           const count = perTopicBuckets[tInfo.display].length;
-          if (count < 2) {
-            neededMap[tInfo.display] = 3;
+          if (count < 4) {
+            neededMap[tInfo.display] = 4;
             aiTargets.push(tInfo);
-          } else if (aiTargets.length < 4) {
-            neededMap[tInfo.display] = 1;
+          } else if (aiTargets.length < 6) {
+            neededMap[tInfo.display] = 2;
             aiTargets.push(tInfo);
           }
         }
@@ -7043,9 +7189,9 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
         }
       }
 
-      // Step 3: Deduplicate & interleave topics fairly so every #tag and website is represented!
+      // Step 3: Deduplicate & interleave topics fairly up to 30 daily articles!
       const seenTitles = new Set();
-      const dedupeKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 55);
+      const dedupeKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, ' ').trim().slice(0, 58);
       const cleanBuckets = topicInfos.map(t => {
         const unique = [];
         for (const a of (perTopicBuckets[t.display] || [])) {
@@ -7059,10 +7205,10 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
 
       let collected = [];
       let round = 0;
-      while (collected.length < 18 && round < 6) {
+      while (collected.length < 30 && round < 12) {
         let addedAny = false;
         for (const b of cleanBuckets) {
-          if (b[round] && collected.length < 18) {
+          if (b[round] && collected.length < 30) {
             collected.push(b[round]);
             addedAny = true;
           }
@@ -7090,7 +7236,7 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
       }
 
       state.newsLoading = false;
-      state.newsCache = { date: todayKey, topicsKey, items: collected };
+      state.newsCache = { date: todayKey, topicsKey, cacheVersion: 'v2_30', items: collected };
       saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
       buildTickerItems();
       if (typeof renderV2Stories === 'function') renderV2Stories();
@@ -7100,7 +7246,7 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
 
       // Step 4: Rate-limit-friendly batched HD Cover Photo enrichment (2 at a time, avoids Microlink 429!)
       (async () => {
-        const needList = collected.map((art, idx) => ({ art, idx })).filter(x => x.art.needsHdCover);
+        const needList = collected.map((art, idx) => ({ art, idx })).filter(x => x.art.needsHdCover).slice(0, 18);
         for (let i = 0; i < needList.length; i += 2) {
           const batch = needList.slice(i, i + 2);
           let changed = false;
@@ -7408,13 +7554,14 @@ Context: "${cleanBody}"`;
           return hay.includes(normalizedFilter);
         });
 
-      // Sort by hype/interest score DESC
+      // Sort by interest/hype score DESC so the most engaging stories lead naturally
       pool.sort((a, b) => b.score - a.score);
 
-      // Diversity guard: keep max 2 stories from the exact same source domain when viewing "Tümü"
+      // Full Feed (up to 30 stories — NOT restricted to just featured 5-6!).
+      // Put a diverse wave first (max 2 per source domain), then append the rest so every story is readable.
       const picked = [];
       const srcCount = {};
-      const limit = normalizedFilter === 'all' ? 6 : 5;
+      const limit = 30;
       for (const entry of pool) {
         if (picked.length >= limit) break;
         const srcKey = (decodeHtmlEntities(entry.n.source || '') || 'other').toLowerCase();
@@ -7422,7 +7569,6 @@ Context: "${cleanBody}"`;
         srcCount[srcKey] = (srcCount[srcKey] || 0) + 1;
         picked.push(entry);
       }
-      // If diversity filter was too strict, top up
       if (picked.length < Math.min(limit, pool.length)) {
         for (const entry of pool) {
           if (picked.length >= limit) break;
@@ -7432,40 +7578,89 @@ Context: "${cleanBody}"`;
       return picked;
     }
 
-    async function ensureFeedTopicVideos(force = false) {
+    const FEED_PODCAST_RE = /\b(podcast|interview|talk|conversation|discussion|episode|ep\.?\s*\d+|roportaj|röportaj|sohbet|konuşma|keynote|panel|chat\s+with)\b/i;
+
+    async function ensureFeedTopicVideos(force = false, focusTopic = '') {
       const topics = (state.topics || []).filter(Boolean);
-      const querySeeds = topics.length
-        ? topics.slice(0, 2).map(t => {
-            const norm = normalizeTopicEntry(t);
-            return norm ? (norm.isDomain ? norm.host.split('.')[0] : norm.clean) : t;
-          }).filter(Boolean)
-        : ['AI technology', 'English podcast'];
-      const key = querySeeds.join('|').toLowerCase();
+      const rawSeeds = [];
+      if (focusTopic && focusTopic.toLowerCase() !== 'all') rawSeeds.push(focusTopic);
+      topics.forEach(t => rawSeeds.push(t));
+      const seedSet = new Set();
+      const querySeeds = [];
+      for (const t of rawSeeds) {
+        const norm = normalizeTopicEntry(t);
+        const cleanSeed = norm ? (norm.isDomain ? norm.host.split('.')[0] : norm.clean) : String(t || '').trim();
+        const k = cleanSeed.toLowerCase();
+        if (!cleanSeed || seedSet.has(k)) continue;
+        seedSet.add(k);
+        querySeeds.push(cleanSeed);
+        if (querySeeds.length >= 4) break;
+      }
+      if (!querySeeds.length) querySeeds.push('AI technology', 'Design');
+
+      const key = `podcast_v2|${querySeeds.join('|').toLowerCase()}`;
       if (!force && state.v2FeedVideoCache.key === key && state.v2FeedVideoCache.items?.length && (Date.now() - state.v2FeedVideoCache.ts < 30 * 60 * 1000)) {
         return state.v2FeedVideoCache.items;
       }
 
-      const collected = [];
+      const regularVideos = [];
+      const podcastVideos = [];
       const seen = new Set();
+
       for (const seed of querySeeds) {
-        try {
-          const raw = await fetchRealYoutubeSearch(seed, 5);
-          if (raw && raw.length) {
-            const verified = await verifyRealYoutubeSearchResults(raw, '', seen, 2);
+        const [vidRes, podRes] = await Promise.allSettled([
+          fetchRealYoutubeSearch(seed, 5),
+          fetchRealYoutubeSearch(`${seed} podcast interview talk`, 6)
+        ]);
+
+        if (vidRes.status === 'fulfilled' && vidRes.value?.length) {
+          try {
+            const verified = await verifyRealYoutubeSearchResults(vidRes.value, '', seen, 2);
             verified.forEach(v => {
               if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
                 seen.add(v.videoId);
-                collected.push({
+                const isPod = FEED_PODCAST_RE.test(`${v.title || ''} ${v.author || ''}`);
+                const entry = {
                   ...v,
+                  feedKind: isPod ? 'podcast' : 'video',
+                  matchedTopic: seed,
+                  url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
+                  thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+                };
+                if (isPod) podcastVideos.push(entry);
+                else regularVideos.push(entry);
+              }
+            });
+          } catch {}
+        }
+
+        if (podRes.status === 'fulfilled' && podRes.value?.length) {
+          try {
+            const verifiedPod = await verifyRealYoutubeSearchResults(podRes.value, '', seen, 2);
+            verifiedPod.forEach(v => {
+              if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
+                seen.add(v.videoId);
+                podcastVideos.push({
+                  ...v,
+                  feedKind: 'podcast',
                   matchedTopic: seed,
                   url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
                   thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
                 });
               }
             });
-          }
-        } catch {}
+          } catch {}
+        }
       }
+
+      // Interleave podcast/talk videos and regular topic videos smoothly
+      const collected = [];
+      const maxLen = Math.max(podcastVideos.length, regularVideos.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (podcastVideos[i]) collected.push(podcastVideos[i]);
+        if (regularVideos[i]) collected.push(regularVideos[i]);
+      }
+
       if (collected.length) {
         state.v2FeedVideoCache = { key, items: collected, ts: Date.now() };
       }
@@ -9798,6 +9993,7 @@ Return ONLY valid JSON:
             description: cleanVideoDescription(item.description || `${ok.author} — ${ok.title}`, 175),
             url: `https://www.youtube.com/watch?v=${item.videoId}`,
             thumb: `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`,
+            durationText: item.durationText || '',
             reason: item.reason || defaultReason
           };
         })
@@ -10703,7 +10899,7 @@ Return ONLY a JSON array (no markdown):
             <div class="v2-feed-composer-icon">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             </div>
-            <input id="v2FeedAddTopicInput" type="text" placeholder="Konu veya site takip et (ör: #AI, theverge.com)" class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
+            <input id="v2FeedAddTopicInput" type="text" placeholder="Konu, sanatçı, mekan, şehir veya site (ör: #Osaka, theverge.com)" class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
             <button type="submit" class="v2-feed-follow-btn">Takip et</button>
           </form>`;
 
@@ -10721,7 +10917,7 @@ Return ONLY a JSON array (no markdown):
           }).join('')}
         </div>`;
 
-        // Curate ONLY high-interest, trending/hype stories (NOT dumping all news into Feed!)
+        // Show full curated Feed (up to 30 stories — NOT restricted to just featured!)
         const activeFilter = (state.v2FeedTopicFilter || 'all').toLowerCase();
         const filtered = getCuratedFeedNews(newsItems, activeFilter);
         const feedVideos = (state.v2FeedVideoCache?.items || []).filter(v => {
@@ -10729,10 +10925,11 @@ Return ONLY a JSON array (no markdown):
           const needle = activeFilter.replace(/^#+/, '').replace(/^https?:\/\//, '');
           return `${v.matchedTopic || ''} ${v.title || ''}`.toLowerCase().includes(needle);
         });
-        // Trigger background topic video fetch cleanly when Feed opens
-        if (!state._v2FeedVideoFetching && !state.v2FeedVideoCache?.items?.length) {
+        // Trigger background topic video & podcast fetch cleanly when Feed opens or cache predates podcasts
+        const needsPodRefresh = !state.v2FeedVideoCache?.items?.length || !String(state.v2FeedVideoCache?.key || '').startsWith('podcast_v2|');
+        if (!state._v2FeedVideoFetching && needsPodRefresh) {
           state._v2FeedVideoFetching = true;
-          ensureFeedTopicVideos(false).then(vids => {
+          ensureFeedTopicVideos(false, activeFilter !== 'all' ? state.v2FeedTopicFilter : '').then(vids => {
             state._v2FeedVideoFetching = false;
             if (typeof renderV2Stories === 'function') renderV2Stories();
             if (vids?.length && !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
@@ -10812,20 +11009,24 @@ Return ONLY a JSON array (no markdown):
 
             if ((pos + 1) % 2 === 0 && vidCursor < feedVideos.length) {
               const v = feedVideos[vidCursor++];
+              const isPodcast = v.feedKind === 'podcast';
               const vThumb = escapeHtml(v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`);
               html += `
                 <article class="v2-post-row v2-post-video">
                   <div class="v2-post-rail">
-                    <div class="v2-post-avatar v2-post-avatar-vid">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <div class="v2-post-avatar ${isPodcast ? 'v2-post-avatar-pod' : 'v2-post-avatar-vid'}">
+                      ${isPodcast
+                        ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`
+                        : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`}
                     </div>
                     <div class="v2-post-thread-line"></div>
                   </div>
                   <div class="v2-post-body min-w-0 flex-1">
                     <div class="v2-post-meta">
                       <span class="v2-post-source truncate">${escapeHtml(decodeHtmlEntities(v.author || 'YouTube'))}</span>
-                      <span class="v2-post-topic">#${escapeHtml(v.matchedTopic || 'Video')}</span>
-                      <span class="v2-hype-badge is-vid">Video</span>
+                      <span class="v2-post-topic">#${escapeHtml(v.matchedTopic || (isPodcast ? 'Podcast' : 'Video'))}</span>
+                      <span class="v2-hype-badge ${isPodcast ? 'is-pod' : 'is-vid'}">${isPodcast ? 'Podcast / Sohbet' : 'Video'}</span>
+                      ${v.durationText ? `<span class="text-[11.5px] ml-auto" style="color:var(--v2-ink-subtle)">${escapeHtml(v.durationText)}</span>` : ''}
                     </div>
                     <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-content text-left w-full">
                       <h3 class="v2-post-title">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
@@ -10841,7 +11042,7 @@ Return ONLY a JSON array (no markdown):
                     <div class="v2-post-actions">
                       <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-action-btn">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                        <span>İzle</span>
+                        <span>${isPodcast ? 'Dinle / İzle' : 'İzle'}</span>
                       </button>
                       <a href="${escapeHtml(safeExternalUrl(v.url || ''))}" target="_blank" rel="noopener noreferrer" class="v2-post-action-btn ml-auto" title="YouTube'da aç">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -10959,13 +11160,27 @@ Return ONLY a JSON array (no markdown):
         state.v2FeedTopicFilter = cleanVal;
         if (inp) inp.value = '';
         renderDailyFeedPage();
-        await Promise.all([fetchDailyTopicNews(true), ensureFeedTopicVideos(true)]);
+        await Promise.all([fetchDailyTopicNews(true), ensureFeedTopicVideos(true, cleanVal)]);
         if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
       });
       container.querySelectorAll('[data-feed-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.v2FeedTopicFilter = btn.dataset.feedFilter;
           renderDailyFeedPage();
+          const chosen = btn.dataset.feedFilter || 'all';
+          if (chosen !== 'all') {
+            const needle = chosen.toLowerCase().replace(/^#+/, '').replace(/^https?:\/\//, '');
+            const hasMatch = (state.v2FeedVideoCache?.items || []).some(v => `${v.matchedTopic || ''} ${v.title || ''}`.toLowerCase().includes(needle));
+            if (!hasMatch && !state._v2FeedVideoFetching) {
+              state._v2FeedVideoFetching = true;
+              ensureFeedTopicVideos(false, chosen).then(vids => {
+                state._v2FeedVideoFetching = false;
+                if (vids?.length && !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
+                  renderDailyFeedPage();
+                }
+              });
+            }
+          }
         });
       });
       container.querySelectorAll('[data-feed-unfollow]').forEach(btn => {
@@ -18114,25 +18329,81 @@ self.addEventListener('fetch', event => {
         showToast('Grup ayarları kalıcı olarak kaydedildi!', 'success');
       });
 
-      // Profile Modal
-      document.getElementById('openProfileBtn').addEventListener('click', () => {
-        document.getElementById('myNameInput').value = state.myProfile.name || '';
-        document.getElementById('myCityJobInput').value = state.myProfile.cityJob || '';
-        document.getElementById('myInterestsInput').value = state.myProfile.interests || '';
-        document.getElementById('myNotesInput').value = state.myProfile.notes || '';
+      // Profile Modal (shared by header button & Friends tab Profilim button)
+      const myCountrySel = document.getElementById('myCountryInput');
+      const myTzSel = document.getElementById('myTimezoneInput');
+      const myTimePrev = document.getElementById('myLocalTimePreview');
+      const populateMyCountryOptions = () => {
+        if (!myCountrySel || myCountrySel.options.length > 0) return;
+        myCountrySel.innerHTML = `<option value="">Seçiniz...</option>` +
+          COUNTRIES_CULTURE.map(c => `<option value="${escapeHtml(c.name)}">${c.flag} ${escapeHtml(c.name)}</option>`).join('');
+      };
+      const updateMyLocalTimePreview = () => {
+        if (!myTimePrev) return;
+        const cMatch = myCountrySel?.value ? COUNTRIES_CULTURE.find(c => c.name === myCountrySel.value) : null;
+        const tzVal = myTzSel?.value || cMatch?.tz || '';
+        const tInfo = getUserLiveLocalTimeString(tzVal);
+        myTimePrev.textContent = `Şu an: ${tInfo.text}`;
+      };
+      const openMyProfileModal = () => {
+        populateMyCountryOptions();
+        const p = state.myProfile || {};
+        let legacyCity = p.city || '';
+        let legacyJob = p.job || '';
+        if (!legacyCity && !legacyJob && p.cityJob) {
+          const parts = String(p.cityJob).split(/[,•|]/).map(s => s.trim()).filter(Boolean);
+          legacyCity = parts[0] || '';
+          legacyJob = parts.slice(1).join(', ');
+        }
+        document.getElementById('myNameInput').value = p.name || '';
+        document.getElementById('myJobInput').value = legacyJob;
+        document.getElementById('myCityInput').value = legacyCity;
+        if (myCountrySel) myCountrySel.value = p.country || '';
+        if (myTzSel) myTzSel.value = p.timezone || '';
+        document.getElementById('myCultureInput').value = p.culture || '';
+        document.getElementById('myInterestsInput').value = p.interests || '';
+        document.getElementById('myNotesInput').value = p.notes || '';
+        updateMyLocalTimePreview();
         document.getElementById('profileModal').classList.remove('hidden');
+      };
+      myCountrySel?.addEventListener('change', () => {
+        const cMatch = COUNTRIES_CULTURE.find(c => c.name === myCountrySel.value);
+        if (cMatch?.tz && myTzSel && !myTzSel.value) {
+          const hasOpt = [...myTzSel.options].some(o => o.value === cMatch.tz);
+          if (hasOpt) myTzSel.value = cMatch.tz;
+        }
+        updateMyLocalTimePreview();
       });
+      myTzSel?.addEventListener('change', updateMyLocalTimePreview);
+      document.getElementById('openProfileBtn')?.addEventListener('click', openMyProfileModal);
+      document.getElementById('openFriendsProfileBtn')?.addEventListener('click', openMyProfileModal);
       document.getElementById('closeProfileBtn').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
+      document.getElementById('profileModal')?.addEventListener('click', e => {
+        if (e.target.id === 'profileModal') document.getElementById('profileModal').classList.add('hidden');
+      });
       document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const name = document.getElementById('myNameInput').value.trim();
+        const job = document.getElementById('myJobInput').value.trim();
+        const city = document.getElementById('myCityInput').value.trim();
+        const country = myCountrySel ? myCountrySel.value : '';
+        const timezone = myTzSel ? myTzSel.value : '';
+        const culture = document.getElementById('myCultureInput').value.trim();
+        const interests = document.getElementById('myInterestsInput').value.trim();
+        const notes = document.getElementById('myNotesInput').value.trim();
         state.myProfile = {
-          name: document.getElementById('myNameInput').value.trim(),
-          cityJob: document.getElementById('myCityJobInput').value.trim(),
-          interests: document.getElementById('myInterestsInput').value.trim(),
-          notes: document.getElementById('myNotesInput').value.trim()
+          name,
+          job,
+          city,
+          country,
+          timezone,
+          culture,
+          cityJob: [city, job].filter(Boolean).join(', '),
+          interests,
+          notes
         };
         saveJSON(STORAGE_KEYS.MY_PROFILE, state.myProfile);
         document.getElementById('profileModal').classList.add('hidden');
-        showToast('Profilin kaydedildi!', 'success');
+        showToast('Profilin kaydedildi! AI arkadaşların artık seni buna göre tanıyor.', 'success');
       });
 
       // Settings Modal
@@ -18695,7 +18966,8 @@ self.addEventListener('fetch', event => {
         document.getElementById('openTopicsBtn')?.click();
       });
       document.getElementById('refreshDailyFeedBtn')?.addEventListener('click', async () => {
-        await fetchDailyTopicNews(true);
+        const focus = state.v2FeedTopicFilter && state.v2FeedTopicFilter !== 'all' ? state.v2FeedTopicFilter : '';
+        await Promise.all([fetchDailyTopicNews(true), ensureFeedTopicVideos(true, focus)]);
         if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
       });
       const v2MoreBtn = document.getElementById('v2ChatMoreBtn');
