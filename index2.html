@@ -2583,6 +2583,306 @@
       .v2-tutor-prompts .v2-starter-chip { padding: 7px 12px; font-size: 12.5px; }
     }
 
+
+    /* === FIX: Eliminate right-side white scrollbar gutter gap globally === */
+    .friends-scroll,
+    .chat-scroll,
+    .v2-news-scroll,
+    #chatsListContainer,
+    #friendsListContainer,
+    #dailyFeedContent,
+    #newsPageContent,
+    #messagesContainer,
+    #tutorHistoryContainer {
+      scrollbar-gutter: auto !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    .friends-scroll::-webkit-scrollbar,
+    .chat-scroll::-webkit-scrollbar,
+    .v2-news-scroll::-webkit-scrollbar,
+    #chatsListContainer::-webkit-scrollbar,
+    #friendsListContainer::-webkit-scrollbar,
+    #dailyFeedContent::-webkit-scrollbar,
+    #newsPageContent::-webkit-scrollbar,
+    #messagesContainer::-webkit-scrollbar,
+    #tutorHistoryContainer::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    @media (max-width: 767px) {
+      #novmaAppRoot,
+      #novmaAppRoot > div,
+      #sidebarPanel,
+      #chatPanel,
+      #v2BottomNav {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border-right: none !important;
+      }
+    }
+
+    /* === Modern Feed Hype Badge & Interleaved Video Cards === */
+    .v2-hype-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 9999px;
+      background-color: rgba(245, 158, 11, 0.14);
+      color: #b45309;
+    }
+    html.dark .v2-hype-badge { background-color: rgba(251, 191, 36, 0.16); color: #fcd34d; }
+    .v2-hype-badge.is-vid {
+      background-color: rgba(239, 68, 68, 0.12);
+      color: #dc2626;
+    }
+    html.dark .v2-hype-badge.is-vid { background-color: rgba(248, 113, 113, 0.16); color: #fca5a5; }
+    .v2-post-avatar-vid {
+      background: linear-gradient(135deg, #ef4444, #f43f5e) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+    .v2-vid-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .v2-vid-play-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--v2-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    /* === Modern News List & Dedicated Single-Article Reader === */
+    .v2-news-page { background-color: var(--v2-canvas) !important; color: var(--v2-ink); }
+    .v2-news-header {
+      background-color: color-mix(in srgb, var(--v2-surface) 88%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-news-loading {
+      margin: 10px 14px 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .v2-news-featured {
+      margin: 14px 14px 6px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      overflow: hidden;
+      box-shadow: var(--v2-shadow-sm);
+    }
+    .v2-news-featured-img {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: var(--v2-surface-soft);
+      overflow: hidden;
+    }
+    .v2-news-featured-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .v2-news-time-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(17, 15, 24, 0.72);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .v2-news-list {
+      display: flex;
+      flex-direction: column;
+      padding: 0 14px 20px;
+      gap: 8px;
+    }
+    .v2-news-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px;
+      border-radius: 18px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .v2-news-row:hover { border-color: rgba(91, 78, 245, 0.3); box-shadow: var(--v2-shadow-xs); }
+    .v2-news-row-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background-color: var(--v2-surface-soft);
+    }
+
+    /* Single-Article Reader */
+    .v2-reader-column {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .v2-reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .v2-reader-pill,
+    .v2-reader-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      color: var(--v2-ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .v2-reader-pill.is-saved {
+      background-color: var(--v2-brand-soft);
+      border-color: var(--v2-brand);
+      color: var(--v2-brand-ink);
+    }
+    .v2-reader-play-pill {
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      box-shadow: var(--v2-shadow-brand);
+    }
+    .v2-reader-hero {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-surface-soft);
+      max-height: 320px;
+    }
+    .v2-reader-hero img { width: 100%; height: 100%; max-height: 320px; object-fit: cover; display: block; }
+    .v2-reader-meta-block { display: flex; flex-direction: column; gap: 10px; }
+    .v2-reader-source {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12.5px; font-weight: 600; color: var(--v2-ink-soft);
+    }
+    .v2-reader-readtime { font-size: 12.5px; color: var(--v2-ink-muted); font-weight: 500; }
+    .v2-reader-ext { font-size: 12.5px; font-weight: 600; color: var(--v2-brand-ink); text-decoration: none; }
+    .v2-reader-title {
+      font-family: var(--v2-font);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: var(--v2-ink);
+    }
+    .v2-reader-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+    }
+    .v2-mode-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+    }
+    .v2-mode-seg-btn {
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--v2-ink-muted);
+      background: transparent;
+      border: none;
+    }
+    .v2-mode-seg-btn.is-active {
+      background: var(--v2-brand-grad);
+      color: #fff;
+    }
+    .v2-mode-hint { font-size: 12px; color: var(--v2-ink-muted); }
+    .v2-reader-body {
+      padding: 20px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      font-size: 17px;
+      line-height: 1.78;
+      color: var(--v2-ink);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    .word-token.is-v2-picked {
+      background-color: var(--v2-brand) !important;
+      color: #ffffff !important;
+      border-radius: 5px !important;
+      padding: 1px 2px !important;
+    }
+    .v2-phrase-tray {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1px solid rgba(91, 78, 245, 0.35);
+      box-shadow: var(--v2-shadow-popover);
+      z-index: 48;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: v2SheetUp 0.18s var(--v2-ease);
+    }
+    .v2-phrase-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--v2-ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     /* Keyframes */
     @keyframes v2MsgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -3305,18 +3605,21 @@
   </div>
 
   <!-- FULL-PAGE VIEW: NEWS & READING + IN-APP ARTICLE READER -->
-  <div id="newsFullPage" class="hidden fixed inset-0 z-40 bg-white dark:bg-[#0f172a] flex flex-col">
-    <header class="px-4 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
-      <button id="closeNewsPageBtn" type="button" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  <div id="newsFullPage" class="hidden fixed inset-0 z-40 v2-news-page flex flex-col overflow-hidden">
+    <header class="v2-news-header safe-top flex items-center gap-3 px-4 pb-3 flex-shrink-0">
+      <button id="closeNewsPageBtn" type="button" class="v2-icon-btn" aria-label="Geri">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <div class="min-w-0 flex-1">
-        <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">Haberler &amp; Reading</h2>
-        <p class="text-xs text-slate-400">Orijinal haber kapağı, tam metin okuma &amp; sesli dinleme</p>
+        <h2 id="v2NewsHeaderTitle" class="v2-feed-heading truncate">Haberler</h2>
+        <p id="v2NewsHeaderSub" class="v2-feed-subheading truncate">Okuma, seslendirme &amp; kelime çevirisi</p>
       </div>
-      <button id="refreshNewsInPageBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold">↻ Yenile</button>
+      <button id="refreshNewsInPageBtn" type="button" class="v2-pill-action flex-shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>Yenile</span>
+      </button>
     </header>
-    <div id="newsPageContent" class="flex-1 overflow-y-auto chat-scroll p-4 space-y-4 max-w-2xl w-full mx-auto"></div>
+    <div id="newsPageContent" class="flex-1 min-h-0 overflow-y-auto w-full v2-news-scroll"></div>
   </div>
 
   <!-- POPUP: EYE-LEVEL CENTERED WORD & PHRASE TRANSLATION -->
@@ -6257,49 +6560,325 @@ Context: "${cleanBody}"`;
       }
     }
 
+
+    // === NOVMA v2: Reading Time, Hype Curation, Multi-Word Tap Translation & Topic Videos ===
+    state.v2NewsOpenedFromFeed = false;
+    state.v2ReaderMode = 'word'; // 'word' | 'sentence'
+    state.v2SelectedWords = [];  // [{ el, word, idx }]
+    state.v2FeedVideoCache = state.v2FeedVideoCache || { key: '', items: [], ts: 0 };
+
+    function estimateReadingTime(text) {
+      const clean = decodeHtmlEntities(text || '').replace(/\s+/g, ' ').trim();
+      const words = clean ? clean.split(' ').filter(Boolean).length : 0;
+      const mins = Math.max(1, Math.round(words / 185));
+      return { words, mins };
+    }
+
+    function scoreFeedArticleHype(item) {
+      if (!item || !item.title) return 0;
+      const title = decodeHtmlEntities(item.title || '').toLowerCase();
+      const summary = decodeHtmlEntities(item.summary || '').toLowerCase();
+      let score = 0;
+
+      // Real curiosity / breaking / hype signals
+      const hotTerms = [
+        'ai', 'openai', 'gemini', 'claude', 'apple', 'google', 'nvidia', 'tesla', 'meta',
+        'launch', 'launches', 'breaking', 'exclusive', 'first', 'record', 'billion', 'million',
+        'viral', 'secret', 'new', 'future', 'study', 'research', 'breakthrough', 'revolution',
+        'design', 'how ', 'why ', 'surpris', 'shock', 'major', 'ban', 'scandal', 'leak', 'reveal',
+        'change', 'replace', 'fastest', 'biggest', 'best', 'worst', 'danger', 'warn', 'free'
+      ];
+      hotTerms.forEach(t => {
+        if (title.includes(t)) score += 6;
+        else if (summary.includes(t)) score += 2;
+      });
+      // Numbers & questions drive higher curiosity/CTR
+      if (/\b\d+%|\$\d+|\b20\d{2}\b|\b\d+\s+(ways|reasons|things|tips|apps|features)/i.test(title)) score += 10;
+      if (/[?!—:]/.test(title)) score += 6;
+      if (item.coverImage && !String(item.coverImage).startsWith('data:image/svg')) score += 14;
+      if (summary.length >= 90) score += 8;
+      if ((item.fullText || '').length >= 400) score += 8;
+      if (item.kind === 'blog') score += 4;
+      return score;
+    }
+
+    function getCuratedFeedNews(allItems, activeFilter) {
+      const normalizedFilter = (activeFilter || 'all').toLowerCase().replace(/^#+/, '').replace(/^https?:\/\//, '');
+      const pool = allItems.map((n, idx) => ({ n, idx, score: scoreFeedArticleHype(n) }))
+        .filter(({ n }) => {
+          if (normalizedFilter === 'all') return true;
+          const hay = `${n.topic || ''} ${n.source || ''} ${n.url || ''} ${n.title || ''}`.toLowerCase();
+          return hay.includes(normalizedFilter);
+        });
+
+      // Sort by hype/interest score DESC
+      pool.sort((a, b) => b.score - a.score);
+
+      // Diversity guard: keep max 2 stories from the exact same source domain when viewing "Tümü"
+      const picked = [];
+      const srcCount = {};
+      const limit = normalizedFilter === 'all' ? 6 : 5;
+      for (const entry of pool) {
+        if (picked.length >= limit) break;
+        const srcKey = (decodeHtmlEntities(entry.n.source || '') || 'other').toLowerCase();
+        if (normalizedFilter === 'all' && (srcCount[srcKey] || 0) >= 2) continue;
+        srcCount[srcKey] = (srcCount[srcKey] || 0) + 1;
+        picked.push(entry);
+      }
+      // If diversity filter was too strict, top up
+      if (picked.length < Math.min(limit, pool.length)) {
+        for (const entry of pool) {
+          if (picked.length >= limit) break;
+          if (!picked.some(x => x.idx === entry.idx)) picked.push(entry);
+        }
+      }
+      return picked;
+    }
+
+    async function ensureFeedTopicVideos(force = false) {
+      const topics = (state.topics || []).filter(Boolean);
+      const querySeeds = topics.length
+        ? topics.slice(0, 2).map(t => {
+            const norm = normalizeTopicEntry(t);
+            return norm ? (norm.isDomain ? norm.host.split('.')[0] : norm.clean) : t;
+          }).filter(Boolean)
+        : ['AI technology', 'English podcast'];
+      const key = querySeeds.join('|').toLowerCase();
+      if (!force && state.v2FeedVideoCache.key === key && state.v2FeedVideoCache.items?.length && (Date.now() - state.v2FeedVideoCache.ts < 30 * 60 * 1000)) {
+        return state.v2FeedVideoCache.items;
+      }
+
+      const collected = [];
+      const seen = new Set();
+      for (const seed of querySeeds) {
+        try {
+          const raw = await fetchRealYoutubeSearch(seed, 5);
+          if (raw && raw.length) {
+            const verified = await verifyRealYoutubeSearchResults(raw, '', seen, 2);
+            verified.forEach(v => {
+              if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
+                seen.add(v.videoId);
+                collected.push({
+                  ...v,
+                  matchedTopic: seed,
+                  url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
+                  thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+                });
+              }
+            });
+          }
+        } catch {}
+      }
+      if (collected.length) {
+        state.v2FeedVideoCache = { key, items: collected, ts: Date.now() };
+      }
+      return collected;
+    }
+
+    function bindV2ReaderTapTranslate(rootEl) {
+      if (!rootEl) return;
+      const tokens = [...rootEl.querySelectorAll('#articleReaderTitle .word-token, #articleReaderBody .word-token')];
+      tokens.forEach((el, i) => { el.dataset.tokIdx = String(i); });
+
+      const tray = document.getElementById('v2PhraseTray');
+      const trayText = document.getElementById('v2PhraseTrayText');
+      const updateTray = () => {
+        if (!tray || !trayText) return;
+        if (state.v2SelectedWords.length > 0) {
+          const phrase = state.v2SelectedWords.map(x => x.word).join(' ');
+          trayText.textContent = phrase;
+          tray.classList.remove('hidden');
+        } else {
+          tray.classList.add('hidden');
+        }
+      };
+      const clearSelection = () => {
+        rootEl.querySelectorAll('.word-token.is-v2-picked').forEach(x => x.classList.remove('is-v2-picked'));
+        state.v2SelectedWords = [];
+        updateTray();
+      };
+
+      // Mode pills
+      const btnWord = document.getElementById('v2ModeWordBtn');
+      const btnSent = document.getElementById('v2ModeSentenceBtn');
+      const syncModeUi = () => {
+        btnWord?.classList.toggle('is-active', state.v2ReaderMode === 'word');
+        btnSent?.classList.toggle('is-active', state.v2ReaderMode === 'sentence');
+        const hint = document.getElementById('v2ReaderModeHint');
+        if (hint) {
+          hint.textContent = state.v2ReaderMode === 'sentence'
+            ? 'Başlangıç ve bitiş kelimesine dokun (ya da tek tek ekle)'
+            : 'Kelimeye dokunarak anlamını gör';
+        }
+      };
+      syncModeUi();
+
+      btnWord?.addEventListener('click', () => {
+        state.v2ReaderMode = 'word';
+        clearSelection();
+        syncModeUi();
+      });
+      btnSent?.addEventListener('click', () => {
+        state.v2ReaderMode = 'sentence';
+        syncModeUi();
+      });
+
+      tokens.forEach((el, idx) => {
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          if (state.v2ReaderMode === 'word') {
+            if (hasMultiWordSelection()) return;
+            lookupWord(el.dataset.word);
+            return;
+          }
+          // Multi-word tap sentence mode!
+          if (state.v2SelectedWords.length === 0) {
+            el.classList.add('is-v2-picked');
+            state.v2SelectedWords = [{ idx, word: el.dataset.word }];
+          } else {
+            const firstIdx = state.v2SelectedWords[0].idx;
+            const lastIdx = state.v2SelectedWords[state.v2SelectedWords.length - 1].idx;
+            if (idx === firstIdx && state.v2SelectedWords.length === 1) {
+              clearSelection();
+              return;
+            }
+            // Select continuous span from first tapped word to current tapped word!
+            const start = Math.min(firstIdx, idx);
+            const end = Math.max(lastIdx, idx);
+            const rangeStart = Math.min(firstIdx, idx);
+            const rangeEnd = Math.max(firstIdx, idx);
+            const span = (rangeEnd - rangeStart <= 40) ? [rangeStart, rangeEnd] : [start, Math.min(start + 40, end)];
+            rootEl.querySelectorAll('.word-token.is-v2-picked').forEach(x => x.classList.remove('is-v2-picked'));
+            state.v2SelectedWords = [];
+            for (let k = span[0]; k <= span[1]; k++) {
+              const tk = tokens[k];
+              if (tk) {
+                tk.classList.add('is-v2-picked');
+                state.v2SelectedWords.push({ idx: k, word: tk.dataset.word });
+              }
+            }
+          }
+          updateTray();
+        });
+      });
+
+      document.getElementById('v2PhraseTranslateBtn')?.addEventListener('click', () => {
+        const phrase = state.v2SelectedWords.map(x => x.word).join(' ').trim();
+        if (phrase) lookupWord(phrase);
+      });
+      document.getElementById('v2PhraseSpeakBtn')?.addEventListener('click', () => {
+        const phrase = state.v2SelectedWords.map(x => x.word).join(' ').trim();
+        if (phrase) speakText(phrase);
+      });
+      document.getElementById('v2PhraseClearBtn')?.addEventListener('click', clearSelection);
+    }
+
     function renderNewsFullPage() {
       const container = document.getElementById('newsPageContent');
       const allItems = state.newsCache?.items || [];
+      const hdrTitle = document.getElementById('v2NewsHeaderTitle');
+      const hdrSub = document.getElementById('v2NewsHeaderSub');
 
       if (state.readingArticle) {
         const art = state.readingArticle;
         const cleanTitle = decodeHtmlEntities(art.title || '');
         const cleanBody = decodeHtmlEntities(art.fullText || art.summary || '');
+        const { words, mins } = estimateReadingTime(`${cleanTitle} ${cleanBody}`);
         const isSaved = state.library.savedNews.some(x => decodeHtmlEntities(x.title) === cleanTitle);
         const fallbackCover = buildInstantHeadlineImage(art.imageQuery || cleanTitle, art.topic);
         const coverSrc = art.coverImage || fallbackCover;
         const safeSrcLink = art.url && !art.url.includes('news.google.com') ? safeExternalUrl(art.url) : '#';
+        const rawHost = (() => {
+          try { return new URL(safeSrcLink).hostname.replace(/^www\./, ''); } catch { return ''; }
+        })();
+        const sourceLabel = decodeHtmlEntities(art.source || rawHost || 'Haber');
+        const favUrl = rawHost ? `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(rawHost)}` : '';
+
+        if (hdrTitle) hdrTitle.textContent = sourceLabel;
+        if (hdrSub) hdrSub.textContent = `${mins} dk okuma • ${words} kelime`;
+
+        state.v2SelectedWords = [];
+
         container.innerHTML = `
-          <div id="newsReaderScope" class="space-y-4">
-            <div class="flex items-center justify-between gap-1.5 flex-wrap">
-              <button type="button" id="backToNewsListBtn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">← Liste</button>
+          <div id="newsReaderScope" class="v2-reader-column">
+            <!-- Reader top actions: Back, Voice/Speed, Listen, Save, Source -->
+            <div class="v2-reader-toolbar">
+              <button type="button" id="backToNewsListBtn" class="v2-reader-pill">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span>${state.v2NewsOpenedFromFeed ? 'Feed' : 'Liste'}</span>
+              </button>
               <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                <select id="newsTtsVoiceSelect" aria-label="Seslendirme Sesi" class="px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold outline-none">
+                <select id="newsTtsVoiceSelect" aria-label="Seslendirme Sesi" class="v2-reader-select">
                   ${TTS_VOICE_CHARACTERS.map(v => `<option value="${v.id}" ${state.newsAudioVoice === v.id ? 'selected' : ''}>${v.short}</option>`).join('')}
                 </select>
-                <button type="button" id="newsTtsSpeedBtn" title="Okuma Hızı" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold">${state.newsAudioRate}x</button>
-                <button type="button" id="readArticleSpeakBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-2xs">${state.newsAudioPlaying ? '⏸ Duraklat' : '▶ Dinle'}</button>
-                <button type="button" id="saveCurrentArticleBtn" class="px-3 py-2 rounded-xl ${isSaved ? 'bg-emerald-600 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200'} text-xs font-bold">${isSaved ? '✓ Kaydedildi' : '🔖 Save'}</button>
+                <button type="button" id="newsTtsSpeedBtn" class="v2-reader-pill">${state.newsAudioRate}x</button>
+                <button type="button" id="readArticleSpeakBtn" class="v2-reader-play-pill">
+                  ${state.newsAudioPlaying ? 'Duraklat' : 'Dinle'}
+                </button>
+                <button type="button" id="saveCurrentArticleBtn" class="v2-reader-pill ${isSaved ? 'is-saved' : ''}" aria-label="Kaydet">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                  <span class="hidden sm:inline">${isSaved ? 'Kaydedildi' : 'Kaydet'}</span>
+                </button>
               </div>
             </div>
-            <img src="${escapeHtml(coverSrc)}" data-fallback="${escapeHtml(fallbackCover)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="${escapeHtml(cleanTitle)}" class="w-full max-h-64 object-cover rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800" />
-            <div class="space-y-2">
+
+            <!-- Hero Cover Image -->
+            <div class="v2-reader-hero">
+              <img src="${escapeHtml(coverSrc)}" data-fallback="${escapeHtml(fallbackCover)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="${escapeHtml(cleanTitle)}" />
+            </div>
+
+            <!-- Editorial Meta + Headline -->
+            <div class="v2-reader-meta-block">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold">${escapeHtml(art.topic || 'News')} • ${escapeHtml(decodeHtmlEntities(art.source || ''))}${art.kind === 'blog' ? ' • Blog' : ''}</span>
-                ${safeSrcLink !== '#' ? `<a href="${escapeHtml(safeSrcLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Kaynak ↗</a>` : ''}
+                <div class="flex items-center gap-2">
+                  <span class="v2-post-topic">${escapeHtml(art.topic || 'News')}</span>
+                  <span class="v2-reader-source">
+                    ${favUrl ? `<img src="${escapeHtml(favUrl)}" alt="" class="w-4 h-4 rounded-sm" onerror="this.remove()" />` : ''}
+                    ${escapeHtml(sourceLabel)}
+                  </span>
+                  <span class="v2-reader-readtime">• ${mins} dk okuma</span>
+                </div>
+                ${safeSrcLink !== '#' ? `<a href="${escapeHtml(safeSrcLink)}" target="_blank" rel="noopener noreferrer" class="v2-reader-ext">Kaynak ↗</a>` : ''}
               </div>
-              <h1 id="articleReaderTitle" class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug msg-selectable-text">${tokenizeClickableWords(cleanTitle)}</h1>
+              <h1 id="articleReaderTitle" class="v2-reader-title msg-selectable-text">${tokenizeClickableWords(cleanTitle)}</h1>
             </div>
-            <div id="articleReaderBody" class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-[16px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed space-y-3 msg-selectable-text">
+
+            <!-- Tap-Word / Multi-Word Sentence Mode Switcher (NO clumsy iOS cursor!) -->
+            <div class="v2-reader-mode-bar">
+              <div class="v2-mode-seg">
+                <button type="button" id="v2ModeWordBtn" class="v2-mode-seg-btn is-active">Tek kelime</button>
+                <button type="button" id="v2ModeSentenceBtn" class="v2-mode-seg-btn">Cümle seç</button>
+              </div>
+              <span id="v2ReaderModeHint" class="v2-mode-hint">Kelimeye dokunarak anlamını gör</span>
+            </div>
+
+            <!-- Article Body -->
+            <article id="articleReaderBody" class="v2-reader-body msg-selectable-text">
               ${tokenizeClickableWords(cleanBody)}
+            </article>
+
+            <!-- Floating Multi-Word Phrase Translation Tray -->
+            <div id="v2PhraseTray" class="hidden v2-phrase-tray">
+              <div id="v2PhraseTrayText" class="v2-phrase-text"></div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="v2PhraseTranslateBtn" class="v2-btn-primary flex-1" style="min-height:40px;font-size:13.5px">Çevir</button>
+                <button type="button" id="v2PhraseSpeakBtn" class="v2-reader-pill" style="min-height:40px">Dinle</button>
+                <button type="button" id="v2PhraseClearBtn" class="v2-reader-pill" style="min-height:40px">Temizle</button>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-400 text-center">İpucu: Herhangi bir kelimeye dokunarak anlamını görebilir veya 2+ kelime seçerek cümleyi çevirebilirsin.</p>
           </div>`;
 
-        bindWordTokens(container);
+        bindV2ReaderTapTranslate(container);
+
         document.getElementById('backToNewsListBtn').addEventListener('click', () => {
           stopNewsArticleAudio();
           state.readingArticle = null;
+          state.v2SelectedWords = [];
+          if (state.v2NewsOpenedFromFeed) {
+            state.v2NewsOpenedFromFeed = false;
+            document.getElementById('newsFullPage').classList.add('hidden');
+            return;
+          }
           renderNewsFullPage();
         });
         document.getElementById('newsTtsVoiceSelect').addEventListener('change', e => {
@@ -6307,7 +6886,7 @@ Context: "${cleanBody}"`;
           localStorage.setItem('novma_news_voice_v1', state.newsAudioVoice);
           stopNewsArticleAudio();
           const btn = document.getElementById('readArticleSpeakBtn');
-          if (btn) btn.innerHTML = '▶ Dinle';
+          if (btn) btn.textContent = 'Dinle';
         });
         document.getElementById('newsTtsSpeedBtn').addEventListener('click', e => {
           const speeds = [0.8, 1.0, 1.25];
@@ -6326,27 +6905,33 @@ Context: "${cleanBody}"`;
             saveJSON(STORAGE_KEYS.LIBRARY, state.library);
             showToast('Haber Library → Saved sekmesine kaydedildi!', 'success');
             renderNewsFullPage();
+          } else {
+            showToast('Bu haber zaten kayıtlı', 'info');
           }
         });
         return;
       }
+
+      // === MODERN NEWS LIST VIEW ===
+      if (hdrTitle) hdrTitle.textContent = 'Haberler';
+      if (hdrSub) hdrSub.textContent = `${allItems.length} içerik • seslendirme ve çeviri hazır`;
 
       const uniqueTopics = [...new Set(allItems.map(i => i.topic).filter(Boolean))];
       const activeFilter = (state.newsTopicFilter && uniqueTopics.includes(state.newsTopicFilter)) ? state.newsTopicFilter : 'all';
       const items = activeFilter === 'all' ? allItems : allItems.filter(i => i.topic === activeFilter);
 
       const filterBarHtml = `
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          <button type="button" data-news-filter="all" class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex-shrink-0 transition ${activeFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Tümü (${allItems.length})</button>
+        <div class="v2-feed-chips" style="border-bottom:1px solid var(--v2-line);padding:10px 14px">
+          <button type="button" data-news-filter="all" class="v2-feed-chip ${activeFilter === 'all' ? 'is-active' : ''}">Tümü (${allItems.length})</button>
           ${uniqueTopics.map(tp => `
-            <button type="button" data-news-filter="${escapeHtml(tp)}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex-shrink-0 transition ${activeFilter === tp ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(tp)}</button>
+            <button type="button" data-news-filter="${escapeHtml(tp)}" class="v2-feed-chip ${activeFilter === tp ? 'is-active' : ''}">${escapeHtml(tp)}</button>
           `).join('')}
-          <button type="button" id="newsQuickManageTopicsBtn" class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex-shrink-0 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">+ Etiket / Site</button>
+          <button type="button" id="newsQuickManageTopicsBtn" class="v2-feed-chip" style="color:var(--v2-brand-ink);border-color:rgba(91,78,245,0.3)">+ Etiket / Site</button>
         </div>
-        ${state.newsLoading ? `<div class="px-3.5 py-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-indigo-500 rec-dot"></span>Siteler, Google blogları ve kapak görselleri akıllıca taranıyor...</div>` : ''}`;
+        ${state.newsLoading ? `<div class="v2-news-loading">Siteler ve görseller güncelleniyor...</div>` : ''}`;
 
       if (!items.length) {
-        container.innerHTML = `${filterBarHtml}<div class="p-8 text-center text-xs text-slate-400">Haber bulunamadı. Yukarıdan yeni #etiket veya site ekleyip Yenile'ye basabilirsin.</div>`;
+        container.innerHTML = `<div class="v2-feed-column">${filterBarHtml}<div class="v2-feed-empty"><p class="text-[14px] opacity-75">Haber bulunamadı. Yeni etiket veya site ekleyip Yenile'ye dokunabilirsin.</p></div></div>`;
         document.getElementById('newsQuickManageTopicsBtn')?.addEventListener('click', () => {
           renderTopicsChips();
           document.getElementById('topicsModal').classList.remove('hidden');
@@ -6357,48 +6942,58 @@ Context: "${cleanBody}"`;
       const featured = items[state.selectedNewsIndex % items.length];
       const featTitle = decodeHtmlEntities(featured.title || '');
       const featSummary = decodeHtmlEntities(featured.summary || '');
+      const featTime = estimateReadingTime(`${featTitle} ${featured.fullText || featSummary}`);
       const featFallback = buildInstantHeadlineImage(featured.imageQuery || featTitle, featured.topic);
       const featCover = featured.coverImage || featFallback;
       const others = items.filter((_, i) => i !== (state.selectedNewsIndex % items.length));
       const isFeatSaved = state.library.savedNews.some(x => decodeHtmlEntities(x.title) === featTitle);
 
       container.innerHTML = `
-        ${filterBarHtml}
-        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-          <div class="flex gap-3.5 items-start">
-            <img src="${escapeHtml(featCover)}" data-fallback="${escapeHtml(featFallback)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="${escapeHtml(featTitle)}" class="w-28 h-28 rounded-2xl object-cover flex-shrink-0 bg-slate-200 dark:bg-slate-700" />
-            <div class="min-w-0 flex-1 space-y-1.5">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">${escapeHtml(featured.topic || 'News')}</span>
-                ${featured.kind === 'blog' ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Blog</span>' : ''}
-                <span class="text-[11px] text-slate-400 truncate">${escapeHtml(decodeHtmlEntities(featured.source || ''))}</span>
+        <div class="v2-feed-column">
+          ${filterBarHtml}
+          <article class="v2-news-featured">
+            <button type="button" id="openFeaturedReaderBtn" class="w-full text-left block">
+              <div class="v2-news-featured-img">
+                <img src="${escapeHtml(featCover)}" data-fallback="${escapeHtml(featFallback)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="${escapeHtml(featTitle)}" />
+                <span class="v2-news-time-badge">${featTime.mins} dk</span>
               </div>
-              <h3 class="font-extrabold text-[15px] text-slate-900 dark:text-white leading-snug msg-selectable-text">${tokenizeClickableWords(featTitle)}</h3>
-              <p class="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed msg-selectable-text">${tokenizeClickableWords(featSummary)}</p>
+              <div class="p-4 space-y-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="v2-post-topic">${escapeHtml(featured.topic || 'News')}</span>
+                  <span class="text-[12px] font-medium" style="color:var(--v2-ink-muted)">${escapeHtml(decodeHtmlEntities(featured.source || ''))}</span>
+                </div>
+                <h3 class="text-[18px] font-bold leading-snug" style="color:var(--v2-ink);font-family:var(--v2-font)">${escapeHtml(featTitle)}</h3>
+                <p class="text-[14px] leading-relaxed line-clamp-2" style="color:var(--v2-ink-muted)">${escapeHtml(featSummary)}</p>
+              </div>
+            </button>
+            <div class="px-4 pb-4 flex items-center gap-2">
+              <button type="button" id="openFeaturedReaderBtn2" class="v2-btn-primary flex-1" style="min-height:42px;font-size:14px">Oku &amp; Dinle</button>
+              <button type="button" id="saveFeaturedNewsBtn" class="v2-reader-pill" style="min-height:42px">${isFeatSaved ? 'Kaydedildi' : 'Kaydet'}</button>
             </div>
-          </div>
-          <div class="flex items-center gap-2 pt-1">
-            <button type="button" id="openFeaturedReaderBtn" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">📖 Uygulama İçi Oku</button>
-            <button type="button" id="saveFeaturedNewsBtn" class="px-4 py-2.5 rounded-2xl ${isFeatSaved ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'} text-xs font-bold">${isFeatSaved ? '✓ Saved' : '🔖 Save'}</button>
-          </div>
-        </div>
+          </article>
 
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">Seçtiğin #Etiket, Blog &amp; Sitelerden Diğer İçerikler</div>
-        <div class="space-y-2.5">
-          ${others.map((n, oIdx) => {
-            const oTitle = decodeHtmlEntities(n.title || '');
-            const oFallback = buildInstantHeadlineImage(n.imageQuery || oTitle, n.topic);
-            const thumb = n.coverImage || oFallback;
-            return `
-            <div class="p-3 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900/70 flex items-center gap-3">
-              <img src="${escapeHtml(thumb)}" data-fallback="${escapeHtml(oFallback)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="" class="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-slate-100 dark:bg-slate-800" loading="lazy" />
-              <div class="min-w-0 flex-1">
-                <div class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(n.topic || '')} • ${escapeHtml(decodeHtmlEntities(n.source || ''))}${n.kind === 'blog' ? ' • ✍️ Blog' : ''}</div>
-                <div class="font-bold text-xs text-slate-900 dark:text-white line-clamp-2 mt-0.5">${escapeHtml(oTitle)}</div>
-              </div>
-              <button type="button" data-read-other-news="${oIdx}" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex-shrink-0">Oku</button>
-            </div>`;
-          }).join('')}
+          <div class="v2-feed-sec-label">Tüm içerikler</div>
+          <div class="v2-news-list">
+            ${others.map((n, oIdx) => {
+              const oTitle = decodeHtmlEntities(n.title || '');
+              const oTime = estimateReadingTime(`${oTitle} ${n.fullText || n.summary || ''}`);
+              const oFallback = buildInstantHeadlineImage(n.imageQuery || oTitle, n.topic);
+              const thumb = n.coverImage || oFallback;
+              return `
+              <button type="button" data-read-other-news="${oIdx}" class="v2-news-row">
+                <img src="${escapeHtml(thumb)}" data-fallback="${escapeHtml(oFallback)}" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback;" alt="" class="v2-news-row-thumb" loading="lazy" />
+                <div class="min-w-0 flex-1 text-left">
+                  <div class="flex items-center gap-1.5 text-[11.5px] font-semibold" style="color:var(--v2-brand-ink)">
+                    <span class="truncate">${escapeHtml(n.topic || 'News')}</span>
+                    <span style="color:var(--v2-ink-subtle)">•</span>
+                    <span class="truncate" style="color:var(--v2-ink-muted)">${escapeHtml(decodeHtmlEntities(n.source || ''))}</span>
+                    <span class="ml-auto flex-shrink-0" style="color:var(--v2-ink-subtle)">${oTime.mins} dk</span>
+                  </div>
+                  <div class="font-semibold text-[14.5px] leading-snug line-clamp-2 mt-1" style="color:var(--v2-ink)">${escapeHtml(oTitle)}</div>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
         </div>`;
 
       container.querySelectorAll('[data-news-filter]').forEach(btn => {
@@ -6412,9 +7007,13 @@ Context: "${cleanBody}"`;
         renderTopicsChips();
         document.getElementById('topicsModal').classList.remove('hidden');
       });
-      bindWordTokens(container);
-      document.getElementById('openFeaturedReaderBtn').addEventListener('click', () => openInAppArticleReader({ ...featured, title: featTitle, summary: featSummary, coverImage: featCover }));
-      document.getElementById('saveFeaturedNewsBtn').addEventListener('click', () => {
+      const openFeat = () => {
+        state.v2NewsOpenedFromFeed = false;
+        openInAppArticleReader({ ...featured, title: featTitle, summary: featSummary, coverImage: featCover });
+      };
+      document.getElementById('openFeaturedReaderBtn')?.addEventListener('click', openFeat);
+      document.getElementById('openFeaturedReaderBtn2')?.addEventListener('click', openFeat);
+      document.getElementById('saveFeaturedNewsBtn')?.addEventListener('click', () => {
         if (!state.library.savedNews.some(x => decodeHtmlEntities(x.title) === featTitle)) {
           state.library.savedNews.unshift({ ...featured, title: featTitle, summary: featSummary, coverImage: featCover, savedAt: new Date().toLocaleDateString('tr-TR') });
           saveJSON(STORAGE_KEYS.LIBRARY, state.library);
@@ -6425,7 +7024,10 @@ Context: "${cleanBody}"`;
       container.querySelectorAll('[data-read-other-news]').forEach(btn => {
         btn.addEventListener('click', () => {
           const picked = others[Number(btn.dataset.readOtherNews)];
-          if (picked) openInAppArticleReader(picked);
+          if (picked) {
+            state.v2NewsOpenedFromFeed = false;
+            openInAppArticleReader(picked);
+          }
         });
       });
     }
@@ -9263,15 +9865,24 @@ Return ONLY a JSON array (no markdown):
           }).join('')}
         </div>`;
 
-        // Filter news stream by selected topic/site
+        // Curate ONLY high-interest, trending/hype stories (NOT dumping all news into Feed!)
         const activeFilter = (state.v2FeedTopicFilter || 'all').toLowerCase();
-        const filtered = activeFilter === 'all'
-          ? newsItems.map((n, idx) => ({ n, idx }))
-          : newsItems.map((n, idx) => ({ n, idx })).filter(({ n }) => {
-              const hay = `${n.topic || ''} ${n.source || ''} ${n.url || ''} ${n.title || ''}`.toLowerCase();
-              const cleanNeedle = activeFilter.replace(/^#+/, '').replace(/^https?:\/\//, '');
-              return hay.includes(cleanNeedle);
-            });
+        const filtered = getCuratedFeedNews(newsItems, activeFilter);
+        const feedVideos = (state.v2FeedVideoCache?.items || []).filter(v => {
+          if (activeFilter === 'all') return true;
+          const needle = activeFilter.replace(/^#+/, '').replace(/^https?:\/\//, '');
+          return `${v.matchedTopic || ''} ${v.title || ''}`.toLowerCase().includes(needle);
+        });
+        // Trigger background topic video fetch cleanly when Feed opens
+        if (!state._v2FeedVideoFetching && !state.v2FeedVideoCache?.items?.length) {
+          state._v2FeedVideoFetching = true;
+          ensureFeedTopicVideos(false).then(vids => {
+            state._v2FeedVideoFetching = false;
+            if (vids?.length && !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
+              renderDailyFeedPage();
+            }
+          });
+        }
 
         if (!filtered.length) {
           html += `
@@ -9283,7 +9894,8 @@ Return ONLY a JSON array (no markdown):
               <p class="text-[13px] opacity-70 mt-1 max-w-xs">Yeni konu veya blog sitesi ekleyip sağ üstten <strong>Yenile</strong> butonuna dokunabilirsin.</p>
             </div>`;
         } else {
-          filtered.forEach(({ n, idx }) => {
+          let vidCursor = 0;
+          filtered.forEach(({ n, idx }, pos) => {
             const rawHost = (() => {
               try { return new URL(safeExternalUrl(n.url || '')).hostname.replace(/^www\./, ''); } catch { return ''; }
             })();
@@ -9309,6 +9921,8 @@ Return ONLY a JSON array (no markdown):
                   <div class="v2-post-meta">
                     <span class="v2-post-source truncate">${escapeHtml(sourceLabel)}</span>
                     <span class="v2-post-topic">${escapeHtml(topicLabel)}</span>
+                    ${pos < 2 ? `<span class="v2-hype-badge">Öne çıkan</span>` : ''}
+                    <span class="text-[11.5px] ml-auto" style="color:var(--v2-ink-subtle)">${estimateReadingTime(`${n.title || ''} ${n.fullText || n.summary || ''}`).mins} dk</span>
                   </div>
                   <button type="button" data-feed-read="${idx}" class="v2-post-content text-left w-full">
                     <h3 class="v2-post-title">${escapeHtml(decodeHtmlEntities(n.title || ''))}</h3>
@@ -9338,7 +9952,53 @@ Return ONLY a JSON array (no markdown):
                   </div>
                 </div>
               </article>`;
+
+            if ((pos + 1) % 2 === 0 && vidCursor < feedVideos.length) {
+              const v = feedVideos[vidCursor++];
+              const vThumb = escapeHtml(v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`);
+              html += `
+                <article class="v2-post-row v2-post-video">
+                  <div class="v2-post-rail">
+                    <div class="v2-post-avatar v2-post-avatar-vid">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </div>
+                    <div class="v2-post-thread-line"></div>
+                  </div>
+                  <div class="v2-post-body min-w-0 flex-1">
+                    <div class="v2-post-meta">
+                      <span class="v2-post-source truncate">${escapeHtml(decodeHtmlEntities(v.author || 'YouTube'))}</span>
+                      <span class="v2-post-topic">#${escapeHtml(v.matchedTopic || 'Video')}</span>
+                      <span class="v2-hype-badge is-vid">Video</span>
+                    </div>
+                    <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-content text-left w-full">
+                      <h3 class="v2-post-title">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
+                      <div class="v2-post-media relative">
+                        <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" />
+                        <div class="v2-vid-play-overlay">
+                          <span class="v2-vid-play-btn">
+                            <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                    <div class="v2-post-actions">
+                      <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-action-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                        <span>İzle</span>
+                      </button>
+                      <a href="${escapeHtml(safeExternalUrl(v.url || ''))}" target="_blank" rel="noopener noreferrer" class="v2-post-action-btn ml-auto" title="YouTube'da aç">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                      </a>
+                    </div>
+                  </div>
+                </article>`;
+            }
           });
+          if (newsItems.length > filtered.length) {
+            html += `<div class="px-4 pt-4 text-center">
+              <button type="button" id="v2FeedSeeAllNewsBtn" class="v2-pill-action" style="padding:0 18px;min-height:40px">Tüm haberleri gör (${newsItems.length}) →</button>
+            </div>`;
+          }
         }
       } else {
         // Daily Goals, 2 B2-C1 Words & YouTube Recommendation (clean v2 cards)
@@ -9442,7 +10102,7 @@ Return ONLY a JSON array (no markdown):
         state.v2FeedTopicFilter = cleanVal;
         if (inp) inp.value = '';
         renderDailyFeedPage();
-        await fetchDailyTopicNews(true);
+        await Promise.all([fetchDailyTopicNews(true), ensureFeedTopicVideos(true)]);
         if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
       });
       container.querySelectorAll('[data-feed-filter]').forEach(btn => {
@@ -9465,8 +10125,26 @@ Return ONLY a JSON array (no markdown):
       });
       container.querySelectorAll('[data-feed-read]').forEach(btn => {
         btn.addEventListener('click', () => {
-          openNewsFullPage(Number(btn.dataset.feedRead));
+          const idx = Number(btn.dataset.feedRead);
+          const item = state.newsCache?.items?.[idx];
+          if (!item) return;
+          state.v2NewsOpenedFromFeed = true;
+          document.getElementById('newsFullPage').classList.remove('hidden');
+          openInAppArticleReader(item);
         });
+      });
+      container.querySelectorAll('[data-feed-play-video]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = feedVideos[Number(btn.dataset.feedPlayVideo)];
+          if (!v) return;
+          document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+          switchSidebarNav('video');
+          openInAppVideoPlayer(v);
+        });
+      });
+      document.getElementById('v2FeedSeeAllNewsBtn')?.addEventListener('click', () => {
+        state.v2NewsOpenedFromFeed = false;
+        openNewsFullPage(0);
       });
       container.querySelectorAll('[data-feed-share]').forEach(btn => {
         btn.addEventListener('click', () => {
