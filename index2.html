@@ -153,14 +153,14 @@
       display: block;
     }
     .safe-top {
-      padding-top: max(26px, calc(env(safe-area-inset-top, 0px) + 18px));
+      padding-top: max(26px, calc(env(safe-area-inset-top, 0px) + 18px)) !important;
     }
     .safe-bottom {
       padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.42));
     }
     @media all and (display-mode: standalone) {
       .safe-top {
-        padding-top: max(30px, calc(env(safe-area-inset-top, 0px) + 22px));
+        padding-top: max(32px, calc(env(safe-area-inset-top, 0px) + 22px)) !important;
       }
       .safe-bottom {
         padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) * 0.35));
@@ -880,14 +880,14 @@
       background: var(--v2-line-strong);
     }
     .v2-story-ring.is-daily {
-      background: linear-gradient(135deg, rgba(91,78,245,0.34), rgba(124,92,250,0.68));
+      background: var(--v2-line-strong);
     }
     .v2-story-ring.is-daily.has-updates {
-      background: linear-gradient(135deg, #5b4ef5 0%, #9333ea 52%, #ec4899 100%);
-      box-shadow: 0 6px 18px -6px rgba(236, 72, 153, 0.55);
+      background: var(--v2-line-strong);
+      box-shadow: none;
     }
     .v2-story-ring.is-games {
-      background: linear-gradient(135deg, #5b4ef5 0%, #a855f7 55%, #f43f5e 100%);
+      background: var(--v2-line-strong);
     }
     .v2-story-ring.is-add {
       background: transparent;
@@ -905,16 +905,18 @@
       justify-content: center;
     }
     .v2-story-daily-fill {
-      background: var(--v2-brand-soft);
-      color: var(--v2-brand-ink);
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
     }
     .v2-story-games-fill {
-      background: linear-gradient(145deg, rgba(91,78,245,0.16), rgba(217,70,239,0.22));
-      font-size: 25px;
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      font-size: 24px;
       line-height: 1;
     }
     html.dark .v2-story-games-fill {
-      background: linear-gradient(145deg, rgba(91,78,245,0.34), rgba(217,70,239,0.28));
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
     }
     .v2-story-badge {
       position: absolute;
@@ -3177,36 +3179,44 @@
     }
     .v2-games-badge {
       width: 38px; height: 38px; border-radius: 13px;
-      background: linear-gradient(135deg, #5b4ef5 0%, #8b5cf6 58%, #ec4899 100%);
+      background: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 19px; box-shadow: 0 6px 16px -6px rgba(124, 92, 250, 0.6);
+      font-size: 19px;
     }
 
-    /* === Modern Chat Long-Press / Action Sheet (#deleteActionModal) === */
+    /* === Compact Chat Long-Press / Action Popup (#deleteActionModal) === */
+    .v2-action-popup {
+      background-color: var(--v2-surface) !important;
+      border: 1px solid var(--v2-line) !important;
+      border-radius: 24px !important;
+      box-shadow: var(--v2-shadow-popover) !important;
+      animation: v2PopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .v2-action-hero {
-      display: flex; align-items: center; gap: 13px;
-      padding: 4px 2px 14px;
+      display: flex; align-items: center; gap: 11px;
+      padding: 2px 2px 10px;
       border-bottom: 1px solid var(--v2-line);
     }
     .v2-action-avatar {
-      width: 50px; height: 50px; border-radius: 18px;
+      width: 42px; height: 42px; border-radius: 14px;
       object-fit: cover; flex-shrink: 0;
-      background: var(--v2-brand-soft); color: var(--v2-brand-ink);
+      background: var(--v2-surface-soft); color: var(--v2-ink-soft);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800;
+      font-size: 18px; font-weight: 800;
       border: 1px solid var(--v2-line);
     }
     .v2-action-row {
-      display: flex; align-items: center; gap: 13px;
+      display: flex; align-items: center; gap: 10px;
       width: 100%; text-align: left;
-      padding: 12px 14px;
-      border-radius: 18px;
+      padding: 9px 11px;
+      border-radius: 14px;
       background-color: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
       color: var(--v2-ink);
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
-    .v2-action-row:hover { border-color: rgba(91, 78, 245, 0.35); background-color: var(--v2-surface-pill); }
+    .v2-action-row:hover { border-color: rgba(91, 78, 245, 0.32); background-color: var(--v2-surface-pill); }
     .v2-action-row:active { transform: scale(0.985); }
     .v2-action-row.is-amber .v2-action-ico { background-color: rgba(245, 158, 11, 0.15); color: #d97706; }
     html.dark .v2-action-row.is-amber .v2-action-ico { color: #fbbf24; }
@@ -3217,18 +3227,18 @@
     .v2-action-row.is-danger .v2-action-title { color: #e11d48; }
     html.dark .v2-action-row.is-danger .v2-action-title { color: #fb7185; }
     .v2-action-ico {
-      width: 40px; height: 40px; border-radius: 13px;
+      width: 34px; height: 34px; border-radius: 11px;
       background-color: var(--v2-brand-soft); color: var(--v2-brand-ink);
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .v2-action-title { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
-    .v2-action-sub { font-size: 12px; color: var(--v2-ink-muted); line-height: 1.25; margin-top: 2px; }
+    .v2-action-title { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+    .v2-action-sub { font-size: 11px; color: var(--v2-ink-muted); line-height: 1.2; margin-top: 1px; }
     .v2-action-cancel {
-      width: 100%; min-height: 46px; border-radius: 16px;
+      width: 100%; min-height: 38px; border-radius: 12px;
       background-color: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
-      color: var(--v2-ink-soft); font-size: 14px; font-weight: 700;
+      color: var(--v2-ink-soft); font-size: 13px; font-weight: 700;
     }
     .v2-action-cancel:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
 
@@ -3756,7 +3766,7 @@
 
         <!-- TAB 3: LIBRARY (Modern Digital Library) -->
         <div id="tabLibrary" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
-          <header class="v2-lib-hero safe-top px-4 sm:px-5 pb-3.5 pt-2 flex flex-col gap-3 flex-shrink-0">
+          <header class="v2-lib-hero safe-top px-4 sm:px-5 pb-3.5 flex flex-col gap-3 flex-shrink-0">
             <div class="flex items-center gap-3">
               <button id="closeDesktopLibraryBtn" type="button" title="Kapat" class="hidden md:inline-flex v2-icon-btn flex-shrink-0" aria-label="Kapat">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -3816,7 +3826,7 @@
 
         <!-- TAB 4: VIDEO (Modern Video Hub) -->
         <div id="tabVideo" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
-          <header class="v2-vid-chrome safe-top px-4 sm:px-5 pb-3 pt-2 flex items-center gap-3 flex-shrink-0">
+          <header class="v2-vid-chrome safe-top px-4 sm:px-5 pb-3 flex items-center gap-3 flex-shrink-0">
             <button id="closeDesktopVideoBtn" type="button" title="Kapat" class="hidden md:inline-flex v2-icon-btn flex-shrink-0" aria-label="Kapat">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
@@ -4257,7 +4267,7 @@
 
   <!-- MODAL: FULL-SCREEN GAMES (nextupproject/flashcard) -->
   <div id="v2GamesModal" class="hidden fixed inset-0 z-[60] v2-games-modal flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2GamesModalTitle">
-    <header class="v2-games-header safe-top flex items-center gap-3 px-4 pb-3 pt-2 flex-shrink-0">
+    <header class="v2-games-header safe-top flex items-center gap-3 px-4 pb-3 flex-shrink-0">
       <button id="closeV2GamesModalBtn" type="button" class="v2-icon-btn" aria-label="Geri">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
@@ -4853,15 +4863,14 @@
     </div>
   </div>
 
-  <!-- MODAL: MODERN CHAT ACTION SHEET (LONG-PRESS / PIN / CLEAR / DELETE) -->
-  <div id="deleteActionModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="deleteActionTitle">
-    <div class="v2-modal-sheet w-full sm:max-w-[380px] p-4 sm:p-5 space-y-3" style="padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));">
-      <div class="v2-sheet-handle sm:hidden -mt-1 mb-1" aria-hidden="true"></div>
+  <!-- MODAL: COMPACT CHAT ACTION POPUP (LONG-PRESS / PIN / CLEAR / DELETE) -->
+  <div id="deleteActionModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-labelledby="deleteActionTitle">
+    <div class="v2-action-popup w-full max-w-[300px] p-3.5 space-y-2.5">
       <div class="v2-action-hero">
         <div id="deleteActionAvatar" class="v2-action-avatar overflow-hidden">💬</div>
         <div class="min-w-0 flex-1">
-          <h3 id="deleteActionTitle" class="font-extrabold text-[16px] tracking-tight text-[var(--v2-ink)] truncate">Sohbet İşlemleri</h3>
-          <p id="deleteActionSub" class="text-[12px] text-[var(--v2-ink-muted)] truncate">Sabitle, temizle veya listeden kaldır</p>
+          <h3 id="deleteActionTitle" class="font-extrabold text-[15px] tracking-tight text-[var(--v2-ink)] truncate">Sohbet İşlemleri</h3>
+          <p id="deleteActionSub" class="text-[11.5px] text-[var(--v2-ink-muted)] truncate">Sabitle, temizle veya kaldır</p>
         </div>
       </div>
 
@@ -11046,6 +11055,10 @@ Return ONLY a JSON array (no markdown):
       document.getElementById('tabFriends').classList.toggle('hidden', nav !== 'friends');
       document.getElementById('tabLibrary').classList.toggle('hidden', nav !== 'library');
       document.getElementById('tabVideo')?.classList.toggle('hidden', nav !== 'video');
+      const showHomeTopChrome = nav !== 'library' && nav !== 'video';
+      document.getElementById('sidebarTopHeader')?.classList.toggle('hidden', !showHomeTopChrome);
+      document.getElementById('sidebarNewsTicker')?.classList.toggle('hidden', !showHomeTopChrome);
+      document.getElementById('v2StoriesSection')?.classList.toggle('hidden', !showHomeTopChrome);
       // Legacy #homeTutorBottomBar stays permanently hidden in v2 (replaced by #v2BottomNav)
       syncDesktopRailNav();
       document.querySelectorAll('[data-v2-nav]').forEach(b => {
