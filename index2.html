@@ -1467,48 +1467,49 @@
       }
     }
 
-    /* === Modern Rotating News & Activity Ticker Bar === */
+    /* === Modern Rotating News & Activity Ticker Bar (Taller Pill + Inline Gemini Search) === */
     .v2-ticker-card {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 8px 7px 10px;
-      border-radius: 16px;
+      gap: 9px;
+      min-height: 62px;
+      padding: 10px 10px 10px 12px;
+      border-radius: 22px;
       background-color: var(--v2-surface);
       border: 1px solid var(--v2-line);
-      box-shadow: var(--v2-shadow-xs);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: var(--v2-shadow-sm);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
     .v2-ticker-card:hover {
-      border-color: rgba(91, 78, 245, 0.28);
-      box-shadow: var(--v2-shadow-sm);
+      border-color: rgba(91, 78, 245, 0.3);
+      box-shadow: var(--v2-shadow-md);
     }
     .v2-ticker-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
       background-color: var(--v2-brand-soft);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: 18px;
     }
     .v2-ticker-title {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       color: var(--v2-ink);
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      line-height: 1.3;
+      letter-spacing: -0.012em;
     }
     .v2-ticker-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--v2-ink-muted);
-      line-height: 1.25;
-      margin-top: 1px;
+      line-height: 1.28;
+      margin-top: 2px;
     }
     .v2-ticker-next {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -1516,20 +1517,90 @@
       background-color: var(--v2-surface-soft);
       color: var(--v2-ink-soft);
       border: none;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
     .v2-ticker-next:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
     .v2-ticker-topic {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: var(--v2-brand-grad);
       color: #fff;
       border: none;
-      box-shadow: 0 4px 12px -4px rgba(91, 78, 245, 0.45);
+      box-shadow: 0 6px 16px -6px rgba(91, 78, 245, 0.55);
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
     }
+    .v2-ticker-topic:hover { box-shadow: 0 8px 20px -6px rgba(91, 78, 245, 0.65); }
+    .v2-ticker-topic:active { transform: scale(0.94); }
+
+    /* Inline Gemini Ask/Search Bar inside #sidebarNewsTicker */
+    .v2-gemini-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 62px;
+      padding: 8px 10px 8px 12px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1.5px solid rgba(91, 78, 245, 0.48);
+      box-shadow: 0 0 0 3px rgba(91, 78, 245, 0.1), var(--v2-shadow-md);
+      animation: v2PopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .v2-gemini-bar-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #5b4ef5 0%, #8b5cf6 58%, #c084fc 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px -6px rgba(124, 92, 250, 0.65);
+      flex-shrink: 0;
+    }
+    .v2-gemini-bar-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--v2-ink);
+      line-height: 1.3;
+      padding: 6px 2px;
+    }
+    .v2-gemini-bar-input::placeholder { color: var(--v2-ink-muted); }
+    .v2-gemini-bar-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .v2-gemini-bar-close:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
+    .v2-gemini-bar-send {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px -6px rgba(91, 78, 245, 0.58);
+      flex-shrink: 0;
+    }
+    .v2-gemini-bar-send:active { transform: scale(0.94); }
 
     /* === Threads / Twitter-style Feed Page === */
     .v2-feed-page { background-color: var(--v2-canvas) !important; color: var(--v2-ink); }
@@ -1838,6 +1909,7 @@
       html.ios-kb-open body,
       html.ios-kb-open #novmaAppRoot,
       html.ios-kb-open #tutorFullPage:not(.hidden),
+      html.ios-kb-open #v2GeminiModal:not(.hidden),
       html.ios-kb-open #dailyFeedFullPage:not(.hidden),
       html.ios-kb-open #newsFullPage:not(.hidden),
       html.ios-kb-open #tabLibrary:not(.hidden),
@@ -1871,7 +1943,8 @@
         max-height: calc(var(--app-vh, 100dvh) - 16px) !important;
       }
       html.ios-kb-open #chatComposerBar,
-      html.ios-kb-open #tutorComposerBar {
+      html.ios-kb-open #tutorComposerBar,
+      html.ios-kb-open #v2GeminiComposerBar {
         padding-top: 6px !important;
         padding-bottom: 8px !important;
       }
@@ -1879,7 +1952,8 @@
         display: none !important;
       }
       html.ios-kb-open #chatPanel > header,
-      html.ios-kb-open #tutorFullPage > header {
+      html.ios-kb-open #tutorFullPage > header,
+      html.ios-kb-open #v2GeminiModal > header {
         padding-top: max(10px, env(safe-area-inset-top, 0px)) !important;
         padding-bottom: 8px !important;
       }
@@ -2883,6 +2957,147 @@
       overflow: hidden;
     }
 
+    /* === Full-Screen Gemini Chat Popup Modal === */
+    .v2-gemini-modal {
+      background:
+        radial-gradient(660px 360px at 85% -60px, rgba(168, 85, 247, 0.16), transparent 68%),
+        radial-gradient(560px 320px at 10% -40px, rgba(91, 78, 245, 0.15), transparent 70%),
+        var(--v2-canvas) !important;
+      color: var(--v2-ink);
+    }
+    html.dark .v2-gemini-modal {
+      background:
+        radial-gradient(660px 360px at 85% -60px, rgba(168, 85, 247, 0.24), transparent 68%),
+        radial-gradient(560px 320px at 10% -40px, rgba(124, 92, 250, 0.22), transparent 70%),
+        var(--v2-canvas) !important;
+    }
+    .v2-gemini-orb-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #5b4ef5 0%, #8b5cf6 58%, #d946ef 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px -6px rgba(124, 92, 250, 0.6);
+    }
+    .v2-gemini-feed {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .v2-gemini-empty {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 8px;
+      gap: 12px;
+    }
+    .v2-gemini-user-bubble {
+      background: var(--v2-brand-grad);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 20px 20px 6px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      max-width: 86%;
+      box-shadow: 0 8px 20px -10px rgba(91, 78, 245, 0.65);
+      animation: v2MsgIn 0.18s ease-out;
+    }
+    .v2-gemini-reply {
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      border-radius: 22px 22px 22px 8px;
+      padding: 14px 16px;
+      box-shadow: var(--v2-shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: v2MsgIn 0.2s ease-out;
+    }
+    .v2-gemini-sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .v2-gemini-source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      color: var(--v2-ink-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .v2-gemini-source-chip:hover {
+      border-color: rgba(91, 78, 245, 0.4);
+      color: var(--v2-brand);
+    }
+    .v2-gemini-composer-wrap {
+      padding: 8px 14px max(12px, env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, var(--v2-canvas) 65%, transparent);
+    }
+    .v2-gemini-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      border: 1px solid var(--v2-line);
+    }
+    .v2-gemini-copy-btn:hover { color: var(--v2-ink); border-color: rgba(91, 78, 245, 0.35); }
+    .v2-gemini-settings-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      border: none;
+      width: fit-content;
+      box-shadow: 0 6px 16px -6px rgba(91, 78, 245, 0.55);
+    }
+    .v2-gemini-typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 0;
+    }
+    .v2-gemini-typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--v2-brand);
+      opacity: 0.45;
+      animation: v2GeminiPulse 1.1s infinite ease-in-out;
+    }
+    .v2-gemini-typing span:nth-child(2) { animation-delay: 0.16s; }
+    .v2-gemini-typing span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes v2GeminiPulse {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.35; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
     /* Keyframes */
     @keyframes v2MsgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -3006,10 +3221,10 @@
           </div>
         </header>
 
-        <!-- V2 MODERN ROTATING NEWS & DAILY ACTIVITY TICKER BAR -->
+        <!-- V2 MODERN ROTATING NEWS & DAILY ACTIVITY TICKER BAR + INLINE GEMINI SEARCH -->
         <div id="sidebarNewsTicker" class="px-5 pb-3 flex-shrink-0">
-          <div class="v2-ticker-card">
-            <button id="tickerLinkEl" type="button" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+          <div id="v2TickerCard" class="v2-ticker-card">
+            <button id="tickerLinkEl" type="button" class="flex items-center gap-3 min-w-0 flex-1 text-left">
               <span id="tickerEmoji" class="v2-ticker-badge flex-shrink-0">📰</span>
               <div class="min-w-0 flex-1">
                 <div id="tickerText" class="v2-ticker-title truncate">Günlük haber ve hedefler yükleniyor...</div>
@@ -3019,10 +3234,23 @@
             <button id="nextTickerBtn" type="button" title="Sonraki bildirim" class="v2-ticker-next flex-shrink-0" aria-label="Sonraki bildirim">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-            <button id="openTopicsBtn" type="button" title="Konu ve site takibi" class="v2-ticker-topic flex-shrink-0" aria-label="Konu ve site takibi">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+            <button id="v2TickerSearchToggleBtn" type="button" title="Gemini'ye sor" class="v2-ticker-topic flex-shrink-0" aria-label="Gemini'ye sor" aria-expanded="false" aria-controls="v2GeminiBarForm">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </button>
+            <button id="openTopicsBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
           </div>
+          <form id="v2GeminiBarForm" class="v2-gemini-bar hidden" autocomplete="off">
+            <span class="v2-gemini-bar-badge" aria-hidden="true">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+            </span>
+            <input id="v2GeminiBarInput" type="search" enterkeyhint="send" placeholder="Gemini'ye sor..." aria-label="Gemini'ye sor" class="v2-gemini-bar-input" />
+            <button id="v2GeminiBarCloseBtn" type="button" class="v2-gemini-bar-close" title="Kapat" aria-label="Aramayı kapat">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <button id="v2GeminiBarSubmitBtn" type="submit" class="v2-gemini-bar-send" title="Gemini'ye gönder" aria-label="Gemini'ye gönder">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+            </button>
+          </form>
         </div>
 
         <!-- V2 STORIES / RECENT FRIENDS CAROUSEL (sorted dynamically by latest chat!) -->
@@ -3653,6 +3881,39 @@
         <button id="wpSaveBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">+ Library'ye Ekle</button>
         <button id="wpSheetBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">Sheet</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FULL-SCREEN GEMINI CHAT POPUP (FROM HOME TICKER SEARCH BAR) -->
+  <div id="v2GeminiModal" class="hidden fixed inset-0 z-[60] v2-gemini-modal flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2GeminiModalTitle">
+    <header class="v2-tutor-header safe-top flex items-center gap-3 px-4 pb-3 flex-shrink-0">
+      <button id="closeV2GeminiModalBtn" type="button" class="v2-icon-btn" aria-label="Kapat">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="v2-gemini-orb-sm flex-shrink-0" aria-hidden="true">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <h2 id="v2GeminiModalTitle" class="v2-tutor-title">Gemini</h2>
+          <span class="v2-tutor-live-pill"><span class="v2-tutor-live-dot"></span>Arama</span>
+        </div>
+        <p id="v2GeminiModelSub" class="v2-tutor-subtitle truncate">Hızlı yanıt &amp; web araması</p>
+      </div>
+      <button id="clearV2GeminiChatBtn" type="button" class="v2-icon-btn" title="Sohbeti temizle" aria-label="Sohbeti temizle">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      </button>
+    </header>
+
+    <div id="v2GeminiMessages" class="flex-1 min-h-0 overflow-y-auto chat-scroll w-full"></div>
+
+    <div id="v2GeminiComposerBar" class="v2-gemini-composer-wrap flex-shrink-0">
+      <form id="v2GeminiModalForm" class="v2-tutor-composer max-w-2xl mx-auto" autocomplete="off">
+        <input id="v2GeminiModalInput" type="text" enterkeyhint="send" placeholder="Devam sorusu yaz..." aria-label="Gemini'ye devam sorusu yaz" class="flex-1 min-w-0 bg-transparent border-0 outline-none px-2 py-2 text-[16px] leading-snug text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-muted)]" />
+        <button id="v2GeminiModalSubmitBtn" type="submit" class="v2-tutor-send-btn flex-shrink-0" aria-label="Gönder">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+        </button>
+      </form>
     </div>
   </div>
 
@@ -12735,13 +12996,9 @@ Return ONLY valid JSON:
         const actBtn = document.getElementById('tutorDynamicReminderAction');
         actBtn.onclick = () => {
           remBanner.classList.add('hidden');
-          if (first.id === 'writing') openTutorChipPanel('writing');
-          else if (first.id === 'news') {
-            document.getElementById('tutorFullPage').classList.add('hidden');
-            openNewsFullPage(0);
-          } else {
-            openTutorChipPanel('dailyWords');
-          }
+          if (first.id === 'writing') startTutorModeInChat('writing');
+          else if (first.id === 'news') startTutorModeInChat('news');
+          else startTutorModeInChat('dailyWords');
         };
         remBanner.classList.remove('hidden');
         clearTimeout(remBanner._t);
@@ -12755,6 +13012,53 @@ Return ONLY valid JSON:
       }
     }
 
+    function startTutorModeInChat(modeId) {
+      closeTutorChipPanel();
+      if (modeId === 'dailyWords') {
+        const pool = (state.library.words && state.library.words.length) ? state.library.words : FALLBACK_DAILY_WORDS;
+        const idx = (state._tutorWordCursor || 0) % pool.length;
+        state._tutorWordCursor = idx + 1;
+        const focusWord = pool[idx];
+        askTutorQuestion(`Günlük kelime pratiğini başlat: "${focusWord.word}" (${focusWord.meaning || ''}) kelimesini bir İngilizce öğretmeni gibi adım adım öğret. Türkçedeki gerçek nüansını, günlük kullanımdaki yerini ve kalıcı bir ipucunu netçe özetle; doğal 1 sesli örnek cümle ver ve sonunda benden bu kelimeyle kısa bir cümle kurmamı iste.`);
+        return;
+      }
+      if (modeId === 'miniGame') {
+        const pool = (state.library.words && state.library.words.length >= 2) ? state.library.words : FALLBACK_DAILY_WORDS;
+        const idx = Math.floor(Math.random() * pool.length);
+        const target = pool[idx];
+        askTutorQuestion(`Sohbet içinde hızlı bir İngilizce kelime mini oyunu başlat! "${target.word}" (anlamı: ${target.meaning || ''}) kelimesi ya da benzer B1–C1 kelimeler üzerine 1 eğlenceli çoktan seçmeli (A/B/C) veya boşluk doldurma sorusu sor. Cevabı henüz açıklama; benim yanıtımı bekle!`);
+        return;
+      }
+      if (modeId === 'grammar') {
+        const topics = [
+          'Present Perfect vs Past Simple',
+          'Since vs For',
+          'Would rather vs Prefer',
+          'Conditionals (If Clauses)',
+          'Prepositions (In / On / At)',
+          'Used to vs Be used to'
+        ];
+        const idx = (state._tutorGrammarCursor || 0) % topics.length;
+        state._tutorGrammarCursor = idx + 1;
+        const topic = topics[idx];
+        askTutorQuestion(`"${topic}" konusunu bir İngilizce öğretmeni gibi adım adım öğret: 1. adımda temel mantığını, kilit formülünü/farkını netçe özetle, akılda kalıcı 1 doğal sesli örnek cümle ver ve sonunda benim denemem için tek soruluk mini bir alıştırma bırak.`);
+        return;
+      }
+      if (modeId === 'test') {
+        askTutorQuestion(`Sohbet içinde bana hemen 3 soruluk hızlı bir İngilizce seviye kontrol testi (A/B/C/D seçenekli: 1 gramer, 1 kelime, 1 günlük kullanım) sor. Cevapları henüz verme; ben "1A 2C 3B" gibi yanıtlayınca puanlayıp kısaca açıkla.`);
+        return;
+      }
+      if (modeId === 'writing') {
+        askTutorQuestion(`Sohbet içinde bir Writing (yazma) pratiği başlat! Bana günlük hayattan keyifli, 3–4 cümleyle yanıtlayabileceğim tek bir İngilizce yazma konusu ve kullanmamı önerdiğin 2 faydalı ifade ver. Ben cevabımı buraya yazınca dil bilgisi, doğallık ve kelime seçimi açısından detaylı düzeltip geliştir.`);
+        return;
+      }
+      if (modeId === 'news') {
+        const topHeadline = (state.newsItems && state.newsItems[0]?.title) || '';
+        const topicRef = topHeadline ? `"${topHeadline}" başlığı üzerinden` : 'güncel teknoloji veya günlük hayat üzerine';
+        askTutorQuestion(`Sohbet içinde kısa bir okuma & kelime pratiği başlat: ${topicRef} 2–3 cümlelik doğal bir İngilizce özet yaz, içinden 2 önemli B2–C1 ifadeyi Türkçe nüansıyla açıkla ve bana bu konu hakkında fikrimi soran kısa bir konuşma sorusu yönelt.`);
+      }
+    }
+
     function closeTutorChipPanel() {
       const panel = document.getElementById('tutorChipInteractivePanel');
       panel.classList.add('hidden');
@@ -12763,6 +13067,11 @@ Return ONLY valid JSON:
     }
 
     function openTutorChipPanel(chipId) {
+      if (chipId !== 'saved') {
+        startTutorModeInChat(chipId);
+        return;
+      }
+
       const panel = document.getElementById('tutorChipInteractivePanel');
       const chatFeed = document.getElementById('tutorHistoryContainer');
       chatFeed.classList.add('hidden');
@@ -12770,109 +13079,28 @@ Return ONLY valid JSON:
 
       const backBar = `<div class="flex items-center justify-between pb-1"><button type="button" id="tutorBackToChatBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">← Sohbete Dön</button></div>`;
 
-      if (chipId === 'saved') {
-        const saved = state.library.tips || [];
-        panel.innerHTML = `${backBar}
-          <div class="space-y-3">
-            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">🔖 Kaydedilen Tutor Notları & İpuçları (${saved.length})</h3>
-            ${saved.length ? saved.map(t => `
-              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(t.original || 'Not')}</span>
-                  <button type="button" data-del-tutor-saved="${escapeHtml(t.id)}" class="text-xs text-rose-500 font-bold">✕</button>
-                </div>
-                <p class="text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line msg-wrap-safe">${escapeHtml(t.explanation || t.corrected || '')}</p>
-              </div>`).join('') : `<div class="p-6 text-center text-sm text-slate-400">Henüz kaydedilmiş Tutor yanıtı yok.</div>`}
-          </div>`;
-        panel.querySelector('#tutorBackToChatBtn').addEventListener('click', closeTutorChipPanel);
-        panel.querySelectorAll('[data-del-tutor-saved]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.library.tips = state.library.tips.filter(x => x.id !== btn.dataset.delTutorSaved);
-            saveJSON(STORAGE_KEYS.LIBRARY, state.library);
-            updateTutorSavedChipCount();
-            openTutorChipPanel('saved');
-          });
+      const saved = state.library.tips || [];
+      panel.innerHTML = `${backBar}
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">🔖 Kaydedilen Tutor Notları & İpuçları (${saved.length})</h3>
+          ${saved.length ? saved.map(t => `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(t.original || 'Not')}</span>
+                <button type="button" data-del-tutor-saved="${escapeHtml(t.id)}" class="text-xs text-rose-500 font-bold">✕</button>
+              </div>
+              <p class="text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line msg-wrap-safe">${escapeHtml(t.explanation || t.corrected || '')}</p>
+            </div>`).join('') : `<div class="p-6 text-center text-sm text-slate-400">Henüz kaydedilmiş Tutor yanıtı yok.</div>`}
+        </div>`;
+      panel.querySelector('#tutorBackToChatBtn').addEventListener('click', closeTutorChipPanel);
+      panel.querySelectorAll('[data-del-tutor-saved]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.library.tips = state.library.tips.filter(x => x.id !== btn.dataset.delTutorSaved);
+          saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+          updateTutorSavedChipCount();
+          openTutorChipPanel('saved');
         });
-        return;
-      }
-
-      if (chipId === 'dailyWords') {
-        const savedWords = state.library.words || [];
-        const focusWord = savedWords[0] || FALLBACK_DAILY_WORDS[0];
-        panel.innerHTML = `${backBar}
-          <div class="p-4 rounded-3xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">📌 Günlük Kelime Hatırlatması</span>
-              <button type="button" id="tutorSpeakDailyWordBtn" class="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-indigo-600">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-              </button>
-            </div>
-            <div class="text-xl font-extrabold text-slate-900 dark:text-white">${escapeHtml(focusWord.word)} <span class="text-xs font-mono text-slate-400">${escapeHtml(focusWord.ipa || '')}</span></div>
-            <div class="text-sm font-bold text-indigo-700 dark:text-indigo-300">${escapeHtml(focusWord.meaning)}</div>
-            <p class="text-sm italic text-slate-700 dark:text-slate-200">"${escapeHtml(focusWord.exampleEn || '')}"</p>
-            <button type="button" id="tutorPracticeWordChatBtn" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">✨ Bu Kelimeyle Adım Adım Pratik Yap</button>
-          </div>`;
-        panel.querySelector('#tutorBackToChatBtn').addEventListener('click', closeTutorChipPanel);
-        panel.querySelector('#tutorSpeakDailyWordBtn').addEventListener('click', () => speakText(`${focusWord.word}. ${focusWord.exampleEn || ''}`));
-        panel.querySelector('#tutorPracticeWordChatBtn').addEventListener('click', () => {
-          closeTutorChipPanel();
-          askTutorQuestion(`"${focusWord.word}" (${focusWord.meaning}) kelimesini bir İngilizce öğretmeni gibi adım adım öğret: 1. adımda kelimenin özünü, Türkçedeki gerçek nüansını ve günlük kullanımdaki yerini netçe özetle; kalıcı bir ipucuyla 1 doğal sesli örnek cümle ver.`);
-        });
-        return;
-      }
-
-      if (chipId === 'miniGame') {
-        const pool = state.library.words.length >= 2 ? state.library.words : FALLBACK_DAILY_WORDS;
-        const target = pool[Math.floor(Math.random() * pool.length)];
-        const distractors = FALLBACK_DAILY_WORDS.filter(x => x.word !== target.word).map(x => x.meaning).slice(0, 2);
-        const opts = [target.meaning, ...distractors].sort(() => Math.random() - 0.5);
-        panel.innerHTML = `${backBar}
-          <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">🎮 Hızlı Kelime Hafıza Oyunu</span>
-              <button type="button" id="tutorNewMiniGameBtn" class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold">🔄 Yeni Oyun</button>
-            </div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white">"${escapeHtml(target.word)}" ne anlama gelir?</div>
-            <div class="space-y-2">
-              ${opts.map(o => `<button type="button" data-mg-opt="${escapeHtml(o)}" class="w-full text-left px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">${escapeHtml(o)}</button>`).join('')}
-            </div>
-            <div id="mgFeedback" class="text-xs font-bold"></div>
-          </div>`;
-        panel.querySelector('#tutorBackToChatBtn').addEventListener('click', closeTutorChipPanel);
-        panel.querySelector('#tutorNewMiniGameBtn').addEventListener('click', () => openTutorChipPanel('miniGame'));
-        panel.querySelectorAll('[data-mg-opt]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const ok = btn.dataset.mgOpt === target.meaning;
-            document.getElementById('mgFeedback').innerHTML = ok
-              ? `<span class="text-emerald-600">✅ Doğru! "${escapeHtml(target.exampleEn || '')}"</span>`
-              : `<span class="text-rose-600">❌ Yanlış. Doğrusu: ${escapeHtml(target.meaning)}</span>`;
-          });
-        });
-        return;
-      }
-
-      if (chipId === 'grammar') {
-        const topics = ['Present Perfect vs Past Simple', 'Since vs For', 'Would rather vs Prefer', 'Conditionals (If Clauses)', 'Prepositions (In / On / At)'];
-        panel.innerHTML = `${backBar}
-          <div class="space-y-2">
-            <h3 class="font-extrabold text-base">📘 Adım Adım Gramer Konusu Seç</h3>
-            ${topics.map(tp => `<button type="button" data-gram-topic="${escapeHtml(tp)}" class="w-full text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 text-sm font-bold hover:border-indigo-500 transition">${escapeHtml(tp)} →</button>`).join('')}
-          </div>`;
-        panel.querySelector('#tutorBackToChatBtn').addEventListener('click', closeTutorChipPanel);
-        panel.querySelectorAll('[data-gram-topic]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            closeTutorChipPanel();
-            askTutorQuestion(`"${btn.dataset.gramTopic}" konusunu bir İngilizce öğretmeni gibi adım adım öğret: 1. adımda temel mantığını, kilit formülünü/farkını netçe özetle ve akılda kalıcı 1 doğal sesli örnek cümle ver.`);
-          });
-        });
-        return;
-      }
-
-      if (chipId === 'test' || chipId === 'writing') {
-        document.getElementById('tutorFullPage').classList.add('hidden');
-        state.activeLibSub = chipId === 'test' ? 'exercise' : 'writing';
-        switchSidebarNav('library');
-      }
+      });
     }
 
     function renderTutorHistory() {
@@ -12887,7 +13115,7 @@ Return ONLY valid JSON:
               </div>
             </div>
             <h3 class="v2-tutor-hero-title">Bugün ne çalışalım?</h3>
-            <p class="v2-tutor-hero-sub">Kişisel İngilizce koçun. Bir mod seç ya da aşağıya doğrudan sor.</p>
+            <p class="v2-tutor-hero-sub">Her şey burada, tek sohbette. Bir kart seç ve hemen başla.</p>
 
             <div class="v2-tutor-grid">
               <button type="button" data-tutor-launch-chip="dailyWords" class="v2-tutor-card">
@@ -12928,7 +13156,7 @@ Return ONLY valid JSON:
           </div>`;
         container.querySelectorAll('[data-tutor-launch-chip]').forEach(btn => {
           btn.addEventListener('click', () => {
-            document.querySelector(`[data-tutor-chip="${btn.dataset.tutorLaunchChip}"]`)?.click();
+            startTutorModeInChat(btn.dataset.tutorLaunchChip);
           });
         });
         container.querySelectorAll('[data-tutor-quick-prompt]').forEach(btn => {
@@ -16105,7 +16333,7 @@ self.addEventListener('fetch', event => {
       }, null, 2);
 
       const clonedDoc = document.documentElement.cloneNode(true);
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
@@ -16175,7 +16403,7 @@ self.addEventListener('fetch', event => {
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Ensure every modal & full-page overlay starts cleanly hidden on initial load
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -16745,6 +16973,9 @@ self.addEventListener('fetch', event => {
           } else if (activeId === 'fullTutorInput') {
             const tutorBox = document.getElementById('tutorHistoryContainer');
             if (tutorBox) requestAnimationFrame(() => { tutorBox.scrollTop = tutorBox.scrollHeight; });
+          } else if (activeId === 'v2GeminiModalInput') {
+            const gemBox = document.getElementById('v2GeminiMessages');
+            if (gemBox) requestAnimationFrame(() => { gemBox.scrollTop = gemBox.scrollHeight; });
           } else if (activeId === 'writingDiaryTextarea') {
             const libBox = document.getElementById('libraryContentContainer');
             if (libBox) requestAnimationFrame(() => { libBox.scrollTop = 0; });
@@ -17480,6 +17711,266 @@ self.addEventListener('fetch', event => {
       // Service Worker disabled in index2.html preview to keep original index.html PWA cache untouched
 
       // === NOVMA v2 Interactive Wiring ===
+      // Inline Gemini Search Bar (in #sidebarNewsTicker) + Full-Screen Gemini Chat Popup (#v2GeminiModal)
+      const V2_GEMINI_STORAGE_KEY = 'novma_v2_gemini_chat_v1';
+      state.v2GeminiHistory = loadJSON(V2_GEMINI_STORAGE_KEY, []);
+      if (!Array.isArray(state.v2GeminiHistory)) state.v2GeminiHistory = [];
+      state._v2GeminiBusy = false;
+
+      const saveV2GeminiHistory = () => {
+        try {
+          const clean = (state.v2GeminiHistory || [])
+            .filter(m => !m.pending)
+            .slice(-24);
+          localStorage.setItem(V2_GEMINI_STORAGE_KEY, JSON.stringify(clean));
+        } catch {}
+      };
+
+      const v2TickerCard = document.getElementById('v2TickerCard');
+      const v2SearchToggleBtn = document.getElementById('v2TickerSearchToggleBtn');
+      const v2GeminiBarForm = document.getElementById('v2GeminiBarForm');
+      const v2GeminiBarInput = document.getElementById('v2GeminiBarInput');
+      const v2GeminiBarCloseBtn = document.getElementById('v2GeminiBarCloseBtn');
+      const v2GeminiModal = document.getElementById('v2GeminiModal');
+      const v2GeminiMessages = document.getElementById('v2GeminiMessages');
+      const v2GeminiModelSub = document.getElementById('v2GeminiModelSub');
+      const v2GeminiModalForm = document.getElementById('v2GeminiModalForm');
+      const v2GeminiModalInput = document.getElementById('v2GeminiModalInput');
+      const v2GeminiModalSubmitBtn = document.getElementById('v2GeminiModalSubmitBtn');
+
+      const toggleV2GeminiInlineBar = (open) => {
+        if (!v2TickerCard || !v2GeminiBarForm || !v2SearchToggleBtn) return;
+        v2TickerCard.classList.toggle('hidden', open);
+        v2GeminiBarForm.classList.toggle('hidden', !open);
+        v2SearchToggleBtn.setAttribute('aria-expanded', String(Boolean(open)));
+        if (open) {
+          requestAnimationFrame(() => {
+            v2GeminiBarInput?.focus();
+          });
+        } else if (v2GeminiBarInput) {
+          v2GeminiBarInput.value = '';
+          v2GeminiBarInput.blur();
+        }
+      };
+
+      const renderV2GeminiModal = () => {
+        if (!v2GeminiMessages) return;
+        const list = state.v2GeminiHistory || [];
+        if (!list.length) {
+          v2GeminiMessages.innerHTML = `
+            <div class="v2-gemini-feed h-full">
+              <div class="v2-gemini-empty">
+                <div class="v2-gemini-orb-sm !w-14 !h-14 !rounded-2xl mb-1" aria-hidden="true">
+                  <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+                </div>
+                <h3 class="text-[20px] font-extrabold tracking-tight text-[var(--v2-ink)]">Gemini'ye ne sormak istersin?</h3>
+                <p class="text-[13.5px] text-[var(--v2-ink-muted)] max-w-xs leading-relaxed">Güncel arama, hızlı özet, fikir veya soru — sohbet ekranından çıkmadan yanıt al.</p>
+                <div class="flex flex-wrap justify-center gap-2 pt-2">
+                  <button type="button" data-gemini-suggest="Bugün teknoloji ve yapay zeka dünyasında öne çıkan 3 gelişme nedir?" class="v2-starter-chip">Bugünün AI gündemi</button>
+                  <button type="button" data-gemini-suggest="Odaklanmak için 25 dakikalık pratik bir çalışma planı öner" class="v2-starter-chip">Odak planı yap</button>
+                  <button type="button" data-gemini-suggest="Etkili ve kısa bir toplantı özeti şablonu yazar mısın?" class="v2-starter-chip">Toplantı özeti şablonu</button>
+                </div>
+              </div>
+            </div>`;
+          v2GeminiMessages.querySelectorAll('[data-gemini-suggest]').forEach(btn => {
+            btn.addEventListener('click', () => askV2Gemini(btn.dataset.geminiSuggest || ''));
+          });
+          return;
+        }
+
+        const html = list.map((msg, idx) => {
+          if (msg.role === 'user') {
+            return `
+              <div class="flex justify-end">
+                <div class="v2-gemini-user-bubble msg-wrap-safe">${escapeHtml(msg.text || '')}</div>
+              </div>`;
+          }
+          if (msg.pending) {
+            return `
+              <div class="v2-gemini-reply">
+                <div class="v2-tutor-reply-tag">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  <span>Gemini</span>
+                </div>
+                <div class="v2-gemini-typing" aria-label="Yanıt hazırlanıyor"><span></span><span></span><span></span></div>
+              </div>`;
+          }
+          const sources = Array.isArray(msg.sources) ? msg.sources.slice(0, 4) : [];
+          return `
+            <div class="v2-gemini-reply msg-wrap-safe">
+              <div class="flex items-center justify-between gap-2">
+                <div class="v2-tutor-reply-tag">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  <span>Gemini${msg.model ? ` • ${escapeHtml(getModelDisplayName(msg.model))}` : ''}</span>
+                </div>
+              </div>
+              <div class="v2-tutor-reply-body">${formatTutorRichText(msg.text || '')}</div>
+              ${msg.isMissingKey ? `
+                <button type="button" data-gemini-open-settings class="v2-gemini-settings-cta">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  <span>Ayarlar'da API Anahtarı Gir</span>
+                </button>` : ''}
+              ${sources.length ? `
+                <div class="v2-gemini-sources">
+                  ${sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="v2-gemini-source-chip"><span class="truncate max-w-[200px]">${escapeHtml(s.title || s.uri.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</span><span aria-hidden="true">↗</span></a>`).join('')}
+                </div>` : ''}
+              ${!msg.isError ? `
+                <div class="flex items-center gap-2 pt-0.5">
+                  <button type="button" data-gemini-copy="${idx}" class="v2-gemini-copy-btn">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>Kopyala</span>
+                  </button>
+                </div>` : ''}
+            </div>`;
+        }).join('');
+
+        v2GeminiMessages.innerHTML = `<div class="v2-gemini-feed">${html}</div>`;
+        v2GeminiMessages.querySelectorAll('[data-gemini-copy]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const item = state.v2GeminiHistory[Number(btn.dataset.geminiCopy)];
+            if (!item?.text) return;
+            try {
+              await navigator.clipboard.writeText(item.text);
+              showToast('Yanıt kopyalandı', 'success');
+            } catch {
+              showToast('Kopyalanamadı', 'error');
+            }
+          });
+        });
+        v2GeminiMessages.querySelectorAll('[data-gemini-open-settings]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            v2GeminiModal?.classList.add('hidden');
+            document.getElementById('openSettingsBtn')?.click();
+          });
+        });
+        requestAnimationFrame(() => {
+          v2GeminiMessages.scrollTop = v2GeminiMessages.scrollHeight;
+        });
+      };
+
+      const askV2Gemini = async (rawQuestion) => {
+        const q = String(rawQuestion || '').trim();
+        if (!q || state._v2GeminiBusy) return;
+        state._v2GeminiBusy = true;
+        if (v2GeminiModalSubmitBtn) v2GeminiModalSubmitBtn.disabled = true;
+
+        state.v2GeminiHistory.push({ role: 'user', text: q });
+        state.v2GeminiHistory.push({ role: 'model', text: '', pending: true });
+        renderV2GeminiModal();
+
+        const lastIdx = state.v2GeminiHistory.length - 1;
+        if (!getActiveApiKey()) {
+          state.v2GeminiHistory[lastIdx] = {
+            role: 'model',
+            text: 'Gemini ile konuşabilmek için **Ayarlar** bölümünden Gemini API anahtarını eklemen gerekiyor.',
+            isError: true,
+            isMissingKey: true
+          };
+          state._v2GeminiBusy = false;
+          if (v2GeminiModalSubmitBtn) v2GeminiModalSubmitBtn.disabled = false;
+          renderV2GeminiModal();
+          return;
+        }
+
+        const contents = state.v2GeminiHistory
+          .slice(0, -1)
+          .filter(m => !m.pending && !m.isError && m.text)
+          .slice(-14)
+          .map(m => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] }));
+
+        try {
+          const result = await callGeminiAPI({
+            contents,
+            systemInstruction: {
+              parts: [{ text: 'Sen NOVMA içindeki hızlı, net ve yardımcı Gemini asistanısın. Kullanıcının yazdığı dilde (varsayılan Türkçe) açık ve düzenli yanıt ver. Gerektiğinde web aramasından yararlan, kısa başlıklar ve madde işaretleri kullan.' }]
+            },
+            generationConfig: { temperature: 0.55, maxOutputTokens: 2048 }
+          }, { task: 'tutor', enableSearch: true, returnMeta: true, returnError: true, suppressErrorToast: true });
+
+          if (result && typeof result === 'object' && result.text) {
+            state.v2GeminiHistory[lastIdx] = {
+              role: 'model',
+              text: result.text,
+              model: result.model || state.models?.tutor || '',
+              sources: Array.isArray(result.groundingUrls) ? result.groundingUrls : []
+            };
+          } else {
+            const errText = result?.error || 'Yanıt alınamadı.';
+            state.v2GeminiHistory[lastIdx] = {
+              role: 'model',
+              text: `Bir sorun oluştu: ${errText}`,
+              isError: true
+            };
+          }
+        } catch (err) {
+          state.v2GeminiHistory[lastIdx] = {
+            role: 'model',
+            text: `Bağlantı hatası: ${err?.message || 'Lütfen tekrar dene.'}`,
+            isError: true
+          };
+        } finally {
+          state._v2GeminiBusy = false;
+          if (v2GeminiModalSubmitBtn) v2GeminiModalSubmitBtn.disabled = false;
+          saveV2GeminiHistory();
+          renderV2GeminiModal();
+        }
+      };
+
+      const openV2GeminiModal = (initialQuestion = '') => {
+        if (!v2GeminiModal) return;
+        if (v2GeminiModelSub) {
+          const mName = getModelDisplayName(state.models?.tutor);
+          v2GeminiModelSub.textContent = mName ? `Web araması aktif • ${mName}` : 'Hızlı yanıt & web araması';
+        }
+        v2GeminiModal.classList.remove('hidden');
+        renderV2GeminiModal();
+        if (initialQuestion) {
+          askV2Gemini(initialQuestion);
+        } else if (window.innerWidth >= 768) {
+          requestAnimationFrame(() => v2GeminiModalInput?.focus());
+        }
+      };
+
+      v2SearchToggleBtn?.addEventListener('click', () => toggleV2GeminiInlineBar(true));
+      v2GeminiBarCloseBtn?.addEventListener('click', () => toggleV2GeminiInlineBar(false));
+      v2GeminiBarInput?.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          toggleV2GeminiInlineBar(false);
+        }
+      });
+      v2GeminiBarForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const q = (v2GeminiBarInput?.value || '').trim();
+        if (!q) {
+          v2GeminiBarInput?.focus();
+          return;
+        }
+        toggleV2GeminiInlineBar(false);
+        openV2GeminiModal(q);
+      });
+      v2GeminiModalForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const q = (v2GeminiModalInput?.value || '').trim();
+        if (!q) return;
+        if (v2GeminiModalInput) v2GeminiModalInput.value = '';
+        askV2Gemini(q);
+      });
+      document.getElementById('closeV2GeminiModalBtn')?.addEventListener('click', () => {
+        v2GeminiModal?.classList.add('hidden');
+        v2GeminiModalInput?.blur();
+      });
+      document.getElementById('clearV2GeminiChatBtn')?.addEventListener('click', () => {
+        state.v2GeminiHistory = [];
+        try { localStorage.removeItem(V2_GEMINI_STORAGE_KEY); } catch {}
+        renderV2GeminiModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && v2GeminiModal && !v2GeminiModal.classList.contains('hidden')) {
+          v2GeminiModal.classList.add('hidden');
+        }
+      });
+
       document.querySelectorAll('[data-v2-nav]').forEach(btn => {
         btn.addEventListener('click', () => switchSidebarNav(btn.dataset.v2Nav));
       });
