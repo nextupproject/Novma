@@ -1440,6 +1440,356 @@
       }
     }
 
+
+    /* === FIX: Permanently suppress legacy #homeTutorBottomBar so "Sor" NEVER leaks === */
+    #homeTutorBottomBar {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* Flush bottom navigation bar on mobile & desktop sidebar */
+    #v2BottomNav {
+      margin-top: auto !important;
+      padding: 8px 10px max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+    @media (max-width: 767px) {
+      #sidebarPanel {
+        height: 100% !important;
+        max-height: 100% !important;
+      }
+      #v2BottomNav {
+        position: relative !important;
+        bottom: 0 !important;
+        width: 100% !important;
+      }
+    }
+
+    /* === Modern Rotating News & Activity Ticker Bar === */
+    .v2-ticker-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px 7px 10px;
+      border-radius: 16px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .v2-ticker-card:hover {
+      border-color: rgba(91, 78, 245, 0.28);
+      box-shadow: var(--v2-shadow-sm);
+    }
+    .v2-ticker-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background-color: var(--v2-brand-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .v2-ticker-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--v2-ink);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .v2-ticker-sub {
+      font-size: 11.5px;
+      color: var(--v2-ink-muted);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+    .v2-ticker-next {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      border: none;
+    }
+    .v2-ticker-next:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
+    .v2-ticker-topic {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px -4px rgba(91, 78, 245, 0.45);
+    }
+
+    /* === Threads / Twitter-style Feed Page === */
+    .v2-feed-page { background-color: var(--v2-canvas) !important; color: var(--v2-ink); }
+    .v2-feed-header {
+      background-color: color-mix(in srgb, var(--v2-surface) 88%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-feed-heading {
+      font-family: var(--v2-font);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--v2-ink);
+      line-height: 1.2;
+    }
+    .v2-feed-subheading { font-size: 12.5px; color: var(--v2-ink-muted); }
+    .v2-feed-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--v2-surface);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-feed-tab {
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--v2-ink-muted);
+      background: transparent;
+      border: none;
+      position: relative;
+      transition: color 0.16s ease;
+    }
+    .v2-feed-tab.is-active { color: var(--v2-ink); }
+    .v2-feed-tab.is-active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 24%;
+      right: 24%;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: var(--v2-brand-grad);
+    }
+    .v2-feed-column {
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 0 36px;
+    }
+    .v2-feed-composer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 14px 10px;
+      padding: 8px 8px 8px 12px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    .v2-feed-composer:focus-within {
+      border-color: var(--v2-brand);
+      box-shadow: 0 0 0 3px var(--v2-brand-soft);
+    }
+    .v2-feed-composer-icon {
+      width: 28px; height: 28px; border-radius: 9999px;
+      background-color: var(--v2-brand-soft); color: var(--v2-brand-ink);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .v2-feed-composer input::placeholder { color: var(--v2-ink-subtle); }
+    .v2-feed-follow-btn {
+      padding: 7px 14px; border-radius: 9999px;
+      background: var(--v2-brand-grad); color: #fff;
+      font-size: 13px; font-weight: 600; border: none; flex-shrink: 0;
+    }
+    .v2-feed-chips {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 14px 12px;
+      border-bottom: 1px solid var(--v2-line);
+      scrollbar-width: none;
+    }
+    .v2-feed-chips::-webkit-scrollbar { display: none; }
+    .v2-feed-chip,
+    .v2-feed-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      color: var(--v2-ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .v2-feed-chip { padding: 0 14px; }
+    .v2-feed-chip-main { padding: 0 4px 0 12px; height: 32px; background: transparent; border: none; color: inherit; font-weight: inherit; }
+    .v2-feed-chip-x { padding: 0 10px 0 4px; height: 32px; background: transparent; border: none; color: var(--v2-ink-subtle); font-size: 15px; line-height: 1; }
+    .v2-feed-chip-x:hover { color: var(--v2-danger); }
+    .v2-feed-chip.is-active,
+    .v2-feed-chip-wrap.is-active {
+      background: var(--v2-brand-soft);
+      border-color: var(--v2-brand);
+      color: var(--v2-brand-ink);
+    }
+
+    /* Threads-style hairline-separated Post Rows */
+    .v2-post-row {
+      display: flex;
+      gap: 12px;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--v2-line);
+      transition: background-color 0.15s ease;
+    }
+    .v2-post-row:hover { background-color: color-mix(in srgb, var(--v2-surface) 60%, transparent); }
+    .v2-post-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 40px;
+      flex-shrink: 0;
+    }
+    .v2-post-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--v2-brand-ink);
+      overflow: hidden;
+    }
+    .v2-post-thread-line {
+      flex: 1;
+      width: 1.5px;
+      margin-top: 8px;
+      border-radius: 9999px;
+      background-color: var(--v2-line);
+      min-height: 14px;
+    }
+    .v2-post-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .v2-post-source { font-size: 14.5px; font-weight: 700; color: var(--v2-ink); }
+    .v2-post-topic {
+      font-size: 12px; font-weight: 600;
+      color: var(--v2-brand-ink);
+      background: var(--v2-brand-soft);
+      padding: 1.5px 8px;
+      border-radius: 9999px;
+    }
+    .v2-post-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--v2-ink);
+      margin-top: 5px;
+    }
+    .v2-post-excerpt {
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--v2-ink-muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .v2-post-media {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-surface-soft);
+      max-height: 280px;
+    }
+    .v2-post-media img { width: 100%; height: 100%; max-height: 280px; object-fit: cover; display: block; }
+    .v2-post-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      margin-left: -6px;
+    }
+    .v2-post-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--v2-ink-muted);
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .v2-post-action-btn svg { width: 16px; height: 16px; }
+    .v2-post-action-btn:hover { background-color: var(--v2-brand-soft); color: var(--v2-brand-ink); }
+
+    /* Daily words / goals / video cards inside Feed -> Kelimeler & Hedef */
+    .v2-feed-sec-label {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--v2-ink-muted); padding: 14px 16px 8px;
+    }
+    .v2-feed-goal-card, .v2-feed-word-card, .v2-feed-video-card {
+      margin: 0 14px 10px;
+      padding: 15px;
+      border-radius: 20px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    .v2-feed-goal-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .v2-feed-video-card { display: block; padding: 0; overflow: hidden; text-decoration: none; color: inherit; }
+    .v2-word-title { font-family: var(--v2-font); font-size: 20px; font-weight: 700; color: var(--v2-brand-ink); }
+    .v2-word-level { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--v2-brand-soft); color: var(--v2-brand-ink); }
+    .v2-word-example { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--v2-surface-soft); }
+    .v2-feed-empty { padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .v2-feed-empty-icon { width: 58px; height: 58px; border-radius: 9999px; background: var(--v2-brand-soft); color: var(--v2-brand-ink); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+
+    /* === Redesigned Warm Glass Incoming Message Notification Banner === */
+    #waNotifBanner {
+      top: max(10px, env(safe-area-inset-top, 0px)) !important;
+      max-width: 400px !important;
+    }
+    #waNotifBanner > div {
+      background-color: color-mix(in srgb, var(--v2-surface) 92%, transparent) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
+      border: 1px solid rgba(91, 78, 245, 0.25) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 18px 44px -12px rgba(45, 36, 99, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.14) inset !important;
+      padding: 12px 14px !important;
+    }
+    #waNotifAvatar {
+      width: 46px !important; height: 46px !important;
+      box-shadow: 0 0 0 2.5px var(--v2-brand) !important;
+      --tw-ring-width: 0px !important;
+    }
+    #waNotifSender { font-size: 14px !important; font-weight: 700 !important; color: var(--v2-ink) !important; }
+    #waNotifBanner span.text-\[10px\] {
+      color: var(--v2-brand-ink) !important;
+      background: var(--v2-brand-soft);
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-weight: 700 !important;
+    }
+    #waNotifBody { font-size: 13.5px !important; color: var(--v2-ink-muted) !important; }
+
     /* Keyframes */
     @keyframes v2MsgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -1563,29 +1913,31 @@
           </div>
         </header>
 
-        <!-- V2 SEARCH + QUICK TOPIC FILTER (clean single line) -->
-        <div id="v2SearchBarWrap" class="px-5 pb-3 flex items-center gap-2 flex-shrink-0">
-          <div class="v2-search-field flex-1 min-w-0 flex items-center gap-2.5">
-            <svg class="w-[17px] h-[17px] flex-shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="v2ChatSearchInput" type="search" placeholder="Sohbet veya arkadaş ara..." aria-label="Sohbet veya arkadaş ara" class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]">
+        <!-- V2 MODERN ROTATING NEWS & DAILY ACTIVITY TICKER BAR -->
+        <div id="sidebarNewsTicker" class="px-5 pb-3 flex-shrink-0">
+          <div class="v2-ticker-card">
+            <button id="tickerLinkEl" type="button" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              <span id="tickerEmoji" class="v2-ticker-badge flex-shrink-0">📰</span>
+              <div class="min-w-0 flex-1">
+                <div id="tickerText" class="v2-ticker-title truncate">Günlük haber ve hedefler yükleniyor...</div>
+                <div id="tickerSub" class="v2-ticker-sub truncate">Okumak veya açmak için dokun</div>
+              </div>
+            </button>
+            <button id="nextTickerBtn" type="button" title="Sonraki bildirim" class="v2-ticker-next flex-shrink-0" aria-label="Sonraki bildirim">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button id="openTopicsBtn" type="button" title="Konu ve site takibi" class="v2-ticker-topic flex-shrink-0" aria-label="Konu ve site takibi">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+            </button>
           </div>
-          <button id="openTopicsBtn" type="button" title="Konu ve haber akışı" class="v2-icon-btn v2-icon-btn-soft flex-shrink-0" aria-label="Konular">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
-          </button>
         </div>
 
-        <!-- V2 STORIES / ONLINE FRIENDS CAROUSEL -->
-        <section id="v2StoriesSection" aria-label="Çevrimiçi arkadaşlar ve günlük hikaye" class="px-5 pb-3.5 flex-shrink-0">
-          <div id="v2StoriesTrack" class="flex items-start gap-3.5 overflow-x-auto chat-scroll pb-1">
+        <!-- V2 STORIES / RECENT FRIENDS CAROUSEL (sorted dynamically by latest chat!) -->
+        <section id="v2StoriesSection" aria-label="Feed ve son konuşulan arkadaşlar" class="px-5 pb-3 flex-shrink-0">
+          <div id="v2StoriesTrack" class="flex items-start gap-3.5 overflow-x-auto pb-1">
             <!-- Populated dynamically by renderV2Stories() -->
           </div>
         </section>
-
-        <!-- Hidden legacy hooks preserved so background ticker & nav JS run cleanly with zero errors -->
-        <div id="sidebarNewsTicker" class="hidden" aria-hidden="true">
-          <button id="tickerLinkEl" type="button"><span id="tickerEmoji"></span><span id="tickerText"></span><span id="tickerSub"></span></button>
-          <button id="nextTickerBtn" type="button"></button>
-        </div>
         <div id="sidebarNavTabs" class="hidden" aria-hidden="true">
           <button type="button" data-nav="chats" class="nav-tab-btn"><span>Chats</span></button>
           <button type="button" data-nav="friends" class="nav-tab-btn"><span>Friends</span></button>
@@ -1842,9 +2194,10 @@
 
         <!-- V2 THUMB-ZONE BOTTOM NAVIGATION BAR (replaces cramped top 4-tab bar & overlapping mascot) -->
         <nav id="v2BottomNav" aria-label="Ana menü" class="v2-bottom-nav flex-shrink-0">
-          <button type="button" data-v2-nav="chats" class="v2-bnav-btn is-active" aria-label="Sohbetler">
+          <button type="button" data-v2-nav="chats" class="v2-bnav-btn relative is-active" aria-label="Sohbetler">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
             <span>Chats</span>
+            <span id="v2ChatsNavBadge" class="v2-bnav-badge hidden">0</span>
           </button>
           <button type="button" data-v2-nav="friends" class="v2-bnav-btn" aria-label="Arkadaşlar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -2113,19 +2466,29 @@
     </div>
   </div>
 
-  <!-- FULL-PAGE VIEW: NOTIFICATIONS & DAILY DISCOVERY -->
-  <div id="dailyFeedFullPage" class="hidden fixed inset-0 z-40 bg-white dark:bg-[#0f172a] flex flex-col">
-    <header class="px-4 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
-      <button id="closeDailyFeedPageBtn" type="button" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  <!-- FULL-PAGE VIEW: FEED (Threads / X-style News, Blog & Interest Stream) -->
+  <div id="dailyFeedFullPage" class="hidden fixed inset-0 z-40 v2-feed-page flex flex-col">
+    <header class="v2-feed-header safe-top flex items-center gap-3 px-4 pb-3 flex-shrink-0">
+      <button id="closeDailyFeedPageBtn" type="button" class="v2-icon-btn" aria-label="Geri">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <div class="min-w-0 flex-1">
-        <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">Bildirimler &amp; Günlük Akış</h2>
-        <p class="text-xs text-slate-400">Günlük hedefler, 2 B2–C1 kelime &amp; YouTube önerisi</p>
+        <h2 class="v2-feed-heading">Feed</h2>
+        <p class="v2-feed-subheading truncate">Konuların, haber &amp; blog akışın</p>
       </div>
-      <button id="refreshDailyFeedBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-bold">↻ Yenile</button>
+      <button id="v2FeedTopicsBtn" type="button" class="v2-icon-btn v2-icon-btn-soft" title="Konu ve site takibi" aria-label="Konuları yönet">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+      </button>
+      <button id="refreshDailyFeedBtn" type="button" class="v2-pill-action flex-shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>Yenile</span>
+      </button>
     </header>
-    <div id="dailyFeedContent" class="flex-1 overflow-y-auto chat-scroll p-4 space-y-4 max-w-2xl w-full mx-auto"></div>
+    <div id="v2FeedTabsWrap" class="v2-feed-tabs flex-shrink-0">
+      <button type="button" data-v2-feed-tab="stream" class="v2-feed-tab is-active">Akış</button>
+      <button type="button" data-v2-feed-tab="daily" class="v2-feed-tab">Kelimeler &amp; Hedef</button>
+    </div>
+    <div id="dailyFeedContent" class="flex-1 min-h-0 overflow-y-auto chat-scroll w-full"></div>
   </div>
 
   <!-- FULL-PAGE VIEW: NEWS & READING + IN-APP ARTICLE READER -->
@@ -4604,6 +4967,9 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
       if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
         renderNewsFullPage();
       }
+      if (!document.getElementById('dailyFeedFullPage').classList.contains('hidden')) {
+        renderDailyFeedPage();
+      }
 
       const topicInfos = topics.slice(0, 8).map(normalizeTopicEntry).filter(Boolean);
       const perTopicBuckets = {};
@@ -6309,24 +6675,39 @@ Return ONLY the 3 complete English paragraphs.`;
     // NOTIFICATIONS & DAILY PROACTIVE FRIEND MESSAGE
     // =========================================================================
     function showIncomingNotification(chatId, senderTitle, avatarHtml, bodyText) {
-      if (state.activeChatId !== chatId || document.getElementById('chatPanel').classList.contains('hidden')) {
+      const chatPanelHidden = document.getElementById('chatPanel')?.classList.contains('hidden');
+      const overlayOpen =
+        !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden') ||
+        !document.getElementById('tutorFullPage')?.classList.contains('hidden') ||
+        !document.getElementById('newsFullPage')?.classList.contains('hidden');
+      const awayFromThisChat =
+        state.activeChatId !== chatId ||
+        chatPanelHidden ||
+        state.activeNav !== 'chats' ||
+        overlayOpen;
+
+      if (awayFromThisChat) {
         state.unread[chatId] = (state.unread[chatId] || 0) + 1;
         saveJSON(STORAGE_KEYS.UNREAD, state.unread);
         renderChatsList();
+        renderV2Stories();
       }
 
-      playMinimalChatSound('receive');
+      // Play crisp incoming chime & show floating warm glass notification banner
+      try { playMinimalChatSound('receive'); } catch {}
       const banner = document.getElementById('waNotifBanner');
-      document.getElementById('waNotifAvatar').innerHTML = avatarHtml;
-      document.getElementById('waNotifSender').textContent = senderTitle;
-      document.getElementById('waNotifBody').textContent = bodyText;
-      banner.dataset.targetChat = chatId;
-      banner.classList.remove('hidden', 'wa-banner-in');
-      void banner.offsetWidth;
-      banner.classList.add('wa-banner-in');
+      if (banner) {
+        document.getElementById('waNotifAvatar').innerHTML = avatarHtml;
+        document.getElementById('waNotifSender').textContent = senderTitle;
+        document.getElementById('waNotifBody').textContent = bodyText;
+        banner.dataset.targetChat = chatId;
+        banner.classList.remove('hidden', 'wa-banner-in');
+        void banner.offsetWidth;
+        banner.classList.add('wa-banner-in');
 
-      clearTimeout(banner._hideTimer);
-      banner._hideTimer = setTimeout(() => banner.classList.add('hidden'), 4600);
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(() => banner.classList.add('hidden'), 5200);
+      }
     }
 
     function cancelChatIdleFollowUp(chatId) {
@@ -7958,97 +8339,289 @@ Return ONLY a JSON array (no markdown):
       return goals;
     }
 
+    state.v2FeedTab = state.v2FeedTab || 'stream';
+    state.v2FeedTopicFilter = state.v2FeedTopicFilter || 'all';
+
     function renderDailyFeedPage() {
       const container = document.getElementById('dailyFeedContent');
       const feed = state.dailyFeed;
-      if (!feed) return;
+      if (!container) return;
 
-      feed.seen = true;
-      saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
-      updateDailyBadge();
-
-      const missingGoals = getMissingDailyGoals();
-      let html = '';
-
-      if (missingGoals.length) {
-        html += `<div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Günlük Koç Bildirimleri</div><div class="space-y-2">`;
-        missingGoals.forEach(g => {
-          html += `
-            <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-amber-900 dark:text-amber-200">${g.icon} ${escapeHtml(g.title)}</div>
-                <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">${escapeHtml(g.desc)}</p>
-              </div>
-              <button type="button" data-goal-act="${g.id}" class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold flex-shrink-0">${escapeHtml(g.btn)}</button>
-            </div>`;
-        });
-        html += `</div>`;
+      if (feed) {
+        feed.seen = true;
+        saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
+        updateDailyBadge();
       }
 
-      html += `<div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Günün 2 Yeni B2–C1 Kelimesi</div>`;
-      (feed.words || []).forEach((w, idx) => {
-        const alreadySaved = state.library.words.some(x => x.word.toLowerCase() === w.word.toLowerCase());
-        html += `
-          <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-extrabold text-lg text-indigo-600 dark:text-indigo-400">${escapeHtml(w.word)}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">${escapeHtml(w.level || 'B2')}</span>
-                </div>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-xs font-mono text-slate-400">${escapeHtml(w.ipa || '')}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 text-xs font-semibold">${escapeHtml(w.trPhonetic || '')}</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-daily-speak="${idx}" class="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                </button>
-                <button type="button" data-daily-save="${idx}" class="px-3 py-2 rounded-full ${alreadySaved ? 'bg-emerald-600' : 'bg-indigo-600'} text-white text-xs font-bold">${alreadySaved ? '✓ Eklendi' : '+ Ekle'}</button>
-              </div>
-            </div>
-            <div class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(w.meaning)}</div>
-            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-100 dark:border-slate-800 space-y-1">
-              <p class="text-xs italic text-slate-700 dark:text-slate-200">"${escapeHtml(w.exampleEn)}"</p>
-              <p class="text-xs text-slate-400">${escapeHtml(w.exampleTr)}</p>
-            </div>
-          </div>`;
+      document.querySelectorAll('[data-v2-feed-tab]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.v2FeedTab === state.v2FeedTab);
       });
 
-      html += `<div class="pt-2 flex items-center justify-between">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Günün YouTube Önerisi</span>
-        ${state.ytPlaylistUrl ? `<button type="button" id="shuffleYtVideoBtn" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">↻ Başka Video</button>` : ''}
-      </div>`;
+      const topics = (state.topics || []).filter(Boolean);
+      const newsItems = (state.newsCache?.items || []).filter(n => n && n.title);
+      let html = `<div class="v2-feed-column">`;
 
-      if (feed.ytVideo) {
-        const v = feed.ytVideo;
+      if (state.v2FeedTab === 'stream') {
+        // Inline Threads-style topic/site follow composer
         html += `
-          <a href="${escapeHtml(safeExternalUrl(v.url))}" target="_blank" rel="noopener noreferrer" class="block rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 shadow-sm hover:shadow-md transition">
-            ${v.thumb ? `
-              <div class="relative aspect-video w-full bg-slate-900">
-                <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />
-                <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
-                  <div class="w-14 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-lg">
-                    <svg class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <form id="v2FeedAddTopicForm" class="v2-feed-composer">
+            <div class="v2-feed-composer-icon">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </div>
+            <input id="v2FeedAddTopicInput" type="text" placeholder="Konu veya site takip et (ör: #AI, theverge.com)" class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
+            <button type="submit" class="v2-feed-follow-btn">Takip et</button>
+          </form>`;
+
+        // Horizontal topic/site filter chips
+        html += `<div class="v2-feed-chips">
+          <button type="button" data-feed-filter="all" class="v2-feed-chip ${state.v2FeedTopicFilter === 'all' ? 'is-active' : ''}">Tümü</button>
+          ${topics.map((t, i) => {
+            const norm = normalizeTopicEntry(t);
+            const label = norm ? norm.display : t;
+            const active = state.v2FeedTopicFilter.toLowerCase() === label.toLowerCase() || state.v2FeedTopicFilter.toLowerCase() === t.toLowerCase();
+            return `<span class="v2-feed-chip-wrap ${active ? 'is-active' : ''}">
+              <button type="button" data-feed-filter="${escapeHtml(label)}" class="v2-feed-chip-main">${escapeHtml(label)}</button>
+              <button type="button" data-feed-unfollow="${i}" title="Takibi bırak" class="v2-feed-chip-x" aria-label="${escapeHtml(label)} takibini bırak">×</button>
+            </span>`;
+          }).join('')}
+        </div>`;
+
+        // Filter news stream by selected topic/site
+        const activeFilter = (state.v2FeedTopicFilter || 'all').toLowerCase();
+        const filtered = activeFilter === 'all'
+          ? newsItems.map((n, idx) => ({ n, idx }))
+          : newsItems.map((n, idx) => ({ n, idx })).filter(({ n }) => {
+              const hay = `${n.topic || ''} ${n.source || ''} ${n.url || ''} ${n.title || ''}`.toLowerCase();
+              const cleanNeedle = activeFilter.replace(/^#+/, '').replace(/^https?:\/\//, '');
+              return hay.includes(cleanNeedle);
+            });
+
+        if (!filtered.length) {
+          html += `
+            <div class="v2-feed-empty">
+              <div class="v2-feed-empty-icon">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+              </div>
+              <div class="font-semibold text-[15px]">Bu filtrede henüz gönderi yok</div>
+              <p class="text-[13px] opacity-70 mt-1 max-w-xs">Yeni konu veya blog sitesi ekleyip sağ üstten <strong>Yenile</strong> butonuna dokunabilirsin.</p>
+            </div>`;
+        } else {
+          filtered.forEach(({ n, idx }) => {
+            const rawHost = (() => {
+              try { return new URL(safeExternalUrl(n.url || '')).hostname.replace(/^www\./, ''); } catch { return ''; }
+            })();
+            const sourceLabel = decodeHtmlEntities(n.source || rawHost || 'Blog');
+            const initial = (sourceLabel[0] || 'N').toUpperCase();
+            const faviconUrl = rawHost ? `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(rawHost)}` : '';
+            const topicLabel = decodeHtmlEntities(n.topic || (rawHost ? rawHost : '#Feed'));
+            const summary = decodeHtmlEntities(n.summary || '').trim();
+            const safeCover = n.coverImage ? safeExternalUrl(n.coverImage) : '';
+            const safeUrl = safeExternalUrl(n.url || '');
+
+            html += `
+              <article class="v2-post-row">
+                <div class="v2-post-rail">
+                  <div class="v2-post-avatar">
+                    ${faviconUrl
+                      ? `<img src="${escapeHtml(faviconUrl)}" alt="" class="w-5 h-5 rounded-sm object-contain" onerror="this.remove();this.parentElement.textContent='${escapeHtml(initial)}'" />`
+                      : escapeHtml(initial)}
+                  </div>
+                  <div class="v2-post-thread-line"></div>
+                </div>
+                <div class="v2-post-body min-w-0 flex-1">
+                  <div class="v2-post-meta">
+                    <span class="v2-post-source truncate">${escapeHtml(sourceLabel)}</span>
+                    <span class="v2-post-topic">${escapeHtml(topicLabel)}</span>
+                  </div>
+                  <button type="button" data-feed-read="${idx}" class="v2-post-content text-left w-full">
+                    <h3 class="v2-post-title">${escapeHtml(decodeHtmlEntities(n.title || ''))}</h3>
+                    ${summary ? `<p class="v2-post-excerpt">${escapeHtml(summary)}</p>` : ''}
+                    ${safeCover ? `
+                      <div class="v2-post-media">
+                        <img src="${escapeHtml(safeCover)}" alt="${escapeHtml(decodeHtmlEntities(n.title || ''))}" loading="lazy" onerror="this.parentElement.remove()" />
+                      </div>` : ''}
+                  </button>
+                  <div class="v2-post-actions">
+                    <button type="button" data-feed-read="${idx}" class="v2-post-action-btn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                      <span>Oku</span>
+                    </button>
+                    <button type="button" data-feed-share="${idx}" class="v2-post-action-btn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                      <span>Tartış</span>
+                    </button>
+                    <button type="button" data-feed-save="${idx}" class="v2-post-action-btn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                      <span>Kaydet</span>
+                    </button>
+                    ${safeUrl ? `
+                      <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="v2-post-action-btn ml-auto" title="Kaynağı aç">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                      </a>` : ''}
                   </div>
                 </div>
-              </div>` : ''}
-            <div class="p-4 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="font-bold text-sm text-slate-900 dark:text-white line-clamp-2">${escapeHtml(v.title)}</div>
-                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(v.author || 'YouTube')} • YouTube'da Aç ↗</div>
-              </div>
-            </div>
-          </a>`;
+              </article>`;
+          });
+        }
       } else {
-        html += `
-          <div class="p-4 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
-            <p class="text-xs text-slate-500">Ayarlar menüsünden YouTube Playlist linkini eklersen her gün buradan rastgele video önerisi alırsın.</p>
-          </div>`;
+        // Daily Goals, 2 B2-C1 Words & YouTube Recommendation (clean v2 cards)
+        const missingGoals = getMissingDailyGoals();
+        if (missingGoals.length) {
+          html += `<div class="v2-feed-sec-label">Günlük hedefler</div>`;
+          missingGoals.forEach(g => {
+            html += `
+              <div class="v2-feed-goal-card">
+                <div class="min-w-0">
+                  <div class="font-semibold text-[14.5px]">${escapeHtml(g.title)}</div>
+                  <p class="text-[13px] opacity-75 mt-0.5">${escapeHtml(g.desc)}</p>
+                </div>
+                <button type="button" data-goal-act="${g.id}" class="v2-pill-action flex-shrink-0">${escapeHtml(g.btn)}</button>
+              </div>`;
+          });
+        }
+
+        html += `<div class="v2-feed-sec-label">Günün 2 kelimesi</div>`;
+        (feed?.words || []).forEach((w, idx) => {
+          const alreadySaved = state.library.words.some(x => x.word.toLowerCase() === w.word.toLowerCase());
+          html += `
+            <div class="v2-feed-word-card">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="v2-word-title">${escapeHtml(w.word)}</span>
+                    <span class="v2-word-level">${escapeHtml(w.level || 'B2')}</span>
+                  </div>
+                  <div class="flex items-center gap-2 mt-1 text-[12.5px] opacity-75">
+                    <span class="font-mono">${escapeHtml(w.ipa || '')}</span>
+                    <span>•</span>
+                    <span>${escapeHtml(w.trPhonetic || '')}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-daily-speak="${idx}" class="v2-icon-btn" aria-label="Telaffuzu dinle">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  </button>
+                  <button type="button" data-daily-save="${idx}" class="v2-pill-action">${alreadySaved ? 'Eklendi' : 'Kaydet'}</button>
+                </div>
+              </div>
+              <div class="text-[15px] font-semibold mt-2">${escapeHtml(w.meaning)}</div>
+              <div class="v2-word-example">
+                <p class="text-[13.5px]">"${escapeHtml(w.exampleEn)}"</p>
+                <p class="text-[12.5px] opacity-70 mt-0.5">${escapeHtml(w.exampleTr)}</p>
+              </div>
+            </div>`;
+        });
+
+        html += `<div class="v2-feed-sec-label flex items-center justify-between">
+          <span>Günün videosu</span>
+          ${state.ytPlaylistUrl ? `<button type="button" id="shuffleYtVideoBtn" class="text-[12.5px] font-semibold" style="color:var(--v2-brand-ink)">Başka öner</button>` : ''}
+        </div>`;
+
+        if (feed?.ytVideo) {
+          const v = feed.ytVideo;
+          html += `
+            <a href="${escapeHtml(safeExternalUrl(v.url))}" target="_blank" rel="noopener noreferrer" class="v2-feed-video-card">
+              ${v.thumb ? `
+                <div class="relative aspect-video w-full bg-black">
+                  <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                  <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-full bg-white/95 text-[#5b4ef5] flex items-center justify-center shadow-lg">
+                      <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </div>
+                  </div>
+                </div>` : ''}
+              <div class="p-3.5">
+                <div class="font-semibold text-[15px] line-clamp-2">${escapeHtml(v.title)}</div>
+                <div class="text-[12.5px] opacity-70 mt-0.5">${escapeHtml(v.author || 'YouTube')}</div>
+              </div>
+            </a>`;
+        } else {
+          html += `<div class="v2-feed-empty"><p class="text-[13px] opacity-75">Ayarlar'dan YouTube oynatma listesi ekleyebilirsin.</p></div>`;
+        }
       }
 
+      html += `</div>`;
       container.innerHTML = html;
+
+      // Wire Feed tabs, add-topic composer, filter chips, unfollow, read, share, save
+      document.querySelectorAll('[data-v2-feed-tab]').forEach(btn => {
+        btn.onclick = () => {
+          state.v2FeedTab = btn.dataset.v2FeedTab;
+          renderDailyFeedPage();
+        };
+      });
+      container.querySelector('#v2FeedAddTopicForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const inp = container.querySelector('#v2FeedAddTopicInput');
+        const val = (inp?.value || '').trim();
+        if (!val) return;
+        const norm = normalizeTopicEntry(val);
+        const cleanVal = norm ? norm.display : val;
+        if (!state.topics.some(t => t.toLowerCase() === cleanVal.toLowerCase())) {
+          state.topics.push(cleanVal);
+          saveJSON(STORAGE_KEYS.TOPICS, state.topics);
+          showToast(`${cleanVal} takip edildi`, 'success');
+        }
+        state.v2FeedTopicFilter = cleanVal;
+        if (inp) inp.value = '';
+        renderDailyFeedPage();
+        await fetchDailyTopicNews(true);
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+      });
+      container.querySelectorAll('[data-feed-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.v2FeedTopicFilter = btn.dataset.feedFilter;
+          renderDailyFeedPage();
+        });
+      });
+      container.querySelectorAll('[data-feed-unfollow]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.feedUnfollow);
+          const removed = state.topics[idx];
+          state.topics.splice(idx, 1);
+          saveJSON(STORAGE_KEYS.TOPICS, state.topics);
+          if (state.v2FeedTopicFilter.toLowerCase() === (removed || '').toLowerCase()) state.v2FeedTopicFilter = 'all';
+          renderDailyFeedPage();
+          showToast(`${removed} çıkarıldı`, 'info');
+        });
+      });
+      container.querySelectorAll('[data-feed-read]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openNewsFullPage(Number(btn.dataset.feedRead));
+        });
+      });
+      container.querySelectorAll('[data-feed-share]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.newsCache?.items?.[Number(btn.dataset.feedShare)];
+          if (!item) return;
+          document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+          switchSidebarNav('chats');
+          if (window.innerWidth < 768) openChat(state.activeChatId);
+          const inp = document.getElementById('messageInput');
+          if (inp) {
+            inp.textContent = `Hey, I just saw this: "${decodeHtmlEntities(item.title)}" — what do you think?`;
+            inp.classList.remove('is-empty');
+            inp.focus();
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          showToast('Sohbet kutusuna eklendi', 'info');
+        });
+      });
+      container.querySelectorAll('[data-feed-save]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.newsCache?.items?.[Number(btn.dataset.feedSave)];
+          if (!item) return;
+          state.library.savedNews = state.library.savedNews || [];
+          if (!state.library.savedNews.some(x => x.url === item.url && x.title === item.title)) {
+            state.library.savedNews.unshift({ ...item, savedAt: new Date().toLocaleDateString('tr-TR') });
+            saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+            showToast('Library\'ye kaydedildi', 'success');
+          } else {
+            showToast('Zaten kayıtlı', 'info');
+          }
+        });
+      });
 
       container.querySelectorAll('[data-goal-act]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -8059,7 +8632,7 @@ Return ONLY a JSON array (no markdown):
             switchSidebarNav('library');
           } else if (act === 'news') {
             openNewsFullPage(0);
-          } else if (feed.words?.[0]) {
+          } else if (feed?.words?.[0]) {
             addWordToLibrary(feed.words[0]);
           }
         });
@@ -8067,14 +8640,14 @@ Return ONLY a JSON array (no markdown):
 
       container.querySelectorAll('[data-daily-speak]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const w = feed.words[Number(btn.dataset.dailySpeak)];
+          const w = feed?.words?.[Number(btn.dataset.dailySpeak)];
           if (w) speakText(`${w.word}. ${w.exampleEn || ''}`);
         });
       });
 
       container.querySelectorAll('[data-daily-save]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const w = feed.words[Number(btn.dataset.dailySave)];
+          const w = feed?.words?.[Number(btn.dataset.dailySave)];
           if (!w) return;
           addWordToLibrary(w);
           renderDailyFeedPage();
@@ -8151,7 +8724,7 @@ Return ONLY a JSON array (no markdown):
       document.getElementById('tabFriends').classList.toggle('hidden', nav !== 'friends');
       document.getElementById('tabLibrary').classList.toggle('hidden', nav !== 'library');
       document.getElementById('tabVideo')?.classList.toggle('hidden', nav !== 'video');
-      document.getElementById('homeTutorBottomBar')?.classList.toggle('hidden', nav === 'video' || nav === 'library');
+      // Legacy #homeTutorBottomBar stays permanently hidden in v2 (replaced by #v2BottomNav)
       syncDesktopRailNav();
       document.querySelectorAll('[data-v2-nav]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.v2Nav === nav);
@@ -8179,7 +8752,20 @@ Return ONLY a JSON array (no markdown):
       newspaper: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>'
     };
 
+    function updateV2ChatsNavBadge() {
+      const badge = document.getElementById('v2ChatsNavBadge');
+      if (!badge || !state?.unread) return;
+      const total = Object.values(state.unread).reduce((sum, n) => sum + (Number(n) > 0 ? Number(n) : 0), 0);
+      if (total > 0) {
+        badge.textContent = total > 99 ? '99+' : String(total);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
     function renderV2Stories() {
+      updateV2ChatsNavBadge();
       const track = document.getElementById('v2StoriesTrack');
       if (!track || !Array.isArray(state?.friends)) return;
       const dailyBtn = `
@@ -8187,14 +8773,16 @@ Return ONLY a JSON array (no markdown):
           <div class="v2-story-ring is-daily">
             <div class="v2-story-inner v2-story-daily-fill">${V2_ICONS.newspaper}</div>
           </div>
-          <span class="v2-story-label">Günlük</span>
+          <span class="v2-story-label">Feed</span>
         </button>`;
+      // Dynamically sort friends strictly matching renderChatsList (pinned -> latest msg ts DESC)
       const sortedFriends = [...state.friends].sort((a, b) => {
-        const oa = getFriendOnlineStatus(a).online ? 1 : 0;
-        const ob = getFriendOnlineStatus(b).online ? 1 : 0;
-        const ua = (state.unread?.[a.id] || 0) > 0 ? 1 : 0;
-        const ub = (state.unread?.[b.id] || 0) > 0 ? 1 : 0;
-        return (ub * 2 + ob) - (ua * 2 + oa);
+        const pinA = state.pinned?.[a.id] ? 1 : 0;
+        const pinB = state.pinned?.[b.id] ? 1 : 0;
+        if (pinA !== pinB) return pinB - pinA;
+        const lastA = (state.messages?.[a.id] || []).slice(-1)[0]?.ts || 0;
+        const lastB = (state.messages?.[b.id] || []).slice(-1)[0]?.ts || 0;
+        return lastB - lastA;
       });
       const friendItems = sortedFriends.map(f => {
         const st = getFriendOnlineStatus(f);
@@ -15214,6 +15802,10 @@ self.addEventListener('fetch', event => {
 
       // WhatsApp Banner tap -> open chat
       document.getElementById('waNotifBanner').addEventListener('click', () => {
+        document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+        document.getElementById('tutorFullPage')?.classList.add('hidden');
+        document.getElementById('newsFullPage')?.classList.add('hidden');
+        switchSidebarNav('chats');
         const banner = document.getElementById('waNotifBanner');
         const target = banner.dataset.targetChat;
         banner.classList.add('hidden');
@@ -15246,7 +15838,13 @@ self.addEventListener('fetch', event => {
       document.querySelectorAll('[data-v2-nav]').forEach(btn => {
         btn.addEventListener('click', () => switchSidebarNav(btn.dataset.v2Nav));
       });
-      document.getElementById('v2ChatSearchInput')?.addEventListener('input', () => renderChatsList());
+      document.getElementById('v2FeedTopicsBtn')?.addEventListener('click', () => {
+        document.getElementById('openTopicsBtn')?.click();
+      });
+      document.getElementById('refreshDailyFeedBtn')?.addEventListener('click', async () => {
+        await fetchDailyTopicNews(true);
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+      });
       const v2MoreBtn = document.getElementById('v2ChatMoreBtn');
       const v2MoreMenu = document.getElementById('v2ChatMoreMenu');
       if (v2MoreBtn && v2MoreMenu) {
