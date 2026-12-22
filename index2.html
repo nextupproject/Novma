@@ -2822,6 +2822,35 @@
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
+    /* Single-article reader: scroll header + toolbar out of the way so the article reads full-height */
+    #newsFullPage.is-reading:not(.hidden) {
+      display: block !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    #newsFullPage.is-reading > .v2-news-header {
+      position: static !important;
+      padding-top: max(12px, calc(env(safe-area-inset-top, 0px) + 6px)) !important;
+      padding-bottom: 10px !important;
+    }
+    @media all and (display-mode: standalone) {
+      #newsFullPage.is-reading > .v2-news-header {
+        padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px)) !important;
+      }
+    }
+    #newsFullPage.is-reading #newsPageContent {
+      flex: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
+    #newsFullPage.is-reading .v2-reader-toolbar {
+      position: static !important;
+      background-color: var(--v2-surface) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
     .v2-news-loading {
       margin: 10px 14px 0;
       padding: 10px 14px;
@@ -7101,7 +7130,10 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
       stopNewsArticleAudio();
       state.selectedNewsIndex = selectedIdx;
       state.readingArticle = null;
-      document.getElementById('newsFullPage').classList.remove('hidden');
+      state._lastRenderedArticleUrl = null;
+      const pageEl = document.getElementById('newsFullPage');
+      pageEl.classList.remove('is-reading');
+      pageEl.classList.remove('hidden');
       renderNewsFullPage();
     }
 
@@ -7540,6 +7572,7 @@ Context: "${cleanBody}"`;
 
     function renderNewsFullPage() {
       const container = document.getElementById('newsPageContent');
+      const newsFullPageEl = document.getElementById('newsFullPage');
       const allItems = state.newsCache?.items || [];
       const hdrTitle = document.getElementById('v2NewsHeaderTitle');
       const hdrSub = document.getElementById('v2NewsHeaderSub');
@@ -7547,6 +7580,13 @@ Context: "${cleanBody}"`;
       if (state.readingArticle) {
         const art = state.readingArticle;
         const cleanTitle = decodeHtmlEntities(art.title || '');
+        const artKey = art.url || cleanTitle;
+        const isSwitchingArticle = state._lastRenderedArticleUrl !== artKey;
+        state._lastRenderedArticleUrl = artKey;
+        if (newsFullPageEl) {
+          newsFullPageEl.classList.add('is-reading');
+          if (isSwitchingArticle) newsFullPageEl.scrollTop = 0;
+        }
         const cleanBody = decodeHtmlEntities(art.fullText || art.summary || '');
         const { words, mins } = estimateReadingTime(`${cleanTitle} ${cleanBody}`);
         const isSaved = state.library.savedNews.some(x => decodeHtmlEntities(x.title) === cleanTitle);
@@ -7639,9 +7679,11 @@ Context: "${cleanBody}"`;
           stopNewsArticleAudio();
           state.readingArticle = null;
           state.v2SelectedWords = [];
+          state._lastRenderedArticleUrl = null;
+          newsFullPageEl?.classList.remove('is-reading');
           if (state.v2NewsOpenedFromFeed) {
             state.v2NewsOpenedFromFeed = false;
-            document.getElementById('newsFullPage').classList.add('hidden');
+            newsFullPageEl?.classList.add('hidden');
             return;
           }
           renderNewsFullPage();
@@ -7678,6 +7720,8 @@ Context: "${cleanBody}"`;
       }
 
       // === MODERN NEWS LIST VIEW ===
+      state._lastRenderedArticleUrl = null;
+      newsFullPageEl?.classList.remove('is-reading');
       if (hdrTitle) hdrTitle.textContent = 'Haberler';
       if (hdrSub) hdrSub.textContent = `${allItems.length} içerik • seslendirme ve çeviri hazır`;
 
@@ -17110,7 +17154,10 @@ self.addEventListener('fetch', event => {
       document.getElementById('closeNewsPageBtn').addEventListener('click', () => {
         stopNewsArticleAudio();
         state.readingArticle = null;
-        document.getElementById('newsFullPage').classList.add('hidden');
+        state._lastRenderedArticleUrl = null;
+        const pageEl = document.getElementById('newsFullPage');
+        pageEl.classList.remove('is-reading');
+        pageEl.classList.add('hidden');
       });
       document.getElementById('refreshNewsInPageBtn').addEventListener('click', async () => {
         stopNewsArticleAudio();
