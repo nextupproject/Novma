@@ -2803,12 +2803,24 @@
     }
 
     /* === Modern News List & Dedicated Single-Article Reader === */
-    .v2-news-page { background-color: var(--v2-canvas) !important; color: var(--v2-ink); }
+    .v2-news-page {
+      background-color: var(--v2-canvas) !important;
+      color: var(--v2-ink);
+      touch-action: pan-y;
+    }
     .v2-news-header {
-      background-color: color-mix(in srgb, var(--v2-surface) 88%, transparent);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
-      backdrop-filter: saturate(180%) blur(18px);
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+      background-color: var(--v2-surface) !important;
       border-bottom: 1px solid var(--v2-line);
+    }
+    #newsPageContent {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .v2-news-loading {
       margin: 10px 14px 0;
@@ -2879,17 +2891,26 @@
       max-width: 680px;
       width: 100%;
       margin: 0 auto;
-      padding: 12px 16px 96px;
+      padding: 0 16px 96px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
     .v2-reader-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      margin: 0 -16px;
+      padding: 10px 16px;
+      background-color: color-mix(in srgb, var(--v2-canvas) 95%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--v2-line);
     }
     .v2-reader-pill,
     .v2-reader-select {
@@ -3172,17 +3193,26 @@
       color: var(--v2-ink);
     }
     .v2-games-header {
-      background-color: color-mix(in srgb, var(--v2-surface) 90%, transparent);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
-      backdrop-filter: saturate(180%) blur(18px);
+      background-color: var(--v2-surface) !important;
       border-bottom: 1px solid var(--v2-line);
+      padding: max(8px, env(safe-area-inset-top, 0px)) 12px 8px;
+      min-height: 48px;
+    }
+    @media all and (display-mode: standalone) {
+      .v2-games-header {
+        padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 6px));
+      }
+    }
+    .v2-games-header .v2-icon-btn {
+      width: 36px;
+      height: 36px;
     }
     .v2-games-badge {
-      width: 38px; height: 38px; border-radius: 13px;
-      background: var(--v2-surface);
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 19px;
+      font-size: 16px;
     }
 
     /* === Compact Chat Long-Press / Action Popup (#deleteActionModal) === */
@@ -4267,24 +4297,21 @@
 
   <!-- MODAL: FULL-SCREEN GAMES (nextupproject/flashcard) -->
   <div id="v2GamesModal" class="hidden fixed inset-0 z-[60] v2-games-modal flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2GamesModalTitle">
-    <header class="v2-games-header safe-top flex items-center gap-3 px-4 pb-3 flex-shrink-0">
+    <header class="v2-games-header flex items-center gap-2.5 flex-shrink-0">
       <button id="closeV2GamesModalBtn" type="button" class="v2-icon-btn" aria-label="Geri">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <div class="v2-games-badge flex-shrink-0" aria-hidden="true">🎮</div>
-      <div class="min-w-0 flex-1">
-        <h2 id="v2GamesModalTitle" class="font-extrabold text-[17px] tracking-tight text-[var(--v2-ink)] leading-tight">NOVMA Games</h2>
-        <p class="text-[12px] text-[var(--v2-ink-muted)] truncate">Flashcards &amp; kelime oyunları</p>
-      </div>
+      <h2 id="v2GamesModalTitle" class="font-extrabold text-[15.5px] tracking-tight text-[var(--v2-ink)] truncate flex-1 min-w-0">NOVMA Games</h2>
       <button id="reloadV2GamesBtn" type="button" class="v2-icon-btn" title="Yenile" aria-label="Oyunları yenile">
-        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       </button>
       <a href="https://nextupproject.github.io/flashcard/" target="_blank" rel="noopener noreferrer" class="v2-icon-btn" title="Yeni sekmede aç" aria-label="Yeni sekmede aç">
-        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
       </a>
     </header>
-    <div class="flex-1 min-h-0 relative bg-[var(--v2-canvas)]">
-      <iframe id="v2GamesIframe" title="NOVMA Flashcards & Games" class="w-full h-full border-0" allow="autoplay; clipboard-write" loading="lazy"></iframe>
+    <div class="flex-1 min-h-0 relative overflow-hidden bg-[#f4f1ff]">
+      <iframe id="v2GamesIframe" title="NOVMA Flashcards & Games" class="absolute inset-0 w-full h-full block border-0" allow="autoplay; clipboard-write" loading="lazy"></iframe>
     </div>
   </div>
 
@@ -4370,16 +4397,16 @@
           </div>
           <div>
             <label for="settingsChatModel" class="v2-set-label">Sohbetler (1'e 1 &amp; Grup)</label>
-            <select id="settingsChatModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+            <select id="settingsChatModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="settingsWordModel" class="v2-set-label">Kelime &amp; Çeviri</label>
-              <select id="settingsWordModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              <select id="settingsWordModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
             </div>
             <div>
               <label for="settingsTutorModel" class="v2-set-label">Tutor &amp; Gemini Arama</label>
-              <select id="settingsTutorModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              <select id="settingsTutorModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
             </div>
           </div>
         </section>
@@ -5081,7 +5108,7 @@
     const CURATED_PICKER_MODELS = [
       { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Free Tier • Hızlı)', tier: 'lite' },
       { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Yeni Nesil Flash)', tier: 'flash' },
-      { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (En Gerçekçi)', tier: 'pro' },
+      { id: 'gemini-helium', label: 'Gemini Helium (En Gerçekçi)', tier: 'pro' },
       { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview', tier: 'flash' }
     ];
 
@@ -5175,6 +5202,7 @@
     };
 
     const MODEL_PRICING = {
+      'gemini-helium': { inPerM: 1.50, outPerM: 7.50, avgMsgCost: 0.0048 },
       'gemini-4-hydrogen': { inPerM: 1.50, outPerM: 7.50, avgMsgCost: 0.0048 },
       'gemini-3.8-flash': { inPerM: 0.75, outPerM: 3.75, avgMsgCost: 0.0022 },
       'gemini-3.5-flash-lite': { inPerM: 0.30, outPerM: 2.50, avgMsgCost: 0.0008 },
@@ -8590,6 +8618,7 @@ Return ONLY the 3 complete English paragraphs.`;
     // =========================================================================
     function normalizeModelId(id) {
       if (!id || id === 'gemini-2.0-flash' || id === 'gemini-2.5-flash') return 'gemini-3.5-flash-lite';
+      if (id === 'gemini-4-hydrogen') return 'gemini-helium';
       return id;
     }
 
@@ -8608,7 +8637,7 @@ Return ONLY the 3 complete English paragraphs.`;
     function getModelFallbackChain(primaryModel) {
       const normalized = normalizeModelId(primaryModel);
       const chains = {
-        'gemini-4-hydrogen': ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite'],
+        'gemini-helium': ['gemini-helium', 'gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite'],
         'gemini-3.8-flash': ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite'],
         'gemini-3.5-flash-lite': ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'],
         'gemini-3-flash-preview': ['gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
@@ -8653,9 +8682,11 @@ Return ONLY the 3 complete English paragraphs.`;
       }
 
       const task = options.task || 'chat';
-      const primaryModel = options.liveFast
-        ? 'gemini-3.5-flash-lite'
-        : normalizeModelId(state.models?.[task] || 'gemini-3.5-flash-lite');
+      const primaryModel = options.modelOverride
+        ? normalizeModelId(options.modelOverride)
+        : (options.liveFast
+          ? 'gemini-3.5-flash-lite'
+          : normalizeModelId(state.models?.[task] || 'gemini-3.5-flash-lite'));
       let candidates = options.liveFast
         ? ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview']
         : getModelFallbackChain(primaryModel);
@@ -8679,12 +8710,13 @@ Return ONLY the 3 complete English paragraphs.`;
           if (!body.generationConfig) body.generationConfig = {};
 
           if (withExtras) {
-            const isReasoningPro = model.includes('hydrogen') || model.includes('pro');
+            const isHelium = model === 'gemini-helium' || model.includes('helium');
+            const isReasoningPro = !isHelium && (model.includes('hydrogen') || model.includes('pro'));
             if (options.liveFast) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
             } else if (isReasoningPro) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 128 };
-            } else if (options.fastMode) {
+            } else if (options.fastMode && !isHelium) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
             }
 
@@ -18114,18 +18146,18 @@ self.addEventListener('fetch', event => {
         showToast('Token sayacı sıfırlandı.', 'info');
       });
       document.getElementById('presetQualityBtn').addEventListener('click', () => {
-        document.getElementById('settingsChatModel').value = 'gemini-4-hydrogen';
+        document.getElementById('settingsChatModel').value = 'gemini-helium';
         document.getElementById('settingsWordModel').value = 'gemini-3.5-flash-lite';
-        document.getElementById('settingsTutorModel').value = 'gemini-4-hydrogen';
+        document.getElementById('settingsTutorModel').value = 'gemini-helium';
         state.models = {
-          chat: 'gemini-4-hydrogen',
+          chat: 'gemini-helium',
           word: 'gemini-3.5-flash-lite',
-          tutor: 'gemini-4-hydrogen'
+          tutor: 'gemini-helium'
         };
         saveJSON(STORAGE_KEYS.MODELS, state.models);
         updateActiveModelBadges();
         updateUsageUI();
-        showToast('En Gerçekçi (Gemini 4 Hydrogen) seçildi!', 'success');
+        showToast('En Gerçekçi (Gemini Helium) seçildi!', 'success');
       });
       document.getElementById('presetEconomyBtn').addEventListener('click', () => {
         document.getElementById('settingsChatModel').value = 'gemini-3.5-flash-lite';
@@ -18524,13 +18556,13 @@ self.addEventListener('fetch', event => {
               parts: [{ text: 'Sen NOVMA içindeki hızlı, net ve yardımcı Gemini asistanısın. Kullanıcının yazdığı dilde (varsayılan Türkçe) açık ve düzenli yanıt ver. Gerektiğinde web aramasından yararlan, kısa başlıklar ve madde işaretleri kullan.' }]
             },
             generationConfig: { temperature: 0.55, maxOutputTokens: 2048 }
-          }, { task: 'tutor', enableSearch: true, returnMeta: true, returnError: true, suppressErrorToast: true });
+          }, { task: 'tutor', modelOverride: 'gemini-helium', enableSearch: true, returnMeta: true, returnError: true, suppressErrorToast: true });
 
           if (result && typeof result === 'object' && result.text) {
             state.v2GeminiHistory[lastIdx] = {
               role: 'model',
               text: result.text,
-              model: result.model || state.models?.tutor || '',
+              model: result.model || 'gemini-helium',
               sources: Array.isArray(result.groundingUrls) ? result.groundingUrls : []
             };
           } else {
@@ -18558,8 +18590,7 @@ self.addEventListener('fetch', event => {
       const openV2GeminiModal = (initialQuestion = '') => {
         if (!v2GeminiModal) return;
         if (v2GeminiModelSub) {
-          const mName = getModelDisplayName(state.models?.tutor);
-          v2GeminiModelSub.textContent = mName ? `Web araması aktif • ${mName}` : 'Hızlı yanıt & web araması';
+          v2GeminiModelSub.textContent = 'Web araması aktif • Gemini Helium';
         }
         v2GeminiModal.classList.remove('hidden');
         renderV2GeminiModal();
