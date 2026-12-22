@@ -823,9 +823,13 @@
       justify-content: center;
       box-shadow: 0 0 0 2.5px var(--v2-canvas);
     }
+    .v2-notif-dot.hidden { display: none !important; }
 
     /* Search field */
     .v2-search-field {
+      display: flex;
+      align-items: center;
+      gap: 9px;
       height: 44px;
       padding: 0 15px;
       border-radius: 9999px;
@@ -876,7 +880,14 @@
       background: var(--v2-line-strong);
     }
     .v2-story-ring.is-daily {
-      background: linear-gradient(135deg, rgba(91,78,245,0.28), rgba(124,92,250,0.55));
+      background: linear-gradient(135deg, rgba(91,78,245,0.34), rgba(124,92,250,0.68));
+    }
+    .v2-story-ring.is-daily.has-updates {
+      background: linear-gradient(135deg, #5b4ef5 0%, #9333ea 52%, #ec4899 100%);
+      box-shadow: 0 6px 18px -6px rgba(236, 72, 153, 0.55);
+    }
+    .v2-story-ring.is-games {
+      background: linear-gradient(135deg, #5b4ef5 0%, #a855f7 55%, #f43f5e 100%);
     }
     .v2-story-ring.is-add {
       background: transparent;
@@ -896,6 +907,39 @@
     .v2-story-daily-fill {
       background: var(--v2-brand-soft);
       color: var(--v2-brand-ink);
+    }
+    .v2-story-games-fill {
+      background: linear-gradient(145deg, rgba(91,78,245,0.16), rgba(217,70,239,0.22));
+      font-size: 25px;
+      line-height: 1;
+    }
+    html.dark .v2-story-games-fill {
+      background: linear-gradient(145deg, rgba(91,78,245,0.34), rgba(217,70,239,0.28));
+    }
+    .v2-story-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid var(--v2-canvas);
+      box-shadow: 0 4px 12px -2px rgba(244, 63, 94, 0.55);
+      animation: v2BadgePop 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes v2BadgePop {
+      0%, 78%, 100% { transform: scale(1); }
+      86% { transform: scale(1.13); }
+      93% { transform: scale(0.97); }
     }
     .v2-story-add-fill {
       background: var(--v2-surface-soft);
@@ -2686,6 +2730,8 @@
       height: 0 !important;
     }
     @media (max-width: 767px) {
+      html,
+      body,
       #novmaAppRoot,
       #novmaAppRoot > div,
       #sidebarPanel,
@@ -2693,9 +2739,25 @@
       #v2BottomNav {
         width: 100% !important;
         max-width: 100% !important;
+        min-width: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         margin: 0 !important;
         border-right: none !important;
+        border-left: none !important;
+        box-sizing: border-box !important;
       }
+      #v2StoriesSection {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        overflow: visible !important;
+      }
+      #v2StoriesTrack {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        scrollbar-width: none !important;
+      }
+      #v2StoriesTrack::-webkit-scrollbar { display: none !important; }
     }
 
     /* === Modern Feed Hype Badge & Interleaved Video Cards === */
@@ -3098,6 +3160,242 @@
       40% { transform: scale(1.15); opacity: 1; }
     }
 
+    /* === Desktop Story Track Unclipped Badge Room === */
+    #v2StoriesTrack { padding-top: 6px; padding-bottom: 4px; scrollbar-width: none; }
+    #v2StoriesTrack::-webkit-scrollbar { display: none; }
+
+    /* === Full-Screen Games Modal (embeds nextupproject/flashcard) === */
+    .v2-games-modal {
+      background-color: var(--v2-canvas) !important;
+      color: var(--v2-ink);
+    }
+    .v2-games-header {
+      background-color: color-mix(in srgb, var(--v2-surface) 90%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-games-badge {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: linear-gradient(135deg, #5b4ef5 0%, #8b5cf6 58%, #ec4899 100%);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 19px; box-shadow: 0 6px 16px -6px rgba(124, 92, 250, 0.6);
+    }
+
+    /* === Modern Chat Long-Press / Action Sheet (#deleteActionModal) === */
+    .v2-action-hero {
+      display: flex; align-items: center; gap: 13px;
+      padding: 4px 2px 14px;
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-action-avatar {
+      width: 50px; height: 50px; border-radius: 18px;
+      object-fit: cover; flex-shrink: 0;
+      background: var(--v2-brand-soft); color: var(--v2-brand-ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800;
+      border: 1px solid var(--v2-line);
+    }
+    .v2-action-row {
+      display: flex; align-items: center; gap: 13px;
+      width: 100%; text-align: left;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      color: var(--v2-ink);
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .v2-action-row:hover { border-color: rgba(91, 78, 245, 0.35); background-color: var(--v2-surface-pill); }
+    .v2-action-row:active { transform: scale(0.985); }
+    .v2-action-row.is-amber .v2-action-ico { background-color: rgba(245, 158, 11, 0.15); color: #d97706; }
+    html.dark .v2-action-row.is-amber .v2-action-ico { color: #fbbf24; }
+    .v2-action-row.is-danger { background-color: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.22); }
+    .v2-action-row.is-danger:hover { background-color: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.38); }
+    .v2-action-row.is-danger .v2-action-ico { background-color: rgba(244, 63, 94, 0.16); color: #e11d48; }
+    html.dark .v2-action-row.is-danger .v2-action-ico { color: #fb7185; }
+    .v2-action-row.is-danger .v2-action-title { color: #e11d48; }
+    html.dark .v2-action-row.is-danger .v2-action-title { color: #fb7185; }
+    .v2-action-ico {
+      width: 40px; height: 40px; border-radius: 13px;
+      background-color: var(--v2-brand-soft); color: var(--v2-brand-ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .v2-action-title { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+    .v2-action-sub { font-size: 12px; color: var(--v2-ink-muted); line-height: 1.25; margin-top: 2px; }
+    .v2-action-cancel {
+      width: 100%; min-height: 46px; border-radius: 16px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      color: var(--v2-ink-soft); font-size: 14px; font-weight: 700;
+    }
+    .v2-action-cancel:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
+
+    /* === Modern Digital Library (#tabLibrary) === */
+    .v2-lib-hero {
+      background:
+        radial-gradient(420px 220px at 95% -40px, rgba(124, 92, 250, 0.18), transparent 70%),
+        var(--v2-surface);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-lib-icon-box {
+      width: 44px; height: 44px; border-radius: 15px;
+      background: var(--v2-brand-grad); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(91, 78, 245, 0.52);
+      flex-shrink: 0;
+    }
+    .v2-lib-stat {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 9999px;
+      background-color: var(--v2-surface-soft); border: 1px solid var(--v2-line);
+      font-size: 11.5px; font-weight: 700; color: var(--v2-ink-soft);
+      white-space: nowrap;
+    }
+    .v2-lib-stat strong { color: var(--v2-brand-ink); font-weight: 800; }
+    .v2-lib-tabs {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 14px; overflow-x: auto; scrollbar-width: none;
+      background-color: var(--v2-canvas);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-lib-tabs::-webkit-scrollbar { display: none; }
+    .lib-sub-btn.v2-lib-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 36px; padding: 0 13px; border-radius: 9999px;
+      font-size: 12.5px; font-weight: 700; white-space: nowrap;
+      background-color: var(--v2-surface); border: 1px solid var(--v2-line);
+      color: var(--v2-ink-soft); transition: all 0.15s ease;
+    }
+    .lib-sub-btn.v2-lib-pill.bg-indigo-600 {
+      background: var(--v2-brand-grad) !important;
+      color: #fff !important; border-color: transparent !important;
+      box-shadow: 0 6px 16px -6px rgba(91, 78, 245, 0.55);
+    }
+    .v2-lib-search-wrap {
+      padding: 10px 14px 2px;
+    }
+    .v2-lib-card {
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--v2-shadow-xs);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .v2-lib-card:hover { border-color: rgba(91, 78, 245, 0.28); box-shadow: var(--v2-shadow-sm); }
+    .v2-lib-word-head { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--v2-brand-ink); }
+    .v2-lib-level {
+      padding: 2px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 800;
+      background-color: var(--v2-brand-soft); color: var(--v2-brand-ink);
+    }
+    .v2-lib-phonetic {
+      padding: 2px 8px; border-radius: 9999px; font-size: 11.5px; font-weight: 600;
+      background-color: rgba(245, 158, 11, 0.14); color: #b45309;
+    }
+    html.dark .v2-lib-phonetic { color: #fcd34d; background-color: rgba(251, 191, 36, 0.16); }
+    .v2-lib-example {
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      border-radius: 16px;
+      padding: 12px 13px;
+    }
+    .v2-lib-empty {
+      background-color: var(--v2-surface);
+      border: 1px dashed var(--v2-line-strong);
+      border-radius: 24px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--v2-ink-muted);
+    }
+
+    /* === Modern Video Hub (#tabVideo) === */
+    .v2-vid-chrome {
+      background-color: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-vid-card {
+      background-color: var(--v2-surface) !important;
+      border: 1px solid var(--v2-line) !important;
+      border-radius: 22px !important;
+      box-shadow: var(--v2-shadow-xs) !important;
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .v2-vid-card:hover {
+      border-color: rgba(91, 78, 245, 0.36) !important;
+      box-shadow: var(--v2-shadow-md) !important;
+      transform: translateY(-1px);
+    }
+    .v2-vid-search {
+      background-color: var(--v2-surface-soft) !important;
+      border: 1px solid var(--v2-line) !important;
+      color: var(--v2-ink) !important;
+      border-radius: 9999px !important;
+    }
+    .v2-vid-search:focus {
+      background-color: var(--v2-surface) !important;
+      border-color: var(--v2-brand) !important;
+      box-shadow: 0 0 0 3px var(--v2-brand-soft) !important;
+    }
+
+    /* === Modern Grouped Settings (#settingsModal) === */
+    .v2-set-group {
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .v2-set-head {
+      display: flex; align-items: center; gap: 9px;
+    }
+    .v2-set-ico {
+      width: 32px; height: 32px; border-radius: 10px;
+      background-color: var(--v2-brand-soft); color: var(--v2-brand-ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .v2-set-ico.is-emerald { background-color: rgba(16, 185, 129, 0.14); color: #059669; }
+    html.dark .v2-set-ico.is-emerald { color: #34d399; }
+    .v2-set-ico.is-amber { background-color: rgba(245, 158, 11, 0.15); color: #d97706; }
+    html.dark .v2-set-ico.is-amber { color: #fbbf24; }
+    .v2-set-title { font-size: 13.5px; font-weight: 800; color: var(--v2-ink); letter-spacing: -0.01em; }
+    .v2-set-sub { font-size: 11.5px; color: var(--v2-ink-muted); }
+    .v2-set-input,
+    .v2-set-select {
+      width: 100%; min-height: 42px;
+      padding: 9px 13px; border-radius: 13px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      color: var(--v2-ink); font-size: 13.5px; font-weight: 500;
+      outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .v2-set-input:focus, .v2-set-select:focus {
+      border-color: var(--v2-brand);
+      box-shadow: 0 0 0 3px var(--v2-brand-soft);
+    }
+    .v2-set-label {
+      display: block; font-size: 11.5px; font-weight: 700;
+      color: var(--v2-ink-soft); margin-bottom: 5px;
+    }
+    .v2-set-switch {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 14px;
+      background-color: var(--v2-surface); border: 1px solid var(--v2-line);
+      font-size: 12.5px; font-weight: 600; color: var(--v2-ink);
+      cursor: pointer;
+    }
+    .v2-set-details > summary { list-style: none; cursor: pointer; }
+    .v2-set-details > summary::-webkit-details-marker { display: none; }
+    .v2-set-details[open] .v2-set-chevron { transform: rotate(180deg); }
+    .v2-set-chevron { transition: transform 0.18s ease; }
+
     /* Keyframes */
     @keyframes v2MsgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -3253,9 +3551,9 @@
           </form>
         </div>
 
-        <!-- V2 STORIES / RECENT FRIENDS CAROUSEL (sorted dynamically by latest chat!) -->
-        <section id="v2StoriesSection" aria-label="Feed ve son konuşulan arkadaşlar" class="px-5 pb-3 flex-shrink-0">
-          <div id="v2StoriesTrack" class="flex items-start gap-3.5 overflow-x-auto pb-1">
+        <!-- V2 STORIES / FEED, GAMES & RECENT FRIENDS CAROUSEL (sorted dynamically by latest chat!) -->
+        <section id="v2StoriesSection" aria-label="Feed, Games ve son konuşulan arkadaşlar" class="pb-3 flex-shrink-0">
+          <div id="v2StoriesTrack" class="flex items-start gap-3.5 overflow-x-auto px-5 pt-1.5 pb-1">
             <!-- Populated dynamically by renderV2Stories() -->
           </div>
         </section>
@@ -3456,60 +3754,100 @@
         </div></div>
         </div>
 
-        <!-- TAB 3: LIBRARY (Kelimeler, Tips, Writing, Exercise, Saved, Sheet) -->
+        <!-- TAB 3: LIBRARY (Modern Digital Library) -->
         <div id="tabLibrary" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
-          <header id="desktopLibraryFullHeader" class="hidden md:flex px-5 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 items-center gap-3 bg-white dark:bg-[#0f172a] flex-shrink-0">
-            <button id="closeDesktopLibraryBtn" type="button" title="Kapat" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 flex-shrink-0 transition">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 flex items-center justify-center text-white text-xl flex-shrink-0 shadow-md">📚</div>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">NOVMA Library</h2>
-              <p class="text-xs text-slate-400">Kelimeler, Gramer İpuçları, Writing, Exercise &amp; Kayıtlı Haberler</p>
+          <header class="v2-lib-hero safe-top px-4 sm:px-5 pb-3.5 pt-2 flex flex-col gap-3 flex-shrink-0">
+            <div class="flex items-center gap-3">
+              <button id="closeDesktopLibraryBtn" type="button" title="Kapat" class="hidden md:inline-flex v2-icon-btn flex-shrink-0" aria-label="Kapat">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div class="v2-lib-icon-box" aria-hidden="true">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h2 class="font-extrabold text-[19px] tracking-tight text-[var(--v2-ink)] leading-tight">NOVMA Library</h2>
+                <p class="text-[12.5px] text-[var(--v2-ink-muted)] truncate">Kişisel dijital kelime, not ve okuma arşivin</p>
+              </div>
+              <button type="button" id="syncAllSheetBtn" title="Google Sheets'e aktar" class="min-h-[36px] px-3 rounded-full text-[12px] font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 hover:bg-emerald-500/20 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                <span>Sheet</span>
+              </button>
+            </div>
+            <div id="v2LibStatsRow" class="flex items-center gap-2 overflow-x-auto pb-0.5" style="scrollbar-width:none;">
+              <span class="v2-lib-stat"><strong>0</strong> kelime</span>
+              <span class="v2-lib-stat"><strong>0</strong> ipucu</span>
+              <span class="v2-lib-stat"><strong>0</strong> kayıtlı</span>
             </div>
           </header>
-          <div id="librarySubTabsBar" class="px-3 py-2 flex items-center gap-2 overflow-x-auto chat-scroll flex-shrink-0">
-            <button type="button" data-lib-sub="words" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs">Kelimeler</button>
-            <button type="button" data-lib-sub="tips" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">Tips</button>
-            <button type="button" data-lib-sub="writing" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">✍️ Writing</button>
-            <button type="button" data-lib-sub="exercise" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎯 Exercise</button>
-            <button type="button" data-lib-sub="saved" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">📰 Saved</button>
-            <button type="button" data-lib-sub="videos" class="lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap">🎬 Video</button>
-            <button type="button" id="syncAllSheetBtn" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 whitespace-nowrap ml-auto">📊 Sheet</button>
+          <div id="librarySubTabsBar" class="v2-lib-tabs flex-shrink-0">
+            <button type="button" data-lib-sub="words" class="lib-sub-btn v2-lib-pill bg-indigo-600 text-white">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Kelimeler</span>
+            </button>
+            <button type="button" data-lib-sub="tips" class="lib-sub-btn v2-lib-pill">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+              <span>İpuçları</span>
+            </button>
+            <button type="button" data-lib-sub="writing" class="lib-sub-btn v2-lib-pill">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Writing</span>
+            </button>
+            <button type="button" data-lib-sub="exercise" class="lib-sub-btn v2-lib-pill">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>Test</span>
+            </button>
+            <button type="button" data-lib-sub="saved" class="lib-sub-btn v2-lib-pill">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              <span>Haberler</span>
+            </button>
+            <button type="button" data-lib-sub="videos" class="lib-sub-btn v2-lib-pill">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>Videolar</span>
+            </button>
           </div>
-          <div id="libraryContentContainer" class="flex-1 min-h-0 overflow-y-auto chat-scroll px-3 pb-4 space-y-3"></div>
+          <div id="v2LibSearchWrap" class="v2-lib-search-wrap flex-shrink-0">
+            <label class="v2-search-field w-full">
+              <svg class="w-4 h-4 text-[var(--v2-ink-subtle)] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="v2LibSearchInput" type="search" placeholder="Kütüphanede ara..." aria-label="Kütüphanede ara" class="flex-1 min-w-0 bg-transparent border-0 outline-none text-[14px] text-[var(--v2-ink)]" />
+            </label>
+          </div>
+          <div id="libraryContentContainer" class="flex-1 min-h-0 overflow-y-auto chat-scroll px-3.5 pt-2.5 pb-6 space-y-3"></div>
         </div>
 
-        <!-- TAB 4: VIDEO (Daily Highlight, Auto Settings Playlist, Normal Search, Smart Öner & Premium Embed Player) -->
+        <!-- TAB 4: VIDEO (Modern Video Hub) -->
         <div id="tabVideo" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
-          <header id="desktopVideoFullHeader" class="hidden md:flex px-5 safe-top pb-3 border-b border-slate-200/80 dark:border-slate-800 items-center gap-3 bg-white dark:bg-[#0f172a] flex-shrink-0">
-            <button id="closeDesktopVideoBtn" type="button" title="Kapat" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 flex-shrink-0 transition">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <header class="v2-vid-chrome safe-top px-4 sm:px-5 pb-3 pt-2 flex items-center gap-3 flex-shrink-0">
+            <button id="closeDesktopVideoBtn" type="button" title="Kapat" class="hidden md:inline-flex v2-icon-btn flex-shrink-0" aria-label="Kapat">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-indigo-600 flex items-center justify-center text-white text-xl flex-shrink-0 shadow-md">🎬</div>
-            <div class="min-w-0 flex-1">
-              <h2 class="font-extrabold text-xl text-slate-900 dark:text-white leading-tight">NOVMA Video</h2>
-              <p class="text-[13px] text-slate-400">Günün öne çıkan videosu, oynatma listen, video arama &amp; akıllı öneriler</p>
+            <div class="w-11 h-11 rounded-[15px] bg-gradient-to-br from-rose-500 via-pink-600 to-indigo-600 flex items-center justify-center text-white flex-shrink-0 shadow-md" aria-hidden="true">
+              <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="4.5" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>
             </div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-extrabold text-[19px] tracking-tight text-[var(--v2-ink)] leading-tight">NOVMA Video</h2>
+              <p class="text-[12.5px] text-[var(--v2-ink-muted)] truncate">Oynatma listen, video arama ve akıllı öneriler</p>
+            </div>
+            <button type="button" id="videoRefreshBtn" title="Videoları Yenile" class="v2-icon-btn v2-icon-btn-soft flex-shrink-0" aria-label="Videoları yenile">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
           </header>
           <div id="videoScrollBody" class="flex-1 min-h-0 overflow-y-auto friends-scroll">
-            <div id="videoSubTabsBar" class="px-3 py-2 space-y-2 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80">
-              <div class="flex items-center gap-2 overflow-x-auto chat-scroll">
-                <button type="button" id="videoModePlaylistBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">📋 Oynatma Listem</button>
-                <button type="button" id="videoModeRecommendBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 whitespace-nowrap transition">✨ Öner</button>
-                <button type="button" id="videoRefreshBtn" title="Videoları Yenile" class="min-h-[38px] px-3.5 py-2 rounded-full text-[13px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap ml-auto transition">↻</button>
+            <div id="videoSubTabsBar" class="px-4 py-3 space-y-2.5 bg-[var(--v2-canvas)] border-b border-[var(--v2-line)]">
+              <div class="flex items-center gap-2 overflow-x-auto" style="scrollbar-width:none;">
+                <button type="button" id="videoModePlaylistBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-indigo-600 text-white whitespace-nowrap shadow-xs transition">Oynatma Listem</button>
+                <button type="button" id="videoModeRecommendBtn" class="min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold bg-[var(--v2-surface)] border border-[var(--v2-line)] text-[var(--v2-ink-soft)] whitespace-nowrap transition">Sana Özel Öner</button>
               </div>
               <form id="videoNormalSearchForm" class="flex items-center gap-2">
                 <div class="relative flex-1 min-w-0">
-                  <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                  <input id="videoNormalSearchInput" type="search" enterkeyhint="search" placeholder="YouTube'da video ara (ör: London vlog, AI, TED talk)..." class="w-full min-h-[42px] pl-10 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[15px] text-slate-900 dark:text-white placeholder-slate-400 outline-none focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition">
+                  <svg class="w-4 h-4 text-[var(--v2-ink-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input id="videoNormalSearchInput" type="search" enterkeyhint="search" placeholder="YouTube'da ara (ör: London vlog, AI, TED)..." class="v2-vid-search w-full min-h-[44px] pl-10 pr-9 py-2 text-[14.5px] outline-none transition">
                   <button type="button" id="videoNormalSearchClearBtn" title="Aramayı Temizle" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-300/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center">✕</button>
                 </div>
-                <button type="submit" id="videoNormalSearchSubmitBtn" class="min-h-[42px] px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-extrabold whitespace-nowrap shadow-xs transition">Ara</button>
+                <button type="submit" id="videoNormalSearchSubmitBtn" class="min-h-[44px] px-5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold whitespace-nowrap shadow-xs transition">Ara</button>
               </form>
             </div>
-            <div id="videoPlayerPinnedSlot" class="hidden px-3 pt-2 pb-1.5 bg-white dark:bg-[#0f172a] border-b border-slate-200/70 dark:border-slate-800/80"></div>
-            <div id="videoContentContainer" class="px-3 pt-2.5 pb-6 space-y-3.5"></div>
+            <div id="videoPlayerPinnedSlot" class="hidden px-4 pt-3 pb-2 bg-[var(--v2-canvas)] border-b border-[var(--v2-line)]"></div>
+            <div id="videoContentContainer" class="px-4 pt-3 pb-8 space-y-4"></div>
           </div>
         </div>
 
@@ -3917,6 +4255,29 @@
     </div>
   </div>
 
+  <!-- MODAL: FULL-SCREEN GAMES (nextupproject/flashcard) -->
+  <div id="v2GamesModal" class="hidden fixed inset-0 z-[60] v2-games-modal flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2GamesModalTitle">
+    <header class="v2-games-header safe-top flex items-center gap-3 px-4 pb-3 pt-2 flex-shrink-0">
+      <button id="closeV2GamesModalBtn" type="button" class="v2-icon-btn" aria-label="Geri">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="v2-games-badge flex-shrink-0" aria-hidden="true">🎮</div>
+      <div class="min-w-0 flex-1">
+        <h2 id="v2GamesModalTitle" class="font-extrabold text-[17px] tracking-tight text-[var(--v2-ink)] leading-tight">NOVMA Games</h2>
+        <p class="text-[12px] text-[var(--v2-ink-muted)] truncate">Flashcards &amp; kelime oyunları</p>
+      </div>
+      <button id="reloadV2GamesBtn" type="button" class="v2-icon-btn" title="Yenile" aria-label="Oyunları yenile">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <a href="https://nextupproject.github.io/flashcard/" target="_blank" rel="noopener noreferrer" class="v2-icon-btn" title="Yeni sekmede aç" aria-label="Yeni sekmede aç">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      </a>
+    </header>
+    <div class="flex-1 min-h-0 relative bg-[var(--v2-canvas)]">
+      <iframe id="v2GamesIframe" title="NOVMA Flashcards & Games" class="w-full h-full border-0" allow="autoplay; clipboard-write" loading="lazy"></iframe>
+    </div>
+  </div>
+
   <!-- MODAL: FULLSCREEN CHAT IMAGE PREVIEW -->
   <div id="chatImageLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3">
     <div class="w-full max-w-2xl flex items-center justify-between gap-2 text-white">
@@ -3926,70 +4287,115 @@
     <img id="chatImageLightboxImg" src="" alt="Görsel Önizleme" class="max-h-[82dvh] max-w-full rounded-2xl object-contain shadow-2xl" />
   </div>
 
-  <!-- MODAL: SETTINGS (ALWAYS STARTS HIDDEN) -->
-  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 hidden">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md max-h-[90dvh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-extrabold text-sm">Model, Bütçe &amp; Görünüm Ayarları</h3>
-        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs">✕</button>
+  <!-- MODAL: SETTINGS (Modern Grouped Preferences Sheet) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4 hidden">
+    <div class="v2-modal-sheet w-full sm:max-w-[460px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="v2-sheet-handle sm:hidden" aria-hidden="true"></div>
+      <div class="v2-modal-header">
+        <div class="flex items-center gap-2.5">
+          <span class="v2-set-ico" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+          </span>
+          <div>
+            <h3 class="v2-modal-title leading-tight">Ayarlar</h3>
+            <p class="text-[11.5px] text-[var(--v2-ink-muted)]">Model, görünüm, ses ve yedekleme</p>
+          </div>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="v2-modal-close" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
-      <div class="p-5 overflow-y-auto chat-scroll space-y-4 text-xs">
-        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-700 dark:text-indigo-300">Kalan Bütçe &amp; Tahmini Mesaj</span>
-            <span id="settingsUsagePct" class="font-extrabold text-indigo-600 dark:text-indigo-400">%100 • ~6250 mesaj</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-indigo-100 dark:bg-slate-800 overflow-hidden">
-            <div id="settingsUsageBar" class="h-full bg-indigo-600 rounded-full transition-all" style="width: 100%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-500">
-            <span id="settingsUsageStats">Harcanan: $0.0000 / $5.00 • 0 token</span>
-            <button id="resetUsageBtn" type="button" class="text-rose-500 font-bold hover:underline">Sıfırla</button>
-          </div>
-          <div class="flex items-center gap-1.5 pt-1">
-            <button type="button" data-budget="5" class="budget-preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">$5</button>
-            <button type="button" data-budget="10" class="budget-preset-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">$10</button>
-            <input id="settingsBudgetInput" type="number" step="1" min="1" value="5" class="w-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-bold">
-          </div>
-        </div>
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-bold text-slate-700 dark:text-slate-200">Gemini Model Seçimi</span>
-            <div class="flex gap-1">
-              <button id="presetQualityBtn" type="button" class="px-2.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-[10px]">En Gerçekçi</button>
-              <button id="presetEconomyBtn" type="button" class="px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-[10px]">Ekonomik</button>
+      <div class="p-4 sm:p-5 overflow-y-auto chat-scroll space-y-3.5 text-xs">
+        <!-- 1. Bütçe & Kullanım -->
+        <section class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Bütçe &amp; Kullanım</div>
+              <div id="settingsUsagePct" class="text-[11.5px] font-bold text-[var(--v2-brand-ink)]">%100 • ~6250 mesaj</div>
+            </div>
+            <button id="resetUsageBtn" type="button" class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold">Sıfırla</button>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line)] overflow-hidden">
+            <div id="settingsUsageBar" class="h-full rounded-full transition-all" style="width: 100%; background: var(--v2-brand-grad);"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="settingsUsageStats" class="text-[11.5px] text-[var(--v2-ink-muted)]">Harcanan: $0.0000 / $5.00 • 0 token</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-budget="5" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$5</button>
+              <button type="button" data-budget="10" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$10</button>
+              <input id="settingsBudgetInput" type="number" step="1" min="1" value="5" class="w-16 min-h-[30px] rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-surface)] px-2.5 text-center text-[12px] font-bold outline-none">
             </div>
           </div>
-          <div id="activeModelsSummary" class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">Sohbet: Gemini 3.5 Flash-Lite • Tutor: Gemini 3.8 Flash</div>
+        </section>
+
+        <!-- 2. Gemini API & Modeller -->
+        <section class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Gemini API &amp; Modeller</div>
+              <div id="activeModelsSummary" class="v2-set-sub truncate">Sohbet: Gemini 3.5 Flash-Lite • Tutor: Gemini 3.8 Flash</div>
+            </div>
+          </div>
           <div>
-            <label class="text-[11px] font-semibold text-slate-500">Sohbetler (1'e 1 &amp; Grup)</label>
-            <select id="settingsChatModel" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+            <div class="flex items-center justify-between mb-1">
+              <label for="settingsApiKeyInput" class="v2-set-label !mb-0">API Anahtarı</label>
+              <span id="apiKeySavedLockBadge" class="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">Kalıcı Kayıt Aktif</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="settingsApiKeyInput" type="password" placeholder="AQ.Ab8RN6... veya AIzaSy..." class="v2-set-input flex-1">
+              <button id="testApiKeyBtn" type="button" class="min-h-[42px] px-4 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12.5px] whitespace-nowrap">Test</button>
+            </div>
+            <div id="apiKeyTestResultBox" class="hidden mt-2 px-3 py-2 rounded-xl text-[11.5px] font-semibold leading-snug"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="flex items-center gap-1.5 pt-0.5">
+            <button id="presetQualityBtn" type="button" class="flex-1 min-h-[34px] rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[11.5px]">En Gerçekçi Mod</button>
+            <button id="presetEconomyBtn" type="button" class="flex-1 min-h-[34px] rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold text-[11.5px]">Ekonomik Mod</button>
+          </div>
+          <div>
+            <label for="settingsChatModel" class="v2-set-label">Sohbetler (1'e 1 &amp; Grup)</label>
+            <select id="settingsChatModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="text-[11px] font-semibold text-slate-500">Kelime &amp; Çeviri</label>
-              <select id="settingsWordModel" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs outline-none"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              <label for="settingsWordModel" class="v2-set-label">Kelime &amp; Çeviri</label>
+              <select id="settingsWordModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
             </div>
             <div>
-              <label class="text-[11px] font-semibold text-slate-500">Tutor &amp; Writing</label>
-              <select id="settingsTutorModel" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs outline-none"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              <label for="settingsTutorModel" class="v2-set-label">Tutor &amp; Gemini Arama</label>
+              <select id="settingsTutorModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="space-y-2">
-          <div class="font-bold text-slate-700 dark:text-slate-200">Görünüm &amp; Sohbet Balonu</div>
+        <!-- 3. Görünüm & Tipografi -->
+        <section class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Görünüm &amp; Tipografi</div>
+              <div class="v2-set-sub">Sohbet balonu rengi ve yazı fontu</div>
+            </div>
+          </div>
           <div id="bubbleThemePicker" class="grid grid-cols-6 gap-2">
-        <button type="button" data-bubble-key="indigo" title="İndigo" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-indigo-500 scale-105" style="background:#4f46e5"></button>
-        <button type="button" data-bubble-key="emerald" title="WhatsApp Yeşil" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#059669"></button>
-        <button type="button" data-bubble-key="sky" title="Telegram Mavi" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#0284c7"></button>
-        <button type="button" data-bubble-key="rose" title="Mercan Pembe" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#f43f5e"></button>
-        <button type="button" data-bubble-key="purple" title="Mor Gradyan" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#7c3aed"></button>
-        <button type="button" data-bubble-key="slate" title="Koyu Minimal" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#334155"></button></div>
+            <button type="button" data-bubble-key="indigo" title="İndigo" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-indigo-500 scale-105" style="background:#4f46e5"></button>
+            <button type="button" data-bubble-key="emerald" title="WhatsApp Yeşil" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#059669"></button>
+            <button type="button" data-bubble-key="sky" title="Telegram Mavi" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#0284c7"></button>
+            <button type="button" data-bubble-key="rose" title="Mercan Pembe" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#f43f5e"></button>
+            <button type="button" data-bubble-key="purple" title="Mor Gradyan" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#7c3aed"></button>
+            <button type="button" data-bubble-key="slate" title="Koyu Minimal" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#334155"></button>
+          </div>
           <div>
-            <label class="text-[11px] font-semibold text-slate-500">Yazı Fontu</label>
-            <select id="settingsFontSelect" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none">
+            <label for="settingsFontSelect" class="v2-set-label">Yazı Fontu</label>
+            <select id="settingsFontSelect" class="v2-set-select">
               <option value="Inter">Inter (Modern Varsayılan)</option>
               <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
               <option value="Nunito">Nunito (Yumuşak &amp; Yuvarlak)</option>
@@ -3998,80 +4404,96 @@
               <option value="JetBrains Mono">JetBrains Mono</option>
             </select>
           </div>
-        </div>
+        </section>
 
-        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700 dark:text-slate-200">Bildirimler &amp; Mesaj Sesleri</span>
-            <button id="toggleChatSfxBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">🔊 Sesler Açık</button>
+        <!-- 4. Bildirimler & Sesler -->
+        <section class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico is-amber" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Bildirimler &amp; Sesler</div>
+              <div class="v2-set-sub">Mesaj efektleri ve otomatik mesajlar</div>
+            </div>
+            <button id="toggleChatSfxBtn" type="button" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11px] font-extrabold whitespace-nowrap">Sesler Açık</button>
           </div>
-          <label class="flex items-center justify-between px-1 text-[11px] text-slate-600 dark:text-slate-300">
-            <span>Arkadaşlar hikaye, haber, dedikodu &amp; fikir için kendileri yazsın</span>
-            <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600">
+          <label class="v2-set-switch">
+            <span class="leading-snug">Arkadaşlar hikaye, haber &amp; fikir için kendileri yazsın</span>
+            <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
           </label>
           <div class="grid grid-cols-2 gap-2">
-            <button id="requestNotifPermBtn" type="button" class="py-2 px-3 rounded-xl bg-indigo-600 text-white font-bold">🔔 Bildirim İzni</button>
-            <button id="testProactiveNowBtn" type="button" class="py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold">💬 Mesaj Test Et</button>
+            <button id="requestNotifPermBtn" type="button" class="min-h-[40px] px-3 rounded-[13px] bg-indigo-600 text-white font-bold text-[12px]">Bildirim İzni</button>
+            <button id="testProactiveNowBtn" type="button" class="min-h-[40px] px-3 rounded-[13px] bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Mesaj Test Et</button>
           </div>
-        </div>
+        </section>
 
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="font-bold text-slate-700 dark:text-slate-200">Gemini API Anahtarı</label>
-            <span id="apiKeySavedLockBadge" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">🔒 Kalıcı Kayıt Aktif</span>
+        <!-- 5. Medya & Google Sheets -->
+        <section class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico is-emerald" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">YouTube &amp; Google Sheets</div>
+              <div class="v2-set-sub">Oynatma listesi ve kelime aktarımı</div>
+            </div>
+            <span id="settingsSheetsCountBadge" class="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 px-2.5 py-1 rounded-full whitespace-nowrap">0 kelime • 0 tip</span>
           </div>
-          <div class="flex gap-2">
-            <input id="settingsApiKeyInput" type="password" placeholder="AQ.Ab8RN6... veya AIzaSy..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none">
-            <button id="testApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold">Test</button>
+          <div>
+            <label for="settingsYoutubePlaylistInput" class="v2-set-label">YouTube Playlist Linki</label>
+            <input id="settingsYoutubePlaylistInput" type="url" placeholder="https://www.youtube.com/playlist?list=..." class="v2-set-input">
           </div>
-          <div id="apiKeyTestResultBox" class="hidden px-3 py-2 rounded-xl text-[11px] font-semibold leading-snug"></div>
-        </div>
+          <div>
+            <label for="settingsWebhookInput" class="v2-set-label">Google Sheets Webhook URL</label>
+            <input id="settingsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/..." class="v2-set-input">
+          </div>
+          <button id="settingsSyncAllSheetsBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[12.5px] transition">Tüm Kelime ve İpuçlarını Sheets'e Aktar</button>
+        </section>
 
-        <div class="space-y-1.5">
-          <label class="font-bold text-slate-700 dark:text-slate-200">YouTube Playlist Linki (Günlük Video Önerisi)</label>
-          <input id="settingsYoutubePlaylistInput" type="url" placeholder="https://www.youtube.com/playlist?list=..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs outline-none">
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label class="font-bold text-slate-700 dark:text-slate-200">Google Sheets Webhook URL</label>
-            <span id="settingsSheetsCountBadge" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">0 kelime • 0 tip</span>
+        <!-- 6. Google Drive Yedekleme -->
+        <section class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Yedekleme &amp; Geri Yükleme</div>
+              <div id="driveBackupStatusBadge" class="v2-set-sub">NOVMA Backup</div>
+            </div>
           </div>
-          <input id="settingsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs outline-none">
-          <button id="settingsSyncAllSheetsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs">📊 Tüm Kelime ve Tipsleri Sheets'e Aktar</button>
-        </div>
-
-        <!-- Google Drive 'NOVMA Backup' Auto Weekly Backup & Smart Restore -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-700 dark:text-slate-200">Google Drive Yedekleme</span>
-            <span id="driveBackupStatusBadge" class="text-[10px] font-bold text-slate-400">NOVMA Backup</span>
-          </div>
-          <input id="settingsGoogleClientIdInput" type="text" placeholder="Google OAuth Client ID (....apps.googleusercontent.com)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs outline-none">
-          <label class="flex items-center justify-between px-1 text-[11px] text-slate-600 dark:text-slate-300">
+          <input id="settingsGoogleClientIdInput" type="text" placeholder="Google OAuth Client ID (isteğe bağlı)" class="v2-set-input">
+          <label class="v2-set-switch">
             <span>Haftalık otomatik Google Drive'a yedekle</span>
-            <input id="settingsWeeklyDriveBackupCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600">
+            <input id="settingsWeeklyDriveBackupCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
           </label>
-          <div id="lastDriveBackupInfo" class="text-[10px] text-slate-400 px-1">Client ID girersen doğrudan Google Drive'a, boşsa cihaza yedekler</div>
+          <div id="lastDriveBackupInfo" class="text-[11px] text-[var(--v2-ink-muted)] px-1">Client ID girersen Drive'a, boşsa cihazına yedekler.</div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="backupNowDriveBtn" type="button" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">☁️ Yedekle</button>
-            <button id="restoreBackupBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-bold transition">📥 Yedek Yükle</button>
+            <button id="backupNowDriveBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">Yedekle</button>
+            <button id="restoreBackupBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 font-bold text-[12.5px] transition">Yedek Yükle</button>
             <input id="restoreBackupFileInput" type="file" accept=".json,application/json" class="hidden">
           </div>
-        </div>
+        </section>
 
-        <!-- One-Tap GitHub Pages 4-File Bundle Download -->
-        <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-700 dark:text-indigo-300">GitHub Pages Yayın Paketi</span>
-            <span class="text-[10px] font-bold text-indigo-500">4 Dosya</span>
-          </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Tek dokunuşla <code>index.html</code>, <code>sw.js</code>, <code>manifest.json</code> ve <code>models.json</code> dosyalarını cihazına indirip doğrudan GitHub'a yükleyebilirsin.</p>
-          <button id="downloadGithubBundleBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition" disabled="">⏳ Dosyalar hazırlanıyor...</button>
-        </div>
+        <!-- 7. Collapsible GitHub Pages Yayın Paketi -->
+        <details class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">GitHub Pages Paketi</div>
+              <div class="v2-set-sub">4 dosyayı tek dokunuşla indir</div>
+            </div>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="text-[11.5px] text-[var(--v2-ink-muted)] leading-snug pt-2"><code>index.html</code>, <code>sw.js</code>, <code>manifest.json</code> ve <code>models.json</code> dosyalarını cihazına indirip yayınlayabilirsin.</p>
+          <button id="downloadGithubBundleBtn" type="button" class="w-full min-h-[40px] mt-2 px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition" disabled="">Dosyalar hazırlanıyor...</button>
+        </details>
       </div>
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800">
-        <button id="saveSettingsBtn" type="button" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Ayarları Kaydet</button>
+
+      <div class="p-4 border-t border-[var(--v2-line)] bg-[var(--v2-surface)] flex-shrink-0" style="padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));">
+        <button id="saveSettingsBtn" type="button" class="w-full min-h-[46px] rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[14px]">Ayarları Kaydet</button>
       </div>
     </div>
   </div>
@@ -4431,14 +4853,51 @@
     </div>
   </div>
 
-  <!-- MODAL: CLEAR / DELETE CHAT -->
-  <div id="deleteActionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-xs shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5 text-center">
-      <h3 id="deleteActionTitle" class="font-bold text-sm text-slate-900 dark:text-white">Sohbet İşlemleri</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Arkadaşın veya grubun silinmez; yalnızca sohbet mesajları veya Chats listesindeki görünürlüğü düzenlenir.</p>
-      <button id="confirmClearChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-bold text-xs hover:opacity-90 transition">🧹 Sohbeti Temizle</button>
-      <button id="confirmDeleteChatBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">🗑️ Sohbeti Sil</button>
-      <button id="cancelDeleteActionBtn" type="button" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs">Vazgeç</button>
+  <!-- MODAL: MODERN CHAT ACTION SHEET (LONG-PRESS / PIN / CLEAR / DELETE) -->
+  <div id="deleteActionModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="deleteActionTitle">
+    <div class="v2-modal-sheet w-full sm:max-w-[380px] p-4 sm:p-5 space-y-3" style="padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));">
+      <div class="v2-sheet-handle sm:hidden -mt-1 mb-1" aria-hidden="true"></div>
+      <div class="v2-action-hero">
+        <div id="deleteActionAvatar" class="v2-action-avatar overflow-hidden">💬</div>
+        <div class="min-w-0 flex-1">
+          <h3 id="deleteActionTitle" class="font-extrabold text-[16px] tracking-tight text-[var(--v2-ink)] truncate">Sohbet İşlemleri</h3>
+          <p id="deleteActionSub" class="text-[12px] text-[var(--v2-ink-muted)] truncate">Sabitle, temizle veya listeden kaldır</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="confirmPinChatBtn" type="button" class="v2-action-row">
+          <span class="v2-action-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div id="confirmPinChatLabel" class="v2-action-title">Sohbeti Sabitle</div>
+            <div class="v2-action-sub">Sohbetler listesinin en üstünde tut</div>
+          </div>
+        </button>
+
+        <button id="confirmClearChatBtn" type="button" class="v2-action-row is-amber">
+          <span class="v2-action-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="v2-action-title">Sohbeti Temizle</div>
+            <div class="v2-action-sub">Arkadaş kalır, mesaj geçmişi sıfırlanır</div>
+          </div>
+        </button>
+
+        <button id="confirmDeleteChatBtn" type="button" class="v2-action-row is-danger">
+          <span class="v2-action-ico" aria-hidden="true">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="v2-action-title">Sohbeti Sil</div>
+            <div class="v2-action-sub">Listeden gizle ve mesajları kaldır</div>
+          </div>
+        </button>
+      </div>
+
+      <button id="cancelDeleteActionBtn" type="button" class="v2-action-cancel">Vazgeç</button>
     </div>
   </div>
 
@@ -5966,6 +6425,7 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       if (field === 'newsRead') state.stats.todayNewsRead = (state.stats.todayNewsRead || 0) + amount;
       saveJSON(STORAGE_KEYS.STATS, state.stats);
       buildTickerItems();
+      if (typeof updateDailyBadge === 'function') updateDailyBadge();
     }
 
     function buildTickerItems() {
@@ -6389,6 +6849,7 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
           state.newsCache.items = validCached;
           saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
           buildTickerItems();
+          if (typeof renderV2Stories === 'function') renderV2Stories();
           return;
         }
       }
@@ -6561,6 +7022,7 @@ Return 4 to 8 substantive full items total covering ALL listed topics/sites fair
       state.newsCache = { date: todayKey, topicsKey, items: collected };
       saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
       buildTickerItems();
+      if (typeof renderV2Stories === 'function') renderV2Stories();
       if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
         renderNewsFullPage();
       }
@@ -9712,15 +10174,15 @@ Return ONLY a JSON array (no markdown):
       if (plBtn) {
         plBtn.className = `min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition ${
           (!isRec && !isSearch)
-            ? 'bg-indigo-600 text-white shadow-xs'
-            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700'
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'bg-[var(--v2-surface)] border border-[var(--v2-line)] text-[var(--v2-ink-soft)] hover:border-indigo-400/50'
         }`;
       }
       if (recBtn) {
         recBtn.className = `min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition ${
           isRec
-            ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs'
-            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60'
+            ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm'
+            : 'bg-[var(--v2-surface)] border border-[var(--v2-line)] text-[var(--v2-ink-soft)] hover:border-indigo-400/50'
         }`;
       }
 
@@ -9823,7 +10285,7 @@ Return ONLY a JSON array (no markdown):
               const watched = isVideoWatched(v.videoId);
               const isPlaying = state.activeVideoPlayer?.videoId === v.videoId;
               html += `
-                <article data-play-search-video="${idx}" class="group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
+                <article data-play-search-video="${idx}" class="v2-vid-card group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
                   <div class="relative aspect-video bg-slate-900 overflow-hidden">
                     <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent flex items-center justify-center">
@@ -9878,7 +10340,7 @@ Return ONLY a JSON array (no markdown):
               const watched = isVideoWatched(v.videoId);
               const isPlaying = state.activeVideoPlayer?.videoId === v.videoId;
               html += `
-                <article data-play-rec-video="${idx}" class="group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
+                <article data-play-rec-video="${idx}" class="v2-vid-card group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
                   <div class="relative aspect-video bg-slate-900 overflow-hidden">
                     <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent flex items-center justify-center">
@@ -9968,7 +10430,7 @@ Return ONLY a JSON array (no markdown):
             const watched = isVideoWatched(v.videoId);
             const isPlaying = state.activeVideoPlayer?.videoId === v.videoId;
             html += `
-              <article data-play-playlist-video="${idx}" class="group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
+              <article data-play-playlist-video="${idx}" class="v2-vid-card group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border ${isPlaying ? 'border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'} shadow-xs transition flex flex-col">
                 <div class="relative aspect-video bg-slate-900 overflow-hidden">
                   <img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
                   <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-center justify-center opacity-90 group-hover:opacity-100 transition">
@@ -10040,15 +10502,53 @@ Return ONLY a JSON array (no markdown):
       });
     }
 
+    const V2_FEED_SEEN_KEY = 'novma_v2_feed_seen_v1';
+    function getV2FeedEntryKeys() {
+      const keys = [];
+      try {
+        const news = typeof getCuratedFeedNews === 'function'
+          ? getCuratedFeedNews(state.newsCache?.items || [], 'all')
+          : (state.newsCache?.items || []);
+        news.forEach(entry => {
+          const a = entry?.n || entry;
+          const k = String(a?.url || a?.id || a?.title || '').trim().toLowerCase().slice(0, 120);
+          if (k) keys.push(`n:${k}`);
+        });
+      } catch {}
+      try {
+        (state.v2FeedVideoCache?.items || []).slice(0, 6).forEach(v => {
+          const k = String(v?.videoId || v?.title || '').trim();
+          if (k) keys.push(`v:${k}`);
+        });
+      } catch {}
+      return keys;
+    }
+    function getV2FeedUnseenCount() {
+      const keys = getV2FeedEntryKeys();
+      if (!keys.length) return 0;
+      const seenArr = loadJSON(V2_FEED_SEEN_KEY, []);
+      const seenSet = new Set(Array.isArray(seenArr) ? seenArr : []);
+      return keys.reduce((acc, k) => acc + (seenSet.has(k) ? 0 : 1), 0);
+    }
+    function markV2FeedSeen() {
+      const keys = getV2FeedEntryKeys();
+      if (!keys.length) return;
+      try {
+        localStorage.setItem(V2_FEED_SEEN_KEY, JSON.stringify(keys.slice(-80)));
+      } catch {}
+    }
+
     function updateDailyBadge() {
       const badge = document.getElementById('dailyNotifBadge');
       if (!badge) return;
       const feed = state.dailyFeed;
-      if (!feed || feed.seen) {
+      const goalsLeft = typeof getMissingDailyGoals === 'function' ? getMissingDailyGoals().length : 0;
+      const unseenDailyWords = (feed && !feed.seen) ? (feed.words?.length ? 1 : 1) : 0;
+      const count = Math.min(99, goalsLeft + unseenDailyWords);
+      if (count <= 0) {
         badge.classList.add('hidden');
         return;
       }
-      const count = (feed.words?.length || 2) + (feed.ytVideo ? 1 : 0);
       badge.textContent = String(count);
       badge.classList.remove('hidden');
     }
@@ -10076,10 +10576,15 @@ Return ONLY a JSON array (no markdown):
       const feed = state.dailyFeed;
       if (!container) return;
 
-      if (feed) {
-        feed.seen = true;
-        saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
+      if (state.v2FeedTab === 'daily') {
+        if (feed) {
+          feed.seen = true;
+          saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
+        }
         updateDailyBadge();
+      } else {
+        markV2FeedSeen();
+        if (typeof renderV2Stories === 'function') renderV2Stories();
       }
 
       document.querySelectorAll('[data-v2-feed-tab]').forEach(b => {
@@ -10139,6 +10644,7 @@ Return ONLY a JSON array (no markdown):
           state._v2FeedVideoFetching = true;
           ensureFeedTopicVideos(false).then(vids => {
             state._v2FeedVideoFetching = false;
+            if (typeof renderV2Stories === 'function') renderV2Stories();
             if (vids?.length && !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
               renderDailyFeedPage();
             }
@@ -10582,14 +11088,24 @@ Return ONLY a JSON array (no markdown):
 
     function renderV2Stories() {
       updateV2ChatsNavBadge();
+      if (typeof updateDailyBadge === 'function') updateDailyBadge();
       const track = document.getElementById('v2StoriesTrack');
       if (!track || !Array.isArray(state?.friends)) return;
+      const unseenFeed = typeof getV2FeedUnseenCount === 'function' ? getV2FeedUnseenCount() : 0;
       const dailyBtn = `
-        <button type="button" data-v2-story="daily" class="v2-story-item">
-          <div class="v2-story-ring is-daily">
+        <button type="button" data-v2-story="daily" class="v2-story-item" aria-label="Feed${unseenFeed ? ` (${unseenFeed} yeni)` : ''}">
+          <div class="v2-story-ring is-daily ${unseenFeed > 0 ? 'has-updates' : ''}">
             <div class="v2-story-inner v2-story-daily-fill">${V2_ICONS.newspaper}</div>
+            ${unseenFeed > 0 ? `<span class="v2-story-badge">${unseenFeed > 9 ? '9+' : unseenFeed}</span>` : ''}
           </div>
           <span class="v2-story-label">Feed</span>
+        </button>`;
+      const gamesBtn = `
+        <button type="button" data-v2-story="games" class="v2-story-item" aria-label="NOVMA Games">
+          <div class="v2-story-ring is-games">
+            <div class="v2-story-inner v2-story-games-fill" aria-hidden="true">🎮</div>
+          </div>
+          <span class="v2-story-label">Games</span>
         </button>`;
       // Dynamically sort friends strictly matching renderChatsList (pinned -> latest msg ts DESC)
       const sortedFriends = [...state.friends].sort((a, b) => {
@@ -10622,15 +11138,24 @@ Return ONLY a JSON array (no markdown):
           </div>
           <span class="v2-story-label">Ekle</span>
         </button>`;
-      track.innerHTML = dailyBtn + friendItems + addBtn;
+      track.innerHTML = dailyBtn + gamesBtn + friendItems + addBtn;
 
       track.querySelector('[data-v2-story="daily"]')?.addEventListener('click', async () => {
         state.v2FeedTab = 'stream';
+        if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
         document.getElementById('dailyFeedFullPage').classList.remove('hidden');
         renderDailyFeedPage();
         if (!state.newsCache?.items?.length) {
           await fetchDailyTopicNews(false);
+          if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
           if (!document.getElementById('dailyFeedFullPage').classList.contains('hidden')) renderDailyFeedPage();
+        }
+      });
+      track.querySelector('[data-v2-story="games"]')?.addEventListener('click', () => {
+        if (typeof openV2GamesModal === 'function') {
+          openV2GamesModal();
+        } else {
+          window.open('https://nextupproject.github.io/flashcard/', '_blank', 'noopener,noreferrer');
         }
       });
       track.querySelector('[data-v2-story="add"]')?.addEventListener('click', () => {
@@ -10813,13 +11338,30 @@ Return ONLY a JSON array (no markdown):
       if (!chatId) return;
       state.pendingChatActionId = chatId;
       const titleEl = document.getElementById('deleteActionTitle');
-      if (titleEl) {
-        if (isGroupChat(chatId)) {
-          const g = getGroup(chatId);
-          titleEl.textContent = g ? `${g.name} — Sohbet İşlemleri` : 'Grup Sohbet İşlemleri';
-        } else {
-          const f = getFriend(chatId);
-          titleEl.textContent = f ? `${f.name} ${f.flag || ''} — Sohbet İşlemleri`.trim() : 'Sohbet İşlemleri';
+      const subEl = document.getElementById('deleteActionSub');
+      const avatarEl = document.getElementById('deleteActionAvatar');
+      const pinLabelEl = document.getElementById('confirmPinChatLabel');
+      const isPinned = Boolean(state.pinned?.[chatId]);
+      if (pinLabelEl) pinLabelEl.textContent = isPinned ? 'Sabitlemeyi Kaldır' : 'Sohbeti Sabitle';
+
+      if (isGroupChat(chatId)) {
+        const g = getGroup(chatId);
+        if (titleEl) titleEl.textContent = g ? g.name : 'Grup Sohbeti';
+        if (subEl) subEl.textContent = `${g?.memberIds?.length || 0} üye • Grup sohbeti`;
+        if (avatarEl) {
+          avatarEl.innerHTML = g?.avatar
+            ? `<img src="${escapeHtml(g.avatar)}" alt="${escapeHtml(g.name || 'Grup')}" class="w-full h-full object-cover" />`
+            : escapeHtml(g?.emoji || '👥');
+        }
+      } else {
+        const f = getFriend(chatId);
+        const st = f ? getFriendOnlineStatus(f) : { online: false };
+        if (titleEl) titleEl.textContent = f ? `${f.name} ${f.flag || ''}`.trim() : 'Sohbet İşlemleri';
+        if (subEl) subEl.textContent = f ? `${f.city || 'NOVMA'} • ${st.online ? 'Çevrimiçi' : 'Çevrimdışı'}` : 'Sabitle, temizle veya listeden kaldır';
+        if (avatarEl) {
+          avatarEl.innerHTML = f?.avatar
+            ? `<img src="${escapeHtml(f.avatar)}" alt="${escapeHtml(f.name)}" class="w-full h-full object-cover" />`
+            : escapeHtml((f?.name || '?')[0]);
         }
       }
       document.getElementById('deleteActionModal')?.classList.remove('hidden');
@@ -10902,38 +11444,63 @@ Return ONLY a JSON array (no markdown):
       updateLibBadge();
       const container = document.getElementById('libraryContentContainer');
       const sub = state.activeLibSub;
+      const statsEl = document.getElementById('v2LibStatsRow');
+      const searchWrap = document.getElementById('v2LibSearchWrap');
+      const searchInp = document.getElementById('v2LibSearchInput');
+      const q = String(state.v2LibSearchQuery || '').trim().toLowerCase();
+
+      const wordsAll = state.library.words || [];
+      const tipsAll = state.library.tips || [];
+      const savedNewsAll = state.library.savedNews || [];
+      const videosAll = Array.isArray(state.library.videos) ? state.library.videos : [];
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <span class="v2-lib-stat"><strong>${wordsAll.length}</strong> kelime</span>
+          <span class="v2-lib-stat"><strong>${tipsAll.length}</strong> ipucu</span>
+          <span class="v2-lib-stat"><strong>${savedNewsAll.length + videosAll.length}</strong> kayıtlı</span>`;
+      }
+      const isSearchable = ['words', 'tips', 'saved', 'videos'].includes(sub);
+      if (searchWrap) searchWrap.classList.toggle('hidden', !isSearchable);
+      if (searchInp && searchInp.value !== (state.v2LibSearchQuery || '')) {
+        searchInp.value = state.v2LibSearchQuery || '';
+      }
 
       if (sub === 'words') {
-        if (!state.library.words.length) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Henüz kayıtlı kelimen yok. Sohbette herhangi bir kelimeye dokunarak ekleyebilirsin.</div>`;
+        const list = wordsAll
+          .map((w, realIdx) => ({ w, realIdx }))
+          .filter(({ w }) => !q || `${w.word || ''} ${w.meaning || ''} ${w.exampleEn || ''}`.toLowerCase().includes(q));
+        if (!list.length) {
+          container.innerHTML = `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için kayıtlı kelime bulunamadı.` : 'Henüz kayıtlı kelimen yok. Sohbette veya haber okurken herhangi bir kelimeye dokunarak kütüphanene ekleyebilirsin.'}</div>`;
           return;
         }
-        container.innerHTML = state.library.words.map((w, idx) => `
-          <div class="p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-extrabold text-base text-indigo-600 dark:text-indigo-400">${escapeHtml(w.word)}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">${escapeHtml(w.level || 'B2')}</span>
+        container.innerHTML = list.map(({ w, realIdx }) => `
+          <div class="v2-lib-card space-y-2.5">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="v2-lib-word-head">${escapeHtml(w.word)}</span>
+                  <span class="v2-lib-level">${escapeHtml(w.level || 'B2')}</span>
                 </div>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-xs font-mono text-slate-400">${escapeHtml(w.ipa || '')}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 text-xs font-semibold">${escapeHtml(w.trPhonetic || '')}</span>
+                <div class="flex items-center gap-2 flex-wrap mt-1">
+                  ${w.ipa ? `<span class="text-xs font-mono text-[var(--v2-ink-muted)]">${escapeHtml(w.ipa)}</span>` : ''}
+                  ${w.trPhonetic ? `<span class="v2-lib-phonetic">${escapeHtml(w.trPhonetic)}</span>` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-lib-speak="${idx}" class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" data-lib-speak="${realIdx}" aria-label="Dinle" class="v2-icon-btn v2-icon-btn-soft !w-9 !h-9">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                 </button>
-                <button type="button" data-lib-del-word="${escapeHtml(w.id)}" class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-rose-500 text-xs">✕</button>
+                <button type="button" data-lib-del-word="${escapeHtml(w.id)}" aria-label="Sil" class="v2-icon-btn !w-9 !h-9 text-rose-500">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
               </div>
             </div>
-            <div class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(w.meaning)}</div>
-            <div class="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-100 dark:border-slate-800 space-y-1.5">
-              <p class="text-xs italic text-slate-700 dark:text-slate-200 leading-relaxed">"${escapeHtml(w.exampleEn || '')}"</p>
-              <p class="text-xs text-slate-400">${escapeHtml(w.exampleTr || '')}</p>
+            <div class="text-[15px] font-bold text-[var(--v2-ink)]">${escapeHtml(w.meaning)}</div>
+            <div class="v2-lib-example space-y-1.5">
+              <p class="text-[13.5px] italic text-[var(--v2-ink)] leading-relaxed">"${escapeHtml(w.exampleEn || '')}"</p>
+              ${w.exampleTr ? `<p class="text-[12.5px] text-[var(--v2-ink-muted)]">${escapeHtml(w.exampleTr)}</p>` : ''}
               <div class="pt-1 flex justify-end">
-                <button type="button" data-lib-new-example="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold hover:bg-indigo-100 transition">✨ Example</button>
+                <button type="button" data-lib-new-example="${escapeHtml(w.id)}" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11.5px] font-bold hover:opacity-90 transition">Yeni örnek</button>
               </div>
             </div>
           </div>`).join('');
@@ -10955,19 +11522,22 @@ Return ONLY a JSON array (no markdown):
       }
 
       if (sub === 'tips') {
-        if (!state.library.tips.length) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Henüz kayıtlı gramer ipucu yok. Sohbette veya Writing'de çıkan düzeltmeleri + ile kaydedebilirsin.</div>`;
+        const list = tipsAll.filter(t => !q || `${t.original || ''} ${t.corrected || ''} ${t.explanation || ''}`.toLowerCase().includes(q));
+        if (!list.length) {
+          container.innerHTML = `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için ipucu bulunamadı.` : 'Henüz kayıtlı gramer ipucu yok. Sohbet veya Writing düzeltmelerini kaydedebilirsin.'}</div>`;
           return;
         }
-        container.innerHTML = state.library.tips.map(t => `
-          <div class="p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold text-[10px]">Gramer İpucu</span>
-              <button type="button" data-del-tip="${escapeHtml(t.id)}" class="text-rose-500 font-bold">✕</button>
+        container.innerHTML = list.map(t => `
+          <div class="v2-lib-card space-y-2 text-[13.5px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/14 text-amber-700 dark:text-amber-300 font-bold text-[11px]">Gramer İpucu</span>
+              <button type="button" data-del-tip="${escapeHtml(t.id)}" aria-label="Sil" class="v2-icon-btn !w-8 !h-8 text-rose-500">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
             </div>
-            <div class="line-through text-rose-500/90">${escapeHtml(t.original)}</div>
-            <div class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">✓ ${escapeHtml(t.corrected)}</div>
-            <p class="text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line msg-wrap-safe">${escapeHtml(t.explanation)}</p>
+            ${t.original ? `<div class="line-through text-rose-500/90 text-[13px]">${escapeHtml(t.original)}</div>` : ''}
+            ${t.corrected ? `<div class="font-bold text-emerald-600 dark:text-emerald-400 text-[15px]">✓ ${escapeHtml(t.corrected)}</div>` : ''}
+            <p class="text-[var(--v2-ink-soft)] leading-relaxed whitespace-pre-line msg-wrap-safe">${escapeHtml(t.explanation)}</p>
           </div>`).join('');
 
         container.querySelectorAll('[data-del-tip]').forEach(b => {
@@ -10981,25 +11551,29 @@ Return ONLY a JSON array (no markdown):
       }
 
       if (sub === 'saved') {
-        const list = state.library.savedNews || [];
+        const list = savedNewsAll
+          .map((n, realIdx) => ({ n, realIdx }))
+          .filter(({ n }) => !q || `${n.title || ''} ${n.topic || ''} ${n.source || ''}`.toLowerCase().includes(q));
         if (!list.length) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Henüz kaydedilmiş haber yok. Üst bardaki haberlerden okuyup 🔖 Save butonuna basabilirsin.</div>`;
+          container.innerHTML = `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için kayıtlı haber bulunamadı.` : 'Henüz kaydedilmiş haber yok. Feed veya Haberler ekranından Kaydet butonuna dokunabilirsin.'}</div>`;
           return;
         }
-        container.innerHTML = list.map((n, idx) => `
-          <div class="p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center gap-3">
-            ${n.coverImage ? `<img src="${escapeHtml(n.coverImage)}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0" />` : ''}
-            <div class="min-w-0 flex-1">
-              <div class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(n.topic || 'News')} • ${escapeHtml(n.savedAt || '')}</div>
-              <div class="font-bold text-xs text-slate-900 dark:text-white line-clamp-2 mt-0.5">${escapeHtml(decodeHtmlEntities(n.title))}</div>
+        container.innerHTML = list.map(({ n, realIdx }) => `
+          <div class="v2-lib-card flex items-center gap-3.5 !p-3">
+            ${n.coverImage ? `<img src="${escapeHtml(n.coverImage)}" alt="" class="w-[74px] h-[74px] rounded-[16px] object-cover flex-shrink-0 bg-slate-200 dark:bg-slate-800" loading="lazy" />` : ''}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="text-[11.5px] font-bold text-[var(--v2-brand-ink)] truncate">${escapeHtml(n.topic || 'Haber')}${n.savedAt ? ` • ${escapeHtml(n.savedAt)}` : ''}</div>
+              <div class="font-bold text-[14px] text-[var(--v2-ink)] line-clamp-2 leading-snug">${escapeHtml(decodeHtmlEntities(n.title))}</div>
             </div>
-            <button type="button" data-open-saved-news="${idx}" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Oku</button>
-            <button type="button" data-del-saved-news="${idx}" class="text-rose-500 text-xs font-bold px-1">✕</button>
+            <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+              <button type="button" data-open-saved-news="${realIdx}" class="min-h-[34px] px-3.5 rounded-full bg-indigo-600 text-white text-[12px] font-bold">Oku</button>
+              <button type="button" data-del-saved-news="${realIdx}" class="text-[11.5px] font-semibold text-rose-500 px-1.5">Sil</button>
+            </div>
           </div>`).join('');
 
         container.querySelectorAll('[data-open-saved-news]').forEach(b => {
           b.addEventListener('click', () => {
-            const art = list[Number(b.dataset.openSavedNews)];
+            const art = savedNewsAll[Number(b.dataset.openSavedNews)];
             if (art) {
               document.getElementById('newsFullPage').classList.remove('hidden');
               openInAppArticleReader(art);
@@ -11018,28 +11592,31 @@ Return ONLY a JSON array (no markdown):
 
       if (sub === 'videos') {
         if (!Array.isArray(state.library.videos)) state.library.videos = [];
-        const list = state.library.videos;
+        const list = videosAll
+          .map((v, realIdx) => ({ v, realIdx }))
+          .filter(({ v }) => !q || `${v.title || ''} ${v.author || ''}`.toLowerCase().includes(q));
         if (!list.length) {
-          container.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Henüz kaydedilmiş videon yok. Video oynatıcıdaki 🔖 Kaydet butonuna basarak videoları linkiyle buraya ekleyebilirsin.</div>`;
+          container.innerHTML = `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için kayıtlı video bulunamadı.` : 'Henüz kaydedilmiş videon yok. Video oynatıcıdan Kaydet butonuna dokunarak buraya ekleyebilirsin.'}</div>`;
           return;
         }
-        container.innerHTML = list.map((v, idx) => `
-          <div class="p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/45 flex items-center gap-3">
-            ${v.thumb ? `<img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-24 aspect-video rounded-xl object-cover flex-shrink-0 bg-slate-900" loading="lazy" />` : ''}
-            <div class="min-w-0 flex-1 space-y-0.5">
-              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">${escapeHtml(v.author || 'YouTube')} • ${escapeHtml(v.savedAt || '')}</div>
-              <div class="font-bold text-[14px] text-slate-900 dark:text-white line-clamp-2 leading-snug">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</div>
-              <a href="${safeExternalUrl(v.url || `https://www.youtube.com/watch?v=${v.videoId}`)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline truncate max-w-full">${escapeHtml(v.url || `https://www.youtube.com/watch?v=${v.videoId}`)}</a>
+        container.innerHTML = list.map(({ v, realIdx }) => `
+          <div class="v2-lib-card flex items-center gap-3.5 !p-3">
+            ${v.thumb ? `<img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" class="w-28 aspect-video rounded-[14px] object-cover flex-shrink-0 bg-slate-900" loading="lazy" />` : ''}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="text-[11.5px] font-bold text-[var(--v2-brand-ink)] truncate">${escapeHtml(v.author || 'YouTube')}${v.savedAt ? ` • ${escapeHtml(v.savedAt)}` : ''}</div>
+              <div class="font-bold text-[14px] text-[var(--v2-ink)] line-clamp-2 leading-snug">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</div>
             </div>
             <div class="flex flex-col sm:flex-row items-center gap-1.5 flex-shrink-0">
-              <button type="button" data-play-saved-video="${idx}" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">▶ İzle</button>
-              <button type="button" data-del-saved-video="${idx}" title="Sil" class="min-h-[36px] w-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-rose-500 text-xs font-bold flex items-center justify-center">✕</button>
+              <button type="button" data-play-saved-video="${realIdx}" class="min-h-[34px] px-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[12px] font-bold transition">İzle</button>
+              <button type="button" data-del-saved-video="${realIdx}" aria-label="Sil" class="v2-icon-btn !w-8 !h-8 text-rose-500">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
             </div>
           </div>`).join('');
 
         container.querySelectorAll('[data-play-saved-video]').forEach(b => {
           b.addEventListener('click', () => {
-            const vid = list[Number(b.dataset.playSavedVideo)];
+            const vid = state.library.videos[Number(b.dataset.playSavedVideo)];
             if (vid) {
               switchSidebarNav('video');
               openInAppVideoPlayer(vid);
@@ -16333,7 +16910,7 @@ self.addEventListener('fetch', event => {
       }, null, 2);
 
       const clonedDoc = document.documentElement.cloneNode(true);
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
@@ -16403,7 +16980,7 @@ self.addEventListener('fetch', event => {
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Ensure every modal & full-page overlay starts cleanly hidden on initial load
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'v2GamesModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -16453,9 +17030,7 @@ self.addEventListener('fetch', event => {
           state.activeLibSub = btn.dataset.libSub;
           document.querySelectorAll('.lib-sub-btn').forEach(b => {
             const active = b.dataset.libSub === state.activeLibSub;
-            b.className = `lib-sub-btn min-h-[38px] px-4 py-2 rounded-full text-[13px] font-bold whitespace-nowrap transition ${
-              active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-            }`;
+            b.className = `lib-sub-btn v2-lib-pill${active ? ' bg-indigo-600 text-white' : ''}`;
           });
           renderLibrary();
         });
@@ -16869,6 +17444,17 @@ self.addEventListener('fetch', event => {
           state.pendingChatActionId = null;
           e.currentTarget.classList.add('hidden');
         }
+      });
+      document.getElementById('confirmPinChatBtn')?.addEventListener('click', () => {
+        const id = state.pendingChatActionId || state.activeChatId;
+        state.pendingChatActionId = null;
+        if (!id) return;
+        state.pinned[id] = !state.pinned[id];
+        saveJSON(STORAGE_KEYS.PINNED, state.pinned);
+        document.getElementById('deleteActionModal').classList.add('hidden');
+        renderChatsList();
+        if (typeof renderV2Stories === 'function') renderV2Stories();
+        showToast(state.pinned[id] ? 'Sohbet en üste sabitlendi' : 'Sabitleme kaldırıldı', 'info');
       });
       document.getElementById('confirmClearChatBtn').addEventListener('click', () => {
         const id = state.pendingChatActionId || state.activeChatId;
@@ -17711,6 +18297,36 @@ self.addEventListener('fetch', event => {
       // Service Worker disabled in index2.html preview to keep original index.html PWA cache untouched
 
       // === NOVMA v2 Interactive Wiring ===
+      // Full-Screen Games Modal (nextupproject/flashcard live GitHub Pages)
+      const V2_GAMES_URL = 'https://nextupproject.github.io/flashcard/';
+      const v2GamesModal = document.getElementById('v2GamesModal');
+      const v2GamesIframe = document.getElementById('v2GamesIframe');
+      window.openV2GamesModal = () => {
+        if (!v2GamesModal) return;
+        if (v2GamesIframe && !v2GamesIframe.getAttribute('src')) {
+          v2GamesIframe.setAttribute('src', V2_GAMES_URL);
+        }
+        v2GamesModal.classList.remove('hidden');
+      };
+      document.getElementById('closeV2GamesModalBtn')?.addEventListener('click', () => {
+        v2GamesModal?.classList.add('hidden');
+      });
+      document.getElementById('reloadV2GamesBtn')?.addEventListener('click', () => {
+        if (v2GamesIframe) v2GamesIframe.setAttribute('src', V2_GAMES_URL);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && v2GamesModal && !v2GamesModal.classList.contains('hidden')) {
+          v2GamesModal.classList.add('hidden');
+        }
+      });
+
+      // Live Digital Library Search Input
+      state.v2LibSearchQuery = '';
+      document.getElementById('v2LibSearchInput')?.addEventListener('input', e => {
+        state.v2LibSearchQuery = e.target.value || '';
+        renderLibrary();
+      });
+
       // Inline Gemini Search Bar (in #sidebarNewsTicker) + Full-Screen Gemini Chat Popup (#v2GeminiModal)
       const V2_GEMINI_STORAGE_KEY = 'novma_v2_gemini_chat_v1';
       state.v2GeminiHistory = loadJSON(V2_GEMINI_STORAGE_KEY, []);
