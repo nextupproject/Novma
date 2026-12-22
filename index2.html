@@ -1790,6 +1790,395 @@
     }
     #waNotifBody { font-size: 13.5px !important; color: var(--v2-ink-muted) !important; }
 
+
+    /* === iOS Safari Standalone PWA Bottom Edge Fix (zero white strip!) === */
+    @media (max-width: 767px) {
+      html, body {
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: 100svh;
+        min-height: 100% !important;
+        background-color: var(--v2-surface) !important;
+      }
+      #novmaAppRoot {
+        position: fixed !important;
+        inset: 0 !important;
+        height: auto !important;
+        min-height: 100% !important;
+        width: 100% !important;
+      }
+      #novmaAppRoot > div {
+        height: 100% !important;
+        min-height: 100% !important;
+      }
+      #sidebarPanel,
+      #chatPanel {
+        height: 100% !important;
+        min-height: 100% !important;
+      }
+      #v2BottomNav {
+        padding: 8px 10px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+        background-color: var(--v2-surface) !important;
+      }
+      .v2-modal-scrim {
+        bottom: -48px !important;
+        padding-bottom: 48px !important;
+      }
+    }
+    @media all and (display-mode: standalone) and (max-width: 767px) {
+      html, body, #novmaAppRoot {
+        height: 100vh !important;
+        height: -webkit-fill-available !important;
+        bottom: 0 !important;
+      }
+      #v2BottomNav {
+        padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)) !important;
+      }
+    }
+
+    /* === Redesigned Social Profile & Group Sheets === */
+    .v2-modal-scrim {
+      background-color: rgba(17, 15, 24, 0.52) !important;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .v2-modal-sheet {
+      background-color: var(--v2-surface) !important;
+      color: var(--v2-ink) !important;
+      border: 1px solid var(--v2-line) !important;
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -10px 44px -10px rgba(0, 0, 0, 0.25);
+      animation: v2SheetUp 0.24s var(--v2-ease);
+    }
+    @media (min-width: 640px) {
+      .v2-modal-sheet {
+        border-radius: 26px !important;
+        box-shadow: var(--v2-shadow-popover) !important;
+        animation: v2PopIn 0.2s var(--v2-ease);
+      }
+    }
+    .v2-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--v2-line-strong);
+      margin: 10px auto 2px;
+      flex-shrink: 0;
+    }
+    .v2-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid var(--v2-line);
+      flex-shrink: 0;
+    }
+    .v2-modal-title {
+      font-family: var(--v2-font);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--v2-ink);
+    }
+    .v2-modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-muted);
+      border: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .v2-modal-close:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
+    .v2-modal-body {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .v2-modal-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px max(18px, env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--v2-line);
+      background-color: var(--v2-surface);
+      flex-shrink: 0;
+    }
+
+    /* Integrated Cover + Avatar Hero */
+    .v2-profile-editor-hero {
+      border-radius: 20px;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-canvas);
+      overflow: hidden;
+    }
+    .v2-editor-cover {
+      position: relative;
+      height: 108px;
+      width: 100%;
+      background: linear-gradient(135deg, #4f46e5 0%, #6d5ff8 55%, #9b5cfa 100%);
+      background-size: cover;
+      background-position: center;
+    }
+    .v2-editor-cover-sm { height: 92px; }
+    .v2-editor-cover-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .v2-cover-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      background-color: rgba(17, 15, 24, 0.56);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background-color 0.15s ease;
+    }
+    .v2-cover-btn:hover { background-color: rgba(17, 15, 24, 0.78); }
+    .v2-cover-btn-icon { width: 32px; padding: 0; justify-content: center; }
+
+    .v2-editor-avatar-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 0 14px 14px;
+      margin-top: -38px;
+      position: relative;
+    }
+    .v2-editor-avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 9999px;
+      border: 4px solid var(--v2-canvas);
+      background-color: var(--v2-surface-soft);
+      box-shadow: var(--v2-shadow-sm);
+    }
+    .v2-avatar-cam-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      border: 2.5px solid var(--v2-canvas);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--v2-shadow-brand);
+    }
+    .v2-editor-hint {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--v2-ink-muted);
+      padding-bottom: 6px;
+    }
+    .v2-group-identity-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 0 14px 14px;
+      margin-top: -28px;
+      position: relative;
+    }
+    .v2-group-emoji-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      border: 4px solid var(--v2-canvas);
+      background-color: var(--v2-surface);
+      text-align: center;
+      font-size: 28px !important;
+      box-shadow: var(--v2-shadow-sm);
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible URL inputs */
+    .v2-url-details {
+      border-radius: 14px;
+      background-color: var(--v2-canvas);
+      border: 1px solid var(--v2-line);
+      padding: 8px 12px;
+    }
+    .v2-url-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--v2-ink-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .v2-url-summary::-webkit-details-marker { display: none; }
+    .v2-url-details[open] .v2-url-summary { color: var(--v2-brand-ink); margin-bottom: 10px; }
+    .v2-url-fields { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Spacious readable fields */
+    .v2-form-stack { display: flex; flex-direction: column; gap: 12px; }
+    .v2-field-group { display: flex; flex-direction: column; gap: 5px; }
+    .v2-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--v2-ink-soft);
+      padding-left: 2px;
+    }
+    .v2-field {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background-color: var(--v2-canvas);
+      border: 1px solid var(--v2-line-strong);
+      color: var(--v2-ink);
+      font-size: 15px !important;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .v2-field::placeholder { color: var(--v2-ink-subtle); }
+    .v2-field:focus {
+      background-color: var(--v2-surface);
+      border-color: var(--v2-brand);
+      box-shadow: 0 0 0 3px var(--v2-brand-soft);
+    }
+    .v2-select { padding-right: 30px; }
+    .v2-textarea { min-height: 86px; resize: vertical; line-height: 1.45; }
+
+    /* Footer Buttons */
+    .v2-btn-primary {
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 9999px;
+      background: var(--v2-brand-grad);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      box-shadow: var(--v2-shadow-brand);
+      transition: filter 0.15s ease, transform 0.12s var(--v2-ease);
+    }
+    .v2-btn-primary:hover { filter: brightness(1.06); }
+    .v2-btn-danger-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      background-color: rgba(225, 29, 72, 0.1);
+      color: var(--v2-danger);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid rgba(225, 29, 72, 0.18);
+    }
+    .v2-btn-danger-soft:hover { background-color: rgba(225, 29, 72, 0.16); }
+
+    /* Modern Toggle Switch */
+    .v2-toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background-color: var(--v2-canvas);
+      border: 1px solid var(--v2-line);
+      cursor: pointer;
+    }
+    .v2-switch { display: inline-flex; flex-shrink: 0; }
+    .v2-switch-track {
+      width: 46px;
+      height: 27px;
+      border-radius: 9999px;
+      background-color: var(--v2-line-strong);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      transition: background-color 0.2s var(--v2-ease);
+    }
+    .v2-switch-thumb {
+      width: 21px;
+      height: 21px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s var(--v2-ease);
+    }
+    .v2-switch input:checked + .v2-switch-track { background: var(--v2-brand-grad); }
+    .v2-switch input:checked + .v2-switch-track .v2-switch-thumb { transform: translateX(19px); }
+
+    /* Group Member Checklist Rows */
+    .v2-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background-color: var(--v2-canvas);
+      border: 1px solid var(--v2-line);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .v2-member-row:hover { border-color: rgba(91, 78, 245, 0.28); }
+    .v2-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--v2-brand);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+
+    /* === QA Fix: Never shrink modal-body children inside flex column === */
+    .v2-modal-body > *,
+    .v2-profile-editor-hero,
+    .v2-url-details,
+    .v2-form-stack,
+    .v2-toggle-card,
+    .v2-field-group {
+      flex-shrink: 0 !important;
+    }
+    .v2-editor-avatar {
+      width: 82px !important;
+      height: 82px !important;
+      min-width: 82px !important;
+      min-height: 82px !important;
+      flex-shrink: 0 !important;
+    }
+    /* Keep "Grup Adı" label cleanly below the purple cover banner */
+    .v2-group-identity-row {
+      margin-top: 0 !important;
+      padding: 10px 14px 14px !important;
+      align-items: center !important;
+    }
+    .v2-group-emoji-badge {
+      margin-top: -32px !important;
+      align-self: flex-start !important;
+    }
+
+    @keyframes v2SheetUp {
+      from { opacity: 0.7; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Keyframes */
     @keyframes v2MsgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -1880,20 +2269,20 @@
         <!-- V2 TOP HEADER: Calm Brand + 3 Lucide Icon Actions -->
         <header id="sidebarTopHeader" class="v2-sidebar-header px-5 safe-top pb-3 flex items-center justify-between gap-3 flex-shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="v2-logo-mark w-10 h-10 rounded-[13px] flex items-center justify-center flex-shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+            <div class="v2-logo-mark w-12 h-12 rounded-[15px] flex items-center justify-center flex-shrink-0">
+              <svg class="w-[30px] h-[30px]" viewBox="0 0 36 36" fill="none">
                 <path d="M18 5C10.268 5 4 10.373 4 17C4 20.13 5.39 22.98 7.67 25.12L6.4 30.2C6.24 30.84 6.86 31.38 7.47 31.14L13.15 28.9C14.7 29.35 16.32 29.6 18 29.6C25.732 29.6 32 24.227 32 17.6C32 10.973 25.732 5 18 5Z" fill="white" fill-opacity="0.98"></path>
                 <path d="M13.2 22.2V12.6L22.8 22.2V12.6" stroke="#5b4ef5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
             </div>
             <div class="flex items-center gap-2 min-w-0">
-              <h1 class="v2-wordmark text-[21px] font-bold tracking-[-0.03em] leading-none">NOVMA</h1>
+              <h1 class="v2-wordmark text-[24px] font-extrabold tracking-[-0.03em] leading-none">NOVMA</h1>
               <a href="./index.html" title="Orijinal v1 sürümüne dön" class="v2-version-pill">v2</a>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button id="openDailyFeedBtn" type="button" title="Günlük Akış &amp; Bildirimler" class="v2-icon-btn relative" aria-label="Günlük Akış ve Bildirimler">
+            <button id="openDailyFeedBtn" type="button" title="Günlük Hedefler &amp; Kelimeler" class="v2-icon-btn relative" aria-label="Günlük Hedefler ve Kelimeler">
               <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
               <span id="dailyNotifBadge" class="v2-notif-dot">2</span>
             </button>
@@ -2714,135 +3103,188 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD / EDIT FRIEND -->
-  <div id="friendModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md max-h-[90dvh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="friendModalTitle" class="font-extrabold text-sm">Yeni Arkadaş Ekle</h3>
-        <button id="closeFriendModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs">✕</button>
+  <!-- MODAL: ADD / EDIT FRIEND (Modern Social Profile Creator Sheet) -->
+  <div id="friendModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4">
+    <div class="v2-modal-sheet w-full sm:max-w-[440px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="v2-sheet-handle sm:hidden" aria-hidden="true"></div>
+      <div class="v2-modal-header">
+        <h3 id="friendModalTitle" class="v2-modal-title">Yeni Arkadaş</h3>
+        <button id="closeFriendModalBtn" type="button" class="v2-modal-close" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
-      <div class="p-5 overflow-y-auto chat-scroll space-y-3 text-xs">
+
+      <div class="flex-1 min-h-0 overflow-y-auto chat-scroll v2-modal-body">
         <input id="editFriendId" type="hidden">
-        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-          <img id="friendAvatarPreview" src="https://placehold.co/120x120/4f46e5/ffffff?text=AI" alt="Avatar" class="w-16 h-16 rounded-full object-cover ring-2 ring-indigo-500/30 flex-shrink-0">
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Profil Fotoğrafı</div>
-            <input id="friendAvatarUrlInput" type="url" placeholder="Fotoğraf Linki (https://...)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none">
-            <div class="flex items-center gap-2">
-              <input id="friendAvatarFileInput" type="file" accept="image/*" class="hidden">
-              <button id="uploadFriendPhotoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold text-[11px]">📁 Cihazdan Seç</button>
+
+        <!-- Integrated Cover + Overlapping Circular Avatar -->
+        <div class="v2-profile-editor-hero">
+          <div id="friendCoverPreviewBox" class="v2-editor-cover bg-cover bg-center">
+            <div class="v2-editor-cover-actions">
+              <input id="friendCoverFileInput" type="file" accept="image/*" class="hidden">
+              <button id="uploadFriendCoverBtn" type="button" class="v2-cover-btn" title="Kapak fotoğrafı seç">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>Kapak</span>
+              </button>
+              <button id="clearFriendCoverBtn" type="button" class="v2-cover-btn v2-cover-btn-icon" title="Kapağı temizle" aria-label="Kapağı temizle">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
             </div>
           </div>
+
+          <div class="v2-editor-avatar-wrap">
+            <div class="relative inline-block">
+              <img id="friendAvatarPreview" src="https://placehold.co/160x160/5b4ef5/ffffff?text=AI" alt="Avatar" class="v2-editor-avatar object-cover">
+              <input id="friendAvatarFileInput" type="file" accept="image/*" class="hidden">
+              <button id="uploadFriendPhotoBtn" type="button" class="v2-avatar-cam-btn" title="Profil fotoğrafı seç" aria-label="Profil fotoğrafı seç">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </button>
+            </div>
+            <span class="v2-editor-hint">Fotoğraf veya kapak eklemek için simgelere dokun</span>
+          </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Kapak Fotoğrafı (Profil Kartı)</span>
-            <button id="clearFriendCoverBtn" type="button" class="text-[10px] font-bold text-slate-400 hover:text-rose-500">Temizle</button>
+        <!-- Clean collapsible URL inputs (hides ugly raw URLs by default) -->
+        <details class="v2-url-details">
+          <summary class="v2-url-summary">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Bağlantı (URL) ile fotoğraf ekle</span>
+          </summary>
+          <div class="v2-url-fields">
+            <input id="friendAvatarUrlInput" type="url" placeholder="Profil fotoğrafı linki (https://...)" class="v2-field">
+            <input id="friendCoverUrlInput" type="url" placeholder="Kapak fotoğrafı linki (https://...)" class="v2-field">
           </div>
-          <div id="friendCoverPreviewBox" class="h-20 w-full rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-cover bg-center border border-slate-200/70 dark:border-slate-700/70"></div>
-          <input id="friendCoverUrlInput" type="url" placeholder="Kapak Fotoğrafı Linki (https://...)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none">
-          <div class="flex items-center gap-2">
-            <input id="friendCoverFileInput" type="file" accept="image/*" class="hidden">
-            <button id="uploadFriendCoverBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold text-[11px]">🖼️ Cihazdan Kapak Seç</button>
-          </div>
-        </div>
+        </details>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="font-semibold text-slate-500">İsim</label>
-            <input id="friendNameInput" type="text" placeholder="Ör: Liam" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
+        <!-- Clean, spacious, NON-TRUNCATED form fields -->
+        <div class="v2-form-stack">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="v2-field-group">
+              <label for="friendNameInput" class="v2-label">İsim</label>
+              <input id="friendNameInput" type="text" placeholder="Ör: Liam" class="v2-field">
+            </div>
+            <div class="v2-field-group">
+              <label for="friendCityInput" class="v2-label">Şehir</label>
+              <input id="friendCityInput" type="text" placeholder="Ör: London" class="v2-field">
+            </div>
           </div>
-          <div>
-            <label class="font-semibold text-slate-500">Rol / İlişki Etiketi</label>
-            <select id="friendRoleInput" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 outline-none">
-              <option value="Friend">Friend (Yakın Arkadaş)</option>
-              <option value="Girlfriend">Girlfriend (Kız Arkadaş)</option>
-              <option value="Boyfriend">Boyfriend (Erkek Arkadaş)</option>
-              <option value="Flirt">Flirt (Flört / Romantik)</option>
-              <option value="New Friend">New Friend (Yeni Tanışılan)</option>
-              <option value="Work Friend">Work Friend (İş Arkadaşı)</option>
-              <option value="Family">Family (Aile / Kuzen)</option>
-              <option value="Mentor">Mentor (Akıl Hocası)</option>
-              <option value="Travel Buddy">Travel Buddy (Seyahat Arkadaşı)</option>
-              <option value="Roommate">Roommate (Ev Arkadaşı)</option>
+
+          <div class="v2-field-group">
+            <label for="friendRoleInput" class="v2-label">İlişki &amp; Rol</label>
+            <select id="friendRoleInput" class="v2-field v2-select">
+              <option value="Friend">Friend — Yakın Arkadaş</option>
+              <option value="Girlfriend">Girlfriend — Kız Arkadaş</option>
+              <option value="Boyfriend">Boyfriend — Erkek Arkadaş</option>
+              <option value="Flirt">Flirt — Flört / Romantik</option>
+              <option value="New Friend">New Friend — Yeni Tanışılan</option>
+              <option value="Work Friend">Work Friend — İş Arkadaşı</option>
+              <option value="Family">Family — Aile / Kuzen</option>
+              <option value="Mentor">Mentor — Akıl Hocası</option>
+              <option value="Travel Buddy">Travel Buddy — Seyahat Arkadaşı</option>
+              <option value="Roommate">Roommate — Ev Arkadaşı</option>
             </select>
           </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="font-semibold text-slate-500">Ülke &amp; Kültür</label>
-            <select id="friendCountrySelect" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 outline-none"></select>
+          <div class="v2-field-group">
+            <label for="friendCountrySelect" class="v2-label">Ülke &amp; Kültür</label>
+            <select id="friendCountrySelect" class="v2-field v2-select"></select>
           </div>
-          <div>
-            <label class="font-semibold text-slate-500">Şehir</label>
-            <input id="friendCityInput" type="text" placeholder="Ör: London" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
-          </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="font-semibold text-slate-500">Meslek</label>
-            <input id="friendJobInput" type="text" placeholder="Ör: Music Producer" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
+          <div class="v2-field-group">
+            <label for="friendJobInput" class="v2-label">Meslek</label>
+            <input id="friendJobInput" type="text" placeholder="Ör: Music Producer" class="v2-field">
           </div>
-          <div>
-            <label class="font-semibold text-slate-500">Ses Karakteri (TTS)</label>
-            <select id="friendVoiceInput" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 outline-none"></select>
-          </div>
-        </div>
 
-        <div>
-          <label class="font-semibold text-slate-500">Karakter, Mizah &amp; Konuşma Tarzı</label>
-          <textarea id="friendPersonaInput" rows="3" placeholder="Karakter özellikleri, aksanı, hobileri, mizah anlayışı..." class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none"></textarea>
+          <div class="v2-field-group">
+            <label for="friendVoiceInput" class="v2-label">Ses Karakteri</label>
+            <select id="friendVoiceInput" class="v2-field v2-select"></select>
+          </div>
+
+          <div class="v2-field-group">
+            <label for="friendPersonaInput" class="v2-label">Karakter &amp; Konuşma Tarzı</label>
+            <textarea id="friendPersonaInput" rows="3" placeholder="Mizah anlayışı, hobileri, konuşma tarzı veya aksanı..." class="v2-field v2-textarea"></textarea>
+          </div>
         </div>
       </div>
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex gap-2">
-        <button id="deleteFriendBtn" type="button" class="hidden px-4 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 font-bold text-xs">Sil</button>
-        <button id="saveFriendBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-xs">Kaydet</button>
+
+      <div class="v2-modal-footer">
+        <button id="deleteFriendBtn" type="button" class="hidden v2-btn-danger-soft">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Sil</span>
+        </button>
+        <button id="saveFriendBtn" type="button" class="v2-btn-primary flex-1">Kaydet</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: CREATE / EDIT GROUP -->
-  <div id="groupModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-sm max-h-[90dvh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="groupModalTitle" class="font-extrabold text-sm">Grup Oluştur</h3>
-        <button id="closeGroupModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs">✕</button>
+  <!-- MODAL: CREATE / EDIT GROUP (Modern Social Group Sheet) -->
+  <div id="groupModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4">
+    <div class="v2-modal-sheet w-full sm:max-w-[420px] max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="v2-sheet-handle sm:hidden" aria-hidden="true"></div>
+      <div class="v2-modal-header">
+        <h3 id="groupModalTitle" class="v2-modal-title">Grup Oluştur</h3>
+        <button id="closeGroupModalBtn" type="button" class="v2-modal-close" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
-      <div class="p-5 overflow-y-auto chat-scroll space-y-3 text-xs">
+
+      <div class="flex-1 min-h-0 overflow-y-auto chat-scroll v2-modal-body">
         <input id="editGroupId" type="hidden">
-        <div class="flex gap-2">
-          <input id="groupEmojiInput" type="text" value="🌍" class="w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2 text-center text-base">
-          <input id="groupNameInput" type="text" placeholder="Grup adı (ör: Friday Night Crew)" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 outline-none">
+
+        <!-- Integrated Group Cover + Emoji Icon Badge -->
+        <div class="v2-profile-editor-hero">
+          <div id="groupCoverPreviewBox" class="v2-editor-cover v2-editor-cover-sm bg-cover bg-center">
+            <div class="v2-editor-cover-actions">
+              <input id="groupCoverFileInput" type="file" accept="image/*" class="hidden">
+              <button id="uploadGroupCoverBtn" type="button" class="v2-cover-btn" title="Grup kapağı seç">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>Kapak</span>
+              </button>
+              <button id="clearGroupCoverBtn" type="button" class="v2-cover-btn v2-cover-btn-icon" title="Kapağı temizle" aria-label="Kapağı temizle">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="v2-group-identity-row">
+            <input id="groupEmojiInput" type="text" value="🌍" maxlength="4" aria-label="Grup simgesi" class="v2-group-emoji-badge">
+            <div class="flex-1 min-w-0">
+              <label for="groupNameInput" class="v2-label">Grup Adı</label>
+              <input id="groupNameInput" type="text" placeholder="Ör: Friday Night Crew" class="v2-field mt-1">
+            </div>
+          </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Grup Kapak Fotoğrafı</span>
-            <button id="clearGroupCoverBtn" type="button" class="text-[10px] font-bold text-slate-400 hover:text-rose-500">Temizle</button>
+        <details class="v2-url-details">
+          <summary class="v2-url-summary">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Bağlantı (URL) ile kapak ekle</span>
+          </summary>
+          <div class="v2-url-fields">
+            <input id="groupCoverUrlInput" type="url" placeholder="Kapak fotoğrafı linki (https://...)" class="v2-field">
           </div>
-          <div id="groupCoverPreviewBox" class="h-16 w-full rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-cover bg-center border border-slate-200/70 dark:border-slate-700/70"></div>
-          <input id="groupCoverUrlInput" type="url" placeholder="Kapak Fotoğrafı Linki (https://...)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs outline-none">
-          <div class="flex items-center gap-2">
-            <input id="groupCoverFileInput" type="file" accept="image/*" class="hidden">
-            <button id="uploadGroupCoverBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-bold text-[11px]">🖼️ Cihazdan Kapak Seç</button>
-          </div>
-        </div>
+        </details>
 
-        <label class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-3 cursor-pointer">
-          <div class="min-w-0">
-            <div class="text-[12px] font-bold text-slate-800 dark:text-slate-100">💬 Kesintisiz Sohbet</div>
-            <div class="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">Açıkken üyeler sen kapatana kadar aralarında sohbeti sürdürür; kapalıyken sadece mesaja kısa cevap verirler.</div>
+        <!-- Modern iOS-style toggle card -->
+        <label class="v2-toggle-card">
+          <div class="min-w-0 flex-1 pr-3">
+            <div class="font-semibold text-[14.5px]" style="color:var(--v2-ink)">Kesintisiz sohbet</div>
+            <div class="text-[12.5px] leading-snug mt-0.5" style="color:var(--v2-ink-muted)">Açıkken üyeler kendi aralarında konuşmaya devam eder.</div>
           </div>
-          <input id="groupContinuousChatCb" type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded flex-shrink-0 cursor-pointer">
+          <span class="v2-switch">
+            <input id="groupContinuousChatCb" type="checkbox" checked class="sr-only">
+            <span class="v2-switch-track"><span class="v2-switch-thumb"></span></span>
+          </span>
         </label>
 
-        <div id="groupMembersChecklist" class="space-y-1.5 max-h-40 overflow-y-auto chat-scroll"></div>
+        <div class="v2-field-group">
+          <div class="v2-label mb-1.5">Üyeler</div>
+          <div id="groupMembersChecklist" class="space-y-2 max-h-52 overflow-y-auto chat-scroll"></div>
+        </div>
       </div>
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800">
-        <button id="saveGroupBtn" type="button" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-xs">Grubu Kaydet</button>
+
+      <div class="v2-modal-footer">
+        <button id="saveGroupBtn" type="button" class="v2-btn-primary w-full">Grubu Kaydet</button>
       </div>
     </div>
   </div>
@@ -8356,6 +8798,17 @@ Return ONLY a JSON array (no markdown):
       document.querySelectorAll('[data-v2-feed-tab]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.v2FeedTab === state.v2FeedTab);
       });
+      const fhEl = document.querySelector('#dailyFeedFullPage .v2-feed-heading');
+      const fsEl = document.querySelector('#dailyFeedFullPage .v2-feed-subheading');
+      if (fhEl && fsEl) {
+        if (state.v2FeedTab === 'daily') {
+          fhEl.textContent = 'Günlük Hedefler';
+          fsEl.textContent = 'Hedeflerin, 2 yeni kelime ve video önerin';
+        } else {
+          fhEl.textContent = 'Feed';
+          fsEl.textContent = 'Konuların, haber & blog akışın';
+        }
+      }
 
       const topics = (state.topics || []).filter(Boolean);
       const newsItems = (state.newsCache?.items || []).filter(n => n && n.title);
@@ -8808,8 +9261,14 @@ Return ONLY a JSON array (no markdown):
         </button>`;
       track.innerHTML = dailyBtn + friendItems + addBtn;
 
-      track.querySelector('[data-v2-story="daily"]')?.addEventListener('click', () => {
-        document.getElementById('openDailyFeedBtn')?.click();
+      track.querySelector('[data-v2-story="daily"]')?.addEventListener('click', async () => {
+        state.v2FeedTab = 'stream';
+        document.getElementById('dailyFeedFullPage').classList.remove('hidden');
+        renderDailyFeedPage();
+        if (!state.newsCache?.items?.length) {
+          await fetchDailyTopicNews(false);
+          if (!document.getElementById('dailyFeedFullPage').classList.contains('hidden')) renderDailyFeedPage();
+        }
       });
       track.querySelector('[data-v2-story="add"]')?.addEventListener('click', () => {
         document.getElementById('openNewFriendBtn')?.click();
@@ -14350,12 +14809,15 @@ LIVE PHONE CALL STYLE RULES:
 
       const selected = new Set(g ? g.memberIds : state.friends.slice(0, 3).map(f => f.id));
       document.getElementById('groupMembersChecklist').innerHTML = state.friends.map(f => `
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-          <div class="flex items-center gap-2">
-            <img src="${escapeHtml(f.avatar)}" class="w-7 h-7 rounded-full object-cover" />
-            <span class="font-bold">${escapeHtml(f.name)} ${f.flag || ''}</span>
+        <label class="v2-member-row">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(f.avatar)}" alt="${escapeHtml(f.name)}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />
+            <div class="min-w-0">
+              <div class="font-semibold text-[14.5px] truncate" style="color:var(--v2-ink)">${escapeHtml(f.name)}</div>
+              <div class="text-[12px] truncate" style="color:var(--v2-ink-muted)">${escapeHtml(f.city || '')}${f.role ? ' • ' + escapeHtml(f.role) : ''}</div>
+            </div>
           </div>
-          <input type="checkbox" value="${escapeHtml(f.id)}" ${selected.has(f.id) ? 'checked' : ''} class="group-member-cb w-4 h-4 accent-indigo-600" />
+          <input type="checkbox" value="${escapeHtml(f.id)}" ${selected.has(f.id) ? 'checked' : ''} class="group-member-cb v2-checkbox" />
         </label>`).join('');
       document.getElementById('groupModal').classList.remove('hidden');
     }
@@ -14723,9 +15185,11 @@ self.addEventListener('fetch', event => {
         showToast('Haber, blog ve kapaklar güncellendi!', 'success');
       });
 
-      // Daily Discovery Full Page
+      // Daily Goals & Words Full Page (Bell icon opens 'daily' tab directly)
       document.getElementById('openDailyFeedBtn').addEventListener('click', async () => {
+        state.v2FeedTab = 'daily';
         document.getElementById('dailyFeedFullPage').classList.remove('hidden');
+        renderDailyFeedPage();
         await ensureDailyFeed(false);
         renderDailyFeedPage();
       });
