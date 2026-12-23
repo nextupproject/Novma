@@ -4997,6 +4997,59 @@
           </div>
         </section>
 
+        <!-- 6b. Library → Google Drive & Gemini Notebook (NotebookLM) -->
+        <section id="settingsLibrarySyncSection" class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Library → Drive &amp; NotebookLM</div>
+              <div id="librarySyncStatusBadge" class="v2-set-sub">Kategori bazlı Markdown (.md)</div>
+            </div>
+          </div>
+
+          <div>
+            <label for="settingsLibExportCategory" class="v2-set-label">Kategori Seç</label>
+            <select id="settingsLibExportCategory" class="v2-set-input">
+              <option value="all">Tümü (6 kategori • NOVMA_*.md)</option>
+              <option value="words">Kelimeler (NOVMA_Kelimeler.md)</option>
+              <option value="tips">Gramer İpuçları (NOVMA_Gramer_Ipuclari.md)</option>
+              <option value="savedNews">Haberler (NOVMA_Haberler.md)</option>
+              <option value="podcasts">Podcastler (NOVMA_Podcastler.md)</option>
+              <option value="videos">Videolar (NOVMA_Videolar.md)</option>
+              <option value="writings">Writing (NOVMA_Writing.md)</option>
+            </select>
+          </div>
+
+          <button id="libExportDriveBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">☁️ Drive'a Gönder / Güncelle (NOVMA Library/)</button>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="libCopyMdBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11.5px] transition">.md Kopyala</button>
+            <button id="libDownloadMdBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11.5px] transition">.md İndir</button>
+            <button id="libOpenNotebookBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-amber-500/14 text-amber-800 dark:text-amber-300 font-bold text-[11.5px] transition">Notebook Aç</button>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--v2-line)] space-y-2">
+            <div class="text-[11px] font-bold text-[var(--v2-ink-muted)]">Gemini Notebook API (Public Preview)</div>
+            <input id="settingsNotebookIdInput" type="text" placeholder="Notebook ID (boşsa otomatik oluşturur)" class="v2-set-input">
+            <select id="settingsNotebookModeSelect" class="v2-set-input">
+              <option value="single">Tek Notebook'ta topla (kaynak isimleriyle)</option>
+              <option value="per_category">Her kategori için ayrı Notebook oluştur (NOVMA - Kategori)</option>
+            </select>
+            <input id="settingsNotebookProjectIdInput" type="text" placeholder="Google Cloud Project ID (isteğe bağlı)" class="v2-set-input">
+            <button id="libSendNotebookBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-violet-600 hover:bg-violet-700 text-white font-bold text-[12.5px] transition">📘 Notebook'a Kaynak Gönder</button>
+          </div>
+
+          <label class="v2-set-switch">
+            <span>24 saatte bir otomatik Drive + Notebook güncelle</span>
+            <input id="settingsAutoDailyLibSyncCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+          </label>
+          <div id="librarySyncStatusInfo" class="text-[10.5px] leading-relaxed text-[var(--v2-ink-muted)] px-1">
+            Drive'daki mevcut dosyalar aynı ID ile güncellenir. Notebook API için kişisel Google hesabı ve OAuth projesinde <code>notebook.googleapis.com</code> açık olmalıdır.
+          </div>
+        </section>
+
         <!-- 7. Check (Günlük Sistem, Model, API, Güvenlik & Kullanım Kontrolü) -->
         <section id="settingsCheckSection" class="v2-set-group">
           <div class="v2-set-head">
@@ -5599,6 +5652,7 @@
       CHAT_SIGNED_OFF: 'novma_chat_signed_off_v1',
       FRIEND_ONLINE_OVERRIDES: 'novma_friend_online_ov_v1',
       DRIVE_BACKUP: 'novma_drive_backup_v9',
+      LIBRARY_SYNC: 'novma_v2_library_sync_v1',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
     };
@@ -6199,6 +6253,20 @@
         weeklyAuto: true,
         lastBackupTs: 0,
         lastBackupLabel: ''
+      }),
+      librarySync: loadJSON(STORAGE_KEYS.LIBRARY_SYNC, {
+        selectedCategory: 'all',
+        autoDaily: true,
+        notebookId: '',
+        notebookMode: 'single',
+        notebookProjectId: '',
+        notebookMap: {},
+        notebookHashes: {},
+        lastDriveSyncTs: 0,
+        lastDriveSyncLabel: '',
+        lastNotebookSyncTs: 0,
+        lastNotebookSyncLabel: '',
+        lastAutoRunTs: 0
       }),
       chatSfxMuted: localStorage.getItem(STORAGE_KEYS.CHAT_SFX_MUTED) === 'true',
       friendMemories: loadJSON(STORAGE_KEYS.FRIEND_MEMORIES, {}),
@@ -18659,9 +18727,12 @@ LIVE PHONE CALL STYLE RULES:
 
     let cachedDriveAccessToken = '';
     let cachedDriveTokenExp = 0;
+    let cachedDriveScopes = new Set();
 
-    function requestGoogleDriveToken(clientId, silent = false) {
-      if (cachedDriveAccessToken && Date.now() < cachedDriveTokenExp - 30000) {
+    function requestGoogleDriveToken(clientId, silent = false, extraScopes = []) {
+      const requiredScopes = ['https://www.googleapis.com/auth/drive.file', ...(Array.isArray(extraScopes) ? extraScopes : [])];
+      const hasAllScopes = requiredScopes.every(s => cachedDriveScopes.has(s));
+      if (cachedDriveAccessToken && hasAllScopes && Date.now() < cachedDriveTokenExp - 30000) {
         return Promise.resolve(cachedDriveAccessToken);
       }
       return new Promise((resolve, reject) => {
@@ -18681,13 +18752,15 @@ LIVE PHONE CALL STYLE RULES:
         }, silent ? 8000 : 45000);
 
         try {
+          const mergedScopes = Array.from(new Set([...cachedDriveScopes, ...requiredScopes]));
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
-            scope: 'https://www.googleapis.com/auth/drive.file',
+            scope: mergedScopes.join(' '),
             callback: resp => {
               if (resp && resp.access_token) {
                 cachedDriveAccessToken = resp.access_token;
                 cachedDriveTokenExp = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+                cachedDriveScopes = new Set(mergedScopes);
                 done(true, resp.access_token);
               } else {
                 done(false, new Error(resp?.error || 'Google Drive yetkilendirme iptal edildi'));
@@ -18814,6 +18887,519 @@ LIVE PHONE CALL STYLE RULES:
           const infoEl = document.getElementById('lastDriveBackupInfo');
           if (infoEl) infoEl.textContent = '⏰ Haftalık yedek zamanı geldi • Ayarlar > ☁️ Yedekle ile onayla';
         }
+      }
+    }
+
+    // =========================================================================
+    // LIBRARY → MARKDOWN (.md), GOOGLE DRIVE 'NOVMA Library/' & GEMINI NOTEBOOK
+    // =========================================================================
+    const NOVMA_LIBRARY_DRIVE_FOLDER = 'NOVMA Library';
+    const GEMINI_NOTEBOOK_API_ROOT = 'https://notebook.googleapis.com/v1';
+    const GEMINI_NOTEBOOK_SCOPE = 'https://www.googleapis.com/auth/notebook';
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+    function mdSafeText(val) {
+      return String(decodeHtmlEntities ? decodeHtmlEntities(val || '') : (val || ''))
+        .replace(/\r\n/g, '\n')
+        .trim();
+    }
+
+    function computeSimpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function getNovmaLibraryCategories() {
+      const stamp = new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+      const lib = state.library || {};
+      return [
+        {
+          key: 'words',
+          label: 'Kelimeler',
+          fileName: 'NOVMA_Kelimeler.md',
+          notebookTitle: 'NOVMA - Kelimeler',
+          getItems: () => Array.isArray(lib.words) ? lib.words : [],
+          toMarkdown: items => {
+            const lines = [`# NOVMA — Kelimeler (${items.length})`, `> Son güncelleme: ${stamp}`, ''];
+            if (!items.length) { lines.push('_Henüz kayıtlı kelime yok._'); return lines.join('\n'); }
+            items.forEach((w, idx) => {
+              const title = mdSafeText(w.word || `Kelime ${idx + 1}`);
+              const lvl = w.level ? ` (${w.level})` : '';
+              lines.push(`## ${idx + 1}. ${title}${lvl}`);
+              if (w.ipa) lines.push(`- **IPA:** \`${mdSafeText(w.ipa)}\``);
+              if (w.trPhonetic) lines.push(`- **Türkçe okunuş:** ${mdSafeText(w.trPhonetic)}`);
+              if (w.meaning) lines.push(`- **Anlamı:** ${mdSafeText(w.meaning)}`);
+              if (w.exampleEn) lines.push(`- **Örnek (EN):** ${mdSafeText(w.exampleEn)}`);
+              if (w.exampleTr) lines.push(`- **Örnek (TR):** ${mdSafeText(w.exampleTr)}`);
+              if (Array.isArray(w.prevExamples) && w.prevExamples.length) {
+                lines.push(`- **Önceki örnekler:**`);
+                w.prevExamples.forEach(pe => {
+                  const en = typeof pe === 'string' ? pe : (pe?.en || pe?.exampleEn || '');
+                  const tr = typeof pe === 'object' ? (pe?.tr || pe?.exampleTr || '') : '';
+                  if (en) lines.push(`  - ${mdSafeText(en)}${tr ? ` — _${mdSafeText(tr)}_` : ''}`);
+                });
+              }
+              lines.push('');
+            });
+            return lines.join('\n');
+          }
+        },
+        {
+          key: 'tips',
+          label: 'Gramer İpuçları',
+          fileName: 'NOVMA_Gramer_Ipuclari.md',
+          notebookTitle: 'NOVMA - Gramer İpuçları',
+          getItems: () => Array.isArray(lib.tips) ? lib.tips : [],
+          toMarkdown: items => {
+            const lines = [`# NOVMA — Gramer İpuçları (${items.length})`, `> Son güncelleme: ${stamp}`, ''];
+            if (!items.length) { lines.push('_Henüz kayıtlı gramer ipucu yok._'); return lines.join('\n'); }
+            items.forEach((t, idx) => {
+              lines.push(`## ${idx + 1}. İpucu${t.date ? ` (${mdSafeText(t.date)})` : ''}`);
+              if (t.original) lines.push(`- **Orijinal / Hatalı:** ${mdSafeText(t.original)}`);
+              if (t.corrected) lines.push(`- **Doğru / Daha Doğal:** ${mdSafeText(t.corrected)}`);
+              if (t.explanation) lines.push(`- **Açıklama:** ${mdSafeText(t.explanation)}`);
+              lines.push('');
+            });
+            return lines.join('\n');
+          }
+        },
+        {
+          key: 'savedNews',
+          label: 'Haberler',
+          fileName: 'NOVMA_Haberler.md',
+          notebookTitle: 'NOVMA - Haberler',
+          getItems: () => Array.isArray(lib.savedNews) ? lib.savedNews : [],
+          toMarkdown: items => {
+            const lines = [`# NOVMA — Kayıtlı Haberler (${items.length})`, `> Son güncelleme: ${stamp}`, ''];
+            if (!items.length) { lines.push('_Henüz kayıtlı haber yok._'); return lines.join('\n'); }
+            items.forEach((n, idx) => {
+              lines.push(`## ${idx + 1}. ${mdSafeText(n.title || 'Haber')}`);
+              const meta = [n.source, n.publishedAt || n.pubDate, n.savedAt ? `Kayıt: ${n.savedAt}` : ''].filter(Boolean).map(mdSafeText).join(' • ');
+              if (meta) lines.push(`- **Bilgi:** ${meta}`);
+              if (n.url) lines.push(`- **Kaynak Link:** ${mdSafeText(n.url)}`);
+              if (n.summary) lines.push(`\n**Özet:** ${mdSafeText(n.summary)}`);
+              if (n.fullText) lines.push(`\n${mdSafeText(n.fullText)}`);
+              lines.push('');
+            });
+            return lines.join('\n');
+          }
+        },
+        {
+          key: 'podcasts',
+          label: 'Podcastler',
+          fileName: 'NOVMA_Podcastler.md',
+          notebookTitle: 'NOVMA - Podcastler',
+          getItems: () => Array.isArray(lib.podcasts) ? lib.podcasts : [],
+          toMarkdown: items => {
+            const lines = [`# NOVMA — Podcastler (${items.length})`, `> Son güncelleme: ${stamp}`, ''];
+            if (!items.length) { lines.push('_Henüz kayıtlı podcast yok._'); return lines.join('\n'); }
+            items.forEach((p, idx) => {
+              lines.push(`## ${idx + 1}. ${mdSafeText(p.title || 'Podcast')}`);
+              if (p.author) lines.push(`- **Kanal / Yayıncı:** ${mdSafeText(p.author)}`);
+              if (p.publishedAt) lines.push(`- **Tarih:** ${mdSafeText(p.publishedAt)}`);
+              if (p.duration) lines.push(`- **Süre:** ${mdSafeText(p.duration)}`);
+              if (p.url || p.audioUrl) lines.push(`- **Bağlantı:** ${mdSafeText(p.url || p.audioUrl)}`);
+              if (p.videoId && !p.isApplePodcast) lines.push(`- **YouTube:** https://www.youtube.com/watch?v=${mdSafeText(p.videoId)}`);
+              if (p.description) lines.push(`\n${mdSafeText(p.description)}`);
+              lines.push('');
+            });
+            return lines.join('\n');
+          }
+        },
+        {
+          key: 'videos',
+          label: 'Videolar',
+          fileName: 'NOVMA_Videolar.md',
+          notebookTitle: 'NOVMA - Videolar',
+          getItems: () => Array.isArray(lib.videos) ? lib.videos : [],
+          toMarkdown: items => {
+            const lines = [`# NOVMA — Videolar (${items.length})`, `> Son güncelleme: ${stamp}`, ''];
+            if (!items.length) { lines.push('_Henüz kayıtlı video yok._'); return lines.join('\n'); }
+            items.forEach((v, idx) => {
+              lines.push(`## ${idx + 1}. ${mdSafeText(v.title || 'Video')}`);
+              if (v.author) lines.push(`- **Kanal:** ${mdSafeText(v.author)}`);
+              if (v.publishedAt) lines.push(`- **Tarih:** ${mdSafeText(v.publishedAt)}`);
+              if (v.videoId) lines.push(`- **YouTube:** https://www.youtube.com/watch?v=${mdSafeText(v.videoId)}`);
+              else if (v.url) lines.push(`- **Bağlantı:** ${mdSafeText(v.url)}`);
+              if (v.description) lines.push(`\n${mdSafeText(v.description)}`);
+              lines.push('');
+            });
+            return lines.join('\n');
+          }
+        },
+        {
+          key: 'writings',
+          label: 'Writing',
+          fileName: 'NOVMA_Writing.md',
+          notebookTitle: 'NOVMA - Writing',
+          getItems: () => Array.isArray(lib.writings) ? lib.writings : [],
+          toMarkdown: items => {
+            const lines = [`# NOVMA — Writing Çalışmaları (${items.length})`, `> Son güncelleme: ${stamp}`, ''];
+            if (!items.length) { lines.push('_Henüz kayıtlı writing çalışması yok._'); return lines.join('\n'); }
+            items.forEach((wr, idx) => {
+              lines.push(`## ${idx + 1}. Writing${wr.date ? ` (${mdSafeText(wr.date)})` : ''}`);
+              if (wr.original) lines.push(`### Orijinal Metin\n${mdSafeText(wr.original)}\n`);
+              if (wr.corrected) lines.push(`### Düzeltilmiş Versiyon\n${mdSafeText(wr.corrected)}\n`);
+              lines.push('');
+            });
+            return lines.join('\n');
+          }
+        }
+      ];
+    }
+
+    function buildLibraryMarkdownBundle(categoryKey = 'all') {
+      const all = getNovmaLibraryCategories();
+      const selected = categoryKey === 'all' ? all : all.filter(c => c.key === categoryKey);
+      return selected.map(cat => {
+        const items = cat.getItems();
+        const content = cat.toMarkdown(items);
+        return {
+          key: cat.key,
+          label: cat.label,
+          fileName: cat.fileName,
+          notebookTitle: cat.notebookTitle,
+          count: items.length,
+          content,
+          hash: computeSimpleHash(content)
+        };
+      });
+    }
+
+    function populateLibraryExportCategorySelect() {
+      const sel = document.getElementById('settingsLibExportCategory');
+      if (!sel) return;
+      const cats = getNovmaLibraryCategories();
+      const prev = state.librarySync?.selectedCategory || sel.value || 'all';
+      const total = cats.reduce((acc, c) => acc + c.getItems().length, 0);
+      sel.innerHTML = [
+        `<option value="all">Tümü (${total} kayıt • 6 NOVMA_*.md)</option>`,
+        ...cats.map(c => `<option value="${c.key}">${escapeHtml(c.label)} (${c.getItems().length}) • ${c.fileName}</option>`)
+      ].join('');
+      sel.value = (prev === 'all' || cats.some(c => c.key === prev)) ? prev : 'all';
+    }
+
+    function updateLibrarySyncStatusUI() {
+      const badge = document.getElementById('librarySyncStatusBadge');
+      const info = document.getElementById('librarySyncStatusInfo');
+      const s = state.librarySync || {};
+      if (badge) {
+        if (s.lastDriveSyncLabel || s.lastNotebookSyncLabel) {
+          badge.textContent = '✓ Senkronize';
+          badge.className = 'text-[10px] font-bold text-emerald-600 dark:text-emerald-400';
+        } else {
+          badge.textContent = 'Kategori bazlı Markdown (.md)';
+          badge.className = 'v2-set-sub';
+        }
+      }
+      if (info) {
+        const parts = [];
+        if (s.lastDriveSyncLabel) parts.push(`<strong>Drive:</strong> ${escapeHtml(s.lastDriveSyncLabel)}`);
+        if (s.lastNotebookSyncLabel) parts.push(`<strong>NotebookLM:</strong> ${escapeHtml(s.lastNotebookSyncLabel)}`);
+        if (s.autoDaily !== false) parts.push('Otomatik 24 saat senkronizasyon açık.');
+        parts.push('Drive dosyaları aynı ID ile güncellenir. Notebook API için kişisel Google hesabı ve OAuth projesinde <code>notebook.googleapis.com</code> açık olmalıdır.');
+        info.innerHTML = parts.join(' • ');
+      }
+    }
+
+    async function ensureNamedDriveFolder(accessToken, folderName) {
+      const safeName = String(folderName || '').replace(/'/g, "\\'");
+      const q = encodeURIComponent(`name='${safeName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (searchRes.status === 401) {
+        cachedDriveAccessToken = '';
+        cachedDriveTokenExp = 0;
+        cachedDriveScopes.clear();
+        throw new Error('Google Drive oturumu yenilenmeli');
+      }
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        if (searchData.files?.length) return searchData.files[0].id;
+      }
+      const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: folderName,
+          mimeType: 'application/vnd.google-apps.folder'
+        })
+      });
+      if (!createRes.ok) throw new Error(`Drive "${folderName}" klasörü oluşturulamadı`);
+      const created = await createRes.json();
+      return created.id;
+    }
+
+    async function upsertTextFileInDriveFolder(accessToken, folderId, fileName, content, mimeType = 'text/markdown') {
+      const safeName = String(fileName || '').replace(/'/g, "\\'");
+      const q = encodeURIComponent(`name='${safeName}' and '${folderId}' in parents and trashed=false`);
+      let existingId = '';
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (searchRes.ok) {
+        const data = await searchRes.json();
+        if (data.files?.length) existingId = data.files[0].id;
+      }
+
+      const boundary = 'novma_lib_boundary_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const metadata = existingId
+        ? { name: fileName, mimeType }
+        : { name: fileName, parents: [folderId], mimeType };
+      const multipartBody =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: ${mimeType}; charset=UTF-8\r\n\r\n` +
+        `${content}\r\n` +
+        `--${boundary}--`;
+
+      const url = existingId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=multipart`
+        : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+      const upRes = await fetch(url, {
+        method: existingId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body: multipartBody
+      });
+      if (!upRes.ok) throw new Error(`${fileName} yüklenemedi (HTTP ${upRes.status})`);
+      const uploaded = await upRes.json();
+      return { id: uploaded.id || existingId, updated: Boolean(existingId) };
+    }
+
+    async function syncLibraryToGoogleDrive(categoryKey = 'all', silent = false) {
+      const files = buildLibraryMarkdownBundle(categoryKey);
+      if (!files.length) return { ok: false, count: 0 };
+
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      if (!clientId) {
+        if (!silent) {
+          files.forEach(f => triggerSingleFileDownload(f.fileName, f.content, 'text/markdown;charset=utf-8'));
+          state.librarySync.lastDriveSyncTs = Date.now();
+          state.librarySync.lastDriveSyncLabel = `${new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} (Cihaza indirildi)`;
+          saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+          updateLibrarySyncStatusUI();
+          showToast(`${files.length} .md dosyası cihazına indirildi! (Drive için Client ID gir)`, 'success');
+        }
+        return { ok: false, downloaded: true, count: files.length };
+      }
+
+      const btn = document.getElementById('libExportDriveBtn');
+      const prevLabel = btn ? btn.textContent : '';
+      if (btn && !silent) {
+        btn.textContent = '⏳ Drive güncelleniyor...';
+        btn.disabled = true;
+      }
+
+      try {
+        const token = await requestGoogleDriveToken(clientId, silent);
+        const folderId = await ensureNamedDriveFolder(token, NOVMA_LIBRARY_DRIVE_FOLDER);
+        let updatedCount = 0;
+        let createdCount = 0;
+        for (const f of files) {
+          const res = await upsertTextFileInDriveFolder(token, folderId, f.fileName, f.content, 'text/markdown');
+          if (res.updated) updatedCount++; else createdCount++;
+        }
+        state.librarySync.lastDriveSyncTs = Date.now();
+        state.librarySync.lastDriveSyncLabel = `${new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} (${files.length} .md)`;
+        saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+        updateLibrarySyncStatusUI();
+        if (!silent) {
+          showToast(`NOVMA Library/ güncellendi: ${updatedCount} güncellendi, ${createdCount} oluşturuldu`, 'success');
+        }
+        return { ok: true, count: files.length, updatedCount, createdCount };
+      } catch (err) {
+        if (!silent) {
+          showToast(`Drive Library hatası: ${err?.message || 'Bilinmeyen hata'}`, 'error');
+        }
+        return { ok: false, error: err?.message || 'Drive hatası' };
+      } finally {
+        if (btn && !silent) {
+          btn.textContent = prevLabel || "☁️ Drive'a Gönder / Güncelle (NOVMA Library/)";
+          btn.disabled = false;
+        }
+      }
+    }
+
+    function normalizeNotebookId(raw) {
+      return String(raw || '').trim().replace(/^notebooks\//i, '').replace(/\/.*$/, '');
+    }
+
+    function buildGeminiNotebookHeaders(accessToken, projectId = '') {
+      const headers = {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      };
+      if (projectId) headers['x-goog-user-project'] = projectId;
+      return headers;
+    }
+
+    async function ensureGeminiNotebook(accessToken, displayName, explicitId = '', projectId = '') {
+      const cleanExplicit = normalizeNotebookId(explicitId);
+      if (cleanExplicit) return cleanExplicit;
+      const headers = buildGeminiNotebookHeaders(accessToken, projectId);
+      const listRes = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/notebooks?pageSize=100`, { headers });
+      if (listRes.status === 401 || listRes.status === 403) {
+        throw new Error(`Notebook API erişim hatası (HTTP ${listRes.status}). Kişisel Google hesabı ve notebook.googleapis.com izni gerekli.`);
+      }
+      if (listRes.ok) {
+        const data = await listRes.json();
+        const found = (data.notebooks || []).find(nb => String(nb.displayName || nb.display_name || '').trim().toLowerCase() === displayName.trim().toLowerCase());
+        if (found?.name) return normalizeNotebookId(found.name);
+      }
+      const createRes = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/notebooks`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ display_name: displayName })
+      });
+      if (!createRes.ok) {
+        const errBody = await createRes.text().catch(() => '');
+        throw new Error(`Notebook oluşturulamadı (HTTP ${createRes.status})${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+      }
+      const created = await createRes.json();
+      return normalizeNotebookId(created.name);
+    }
+
+    function trimUtf8ToLimit(text, maxBytes = 940000) {
+      const enc = new TextEncoder();
+      if (enc.encode(text).length <= maxBytes) return text;
+      const marker = '\n\n---\n_(Not: 1 MB Notebook API metin limiti nedeniyle dosyanın devamı kısaltıldı.)_\n';
+      let out = text.slice(0, Math.floor(maxBytes * 0.75));
+      while (enc.encode(out + marker).length > maxBytes && out.length > 1000) {
+        out = out.slice(0, Math.floor(out.length * 0.9));
+      }
+      return out + marker;
+    }
+
+    async function addMarkdownSourceToNotebook(accessToken, notebookId, displayName, mdContent, projectId = '') {
+      const headers = buildGeminiNotebookHeaders(accessToken, projectId);
+      const safeContent = trimUtf8ToLimit(mdContent);
+      const res = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/notebooks/${encodeURIComponent(notebookId)}/sources`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          display_name: displayName,
+          mime_type: 'text/markdown',
+          text_content: { content: safeContent }
+        })
+      });
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`${displayName} Notebook'a eklenemedi (HTTP ${res.status})${errBody ? ': ' + errBody.slice(0, 140) : ''}`);
+      }
+      return res.json();
+    }
+
+    async function syncLibraryToGeminiNotebook(categoryKey = 'all', options = {}) {
+      const { silent = false, skipUnchanged = false } = options;
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      if (!clientId) {
+        if (!silent) showToast('NotebookLM API için önce yukarıdan Google OAuth Client ID gir.', 'info');
+        return { ok: false, error: 'Client ID eksik' };
+      }
+
+      const files = buildLibraryMarkdownBundle(categoryKey);
+      if (!files.length) return { ok: false, count: 0 };
+
+      const btn = document.getElementById('libSendNotebookBtn');
+      const prevLabel = btn ? btn.textContent : '';
+      if (btn && !silent) {
+        btn.textContent = '⏳ NotebookLM\'e yükleniyor...';
+        btn.disabled = true;
+      }
+
+      try {
+        const token = await requestGoogleDriveToken(clientId, silent, [GEMINI_NOTEBOOK_SCOPE]);
+        const mode = state.librarySync?.notebookMode || 'single';
+        const explicitId = normalizeNotebookId(state.librarySync?.notebookId || '');
+        const projectId = (state.librarySync?.notebookProjectId || '').trim();
+        const dateTag = new Date().toLocaleDateString('tr-TR');
+        const hashes = state.librarySync.notebookHashes || {};
+        const nbMap = state.librarySync.notebookMap || {};
+
+        let sharedNotebookId = '';
+        let sentCount = 0;
+        let skippedCount = 0;
+
+        for (const f of files) {
+          if (skipUnchanged && hashes[f.key] === f.hash) {
+            skippedCount++;
+            continue;
+          }
+          let targetNotebookId = '';
+          if (mode === 'per_category') {
+            targetNotebookId = nbMap[f.key] || '';
+            if (!targetNotebookId) {
+              targetNotebookId = await ensureGeminiNotebook(token, f.notebookTitle, '', projectId);
+              nbMap[f.key] = targetNotebookId;
+            }
+          } else {
+            if (!sharedNotebookId) {
+              sharedNotebookId = await ensureGeminiNotebook(token, NOVMA_LIBRARY_DRIVE_FOLDER, explicitId, projectId);
+              if (!explicitId) state.librarySync.notebookId = sharedNotebookId;
+            }
+            targetNotebookId = sharedNotebookId;
+          }
+          const sourceTitle = `${f.fileName.replace(/\.md$/i, '')} (${dateTag}).md`;
+          await addMarkdownSourceToNotebook(token, targetNotebookId, sourceTitle, f.content, projectId);
+          hashes[f.key] = f.hash;
+          sentCount++;
+        }
+
+        state.librarySync.notebookMap = nbMap;
+        state.librarySync.notebookHashes = hashes;
+        state.librarySync.lastNotebookSyncTs = Date.now();
+        state.librarySync.lastNotebookSyncLabel = `${new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} (${sentCount} kaynak${skippedCount ? `, ${skippedCount} değişmedi` : ''})`;
+        saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+        updateLibrarySyncStatusUI();
+
+        const nbInput = document.getElementById('settingsNotebookIdInput');
+        if (nbInput && state.librarySync.notebookId && !nbInput.value.trim()) {
+          nbInput.value = state.librarySync.notebookId;
+        }
+        if (!silent) {
+          showToast(sentCount ? `NotebookLM'e ${sentCount} kaynak gönderildi!` : 'Tüm kategoriler zaten güncel (değişiklik yok).', sentCount ? 'success' : 'info');
+        }
+        return { ok: true, sentCount, skippedCount };
+      } catch (err) {
+        if (!silent) {
+          showToast(`NotebookLM API hatası: ${err?.message || 'Bağlantı başarısız'}`, 'error');
+        }
+        return { ok: false, error: err?.message || 'NotebookLM API hatası' };
+      } finally {
+        if (btn && !silent) {
+          btn.textContent = prevLabel || "📘 Notebook'a Kaynak Gönder";
+          btn.disabled = false;
+        }
+      }
+    }
+
+    async function maybeRunDailyLibrarySync(reason = 'boot') {
+      if (state.librarySync?.autoDaily === false) return;
+      if (!state.driveBackup?.clientId) return;
+      const lastTs = Number(state.librarySync?.lastAutoRunTs || 0);
+      if (lastTs && Date.now() - lastTs < ONE_DAY_MS) return;
+
+      // Silent background run: Drive upsert (NOVMA Library/*.md) + Gemini Notebook (only changed categories)
+      const driveRes = await syncLibraryToGoogleDrive('all', true).catch(() => ({ ok: false }));
+      const nbRes = await syncLibraryToGeminiNotebook('all', { silent: true, skipUnchanged: true }).catch(() => ({ ok: false }));
+      if (driveRes?.ok || nbRes?.ok) {
+        state.librarySync.lastAutoRunTs = Date.now();
+        saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+        updateLibrarySyncStatusUI();
+      } else if (reason === 'boot') {
+        const info = document.getElementById('librarySyncStatusInfo');
+        if (info) info.innerHTML = '⏰ Günlük Drive + Notebook senkronizasyon zamanı geldi • Ayarlar\'dan tek tıkla onayla.';
       }
     }
 
@@ -20410,6 +20996,16 @@ self.addEventListener('fetch', event => {
         updateUsageUI();
         renderSystemCheckUI();
         updateDriveBackupStatusUI();
+        populateLibraryExportCategorySelect();
+        const nbIdEl = document.getElementById('settingsNotebookIdInput');
+        if (nbIdEl) nbIdEl.value = state.librarySync?.notebookId || '';
+        const nbModeEl = document.getElementById('settingsNotebookModeSelect');
+        if (nbModeEl) nbModeEl.value = state.librarySync?.notebookMode || 'single';
+        const nbProjEl = document.getElementById('settingsNotebookProjectIdInput');
+        if (nbProjEl) nbProjEl.value = state.librarySync?.notebookProjectId || '';
+        const autoDailyEl = document.getElementById('settingsAutoDailyLibSyncCb');
+        if (autoDailyEl) autoDailyEl.checked = state.librarySync?.autoDaily !== false;
+        updateLibrarySyncStatusUI();
         updateSettingsSheetsCountUI();
         updateChatSfxButtonUI();
         document.getElementById('settingsModal').classList.remove('hidden');
@@ -20628,6 +21224,63 @@ self.addEventListener('fetch', event => {
         saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
         uploadBackupToGoogleDrive(false);
       });
+
+      // Library → Google Drive 'NOVMA Library/' & Gemini Notebook (NotebookLM)
+      const syncLibInputsToState = () => {
+        state.driveBackup.clientId = document.getElementById('settingsGoogleClientIdInput').value.trim();
+        saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
+        state.librarySync = state.librarySync || {};
+        state.librarySync.selectedCategory = document.getElementById('settingsLibExportCategory')?.value || 'all';
+        state.librarySync.notebookId = normalizeNotebookId(document.getElementById('settingsNotebookIdInput')?.value || '');
+        state.librarySync.notebookMode = document.getElementById('settingsNotebookModeSelect')?.value || 'single';
+        state.librarySync.notebookProjectId = (document.getElementById('settingsNotebookProjectIdInput')?.value || '').trim();
+        state.librarySync.autoDaily = document.getElementById('settingsAutoDailyLibSyncCb')?.checked !== false;
+        saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+      };
+
+      document.getElementById('settingsLibExportCategory')?.addEventListener('change', syncLibInputsToState);
+      document.getElementById('settingsAutoDailyLibSyncCb')?.addEventListener('change', () => {
+        syncLibInputsToState();
+        updateLibrarySyncStatusUI();
+      });
+      document.getElementById('libExportDriveBtn')?.addEventListener('click', () => {
+        syncLibInputsToState();
+        syncLibraryToGoogleDrive(state.librarySync.selectedCategory || 'all', false);
+      });
+      document.getElementById('libCopyMdBtn')?.addEventListener('click', async () => {
+        syncLibInputsToState();
+        const files = buildLibraryMarkdownBundle(state.librarySync.selectedCategory || 'all');
+        const combined = files.length === 1
+          ? files[0].content
+          : files.map(f => `<!-- ${f.fileName} -->\n${f.content}`).join('\n\n---\n\n');
+        try {
+          await navigator.clipboard.writeText(combined);
+          showToast(files.length === 1 ? `${files[0].fileName} panoya kopyalandı!` : `${files.length} kategorinin Markdown içeriği kopyalandı!`, 'success');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = combined;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Markdown içeriği panoya kopyalandı!', 'success');
+        }
+      });
+      document.getElementById('libDownloadMdBtn')?.addEventListener('click', () => {
+        syncLibInputsToState();
+        const files = buildLibraryMarkdownBundle(state.librarySync.selectedCategory || 'all');
+        files.forEach((f, idx) => {
+          setTimeout(() => triggerSingleFileDownload(f.fileName, f.content, 'text/markdown;charset=utf-8'), idx * 140);
+        });
+        showToast(files.length === 1 ? `${files[0].fileName} indirildi!` : `${files.length} adet .md dosyası indiriliyor...`, 'success');
+      });
+      document.getElementById('libOpenNotebookBtn')?.addEventListener('click', () => {
+        window.open('https://notebook.google.com', '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('libSendNotebookBtn')?.addEventListener('click', () => {
+        syncLibInputsToState();
+        syncLibraryToGeminiNotebook(state.librarySync.selectedCategory || 'all', { silent: false, skipUnchanged: false });
+      });
       document.getElementById('restoreBackupBtn').addEventListener('click', () => document.getElementById('restoreBackupFileInput').click());
       document.getElementById('restoreBackupFileInput').addEventListener('change', e => {
         const file = e.target.files?.[0];
@@ -20691,6 +21344,7 @@ self.addEventListener('fetch', event => {
         localStorage.setItem(STORAGE_KEYS.WEBHOOK, state.webhookUrl);
         localStorage.setItem(STORAGE_KEYS.YT_PLAYLIST, state.ytPlaylistUrl);
         saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
+        if (typeof syncLibInputsToState === 'function') syncLibInputsToState();
         saveJSON(STORAGE_KEYS.MODELS, state.models);
         saveJSON(STORAGE_KEYS.APPEARANCE, state.appearance);
         saveJSON(STORAGE_KEYS.NOTIF_PREFS, state.notifPrefs);
@@ -21229,6 +21883,10 @@ self.addEventListener('fetch', event => {
       });
       setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
+      setTimeout(() => maybeRunDailyLibrarySync('boot'), 7500);
+      setInterval(() => {
+        if (!document.hidden) maybeRunDailyLibrarySync('interval');
+      }, 30 * 60 * 1000);
       setTimeout(() => refreshPresenceAndProcessOfflineQueue(), 2400);
       setInterval(() => {
         if (!document.hidden) refreshPresenceAndProcessOfflineQueue();
