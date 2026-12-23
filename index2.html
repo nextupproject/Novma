@@ -1903,6 +1903,323 @@
       border: 0;
       display: block;
     }
+
+    /* === Feed YouTube Shorts Story Rail === */
+    .v2-shorts-section {
+      padding: 6px 0 12px;
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-shorts-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px 8px;
+    }
+    .v2-shorts-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .v2-shorts-badge-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #ff0033 0%, #ff4d6d 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px -2px rgba(255, 0, 51, 0.45);
+    }
+    .v2-shorts-heading {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--v2-ink);
+      letter-spacing: -0.015em;
+    }
+    .v2-shorts-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background-color: rgba(255, 0, 51, 0.1);
+      color: #e11d48;
+    }
+    html.dark .v2-shorts-count {
+      background-color: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+    .v2-shorts-refresh-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--v2-brand-ink);
+      background: var(--v2-brand-soft);
+      border: 0;
+      border-radius: 9999px;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .v2-shorts-refresh-btn:active { transform: scale(0.96); }
+    .v2-shorts-rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 2px 16px 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .v2-shorts-rail::-webkit-scrollbar { display: none; }
+    .v2-shorts-item {
+      width: 70px;
+      flex-shrink: 0;
+    }
+    .v2-shorts-item .v2-story-ring {
+      width: 68px;
+      height: 68px;
+    }
+    .v2-story-ring.is-shorts-unread {
+      position: relative;
+      background: linear-gradient(135deg, #4f46e5 0%, #5b4ef5 35%, #8b5cf6 70%, #a855f7 100%);
+      background-size: 220% 220%;
+      animation: v2NovmaRingPulse 4.2s ease-in-out infinite;
+      box-shadow: 0 4px 14px -4px rgba(91, 78, 245, 0.55);
+    }
+    @keyframes v2NovmaRingPulse {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .v2-story-ring.is-shorts-seen {
+      background: var(--v2-line-strong);
+      box-shadow: none;
+    }
+    .v2-story-ring.is-shorts-empty {
+      background: var(--v2-line);
+      box-shadow: none;
+    }
+    .v2-shorts-inner {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      background-color: var(--v2-surface-soft);
+    }
+    .v2-shorts-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9999px;
+      display: block;
+    }
+    .v2-shorts-play-pip {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #5b4ef5 0%, #7c5cfa 100%);
+      color: #fff;
+      border: 2px solid var(--v2-canvas);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(91, 78, 245, 0.4);
+      pointer-events: none;
+    }
+    .v2-shorts-play-pip.is-seen {
+      background: #94a3b8;
+      box-shadow: none;
+    }
+    .v2-shorts-topic-label {
+      max-width: 72px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--v2-ink-soft);
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v2-shorts-topic-label.is-seen {
+      color: var(--v2-ink-muted);
+      font-weight: 500;
+    }
+    html.novma-app-scaled .v2-shorts-topic-label { font-size: calc(11px * var(--novma-app-scale, 1)) !important; }
+    .v2-shorts-skeleton-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--v2-surface-soft) 25%, var(--v2-line) 50%, var(--v2-surface-soft) 75%);
+      background-size: 200% 100%;
+      animation: v2ShortsShimmer 1.3s ease-in-out infinite;
+    }
+    .v2-shorts-skeleton-bar {
+      width: 48px;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--v2-surface-soft);
+    }
+    @keyframes v2ShortsShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* === Fullscreen 9:16 Vertical Shorts Viewer === */
+    #v2ShortsViewerModal {
+      height: 100dvh;
+      max-height: 100dvh;
+      background: #050509;
+      overscroll-behavior: contain;
+    }
+    .v2-shorts-stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .v2-shorts-stage {
+        width: min(calc(92dvh * 9 / 16), 440px);
+        height: min(92dvh, 840px);
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+      }
+    }
+    .v2-shorts-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+    .v2-shorts-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .v2-shorts-frame-wrap.is-slide-up { animation: v2ShortSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .v2-shorts-frame-wrap.is-slide-down { animation: v2ShortSlideDown 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes v2ShortSlideUp {
+      from { opacity: 0.45; transform: translateY(34px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes v2ShortSlideDown {
+      from { opacity: 0.45; transform: translateY(-34px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .v2-shorts-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(12px, env(safe-area-inset-top)) 12px 18px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+    }
+    .v2-shorts-topbar > * { pointer-events: auto; }
+    .v2-shorts-glass-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: rgba(15, 15, 22, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .v2-shorts-glass-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .v2-shorts-glass-btn:active { transform: scale(0.94); }
+    .v2-shorts-glass-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .v2-shorts-progress-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: rgba(15, 15, 22, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      max-width: 58%;
+    }
+    .v2-shorts-swipe-zone {
+      position: absolute;
+      top: 72px;
+      bottom: 132px;
+      width: 28px;
+      z-index: 6;
+      touch-action: none;
+    }
+    .v2-shorts-swipe-zone.is-left { left: 0; }
+    .v2-shorts-swipe-zone.is-right { right: 0; width: 58px; }
+    .v2-shorts-nav-rail {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .v2-shorts-bottom-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 8;
+      padding: 40px 14px max(18px, env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.56) 58%, rgba(0, 0, 0, 0) 100%);
+      color: #fff;
+      pointer-events: none;
+      touch-action: none;
+    }
+    .v2-shorts-bottom-scrim > * { pointer-events: auto; }
+    .v2-shorts-action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .v2-shorts-action-chip:hover { background: rgba(255, 255, 255, 0.24); }
     .v2-pod-inline-state {
       margin-top: 8px;
       padding: 9px 12px;
@@ -3731,6 +4048,171 @@
     .v2-set-details[open] .v2-set-chevron { transform: rotate(180deg); }
     .v2-set-chevron { transition: transform 0.18s ease; }
 
+    /* === Typography Controls: Bold Mode, Chat Font Size & App Font Scale === */
+    :root {
+      --novma-chat-font-size: 15.5px;
+      --novma-app-scale: 1;
+    }
+    .v2-type-slider-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .v2-type-slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .v2-type-val-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background-color: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .v2-range-input {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      accent-color: var(--v2-brand);
+      cursor: pointer;
+    }
+    .v2-type-presets {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .v2-type-preset-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--v2-line-strong);
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .v2-type-preset-btn.is-active {
+      background: var(--v2-brand-soft);
+      border-color: var(--v2-brand);
+      color: var(--v2-brand-ink);
+    }
+    .v2-type-preview-wrap {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: var(--v2-surface-soft);
+      border: 1px dashed var(--v2-line-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .v2-type-preview-bubble {
+      max-width: 88%;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: var(--novma-chat-font-size, 15.5px);
+      line-height: 1.45;
+      font-family: var(--app-font);
+    }
+    .v2-type-preview-bubble.is-in {
+      align-self: flex-start;
+      background: var(--v2-surface);
+      color: var(--v2-ink);
+      border: 1px solid var(--v2-line);
+      border-bottom-left-radius: 5px;
+    }
+    .v2-type-preview-bubble.is-out {
+      align-self: flex-end;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    /* Chat font size (overrides fixed bubble px cleanly) */
+    #messagesContainer .msg-selectable-text,
+    #messagesContainer .msg-selectable-text.bg-white,
+    html.dark #messagesContainer .msg-selectable-text.dark\:bg-\[\#1e293b\],
+    #messagesContainer .msg-selectable-text.bg-indigo-600 {
+      font-size: var(--novma-chat-font-size, 15.5px) !important;
+    }
+    #tutorHistoryContainer p.msg-wrap-safe,
+    #tutorHistoryContainer .v2-tutor-audio-text,
+    #tutorHistoryContainer .msg-wrap-safe.text-\[15px\],
+    #v2GeminiMessages .v2-gemini-user-bubble,
+    #v2GeminiMessages .v2-gemini-ans-body {
+      font-size: var(--novma-chat-font-size, 15.5px) !important;
+    }
+    #chatMessageInput,
+    #tutorInput,
+    #v2GeminiInput {
+      font-size: max(14px, calc(var(--novma-chat-font-size, 15.5px) - 0.5px)) !important;
+    }
+
+    /* Bold Text Mode (toggled via Settings → Kalın Yazı) */
+    html.novma-bold-text body,
+    html.novma-bold-text #messagesContainer .msg-selectable-text,
+    html.novma-bold-text #tutorHistoryContainer .msg-wrap-safe,
+    html.novma-bold-text #v2GeminiMessages .v2-gemini-user-bubble,
+    html.novma-bold-text #v2GeminiMessages .v2-gemini-ans-body,
+    html.novma-bold-text .v2-chat-preview,
+    html.novma-bold-text .v2-post-content,
+    html.novma-bold-text .v2-news-row-meta,
+    html.novma-bold-text .v2-reader-body,
+    html.novma-bold-text .v2-type-preview-bubble,
+    html.novma-bold-text #chatMessageInput,
+    html.novma-bold-text #tutorInput,
+    html.novma-bold-text #v2GeminiInput {
+      font-weight: 700 !important;
+    }
+    html.novma-bold-text .v2-chat-name,
+    html.novma-bold-text .v2-post-title,
+    html.novma-bold-text .v2-set-title,
+    html.novma-bold-text .v2-set-label,
+    html.novma-bold-text .v2-feed-tab,
+    html.novma-bold-text .v2-story-label,
+    html.novma-bold-text .v2-section-title {
+      font-weight: 800 !important;
+    }
+
+    /* App-wide Font Size Scale (scales text only, keeps layouts & icons intact) */
+    html.novma-app-scaled body { font-size: calc(16px * var(--novma-app-scale, 1)); }
+    html.novma-app-scaled .v2-chat-name { font-size: calc(15px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-chat-preview { font-size: calc(13.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-chat-time { font-size: calc(11.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-story-label { font-size: calc(12px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-section-title { font-size: calc(15px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-feed-tab { font-size: calc(14px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-feed-heading { font-size: calc(18px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-feed-subheading { font-size: calc(12.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-post-title { font-size: calc(15.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-post-content { font-size: calc(14px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-post-source { font-size: calc(13px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-news-row-title { font-size: calc(14.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-reader-body { font-size: calc(16px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-set-title { font-size: calc(13.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-set-sub { font-size: calc(11.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-set-label { font-size: calc(11.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-set-switch { font-size: calc(12.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-set-input,
+    html.novma-app-scaled .v2-set-select { font-size: calc(13px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-shorts-heading { font-size: calc(13.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-tutor-card-title { font-size: calc(14.5px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-tutor-card-desc { font-size: calc(12px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .v2-feed-chip,
+    html.novma-app-scaled .v2-feed-chip-main { font-size: calc(13px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .text-xs { font-size: calc(12px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .text-sm { font-size: calc(14px * var(--novma-app-scale, 1)) !important; }
+    html.novma-app-scaled .text-base { font-size: calc(16px * var(--novma-app-scale, 1)) !important; }
+
     /* === Settings PIN Lock, App-Wide Usage Breakdown & Daily Check === */
     .v2-pin-dots {
       display: flex;
@@ -4817,6 +5299,64 @@
     </div>
   </div>
 
+  <!-- MODAL: FULLSCREEN 9:16 VERTICAL YOUTUBE SHORTS VIEWER -->
+  <div id="v2ShortsViewerModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="YouTube Shorts oynatıcı">
+    <div id="v2ShortsStage" class="v2-shorts-stage">
+      <div id="v2ShortsFrameWrap" class="v2-shorts-frame-wrap"></div>
+
+      <!-- Edge swipe zones so mobile users can swipe vertically even while iframe occupies center -->
+      <div id="v2ShortsSwipeLeft" class="v2-shorts-swipe-zone is-left" aria-hidden="true"></div>
+      <div id="v2ShortsSwipeRight" class="v2-shorts-swipe-zone is-right" aria-hidden="true"></div>
+
+      <!-- Top Overlay Bar -->
+      <div class="v2-shorts-topbar">
+        <div class="v2-shorts-progress-dots">
+          <span id="v2ShortsTopicPill" class="truncate" style="color:#fda4af">#Shorts</span>
+          <span style="opacity:0.45">•</span>
+          <span id="v2ShortsCounter" class="tabular-nums flex-shrink-0">1/1</span>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="v2ShortsMuteBtn" type="button" class="v2-shorts-glass-btn" title="Sesi aç/kapat" aria-label="Sesi aç veya kapat">
+            <svg id="v2ShortsMuteIcoOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="v2ShortsMuteIcoOff" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <a id="v2ShortsExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="v2-shorts-glass-btn" title="YouTube'da aç" aria-label="YouTube'da aç">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
+          <button id="closeV2ShortsModalBtn" type="button" class="v2-shorts-glass-btn" title="Kapat" aria-label="Shorts oynatıcıyı kapat">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vertical Previous / Next Floating Controls -->
+      <div class="v2-shorts-nav-rail">
+        <button id="v2ShortsPrevBtn" type="button" class="v2-shorts-glass-btn" title="Önceki Short" aria-label="Önceki Short">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+        <button id="v2ShortsNextBtn" type="button" class="v2-shorts-glass-btn" title="Sonraki Short" aria-label="Sonraki Short">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Bottom Info & Actions Scrim (also supports vertical swipe) -->
+      <div id="v2ShortsBottomScrim" class="v2-shorts-bottom-scrim">
+        <div class="flex items-center gap-2 text-[11.5px] font-semibold text-white/80 mb-1">
+          <span id="v2ShortsAuthor" class="truncate">YouTube</span>
+          <span id="v2ShortsDur" class="hidden px-1.5 py-0.5 rounded bg-white/16 text-[10px] font-bold"></span>
+        </div>
+        <h3 id="v2ShortsTitle" class="text-[14.5px] font-bold leading-snug line-clamp-2 text-white mb-2.5">Short</h3>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="v2ShortsCopyBtn" type="button" class="v2-shorts-action-chip">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span>Linki kopyala</span>
+          </button>
+          <span class="text-[10.5px] text-white/55 ml-auto">↑↓ Kaydır veya ok tuşları</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: FULLSCREEN CHAT IMAGE PREVIEW -->
   <div id="chatImageLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3">
     <div class="w-full max-w-2xl flex items-center justify-between gap-2 text-white">
@@ -4924,8 +5464,9 @@
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Görünüm &amp; Tipografi</div>
-              <div class="v2-set-sub">Sohbet balonu rengi ve yazı fontu</div>
+              <div class="v2-set-sub">Sohbet rengi, kalın yazı &amp; boyut ayarları</div>
             </div>
+            <button id="resetAppearanceTypeBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--v2-surface-soft)] text-[var(--v2-ink-muted)] hover:text-[var(--v2-brand-ink)] whitespace-nowrap" title="Yazı boyutlarını ve kalınlığı sıfırla">Sıfırla</button>
           </div>
           <div id="bubbleThemePicker" class="grid grid-cols-6 gap-2">
             <button type="button" data-bubble-key="indigo" title="İndigo" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-indigo-500 scale-105" style="background:#4f46e5"></button>
@@ -4935,6 +5476,13 @@
             <button type="button" data-bubble-key="purple" title="Mor Gradyan" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#7c3aed"></button>
             <button type="button" data-bubble-key="slate" title="Koyu Minimal" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#334155"></button>
           </div>
+          <label class="v2-set-switch">
+            <span class="min-w-0 leading-snug">
+              <span class="block font-bold">Kalın Yazı (Bold)</span>
+              <span class="block text-[11px] font-medium" style="color:var(--v2-ink-muted)">Sohbet ve uygulama metinlerini kalın gösterir</span>
+            </span>
+            <input id="settingsBoldTextCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+          </label>
           <div>
             <label for="settingsFontSelect" class="v2-set-label">Yazı Fontu</label>
             <select id="settingsFontSelect" class="v2-set-select">
@@ -4945,6 +5493,36 @@
               <option value="Lora">Lora (Editoryal Serif)</option>
               <option value="JetBrains Mono">JetBrains Mono</option>
             </select>
+          </div>
+          <div class="v2-type-slider-card">
+            <div class="v2-type-slider-head">
+              <label for="settingsChatFontRange" class="v2-set-label !mb-0">Sohbet Yazı Boyutu</label>
+              <span id="settingsChatFontValue" class="v2-type-val-pill">15.5 px</span>
+            </div>
+            <input id="settingsChatFontRange" type="range" min="13" max="22" step="0.5" value="15.5" class="v2-range-input">
+            <div class="v2-type-presets">
+              <button type="button" data-chat-font-preset="14" class="v2-type-preset-btn">Küçük</button>
+              <button type="button" data-chat-font-preset="15.5" class="v2-type-preset-btn">Normal</button>
+              <button type="button" data-chat-font-preset="17.5" class="v2-type-preset-btn">Büyük</button>
+              <button type="button" data-chat-font-preset="20" class="v2-type-preset-btn">Çok Büyük</button>
+            </div>
+          </div>
+          <div class="v2-type-slider-card">
+            <div class="v2-type-slider-head">
+              <label for="settingsAppFontRange" class="v2-set-label !mb-0">Genel Uygulama Yazı Boyutu</label>
+              <span id="settingsAppFontValue" class="v2-type-val-pill">100%</span>
+            </div>
+            <input id="settingsAppFontRange" type="range" min="90" max="130" step="5" value="100" class="v2-range-input">
+            <div class="v2-type-presets">
+              <button type="button" data-app-scale-preset="0.95" class="v2-type-preset-btn">95%</button>
+              <button type="button" data-app-scale-preset="1" class="v2-type-preset-btn">100%</button>
+              <button type="button" data-app-scale-preset="1.15" class="v2-type-preset-btn">115%</button>
+              <button type="button" data-app-scale-preset="1.25" class="v2-type-preset-btn">125%</button>
+            </div>
+          </div>
+          <div class="v2-type-preview-wrap" aria-label="Canlı yazı önizleme">
+            <div class="v2-type-preview-bubble is-in">Hey! How's your day going?</div>
+            <div class="v2-type-preview-bubble is-out">Harika, yazı boyutu tam istediğim gibi 👌</div>
           </div>
         </section>
 
@@ -5098,8 +5676,8 @@
             </div>
             <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
-          <p class="text-[11.5px] text-[var(--v2-ink-muted)] leading-snug pt-2"><code>index.html</code>, <code>sw.js</code>, <code>manifest.json</code> ve <code>models.json</code> dosyalarını cihazına indirip yayınlayabilirsin.</p>
-          <button id="downloadGithubBundleBtn" type="button" class="w-full min-h-[40px] mt-2 px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition" disabled="">Dosyalar hazırlanıyor...</button>
+          <p class="text-[11.5px] text-[var(--v2-ink-muted)] leading-snug pt-2"><code>index2.html</code>, <code>sw.js</code>, <code>manifest.json</code> ve <code>models.json</code> dosyalarını cihazına indirip yayınlayabilirsin.</p>
+          <button id="downloadGithubBundleBtn" type="button" class="w-full min-h-[40px] mt-2 px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition">📦 4 Dosyayı Birden İndir</button>
         </details>
       </div>
 
@@ -5662,6 +6240,8 @@
       TOPICS: 'novma_topics_v9',
       NEWS_CACHE: 'novma_news_cache_v9',
       FEED_VIDEO_CACHE: 'novma_v2_feed_videos_v1',
+      FEED_SHORTS_CACHE: 'novma_v2_feed_shorts_v1',
+      WATCHED_SHORTS: 'novma_v2_watched_shorts_v1',
       FEED_EXPIRED_LOG: 'novma_v2_expired_items_v1',
       SYSTEM_CHECK: 'novma_v2_system_check_v1',
       STATS: 'novma_stats_v9',
@@ -6258,7 +6838,10 @@
       }),
       appearance: loadJSON(STORAGE_KEYS.APPEARANCE, {
         bubbleTheme: 'indigo',
-        fontFamily: 'Inter'
+        fontFamily: 'Inter',
+        boldText: false,
+        chatFontSize: 15.5,
+        appFontScale: 1
       }),
       unread: loadJSON(STORAGE_KEYS.UNREAD, {}),
       pinned: loadJSON(STORAGE_KEYS.PINNED, {}),
@@ -7367,15 +7950,83 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
     function normalizeTopicEntry(rawTopic) {
       let raw = String(rawTopic || '').trim();
       if (!raw) return null;
+
+      // 1) Direct YouTube @handle (e.g. @veritasium, @mkbhd)
+      const directHandle = raw.match(/^@([a-zA-Z0-9._-]{2,60})$/);
+      if (directHandle) {
+        const handle = directHandle[1];
+        return {
+          isDomain: false,
+          isYtChannel: true,
+          clean: handle,
+          ytHandle: handle,
+          ytChannelId: '',
+          ytChannelUrl: `https://www.youtube.com/@${handle}`,
+          host: 'youtube.com',
+          display: `@${handle}`,
+          fullUrl: `https://www.youtube.com/@${handle}`
+        };
+      }
+
+      // 2) Full or partial YouTube channel URL (/@handle, /channel/UC..., /c/..., /user/...)
+      const cleanNoProto = raw.replace(/^https?:\/\//i, '').replace(/^(?:www\.|m\.)/i, '');
+      const ytHandleUrl = cleanNoProto.match(/^youtube\.com\/@([a-zA-Z0-9._-]{2,60})(?:[\/?#].*)?$/i);
+      if (ytHandleUrl) {
+        const handle = ytHandleUrl[1];
+        return {
+          isDomain: false,
+          isYtChannel: true,
+          clean: handle,
+          ytHandle: handle,
+          ytChannelId: '',
+          ytChannelUrl: `https://www.youtube.com/@${handle}`,
+          host: 'youtube.com',
+          display: `@${handle}`,
+          fullUrl: `https://www.youtube.com/@${handle}`
+        };
+      }
+      const ytIdUrl = cleanNoProto.match(/^youtube\.com\/channel\/(UC[a-zA-Z0-9_-]{22})(?:[\/?#].*)?$/i);
+      if (ytIdUrl) {
+        const cid = ytIdUrl[1];
+        return {
+          isDomain: false,
+          isYtChannel: true,
+          clean: cid,
+          ytHandle: '',
+          ytChannelId: cid,
+          ytChannelUrl: `https://www.youtube.com/channel/${cid}`,
+          host: 'youtube.com',
+          display: `@${cid.slice(0, 10)}`,
+          fullUrl: `https://www.youtube.com/channel/${cid}`
+        };
+      }
+      const ytCustomUrl = cleanNoProto.match(/^youtube\.com\/(c|user)\/([a-zA-Z0-9._-]{2,60})(?:[\/?#].*)?$/i);
+      if (ytCustomUrl) {
+        const kind = ytCustomUrl[1].toLowerCase();
+        const name = ytCustomUrl[2];
+        const chUrl = `https://www.youtube.com/${kind}/${name}`;
+        return {
+          isDomain: false,
+          isYtChannel: true,
+          clean: name,
+          ytHandle: name,
+          ytChannelId: '',
+          ytChannelUrl: chUrl,
+          host: 'youtube.com',
+          display: `@${name}`,
+          fullUrl: chUrl
+        };
+      }
+
       const strippedUrl = raw.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
       const hasDomainShape = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(strippedUrl) && !strippedUrl.includes(' ');
       if (hasDomainShape) {
         const host = strippedUrl.split('/')[0].toLowerCase();
-        return { isDomain: true, clean: strippedUrl, host, display: host, fullUrl: `https://${strippedUrl}` };
+        return { isDomain: true, isYtChannel: false, clean: strippedUrl, host, display: host, fullUrl: `https://${strippedUrl}` };
       }
       const tag = raw.replace(/^#+/, '').trim();
       if (!tag) return null;
-      return { isDomain: false, clean: tag, host: '', display: `#${tag}`, fullUrl: '' };
+      return { isDomain: false, isYtChannel: false, clean: tag, host: '', display: `#${tag}`, fullUrl: '' };
     }
 
     function decodeRedirectedNewsUrl(rawUrl) {
@@ -7993,6 +8644,11 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
           }
         }
 
+        // Non-blocking background Shorts warmup (targets 20-30 Shorts per topic without slowing app/Feed open)
+        if (typeof scheduleBackgroundShortsWarmup === 'function' && needsBackgroundShortsWarmup('')) {
+          scheduleBackgroundShortsWarmup('');
+        }
+
         return { pruned, newsDue, vidDue, newsAdded: newsInfo.added || 0, vidAdded };
       } finally {
         state._autoFeedCycleRunning = false;
@@ -8054,7 +8710,7 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
         renderDailyFeedPage();
       }
 
-      const topicInfos = topics.slice(0, 12).map(normalizeTopicEntry).filter(Boolean);
+      const topicInfos = topics.slice(0, 12).map(normalizeTopicEntry).filter(t => t && !t.isYtChannel);
       const perTopicBuckets = {};
       topicInfos.forEach(t => { perTopicBuckets[t.display] = []; });
 
@@ -8618,6 +9274,290 @@ Context: "${cleanBody}"`;
       }
     }
 
+    // === NOVMA v2: YouTube Channel Resolver (@handle & channel URLs) ===
+    state.v2YtChannelIdCache = loadJSON('novma_v2_yt_channel_ids_v1', {}) || {};
+
+    function saveYtChannelIdCache() {
+      try { saveJSON('novma_v2_yt_channel_ids_v1', state.v2YtChannelIdCache); } catch {}
+    }
+
+    async function resolveYoutubeChannelId(normTopic) {
+      if (!normTopic || !normTopic.isYtChannel) return '';
+      if (normTopic.ytChannelId && /^UC[A-Za-z0-9_-]{22}$/.test(normTopic.ytChannelId)) {
+        return normTopic.ytChannelId;
+      }
+      const cacheKey = String(normTopic.display || normTopic.clean || '').toLowerCase();
+      if (cacheKey && state.v2YtChannelIdCache[cacheKey]) {
+        return state.v2YtChannelIdCache[cacheKey];
+      }
+      const handle = String(normTopic.ytHandle || normTopic.clean || '').replace(/^@+/, '').trim();
+      if (!handle) return '';
+
+      const storeAndReturn = (cid) => {
+        if (/^UC[A-Za-z0-9_-]{22}$/.test(cid)) {
+          if (cacheKey) {
+            state.v2YtChannelIdCache[cacheKey] = cid;
+            saveYtChannelIdCache();
+          }
+          return cid;
+        }
+        return '';
+      };
+
+      // 1) Try Piped channel search
+      try {
+        const res = await fetchWithTimeout(`https://api.piped.private.coffee/search?q=${encodeURIComponent('@' + handle)}&filter=channels`, {}, 4800);
+        if (res.ok) {
+          const data = await res.json();
+          const items = Array.isArray(data?.items) ? data.items : [];
+          const hLow = handle.toLowerCase();
+          const pick = items.find(it => String(it.url || '').toLowerCase().includes(hLow) || String(it.name || '').toLowerCase().replace(/\s+/g, '').includes(hLow)) || items[0];
+          const m = String(pick?.url || '').match(/\/channel\/(UC[A-Za-z0-9_-]{22})/);
+          if (m?.[1]) return storeAndReturn(m[1]);
+        }
+      } catch {}
+
+      // 2) Try Invidious channel search
+      try {
+        const res = await fetchWithTimeout(`https://invidious.f5.si/api/v1/search?q=${encodeURIComponent(handle)}&type=channel`, {}, 4800);
+        if (res.ok) {
+          const items = await res.json();
+          if (Array.isArray(items) && items.length) {
+            const hLow = handle.toLowerCase();
+            const pick = items.find(it => String(it.authorUrl || '').toLowerCase().includes(hLow) || String(it.author || '').toLowerCase().replace(/\s+/g, '').includes(hLow)) || items[0];
+            if (pick?.authorId) return storeAndReturn(pick.authorId);
+          }
+        }
+      } catch {}
+
+      // 3) Fallback: read channel page directly via r.jina.ai or CORS proxy for externalId / channel_id
+      const targetUrl = normTopic.ytChannelUrl || `https://www.youtube.com/@${handle}`;
+      try {
+        const res = await fetchWithTimeout(`https://r.jina.ai/${targetUrl}`, {}, 6500);
+        if (res.ok) {
+          const txt = await res.text();
+          const m = txt.match(/(?:channel_id=|\/channel\/|externalId["']?\s*[:=]\s*["']?)(UC[A-Za-z0-9_-]{22})/i);
+          if (m?.[1]) return storeAndReturn(m[1]);
+        }
+      } catch {}
+
+      return '';
+    }
+
+    async function fetchYoutubeChannelVideos(normTopic, maxResults = 10) {
+      const display = normTopic.display || `@${normTopic.ytHandle || normTopic.clean}`;
+      const handle = String(normTopic.ytHandle || normTopic.clean || '').replace(/^@+/, '').trim();
+      const channelId = await resolveYoutubeChannelId(normTopic);
+      const out = [];
+      const seen = new Set();
+      const pushItem = (v) => {
+        if (!v || !isValidYoutubeId(v.videoId) || seen.has(v.videoId)) return;
+        seen.add(v.videoId);
+        out.push({
+          videoId: v.videoId,
+          title: decodeHtmlEntities(v.title || 'YouTube Video').trim(),
+          author: decodeHtmlEntities(v.author || display).trim(),
+          description: cleanVideoDescription(v.description || `${display}`, 175),
+          durationText: v.durationText || '',
+          pubDate: v.pubDate || '',
+          matchedTopic: display,
+          feedKind: 'video',
+          url: `https://www.youtube.com/watch?v=${v.videoId}`,
+          thumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+        });
+      };
+
+      // 1) Best source: Official YouTube Channel RSS Feed (exact latest uploads + exact pubDate)
+      if (channelId) {
+        try {
+          const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+          const rssItems = await fetchRssItemsViaJson(rssUrl, 5500);
+          for (const it of (rssItems || [])) {
+            const vidId = extractYoutubeVideoId(it.link || it.guid || '');
+            if (!isValidYoutubeId(vidId)) continue;
+            if (/\/shorts\//i.test(String(it.link || ''))) continue;
+            pushItem({
+              videoId: vidId,
+              title: it.title || '',
+              author: it.author || display,
+              description: it.description || '',
+              pubDate: it.pubDate || ''
+            });
+            if (out.length >= maxResults) return out;
+          }
+        } catch {}
+
+        // 2) Invidious channel videos
+        try {
+          const res = await fetchWithTimeout(`https://invidious.f5.si/api/v1/channels/${encodeURIComponent(channelId)}/videos`, {}, 5800);
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data?.videos) ? data.videos : (Array.isArray(data) ? data : []);
+            for (const it of list) {
+              if (!it || !isValidYoutubeId(it.videoId)) continue;
+              const pubSec = Number(it.published) > 0 ? Number(it.published) : 0;
+              pushItem({
+                videoId: it.videoId,
+                title: it.title || '',
+                author: it.author || display,
+                description: it.description || '',
+                durationText: formatYtDuration(it.lengthSeconds),
+                pubDate: pubSec ? new Date(pubSec * 1000).toISOString() : ''
+              });
+              if (out.length >= maxResults) return out;
+            }
+          }
+        } catch {}
+
+        // 3) Piped channel videos
+        try {
+          const res = await fetchWithTimeout(`https://api.piped.private.coffee/channel/${encodeURIComponent(channelId)}`, {}, 5800);
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data?.relatedStreams) ? data.relatedStreams : [];
+            for (const it of list) {
+              if (!it || it.isShort) continue;
+              const vidId = extractYoutubeVideoId(it.url || '') || '';
+              if (!isValidYoutubeId(vidId)) continue;
+              const upMs = Number(it.uploaded) > 0 ? Number(it.uploaded) : 0;
+              pushItem({
+                videoId: vidId,
+                title: it.title || '',
+                author: it.uploaderName || data?.name || display,
+                description: it.shortDescription || '',
+                durationText: formatYtDuration(it.duration),
+                pubDate: upMs ? new Date(upMs).toISOString() : ''
+              });
+              if (out.length >= maxResults) return out;
+            }
+          }
+        } catch {}
+      }
+
+      // 4) Fallback: search handle/name directly & prefer matching uploader
+      if (!out.length && handle) {
+        try {
+          const raw = await fetchRealYoutubeSearch(handle, maxResults + 4);
+          const hLow = handle.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const matched = raw.filter(v => String(v.author || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(hLow));
+          (matched.length ? matched : raw).slice(0, maxResults).forEach(pushItem);
+        } catch {}
+      }
+
+      return out;
+    }
+
+    async function fetchYoutubeChannelShorts(normTopic, maxResults = 30, page = 1) {
+      const display = normTopic.display || `@${normTopic.ytHandle || normTopic.clean}`;
+      const handle = String(normTopic.ytHandle || normTopic.clean || '').replace(/^@+/, '').trim();
+      const channelId = await resolveYoutubeChannelId(normTopic);
+      const out = [];
+      const seen = new Set();
+      const pushShort = (s) => {
+        if (!s || !isValidYoutubeId(s.videoId) || seen.has(s.videoId)) return;
+        seen.add(s.videoId);
+        out.push({
+          videoId: s.videoId,
+          title: decodeHtmlEntities(s.title || `${display} Short`).trim(),
+          author: decodeHtmlEntities(s.author || display).trim(),
+          durationSec: Number(s.durationSec) || 0,
+          durationText: s.durationText || (Number(s.durationSec) > 0 ? formatYtDuration(s.durationSec) : 'Short'),
+          pubDate: s.pubDate || '',
+          isShortExplicit: true,
+          matchedTopic: display,
+          url: `https://www.youtube.com/shorts/${s.videoId}`,
+          thumb: `https://i.ytimg.com/vi/${s.videoId}/hqdefault.jpg`
+        });
+      };
+
+      const shortsTabUrl = normTopic.ytChannelUrl
+        ? `${normTopic.ytChannelUrl.replace(/\/+$/, '')}/shorts`
+        : (channelId ? `https://www.youtube.com/channel/${channelId}/shorts` : `https://www.youtube.com/@${handle}/shorts`);
+
+      // 1) Direct channel /shorts tab via r.jina.ai (grabs exact Shorts of the channel!)
+      if (page === 1) {
+        try {
+          const res = await fetchWithTimeout(`https://r.jina.ai/${shortsTabUrl}`, {}, 7200);
+          if (res.ok) {
+            const txt = await res.text();
+            const reShorts = /\[([^\]]{2,140})\]\(https?:\/\/(?:www\.)?youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/g;
+            let m;
+            while ((m = reShorts.exec(txt)) !== null && out.length < maxResults) {
+              const title = decodeHtmlEntities(m[1]).replace(/\s+/g, ' ').trim();
+              if (/^image\b/i.test(title)) continue;
+              pushShort({ videoId: m[2], title, author: display });
+            }
+            const rawMatches = txt.matchAll(/youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/gi);
+            for (const rm of rawMatches) {
+              if (out.length >= maxResults) break;
+              pushShort({ videoId: rm[1], title: `${display} Short`, author: display });
+            }
+          }
+        } catch {}
+      }
+
+      // 2) Invidious channel Shorts endpoint
+      if (channelId && out.length < maxResults) {
+        try {
+          const res = await fetchWithTimeout(`https://invidious.f5.si/api/v1/channels/${encodeURIComponent(channelId)}/shorts?page=${page}`, {}, 5800);
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data?.videos) ? data.videos : (Array.isArray(data) ? data : []);
+            for (const it of list) {
+              if (!it || !isValidYoutubeId(it.videoId)) continue;
+              const pubSec = Number(it.published) > 0 ? Number(it.published) : 0;
+              pushShort({
+                videoId: it.videoId,
+                title: it.title || `${display} Short`,
+                author: it.author || display,
+                durationSec: Number(it.lengthSeconds) || 0,
+                pubDate: pubSec ? new Date(pubSec * 1000).toISOString() : ''
+              });
+              if (out.length >= maxResults) break;
+            }
+          }
+        } catch {}
+      }
+
+      // 3) Piped channel relatedStreams filtered to Shorts / <=180s
+      if (channelId && out.length < maxResults) {
+        try {
+          const res = await fetchWithTimeout(`https://api.piped.private.coffee/channel/${encodeURIComponent(channelId)}`, {}, 5800);
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data?.relatedStreams) ? data.relatedStreams : [];
+            for (const it of list) {
+              const dur = Number(it?.duration) || 0;
+              if (!it || (!it.isShort && !(dur > 0 && dur <= 180))) continue;
+              const vidId = extractYoutubeVideoId(it.url || '') || '';
+              if (!isValidYoutubeId(vidId)) continue;
+              const upMs = Number(it.uploaded) > 0 ? Number(it.uploaded) : 0;
+              pushShort({
+                videoId: vidId,
+                title: it.title || `${display} Short`,
+                author: it.uploaderName || data?.name || display,
+                durationSec: dur,
+                pubDate: upMs ? new Date(upMs).toISOString() : ''
+              });
+              if (out.length >= maxResults) break;
+            }
+          }
+        } catch {}
+      }
+
+      // 4) Fallback search by handle
+      if (out.length < Math.min(8, maxResults) && handle) {
+        try {
+          const raw = await fetchRealYoutubeShorts(handle, maxResults, page);
+          const hLow = handle.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const matched = raw.filter(v => `${v.author || ''} ${v.title || ''}`.toLowerCase().replace(/[^a-z0-9]/g, '').includes(hLow));
+          (matched.length ? matched : raw).forEach(pushShort);
+        } catch {}
+      }
+
+      return out.slice(0, maxResults);
+    }
+
     async function ensureFeedTopicVideos(force = false, focusTopic = '', opts = {}) {
       const fetchNow = Date.now();
       pruneExpiredFeedAndNews({ skipRender: true, now: fetchNow });
@@ -8629,16 +9569,22 @@ Context: "${cleanBody}"`;
       const querySeeds = [];
       for (const t of rawSeeds) {
         const norm = normalizeTopicEntry(t);
-        const cleanSeed = norm ? (norm.isDomain ? norm.host.split('.')[0] : norm.clean) : String(t || '').trim();
+        if (!norm) continue;
+        const cleanSeed = norm.isYtChannel
+          ? norm.display
+          : (norm.isDomain ? norm.host.split('.')[0] : norm.clean);
         const k = cleanSeed.toLowerCase();
         if (!cleanSeed || seedSet.has(k)) continue;
         seedSet.add(k);
-        querySeeds.push(cleanSeed);
-        if (querySeeds.length >= 4) break;
+        querySeeds.push({ seed: cleanSeed, norm });
+        if (querySeeds.length >= 6) break;
       }
-      if (!querySeeds.length) querySeeds.push('AI technology', 'Design');
+      if (!querySeeds.length) {
+        querySeeds.push({ seed: 'AI technology', norm: normalizeTopicEntry('AI technology') });
+        querySeeds.push({ seed: 'Design', norm: normalizeTopicEntry('Design') });
+      }
 
-      const key = `podcast_v3|${querySeeds.join('|').toLowerCase()}`;
+      const key = `podcast_v3|${querySeeds.map(q => q.seed).join('|').toLowerCase()}`;
       const vidLastTs = Number(state.v2FeedVideoCache?.lastWaveTs || state.v2FeedVideoCache?.ts) || 0;
       if (!force && state.v2FeedVideoCache.key === key && state.v2FeedVideoCache.items?.length && (fetchNow - vidLastTs < FEED_AUTO_REFRESH_MS)) {
         state._v2LastVideoAdded = 0;
@@ -8662,7 +9608,31 @@ Context: "${cleanBody}"`;
         ...Object.keys(expiredLog.media || {})
       ]);
 
-      for (const seed of querySeeds) {
+      for (const entry of querySeeds) {
+        const { seed, norm } = entry;
+        if (norm?.isYtChannel) {
+          // Direct YouTube Channel videos (no topic search drift!)
+          try {
+            const chVids = await fetchYoutubeChannelVideos(norm, 8);
+            const recentCh = chVids.filter(v => isRecentYoutubePublished(v, MAX_CONTENT_AGE_DAYS));
+            const pickPool = recentCh.length ? recentCh : chVids; // keep channel alive even if monthly uploader
+            const verified = await verifyRealYoutubeSearchResults(pickPool, '', seen, 4);
+            verified.forEach(v => {
+              if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
+                seen.add(v.videoId);
+                regularVideos.push({
+                  ...v,
+                  feedKind: 'video',
+                  matchedTopic: norm.display,
+                  url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
+                  thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`
+                });
+              }
+            });
+          } catch {}
+          continue;
+        }
+
         const ytQuery = vMod ? `${seed} ${vMod}` : seed;
         const podQuery = vMod ? `${seed} ${vMod}` : seed;
         const [vidRes, applePodRes] = await Promise.allSettled([
@@ -8712,13 +9682,780 @@ Context: "${cleanBody}"`;
       }
 
       state._v2LastVideoAdded = newWave.length;
-      const collected = appendMore ? [...newWave, ...prevItems].slice(0, 60) : newWave;
+      const collected = appendMore ? [...newWave, ...prevItems].slice(0, 80) : newWave;
       if (collected.length) {
         state.v2FeedVideoCache = { key, items: collected, ts: waveNow, lastWaveTs: waveNow };
         saveJSON(STORAGE_KEYS.FEED_VIDEO_CACHE, state.v2FeedVideoCache);
       }
       return collected;
     }
+
+    // === NOVMA v2: Topic-Categorized YouTube Shorts Story Circles & Continuous 9:16 Viewer ===
+    const SHORTS_TARGET_INITIAL_PER_TOPIC = 25;
+    state.v2WatchedShorts = loadJSON(STORAGE_KEYS.WATCHED_SHORTS, {}) || {};
+    state._v2FeedShortsFetching = false;
+    state._v2ShortsTopicLoading = {};
+    state._v2ShortsWarmupTimer = null;
+    state._v2LastShortsAdded = 0;
+    state.v2ShortsViewer = { open: false, topicKey: '', topicDisplay: '', list: [], index: 0, muted: false, wheelLockUntil: 0, loadingMore: false };
+
+    function getShortsTopicKey(rawTopic) {
+      const norm = normalizeTopicEntry(rawTopic);
+      if (norm) {
+        if (norm.isYtChannel) return `ch:${norm.display.toLowerCase()}`;
+        if (norm.isDomain) return `dom:${norm.host.toLowerCase()}`;
+        return `tag:${norm.clean.toLowerCase()}`;
+      }
+      return `tag:${String(rawTopic || '').trim().replace(/^[@#]+/, '').toLowerCase()}`;
+    }
+
+    function getShortsTopicDisplay(rawTopic) {
+      const norm = normalizeTopicEntry(rawTopic);
+      if (norm) return norm.display;
+      const s = String(rawTopic || '').trim();
+      if (!s) return '#Shorts';
+      return s.startsWith('#') || s.startsWith('@') ? s : `#${s}`;
+    }
+
+    function normalizeShortsCache(raw) {
+      const out = { version: 2, byTopic: {}, ts: Number(raw?.ts) || 0 };
+      if (raw && raw.byTopic && typeof raw.byTopic === 'object') {
+        out.byTopic = raw.byTopic;
+        return out;
+      }
+      // Migrate legacy flat { items: [] } cache cleanly into topic buckets
+      if (raw && Array.isArray(raw.items)) {
+        for (const it of raw.items) {
+          if (!it || !isValidYoutubeId(it.videoId)) continue;
+          const disp = getShortsTopicDisplay(it.matchedTopic || 'Shorts');
+          const key = getShortsTopicKey(it.matchedTopic || 'Shorts');
+          if (!out.byTopic[key]) out.byTopic[key] = { display: disp, rawTopic: it.matchedTopic || disp, items: [], wave: 0, ts: out.ts || Date.now() };
+          if (!out.byTopic[key].items.some(x => x.videoId === it.videoId)) {
+            out.byTopic[key].items.push({ ...it, matchedTopic: disp });
+          }
+        }
+      }
+      return out;
+    }
+
+    state.v2FeedShortsCache = normalizeShortsCache(loadJSON(STORAGE_KEYS.FEED_SHORTS_CACHE, null));
+
+    function saveShortsCacheSafe() {
+      try {
+        saveJSON(STORAGE_KEYS.FEED_SHORTS_CACHE, state.v2FeedShortsCache);
+      } catch {
+        // Quota fallback: persist newest 35 per topic in localStorage while keeping full list in RAM
+        try {
+          const compact = { version: 2, ts: state.v2FeedShortsCache.ts || Date.now(), byTopic: {} };
+          for (const [k, b] of Object.entries(state.v2FeedShortsCache.byTopic || {})) {
+            if (!b || !Array.isArray(b.items)) continue;
+            compact.byTopic[k] = { ...b, items: b.items.slice(0, 35) };
+          }
+          localStorage.setItem(STORAGE_KEYS.FEED_SHORTS_CACHE, JSON.stringify(compact));
+        } catch {}
+      }
+    }
+
+    function getShortsBucketItems(topicKey) {
+      const b = state.v2FeedShortsCache?.byTopic?.[topicKey];
+      return (b && Array.isArray(b.items)) ? b.items.filter(s => s && isValidYoutubeId(s.videoId)) : [];
+    }
+
+    function getShortsCacheSignature() {
+      const byT = state.v2FeedShortsCache?.byTopic || {};
+      return Object.keys(byT).sort().map(k => {
+        const items = byT[k]?.items || [];
+        return `${k}:${items.length}:${items[0]?.videoId || ''}`;
+      }).join(',');
+    }
+
+    function getActiveShortsTopics(focusTopic = '') {
+      const raw = [];
+      if (focusTopic && focusTopic.toLowerCase() !== 'all') raw.push(focusTopic);
+      (state.topics || []).filter(Boolean).forEach(t => raw.push(t));
+      const seen = new Set();
+      const result = [];
+      for (const t of raw) {
+        const norm = normalizeTopicEntry(t);
+        if (!norm) continue;
+        const key = getShortsTopicKey(t);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        result.push({ key, display: norm.display, rawTopic: t, norm });
+      }
+      if (!result.length) {
+        ['AI', 'Design'].forEach(t => {
+          const norm = normalizeTopicEntry(t);
+          result.push({ key: getShortsTopicKey(t), display: norm.display, rawTopic: t, norm });
+        });
+      }
+      return result;
+    }
+
+    function needsBackgroundShortsWarmup(focusTopic = '') {
+      const now = Date.now();
+      const targets = getActiveShortsTopics(focusTopic);
+      return targets.some(t => {
+        if (state._v2ShortsTopicLoading?.[t.key]) return false;
+        const b = state.v2FeedShortsCache?.byTopic?.[t.key];
+        const count = Array.isArray(b?.items) ? b.items.length : 0;
+        const lastAttempt = Number(b?.lastAttemptTs) || 0;
+        if (now - lastAttempt < 120000 && b?.exhausted) return false;
+        if (count >= SHORTS_TARGET_INITIAL_PER_TOPIC && (now - (Number(b?.ts) || 0) < FEED_AUTO_REFRESH_MS)) return false;
+        if (count < SHORTS_TARGET_INITIAL_PER_TOPIC && (now - lastAttempt < 90000)) return false;
+        return true;
+      });
+    }
+
+    function scheduleBackgroundShortsWarmup(focusTopic = '') {
+      if (state._v2ShortsWarmupTimer || state._v2FeedShortsFetching) return;
+      // Always defer past initial paint so opening Feed is 100% instant!
+      state._v2ShortsWarmupTimer = setTimeout(() => {
+        state._v2ShortsWarmupTimer = null;
+        if (!state._v2FeedShortsFetching) {
+          ensureFeedTopicShorts(false, focusTopic, { targetPerTopic: SHORTS_TARGET_INITIAL_PER_TOPIC, nonBlocking: true });
+        }
+      }, 140);
+    }
+
+    function markShortWatched(videoId) {
+      if (!isValidYoutubeId(videoId)) return;
+      if (!state.v2WatchedShorts || typeof state.v2WatchedShorts !== 'object') state.v2WatchedShorts = {};
+      state.v2WatchedShorts[videoId] = Date.now();
+      saveJSON(STORAGE_KEYS.WATCHED_SHORTS, state.v2WatchedShorts);
+    }
+
+    async function fetchRealYoutubeShorts(query, maxResults = 16, page = 1) {
+      const cleanQ = String(query || '').trim();
+      if (!cleanQ) return [];
+      const encQ = encodeURIComponent(cleanQ);
+      const encShortsQ = encodeURIComponent(`${cleanQ} #shorts`);
+
+      // Provider 1: Piped API
+      const tryPipedShorts = async (baseUrl) => {
+        const res = await fetchWithTimeout(`${baseUrl}/search?q=${encShortsQ}&filter=videos`, {}, 5800);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const items = Array.isArray(data?.items) ? data.items : [];
+        return items
+          .filter(it => {
+            if (!it || (it.type && it.type !== 'stream')) return false;
+            const durSec = Number(it.duration) || 0;
+            const hasShortSignal = Boolean(it.isShort) || /\/shorts\//i.test(String(it.url || '')) || /#?shorts?\b/i.test(String(it.title || ''));
+            return Boolean(it.isShort) || (durSec > 0 && durSec <= 180 && (durSec <= 65 || hasShortSignal));
+          })
+          .map(it => {
+            const vidId = extractYoutubeVideoId(it.url || '') || String(it.videoId || '').trim();
+            if (!isValidYoutubeId(vidId)) return null;
+            const durSec = Number(it.duration) || 0;
+            const uploadedMs = Number(it.uploaded) > 0 ? Number(it.uploaded) : 0;
+            return {
+              videoId: vidId,
+              title: decodeHtmlEntities(it.title || '').trim(),
+              author: decodeHtmlEntities(it.uploaderName || 'YouTube').trim(),
+              durationSec: durSec,
+              durationText: durSec > 0 ? formatYtDuration(durSec) : 'Short',
+              pubDate: uploadedMs ? new Date(uploadedMs).toISOString() : '',
+              isShortExplicit: Boolean(it.isShort) || /\/shorts\//i.test(String(it.url || '')),
+              url: `https://www.youtube.com/shorts/${vidId}`,
+              thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
+            };
+          })
+          .filter(x => x && x.title);
+      };
+
+      // Provider 2: Invidious API (supports pagination via ?page=N)
+      const tryInvidiousShorts = async (baseUrl) => {
+        const res = await fetchWithTimeout(`${baseUrl}/api/v1/search?q=${encShortsQ}&type=video&page=${page}`, {}, 5800);
+        if (!res.ok) return [];
+        const items = await res.json();
+        if (!Array.isArray(items)) return [];
+        return items
+          .filter(it => {
+            if (!it || (it.type && it.type !== 'video') || !isValidYoutubeId(it.videoId)) return false;
+            const len = Number(it.lengthSeconds) || 0;
+            const hasTag = /#?shorts?\b/i.test(`${it.title || ''} ${it.description || ''}`);
+            return len > 0 && len <= 180 && (len <= 65 || hasTag);
+          })
+          .map(it => {
+            const len = Number(it.lengthSeconds) || 0;
+            const pubSec = Number(it.published) > 0 ? Number(it.published) : 0;
+            return {
+              videoId: it.videoId,
+              title: decodeHtmlEntities(it.title || '').trim(),
+              author: decodeHtmlEntities(it.author || 'YouTube').trim(),
+              durationSec: len,
+              durationText: len > 0 ? formatYtDuration(len) : 'Short',
+              pubDate: pubSec ? new Date(pubSec * 1000).toISOString() : '',
+              isShortExplicit: /#?shorts?\b/i.test(String(it.title || '')),
+              url: `https://www.youtube.com/shorts/${it.videoId}`,
+              thumb: `https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg`
+            };
+          })
+          .filter(x => x && x.title);
+      };
+
+      // Provider 3: Direct YouTube #shorts search page via CORS-safe reader fallback
+      const tryDirectYoutubeShortsReader = async () => {
+        const res = await fetchWithTimeout(`https://r.jina.ai/https://www.youtube.com/results?search_query=${encQ}+%23shorts`, {}, 6800);
+        if (!res.ok) return [];
+        const txt = await res.text();
+        const found = [];
+        const seen = new Set();
+        const reShorts = /\[([^\]]{3,140})\]\(https?:\/\/(?:www\.)?youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/g;
+        let m;
+        while ((m = reShorts.exec(txt)) !== null && found.length < maxResults) {
+          const title = decodeHtmlEntities(m[1]).replace(/\s+/g, ' ').trim();
+          const vidId = m[2];
+          if (!vidId || seen.has(vidId) || /^image\b/i.test(title) || title.length < 3) continue;
+          seen.add(vidId);
+          found.push({
+            videoId: vidId,
+            title,
+            author: 'YouTube Shorts',
+            durationSec: 0,
+            durationText: 'Short',
+            pubDate: '',
+            isShortExplicit: true,
+            url: `https://www.youtube.com/shorts/${vidId}`,
+            thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
+          });
+        }
+        if (found.length < maxResults) {
+          const rawShortIds = txt.matchAll(/youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/gi);
+          for (const rm of rawShortIds) {
+            const vidId = rm[1];
+            if (!vidId || seen.has(vidId)) continue;
+            seen.add(vidId);
+            found.push({
+              videoId: vidId,
+              title: `${cleanQ} Short`,
+              author: 'YouTube Shorts',
+              durationSec: 0,
+              durationText: 'Short',
+              pubDate: '',
+              isShortExplicit: true,
+              url: `https://www.youtube.com/shorts/${vidId}`,
+              thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
+            });
+            if (found.length >= maxResults) break;
+          }
+        }
+        return found;
+      };
+
+      const scoreAndSort = (arr) => arr.slice().sort((a, b) => {
+        const expDiff = (b.isShortExplicit ? 1 : 0) - (a.isShortExplicit ? 1 : 0);
+        if (expDiff !== 0) return expDiff;
+        return parsePublishTimestampMs(b.pubDate) - parsePublishTimestampMs(a.pubDate);
+      });
+
+      const merged = [];
+      const seen = new Set();
+      try {
+        const reqs = [tryInvidiousShorts('https://invidious.f5.si')];
+        if (page === 1) reqs.push(tryPipedShorts('https://api.piped.private.coffee'));
+        const fast = await Promise.allSettled(reqs);
+        for (const r of fast) {
+          if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+            for (const item of r.value) {
+              if (!item || seen.has(item.videoId)) continue;
+              seen.add(item.videoId);
+              merged.push(item);
+            }
+          }
+        }
+      } catch {}
+
+      if (merged.length < Math.min(8, maxResults)) {
+        try {
+          const readerItems = await tryDirectYoutubeShortsReader();
+          for (const item of readerItems) {
+            if (!item || seen.has(item.videoId)) continue;
+            seen.add(item.videoId);
+            merged.push(item);
+          }
+        } catch {}
+      }
+
+      return scoreAndSort(merged).slice(0, maxResults);
+    }
+
+    async function verifyShortsBatch(candidates, fallbackTopicDisplay, batchSize = 8) {
+      const verified = [];
+      for (let i = 0; i < candidates.length; i += batchSize) {
+        const slice = candidates.slice(i, i + batchSize);
+        const res = await Promise.all(
+          slice.map(async item => {
+            const ok = await verifyYoutubeVideoViaOembed(item.videoId);
+            if (!ok) return null;
+            return {
+              videoId: item.videoId,
+              title: decodeHtmlEntities(ok.title || item.title || `${fallbackTopicDisplay} Short`).trim(),
+              author: decodeHtmlEntities(ok.author || item.author || 'YouTube').trim(),
+              durationText: item.durationText || 'Short',
+              pubDate: item.pubDate || '',
+              matchedTopic: fallbackTopicDisplay,
+              url: `https://www.youtube.com/shorts/${item.videoId}`,
+              thumb: `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`,
+              addedAt: Date.now()
+            };
+          })
+        );
+        res.filter(Boolean).forEach(v => verified.push(v));
+      }
+      return verified;
+    }
+
+    async function loadMoreShortsForTopic(topicEntry, opts = {}) {
+      if (!topicEntry || !topicEntry.key) return 0;
+      const targetKey = topicEntry.key;
+      const display = topicEntry.display || getShortsTopicDisplay(topicEntry.rawTopic || targetKey);
+      const norm = topicEntry.norm || normalizeTopicEntry(topicEntry.rawTopic || display);
+      if (state._v2ShortsTopicLoading[targetKey]) return 0;
+      state._v2ShortsTopicLoading[targetKey] = true;
+
+      if (!state.v2FeedShortsCache.byTopic[targetKey]) {
+        state.v2FeedShortsCache.byTopic[targetKey] = { display, rawTopic: topicEntry.rawTopic || display, items: [], wave: 0, ts: 0, lastAttemptTs: 0, exhausted: false };
+      }
+      const bucket = state.v2FeedShortsCache.byTopic[targetKey];
+      bucket.display = display;
+      bucket.lastAttemptTs = Date.now();
+
+      const curYear = String(new Date().getFullYear());
+      const mods = ['', 'latest', 'trending', curYear, 'tips', 'new', 'viral', 'explained', 'best', 'quick', 'news', 'guide'];
+      const wantAdd = Math.max(0, Number(opts.wantAdd) || 0);
+      const targetTotal = Number(opts.targetTotal) || (bucket.items.length + Math.max(12, wantAdd));
+      const maxWaves = Number(opts.maxWaves) || 4;
+      const seen = new Set(bucket.items.map(x => x?.videoId).filter(Boolean));
+      let addedCount = 0;
+      let emptyWaves = 0;
+
+      try {
+        for (let w = 0; w < maxWaves; w++) {
+          if (wantAdd > 0 && addedCount >= wantAdd) break;
+          if (!wantAdd && bucket.items.length >= targetTotal) break;
+
+          const waveIdx = Number(bucket.wave) || 0;
+          bucket.wave = waveIdx + 1;
+          let raw = [];
+
+          if (norm?.isYtChannel) {
+            raw = await fetchYoutubeChannelShorts(norm, 25, (waveIdx % 3) + 1);
+          } else {
+            const baseSeed = norm ? (norm.isDomain ? norm.host.replace(/^www\./, '').split('.')[0] : norm.clean) : display.replace(/^#+/, '');
+            const mod = mods[waveIdx % mods.length];
+            const page = Math.floor(waveIdx / mods.length) + 1;
+            const q = mod ? `${baseSeed} ${mod}` : baseSeed;
+            raw = await fetchRealYoutubeShorts(q, 24, page);
+          }
+
+          const freshCandidates = raw.filter(s => {
+            if (!s || !isValidYoutubeId(s.videoId) || seen.has(s.videoId)) return false;
+            // Enforce recency only when pubDate exists and not an explicit channel browse
+            if (!norm?.isYtChannel && s.pubDate && !isRecentPublishedDate(s.pubDate, MAX_CONTENT_AGE_DAYS, false)) return false;
+            return true;
+          });
+
+          if (!freshCandidates.length) {
+            emptyWaves++;
+            if (emptyWaves >= 2) break;
+            continue;
+          }
+
+          const verified = await verifyShortsBatch(freshCandidates, display, 8);
+          let waveAdded = 0;
+          for (const v of verified) {
+            if (seen.has(v.videoId)) continue;
+            seen.add(v.videoId);
+            bucket.items.push(v);
+            addedCount++;
+            waveAdded++;
+          }
+
+          if (waveAdded > 0) {
+            emptyWaves = 0;
+            bucket.ts = Date.now();
+            bucket.exhausted = false;
+            state.v2FeedShortsCache.ts = bucket.ts;
+            saveShortsCacheSafe();
+
+            // Live-append into open fullscreen viewer if watching this exact topic!
+            if (state.v2ShortsViewer?.open && state.v2ShortsViewer.topicKey === targetKey) {
+              const existingIds = new Set(state.v2ShortsViewer.list.map(x => x.videoId));
+              const toAppend = bucket.items.filter(x => !existingIds.has(x.videoId));
+              if (toAppend.length) {
+                state.v2ShortsViewer.list.push(...toAppend);
+                updateShortsViewerMetaOnly();
+              }
+            }
+
+            // Refresh ONLY the Shorts rail UI incrementally (no jarring Feed scroll reset!)
+            refreshShortsRailInPlace();
+          } else {
+            emptyWaves++;
+            if (emptyWaves >= 2) break;
+          }
+        }
+        if (addedCount === 0 && emptyWaves >= 2) {
+          bucket.exhausted = true;
+        }
+      } finally {
+        state._v2ShortsTopicLoading[targetKey] = false;
+      }
+      return addedCount;
+    }
+
+    async function ensureFeedTopicShorts(force = false, focusTopic = '', opts = {}) {
+      if (state._v2FeedShortsFetching && !opts.allowConcurrent) return [];
+      const targetPerTopic = Number(opts.targetPerTopic) || SHORTS_TARGET_INITIAL_PER_TOPIC;
+      const targets = getActiveShortsTopics(focusTopic);
+      if (!opts.allowConcurrent) state._v2FeedShortsFetching = true;
+      state._v2LastShortsAdded = 0;
+      refreshShortsRailInPlace();
+
+      let totalAdded = 0;
+      try {
+        for (const t of targets) {
+          const b = state.v2FeedShortsCache.byTopic[t.key];
+          const curCount = Array.isArray(b?.items) ? b.items.length : 0;
+          const stale = Date.now() - (Number(b?.ts) || 0) >= FEED_AUTO_REFRESH_MS;
+          if (!force && curCount >= targetPerTopic && !stale) continue;
+          const wantAdd = opts.appendMore ? 16 : Math.max(12, targetPerTopic - curCount);
+          const added = await loadMoreShortsForTopic(t, {
+            wantAdd: force ? wantAdd : 0,
+            targetTotal: Math.max(targetPerTopic, curCount + (force ? 10 : 0)),
+            maxWaves: force ? 3 : 4
+          });
+          totalAdded += added;
+        }
+      } finally {
+        state._v2LastShortsAdded = totalAdded;
+        if (!opts.allowConcurrent) state._v2FeedShortsFetching = false;
+        refreshShortsRailInPlace();
+      }
+      return targets.flatMap(t => getShortsBucketItems(t.key));
+    }
+
+    function getTopicShortsSummaryList(activeFilter = 'all') {
+      const fLow = String(activeFilter || 'all').toLowerCase().trim();
+      const topics = getActiveShortsTopics(fLow !== 'all' ? activeFilter : '');
+      const watched = state.v2WatchedShorts || {};
+      const summaries = [];
+
+      for (const t of topics) {
+        if (fLow !== 'all') {
+          const needle = fLow.replace(/^[@#]+/, '').replace(/^https?:\/\//, '');
+          const matchTarget = `${t.display} ${t.rawTopic}`.toLowerCase();
+          if (!matchTarget.includes(needle)) continue;
+        }
+        const items = getShortsBucketItems(t.key);
+        const unwatchedCount = items.reduce((acc, s) => acc + (watched[s.videoId] ? 0 : 1), 0);
+        const firstUnwatched = items.find(s => !watched[s.videoId]) || null;
+        const coverItem = firstUnwatched || items[0] || null;
+        const allSeen = items.length > 0 && unwatchedCount === 0;
+        const isLoading = Boolean(state._v2ShortsTopicLoading?.[t.key]);
+        summaries.push({
+          key: t.key,
+          display: t.display,
+          rawTopic: t.rawTopic,
+          items,
+          totalCount: items.length,
+          unwatchedCount,
+          allSeen,
+          coverThumb: coverItem?.thumb || (coverItem ? `https://i.ytimg.com/vi/${coverItem.videoId}/hqdefault.jpg` : ''),
+          isLoading
+        });
+      }
+      return summaries;
+    }
+
+    function renderFeedShortsRailHtml(activeFilter = 'all', isGlobalLoading = false) {
+      const summaries = getTopicShortsSummaryList(activeFilter);
+      const totalShorts = summaries.reduce((acc, s) => acc + s.totalCount, 0);
+      const shortsIco = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="m17.77 10.32-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 6.94a3.74 3.74 0 0 0 .23 6.74l1.2.49L6 14.93a3.75 3.75 0 0 0 3.5 6.63l8.5-4.5a3.74 3.74 0 0 0-.23-6.74ZM10 14.65v-5.3L15 12Z"/></svg>`;
+
+      const circlesHtml = summaries.map(s => {
+        const hasItems = s.totalCount > 0;
+        const ringCls = hasItems ? (s.allSeen ? 'is-shorts-seen' : 'is-shorts-unread') : 'is-shorts-empty';
+        const innerVisual = s.coverThumb
+          ? `<img src="${escapeHtml(s.coverThumb)}" alt="${escapeHtml(s.display)}" class="v2-shorts-thumb-img" loading="lazy" decoding="async" onerror="this.style.opacity='0.25'" />`
+          : (s.isLoading || isGlobalLoading
+            ? `<div class="v2-shorts-skeleton-ring !w-full !h-full"></div>`
+            : `<span class="text-[11px] font-bold" style="color:var(--v2-ink-muted)">${escapeHtml(s.display.replace(/^[@#]/, '').slice(0, 3).toUpperCase())}</span>`);
+        const tip = hasItems ? `${s.display} • ${s.totalCount} Shorts (${s.unwatchedCount} yeni)` : `${s.display} • Yükleniyor...`;
+        return `
+          <button type="button" data-open-short-topic="${escapeHtml(s.key)}" data-open-short-display="${escapeHtml(s.display)}" class="v2-story-item v2-shorts-item" role="listitem" title="${escapeHtml(tip)}">
+            <div class="v2-story-ring ${ringCls}">
+              <div class="v2-story-inner v2-shorts-inner">${innerVisual}</div>
+              ${hasItems ? `<span class="v2-shorts-play-pip ${s.allSeen ? 'is-seen' : ''}" aria-hidden="true">
+                <svg class="w-2.5 h-2.5 ml-[1px]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>` : ''}
+            </div>
+            <span class="v2-shorts-topic-label ${s.allSeen ? 'is-seen' : ''}">${escapeHtml(s.display)}</span>
+          </button>`;
+      }).join('');
+
+      return `
+        <section id="v2FeedShortsSection" class="v2-shorts-section" aria-label="YouTube Shorts">
+          <div class="v2-shorts-head">
+            <div class="v2-shorts-title-wrap">
+              <span class="v2-shorts-badge-ico" aria-hidden="true">${shortsIco}</span>
+              <span class="v2-shorts-heading">Shorts</span>
+              ${totalShorts ? `<span class="v2-shorts-count">${totalShorts}</span>` : ''}
+            </div>
+            <button type="button" id="refreshFeedShortsBtn" class="v2-shorts-refresh-btn" ${isGlobalLoading ? 'disabled' : ''}>
+              <span>${isGlobalLoading ? 'Yükleniyor...' : '↻ Yenile'}</span>
+            </button>
+          </div>
+          <div class="v2-shorts-rail" role="list" aria-label="Konu Shorts halkaları">${circlesHtml}</div>
+        </section>`;
+    }
+
+    function refreshShortsRailInPlace() {
+      const feedPage = document.getElementById('dailyFeedFullPage');
+      if (!feedPage || feedPage.classList.contains('hidden')) return;
+      const sec = document.getElementById('v2FeedShortsSection');
+      if (!sec) return;
+      const activeFilter = (state.v2FeedTopicFilter || 'all').toLowerCase();
+      const tmp = document.createElement('div');
+      tmp.innerHTML = renderFeedShortsRailHtml(activeFilter, Boolean(state._v2FeedShortsFetching));
+      const nextSec = tmp.firstElementChild;
+      if (!nextSec) return;
+      sec.replaceWith(nextSec);
+      nextSec.querySelectorAll('[data-open-short-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openTopicShortsViewer(btn.dataset.openShortTopic || '', btn.dataset.openShortDisplay || '');
+        });
+      });
+      nextSec.querySelector('#refreshFeedShortsBtn')?.addEventListener('click', async () => {
+        if (state._v2FeedShortsFetching) return;
+        const focus = state.v2FeedTopicFilter && state.v2FeedTopicFilter !== 'all' ? state.v2FeedTopicFilter : '';
+        showToast('Güncel YouTube Shorts arka planda yenileniyor...', 'info');
+        const res = await ensureFeedTopicShorts(true, focus, { appendMore: true, targetPerTopic: 25 });
+        const added = state._v2LastShortsAdded || 0;
+        showToast(added > 0 ? `+${added} yeni Short eklendi!` : (res?.length ? 'Shorts listesi güncel.' : 'Şu an yeni Short bulunamadı.'), added > 0 ? 'success' : 'info');
+      });
+    }
+
+    function updateShortsViewerMetaOnly() {
+      const st = state.v2ShortsViewer;
+      if (!st || !st.open) return;
+      const countEl = document.getElementById('v2ShortsCounter');
+      const prevBtn = document.getElementById('v2ShortsPrevBtn');
+      const nextBtn = document.getElementById('v2ShortsNextBtn');
+      if (countEl) countEl.textContent = `${st.index + 1}/${st.list.length}${st.loadingMore ? '+' : ''}`;
+      if (prevBtn) prevBtn.disabled = st.index <= 0;
+      if (nextBtn) nextBtn.disabled = st.index >= st.list.length - 1;
+    }
+
+    function maybePrefetchMoreTopicShorts() {
+      const st = state.v2ShortsViewer;
+      if (!st || !st.open || !st.topicKey || st.loadingMore) return;
+      // Continuously fetch more Shorts as user approaches end of current topic queue!
+      if (st.index < st.list.length - 4) return;
+      const b = state.v2FeedShortsCache?.byTopic?.[st.topicKey];
+      const rawTopic = b?.rawTopic || st.topicDisplay;
+      const entry = { key: st.topicKey, display: st.topicDisplay, rawTopic, norm: normalizeTopicEntry(rawTopic) };
+      st.loadingMore = true;
+      updateShortsViewerMetaOnly();
+      loadMoreShortsForTopic(entry, { wantAdd: 15, maxWaves: 3 }).finally(() => {
+        if (state.v2ShortsViewer) state.v2ShortsViewer.loadingMore = false;
+        updateShortsViewerMetaOnly();
+      });
+    }
+
+    function renderActiveShortInViewer(slideDir = '') {
+      const st = state.v2ShortsViewer;
+      if (!st || !st.open || !Array.isArray(st.list) || !st.list.length) return;
+      const idx = Math.max(0, Math.min(st.list.length - 1, Number(st.index) || 0));
+      st.index = idx;
+      const item = st.list[idx];
+      if (!item || !isValidYoutubeId(item.videoId)) return;
+
+      markShortWatched(item.videoId);
+
+      const frameWrap = document.getElementById('v2ShortsFrameWrap');
+      const topicEl = document.getElementById('v2ShortsTopicPill');
+      const authorEl = document.getElementById('v2ShortsAuthor');
+      const durEl = document.getElementById('v2ShortsDur');
+      const titleEl = document.getElementById('v2ShortsTitle');
+      const extEl = document.getElementById('v2ShortsExternalLink');
+      const muteOn = document.getElementById('v2ShortsMuteIcoOn');
+      const muteOff = document.getElementById('v2ShortsMuteIcoOff');
+
+      if (topicEl) topicEl.textContent = st.topicDisplay || getShortsTopicDisplay(item.matchedTopic || 'Shorts');
+      if (authorEl) authorEl.textContent = decodeHtmlEntities(item.author || 'YouTube');
+      if (durEl) {
+        if (item.durationText && item.durationText !== 'Short') {
+          durEl.textContent = item.durationText;
+          durEl.classList.remove('hidden');
+        } else {
+          durEl.classList.add('hidden');
+        }
+      }
+      if (titleEl) titleEl.textContent = decodeHtmlEntities(item.title || 'YouTube Short');
+      if (extEl) extEl.href = safeExternalUrl(item.url || `https://www.youtube.com/shorts/${item.videoId}`);
+      if (muteOn && muteOff) {
+        muteOn.classList.toggle('hidden', Boolean(st.muted));
+        muteOff.classList.toggle('hidden', !st.muted);
+      }
+      updateShortsViewerMetaOnly();
+
+      if (frameWrap) {
+        frameWrap.classList.remove('is-slide-up', 'is-slide-down');
+        const vid = encodeURIComponent(item.videoId);
+        const muteParam = st.muted ? '&mute=1' : '';
+        const src = `https://www.youtube.com/embed/${vid}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${vid}&modestbranding=1&enablejsapi=1${muteParam}`;
+        frameWrap.innerHTML = `<iframe src="${src}" title="${escapeHtml(decodeHtmlEntities(item.title || 'YouTube Short'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>`;
+        if (slideDir === 'up' || slideDir === 'down') {
+          void frameWrap.offsetWidth;
+          frameWrap.classList.add(slideDir === 'up' ? 'is-slide-up' : 'is-slide-down');
+        }
+      }
+
+      maybePrefetchMoreTopicShorts();
+    }
+
+    function navigateShortsViewer(delta) {
+      const st = state.v2ShortsViewer;
+      if (!st || !st.open || !Array.isArray(st.list) || !st.list.length) return;
+      const nextIdx = st.index + delta;
+      if (nextIdx < 0 || nextIdx >= st.list.length) {
+        if (delta > 0) maybePrefetchMoreTopicShorts();
+        return;
+      }
+      st.index = nextIdx;
+      renderActiveShortInViewer(delta > 0 ? 'up' : 'down');
+    }
+
+    function closeShortsViewer() {
+      const modal = document.getElementById('v2ShortsViewerModal');
+      const frameWrap = document.getElementById('v2ShortsFrameWrap');
+      if (frameWrap) frameWrap.innerHTML = '';
+      if (modal) modal.classList.add('hidden');
+      state.v2ShortsViewer.open = false;
+      refreshShortsRailInPlace();
+    }
+
+    function toggleShortsViewerMute() {
+      if (!state.v2ShortsViewer?.open) return;
+      state.v2ShortsViewer.muted = !state.v2ShortsViewer.muted;
+      renderActiveShortInViewer('');
+    }
+
+    function bindShortsViewerControlsOnce() {
+      const modal = document.getElementById('v2ShortsViewerModal');
+      if (!modal || modal.dataset.v2Bound) return;
+      modal.dataset.v2Bound = '1';
+
+      document.getElementById('closeV2ShortsModalBtn')?.addEventListener('click', closeShortsViewer);
+      document.getElementById('v2ShortsPrevBtn')?.addEventListener('click', () => navigateShortsViewer(-1));
+      document.getElementById('v2ShortsNextBtn')?.addEventListener('click', () => navigateShortsViewer(1));
+      document.getElementById('v2ShortsMuteBtn')?.addEventListener('click', toggleShortsViewerMute);
+      document.getElementById('v2ShortsCopyBtn')?.addEventListener('click', async () => {
+        const cur = state.v2ShortsViewer?.list?.[state.v2ShortsViewer.index];
+        const link = cur?.url || (cur?.videoId ? `https://www.youtube.com/shorts/${cur.videoId}` : '');
+        if (!link) return;
+        try {
+          await navigator.clipboard.writeText(link);
+          showToast('Short linki kopyalandı!', 'success');
+        } catch {
+          showToast(link, 'info');
+        }
+      });
+
+      modal.addEventListener('click', e => {
+        if (e.target === modal) closeShortsViewer();
+      });
+
+      // Vertical swipe support on edge strips & bottom overlay scrim
+      const attachVerticalSwipe = (el) => {
+        if (!el) return;
+        let startY = 0;
+        let active = false;
+        el.addEventListener('touchstart', e => {
+          if (!e.touches?.[0]) return;
+          startY = e.touches[0].clientY;
+          active = true;
+        }, { passive: true });
+        el.addEventListener('touchend', e => {
+          if (!active || !e.changedTouches?.[0]) return;
+          active = false;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (dy < -42) navigateShortsViewer(1);
+          else if (dy > 42) navigateShortsViewer(-1);
+        }, { passive: true });
+      };
+      attachVerticalSwipe(document.getElementById('v2ShortsSwipeLeft'));
+      attachVerticalSwipe(document.getElementById('v2ShortsSwipeRight'));
+      attachVerticalSwipe(document.getElementById('v2ShortsBottomScrim'));
+
+      modal.addEventListener('wheel', e => {
+        if (!state.v2ShortsViewer?.open) return;
+        const now = Date.now();
+        if (now < (state.v2ShortsViewer.wheelLockUntil || 0)) return;
+        if (Math.abs(e.deltaY) < 28) return;
+        state.v2ShortsViewer.wheelLockUntil = now + 420;
+        navigateShortsViewer(e.deltaY > 0 ? 1 : -1);
+      }, { passive: true });
+
+      document.addEventListener('keydown', e => {
+        if (!state.v2ShortsViewer?.open) return;
+        if (e.key === 'Escape') closeShortsViewer();
+        else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); navigateShortsViewer(1); }
+        else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); navigateShortsViewer(-1); }
+        else if (e.key === 'm' || e.key === 'M') toggleShortsViewerMute();
+      });
+    }
+
+    async function openTopicShortsViewer(topicKey, topicDisplay = '') {
+      const disp = topicDisplay || state.v2FeedShortsCache?.byTopic?.[topicKey]?.display || '#Shorts';
+      let items = getShortsBucketItems(topicKey);
+      if (!items.length) {
+        showToast(`${disp} Shorts yükleniyor...`, 'info');
+        const entry = { key: topicKey, display: disp, rawTopic: disp, norm: normalizeTopicEntry(disp) };
+        await loadMoreShortsForTopic(entry, { wantAdd: 12, maxWaves: 3 });
+        items = getShortsBucketItems(topicKey);
+      }
+      if (!items.length) {
+        showToast(`${disp} için henüz Short bulunamadı.`, 'info');
+        return;
+      }
+      // Resume at the first unwatched Short so user continues seamlessly!
+      const watched = state.v2WatchedShorts || {};
+      const firstUnwatchedIdx = items.findIndex(s => !watched[s.videoId]);
+      openShortsViewer(items, firstUnwatchedIdx >= 0 ? firstUnwatchedIdx : 0, { topicKey, topicDisplay: disp });
+    }
+
+    function openShortsViewer(list, startIndex = 0, meta = {}) {
+      const valid = (Array.isArray(list) ? list : []).filter(s => s && isValidYoutubeId(s.videoId));
+      if (!valid.length) return;
+      const modal = document.getElementById('v2ShortsViewerModal');
+      if (!modal) return;
+
+      if (state.v2Podcast?.playing) {
+        try { document.getElementById('novmaPodcastAudio')?.pause(); } catch {}
+      }
+      if (typeof closeFeedVideoPopup === 'function' && state.v2PlayingInlineVideoId) {
+        closeFeedVideoPopup();
+      }
+
+      bindShortsViewerControlsOnce();
+      state.v2ShortsViewer = {
+        open: true,
+        topicKey: meta.topicKey || '',
+        topicDisplay: meta.topicDisplay || getShortsTopicDisplay(valid[0]?.matchedTopic || 'Shorts'),
+        list: valid.slice(),
+        index: Math.max(0, Math.min(valid.length - 1, Number(startIndex) || 0)),
+        muted: false,
+        wheelLockUntil: 0,
+        loadingMore: false
+      };
+      modal.classList.remove('hidden');
+      renderActiveShortInViewer('');
+    }
+
 
     // === NOVMA v2: Inline Feed Video & Audio-Only Lock-Screen Podcast Player ===
     state.v2PlayingInlineVideoId = null;
@@ -9408,8 +11145,110 @@ Return ONLY the 3 complete English paragraphs.`;
     // APPEARANCE, USAGE BUDGET, MINIMAL CHAT SFX & AUDIO ENGINE
     // =========================================================================
     function applyAppearance() {
-      const font = state.appearance?.fontFamily || 'Inter';
-      document.documentElement.style.setProperty('--app-font', `'${font}', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`);
+      const app = state.appearance || {};
+      const font = app.fontFamily || 'Inter';
+      const bold = Boolean(app.boldText);
+      const chatSize = Math.min(22, Math.max(13, Number(app.chatFontSize) || 15.5));
+      const appScale = Math.min(1.3, Math.max(0.9, Number(app.appFontScale) || 1));
+      const root = document.documentElement;
+      root.style.setProperty('--app-font', `'${font}', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`);
+      root.style.setProperty('--novma-chat-font-size', `${chatSize}px`);
+      root.style.setProperty('--novma-app-scale', String(appScale));
+      root.classList.toggle('novma-bold-text', bold);
+      root.classList.toggle('novma-app-scaled', Math.abs(appScale - 1) > 0.001);
+    }
+
+    function syncAppearanceControlsUI() {
+      const app = state.appearance || {};
+      const bold = Boolean(app.boldText);
+      const chatSize = Math.min(22, Math.max(13, Number(app.chatFontSize) || 15.5));
+      const appScalePct = Math.round(Math.min(1.3, Math.max(0.9, Number(app.appFontScale) || 1)) * 100);
+      const boldCb = document.getElementById('settingsBoldTextCb');
+      if (boldCb) boldCb.checked = bold;
+      const chatRange = document.getElementById('settingsChatFontRange');
+      if (chatRange) chatRange.value = String(chatSize);
+      const chatVal = document.getElementById('settingsChatFontValue');
+      if (chatVal) chatVal.textContent = `${chatSize % 1 === 0 ? chatSize : chatSize.toFixed(1)} px`;
+      const appRange = document.getElementById('settingsAppFontRange');
+      if (appRange) appRange.value = String(appScalePct);
+      const appVal = document.getElementById('settingsAppFontValue');
+      if (appVal) appVal.textContent = `${appScalePct}%`;
+      document.querySelectorAll('[data-chat-font-preset]').forEach(btn => {
+        btn.classList.toggle('is-active', Math.abs(Number(btn.dataset.chatFontPreset) - chatSize) < 0.05);
+      });
+      document.querySelectorAll('[data-app-scale-preset]').forEach(btn => {
+        btn.classList.toggle('is-active', Math.round(Number(btn.dataset.appScalePreset) * 100) === appScalePct);
+      });
+    }
+
+    function bindAppearanceTypographyControls() {
+      const boldCb = document.getElementById('settingsBoldTextCb');
+      const fontSel = document.getElementById('settingsFontSelect');
+      const chatRange = document.getElementById('settingsChatFontRange');
+      const appRange = document.getElementById('settingsAppFontRange');
+      const resetBtn = document.getElementById('resetAppearanceTypeBtn');
+      const saveAndApply = () => {
+        if (!state.appearance || typeof state.appearance !== 'object') {
+          state.appearance = { bubbleTheme: 'indigo', fontFamily: 'Inter', boldText: false, chatFontSize: 15.5, appFontScale: 1 };
+        }
+        saveJSON(STORAGE_KEYS.APPEARANCE, state.appearance);
+        applyAppearance();
+        syncAppearanceControlsUI();
+      };
+      if (boldCb && !boldCb.dataset.v2Bound) {
+        boldCb.dataset.v2Bound = '1';
+        boldCb.addEventListener('change', () => {
+          state.appearance.boldText = boldCb.checked;
+          saveAndApply();
+        });
+      }
+      if (fontSel && !fontSel.dataset.v2Bound) {
+        fontSel.dataset.v2Bound = '1';
+        fontSel.addEventListener('change', () => {
+          state.appearance.fontFamily = fontSel.value;
+          saveAndApply();
+        });
+      }
+      if (chatRange && !chatRange.dataset.v2Bound) {
+        chatRange.dataset.v2Bound = '1';
+        chatRange.addEventListener('input', () => {
+          state.appearance.chatFontSize = Math.min(22, Math.max(13, Number(chatRange.value) || 15.5));
+          saveAndApply();
+        });
+      }
+      if (appRange && !appRange.dataset.v2Bound) {
+        appRange.dataset.v2Bound = '1';
+        appRange.addEventListener('input', () => {
+          state.appearance.appFontScale = Math.min(1.3, Math.max(0.9, (Number(appRange.value) || 100) / 100));
+          saveAndApply();
+        });
+      }
+      document.querySelectorAll('[data-chat-font-preset]').forEach(btn => {
+        if (btn.dataset.v2Bound) return;
+        btn.dataset.v2Bound = '1';
+        btn.addEventListener('click', () => {
+          state.appearance.chatFontSize = Number(btn.dataset.chatFontPreset) || 15.5;
+          saveAndApply();
+        });
+      });
+      document.querySelectorAll('[data-app-scale-preset]').forEach(btn => {
+        if (btn.dataset.v2Bound) return;
+        btn.dataset.v2Bound = '1';
+        btn.addEventListener('click', () => {
+          state.appearance.appFontScale = Number(btn.dataset.appScalePreset) || 1;
+          saveAndApply();
+        });
+      });
+      if (resetBtn && !resetBtn.dataset.v2Bound) {
+        resetBtn.dataset.v2Bound = '1';
+        resetBtn.addEventListener('click', () => {
+          state.appearance.boldText = false;
+          state.appearance.chatFontSize = 15.5;
+          state.appearance.appFontScale = 1;
+          saveAndApply();
+          showToast('Yazı kalınlığı ve boyutları sıfırlandı', 'info');
+        });
+      }
     }
 
     function getUserBubbleClass() {
@@ -12726,6 +14565,8 @@ Return ONLY a JSON array (no markdown):
       const computeFeedSig = () => {
         const newsArr = state.newsCache?.items || [];
         const vidArr = state.v2FeedVideoCache?.items || [];
+        const shortsSig = getShortsCacheSignature();
+        const watchedShCount = Object.keys(state.v2WatchedShorts || {}).length;
         return [
           curTab,
           curFilter,
@@ -12734,6 +14575,9 @@ Return ONLY a JSON array (no markdown):
           newsArr[0]?.id || '',
           vidArr.length,
           vidArr[0]?.videoId || '',
+          shortsSig,
+          watchedShCount,
+          state._v2FeedShortsFetching ? 1 : 0,
           state.v2Podcast?.video?.videoId || '',
           state.v2Podcast?.playing ? 1 : 0,
           state.v2Podcast?.loading ? 1 : 0,
@@ -12778,13 +14622,13 @@ Return ONLY a JSON array (no markdown):
       let html = `<div class="v2-feed-column">`;
 
       if (state.v2FeedTab === 'stream') {
-        // Inline Threads-style topic/site follow composer
+        // Inline Threads-style topic/site/@YouTube channel follow composer
         html += `
           <form id="v2FeedAddTopicForm" class="v2-feed-composer">
             <div class="v2-feed-composer-icon">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             </div>
-            <input id="v2FeedAddTopicInput" type="text" placeholder="Konu, sanatçı, mekan, şehir veya site (ör: #Osaka, theverge.com)" class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
+            <input id="v2FeedAddTopicInput" type="text" placeholder="Konu, site, @kullanıcıadı veya YouTube kanal linki..." class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
             <button type="submit" class="v2-feed-follow-btn">Takip et</button>
           </form>`;
 
@@ -12807,9 +14651,15 @@ Return ONLY a JSON array (no markdown):
         const filtered = getCuratedFeedNews(newsItems, activeFilter);
         feedVideos = (state.v2FeedVideoCache?.items || []).filter(v => {
           if (activeFilter === 'all') return true;
-          const needle = activeFilter.replace(/^#+/, '').replace(/^https?:\/\//, '');
-          return `${v.matchedTopic || ''} ${v.title || ''}`.toLowerCase().includes(needle);
+          const needle = activeFilter.replace(/^#+/, '').replace(/^@+/, '').replace(/^https?:\/\//, '');
+          return `${v.matchedTopic || ''} ${v.author || ''} ${v.title || ''}`.toLowerCase().includes(needle);
         });
+        // Render topic-categorized Shorts story circles instantly from cache; warm 20-30/topic in background!
+        html += renderFeedShortsRailHtml(activeFilter, Boolean(state._v2FeedShortsFetching));
+        if (needsBackgroundShortsWarmup(activeFilter !== 'all' ? state.v2FeedTopicFilter : '')) {
+          scheduleBackgroundShortsWarmup(activeFilter !== 'all' ? state.v2FeedTopicFilter : '');
+        }
+
         // Trigger background topic video & podcast fetch cleanly when Feed opens or cache predates podcasts
         const needsPodRefresh = !state.v2FeedVideoCache?.items?.length || !String(state.v2FeedVideoCache?.key || '').startsWith('podcast_v3|');
         if (!state._v2FeedVideoFetching && needsPodRefresh) {
@@ -13085,23 +14935,44 @@ Return ONLY a JSON array (no markdown):
           renderDailyFeedPage();
         };
       });
+      container.querySelectorAll('[data-open-short-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const topicKey = btn.dataset.openShortTopic || '';
+          const topicDisplay = btn.dataset.openShortDisplay || topicKey;
+          openTopicShortsViewer(topicKey, topicDisplay);
+        });
+      });
+      container.querySelector('#refreshFeedShortsBtn')?.addEventListener('click', async () => {
+        if (state._v2FeedShortsFetching) return;
+        const focus = state.v2FeedTopicFilter && state.v2FeedTopicFilter !== 'all' ? state.v2FeedTopicFilter : '';
+        showToast('Güncel YouTube Shorts arka planda yenileniyor...', 'info');
+        const res = await ensureFeedTopicShorts(true, focus, { appendMore: true, targetPerTopic: 25 });
+        const added = state._v2LastShortsAdded || 0;
+        showToast(added > 0 ? `+${added} yeni Short eklendi!` : (res?.length ? 'Shorts listesi güncel.' : 'Şu an yeni Short bulunamadı.'), added > 0 ? 'success' : 'info');
+      });
       container.querySelector('#v2FeedAddTopicForm')?.addEventListener('submit', async e => {
         e.preventDefault();
         const inp = container.querySelector('#v2FeedAddTopicInput');
         const val = (inp?.value || '').trim();
         if (!val) return;
         const norm = normalizeTopicEntry(val);
-        const cleanVal = norm ? norm.display : val;
-        if (!state.topics.some(t => t.toLowerCase() === cleanVal.toLowerCase())) {
-          state.topics.push(cleanVal);
+        const displayVal = norm ? norm.display : val;
+        const storedVal = (norm?.isYtChannel && norm.ytChannelId && !norm.ytHandle) ? norm.ytChannelUrl : displayVal;
+        if (!state.topics.some(t => t.toLowerCase() === storedVal.toLowerCase() || (normalizeTopicEntry(t)?.display || '').toLowerCase() === displayVal.toLowerCase())) {
+          state.topics.push(storedVal);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
-          showToast(`${cleanVal} takip edildi`, 'success');
+          showToast(norm?.isYtChannel ? `${displayVal} YouTube kanalı takip edildi!` : `${displayVal} takip edildi`, 'success');
         }
-        state.v2FeedTopicFilter = cleanVal;
+        state.v2FeedTopicFilter = displayVal;
         if (inp) inp.value = '';
         renderDailyFeedPage();
-        await Promise.all([fetchDailyTopicNews(true), ensureFeedTopicVideos(true, cleanVal)]);
-        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+        const tasks = [
+          ensureFeedTopicVideos(true, storedVal, { appendMore: true }),
+          ensureFeedTopicShorts(true, storedVal, { targetPerTopic: 25, nonBlocking: false })
+        ];
+        if (!norm?.isYtChannel) tasks.unshift(fetchDailyTopicNews(true));
+        await Promise.all(tasks);
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage({ force: true });
       });
       container.querySelectorAll('[data-feed-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -13119,6 +14990,11 @@ Return ONLY a JSON array (no markdown):
                   renderDailyFeedPage();
                 }
               });
+            }
+            const tKey = getShortsTopicKey(chosen);
+            const bucketLen = getShortsBucketItems(tKey).length;
+            if (bucketLen < 20) {
+              scheduleBackgroundShortsWarmup(chosen);
             }
           }
         });
@@ -19956,15 +21832,20 @@ self.addEventListener('fetch', event => {
       }, null, 2);
 
       const clonedDoc = document.documentElement.cloneNode(true);
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'v2FeedVideoModal', 'v2ShortsViewerModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
       // Strip live personal chat messages, dynamic lists, notifications & input values before exporting for public GitHub Pages
-      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'videoPlayerPinnedSlot', 'videoContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars'].forEach(id => {
+      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'videoPlayerPinnedSlot', 'videoContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars', 'v2FeedVideoFrameWrap', 'v2ShortsFrameWrap'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.innerHTML = '';
       });
+      const dlBtnClone = clonedDoc.querySelector('#downloadGithubBundleBtn');
+      if (dlBtnClone) {
+        dlBtnClone.removeAttribute('disabled');
+        dlBtnClone.textContent = '📦 4 Dosyayı Birden İndir';
+      }
       const notifSender = clonedDoc.querySelector('#waNotifSender');
       const notifBody = clonedDoc.querySelector('#waNotifBody');
       const liveTx = clonedDoc.querySelector('#liveCallTranscript');
@@ -19983,7 +21864,7 @@ self.addEventListener('fetch', event => {
       clonedDoc.querySelectorAll('script[data-bard-client-injected="true"]').forEach(s => s.remove());
 
       const fullHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
-      triggerSingleFileDownload('index.html', fullHtml, 'text/html;charset=utf-8');
+      triggerSingleFileDownload('index2.html', fullHtml, 'text/html;charset=utf-8');
       await sleep(350);
       triggerSingleFileDownload('sw.js', swCode, 'application/javascript;charset=utf-8');
       await sleep(350);
@@ -19995,7 +21876,7 @@ self.addEventListener('fetch', event => {
         btn.textContent = '📦 4 Dosyayı Birden İndir';
         btn.disabled = false;
       }
-      showToast('4 dosya (index.html, sw.js, manifest.json, models.json) indirildi!', 'success');
+      showToast('4 dosya (index2.html, sw.js, manifest.json, models.json) indirildi!', 'success');
     }
 
     async function renderGifGrid(query = '') {
@@ -21178,6 +23059,8 @@ self.addEventListener('fetch', event => {
         document.getElementById('settingsGoogleClientIdInput').value = state.driveBackup?.clientId || '';
         document.getElementById('settingsWeeklyDriveBackupCb').checked = state.driveBackup?.weeklyAuto !== false;
         document.getElementById('settingsFontSelect').value = state.appearance?.fontFamily || 'Inter';
+        syncAppearanceControlsUI();
+        bindAppearanceTypographyControls();
         document.getElementById('settingsDailyProactiveCb').checked = state.notifPrefs?.dailyProactive !== false;
         document.getElementById('settingsBudgetInput').value = state.usage?.budgetUsd || 5;
         renderBubbleThemePicker();
@@ -21525,6 +23408,9 @@ self.addEventListener('fetch', event => {
           tutor: document.getElementById('settingsTutorModel').value
         };
         state.appearance.fontFamily = document.getElementById('settingsFontSelect').value;
+        state.appearance.boldText = Boolean(document.getElementById('settingsBoldTextCb')?.checked);
+        state.appearance.chatFontSize = Math.min(22, Math.max(13, Number(document.getElementById('settingsChatFontRange')?.value) || 15.5));
+        state.appearance.appFontScale = Math.min(1.3, Math.max(0.9, (Number(document.getElementById('settingsAppFontRange')?.value) || 100) / 100));
         state.notifPrefs.dailyProactive = document.getElementById('settingsDailyProactiveCb').checked;
         state.usage.budgetUsd = Math.max(0.5, Number(document.getElementById('settingsBudgetInput').value) || 5);
 
@@ -22022,19 +23908,22 @@ self.addEventListener('fetch', event => {
           return;
         }
         const focus = state.v2FeedTopicFilter && state.v2FeedTopicFilter !== 'all' ? state.v2FeedTopicFilter : '';
-        showToast('Yeni haber, video ve podcastler aranıyor...', 'info');
+        showToast('Yeni haber, video, Shorts ve podcastler aranıyor...', 'info');
         const [newsInfo] = await Promise.all([
           fetchDailyTopicNews(true, { appendMore: true }),
-          ensureFeedTopicVideos(true, focus, { appendMore: true })
+          ensureFeedTopicVideos(true, focus, { appendMore: true }),
+          ensureFeedTopicShorts(true, focus, { appendMore: true })
         ]);
         if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
           renderDailyFeedPage({ force: true });
         }
         const nAdded = newsInfo?.added || 0;
         const vAdded = state._v2LastVideoAdded || 0;
+        const sAdded = state._v2LastShortsAdded || 0;
         const parts = [];
         if (nAdded > 0) parts.push(`+${nAdded} haber`);
         if (vAdded > 0) parts.push(`+${vAdded} video/podcast`);
+        if (sAdded > 0) parts.push(`+${sAdded} Shorts`);
         showToast(parts.length ? `${parts.join(', ')} eklendi (Toplam: ${newsInfo?.total || 0} haber)` : 'Tüm içerikler güncel!', 'success');
       });
       const v2MoreBtn = document.getElementById('v2ChatMoreBtn');
