@@ -1198,7 +1198,7 @@
     /* =====================================================================
        CHAT SCREEN ("Sohbet içi") — Warm Calm Canvas + Modern Bubbles + Motion
        ===================================================================== */
-    #chatPanel { background-color: var(--v2-chat-bg) !important; }
+    #chatPanel { background-color: var(--v2-chat-bg) !important; min-height: 0; overflow: hidden; }
     #chatPanel > header {
       background-color: color-mix(in srgb, var(--v2-surface) 84%, transparent) !important;
       -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -1263,6 +1263,8 @@
       background-color: var(--v2-chat-bg) !important;
       padding-top: 20px !important;
       padding-bottom: 20px !important;
+      overflow-anchor: none;
+      overscroll-behavior-y: contain;
     }
     #messagesContainer > * { margin-top: 0 !important; }
     #messagesContainer > .v2-msg-new-speaker { margin-top: 18px !important; }
@@ -2092,7 +2094,17 @@
       }
       /* When ANY keyboard opens on iOS, lock EVERY full-screen surface & modal cleanly to visualViewport! */
       html.ios-kb-open,
-      html.ios-kb-open body,
+      html.ios-kb-open body {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
       html.ios-kb-open #novmaAppRoot,
       html.ios-kb-open #tutorFullPage:not(.hidden),
       html.ios-kb-open #v2GeminiModal:not(.hidden),
@@ -2853,10 +2865,13 @@
     #dailyFeedContent,
     #newsPageContent,
     #messagesContainer,
-    #tutorHistoryContainer {
+    #tutorHistoryContainer,
+    #v2GeminiMessages {
       scrollbar-gutter: auto !important;
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
+      overflow-anchor: none;
+      overscroll-behavior-y: contain;
     }
     .friends-scroll::-webkit-scrollbar,
     .chat-scroll::-webkit-scrollbar,
@@ -2866,7 +2881,8 @@
     #dailyFeedContent::-webkit-scrollbar,
     #newsPageContent::-webkit-scrollbar,
     #messagesContainer::-webkit-scrollbar,
-    #tutorHistoryContainer::-webkit-scrollbar {
+    #tutorHistoryContainer::-webkit-scrollbar,
+    #v2GeminiMessages::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
       height: 0 !important;
@@ -3280,7 +3296,6 @@
       letter-spacing: -0.01em;
       max-width: 86%;
       box-shadow: 0 8px 20px -10px rgba(91, 78, 245, 0.65);
-      animation: v2MsgIn 0.18s ease-out;
     }
     .v2-gemini-reply {
       background-color: var(--v2-surface);
@@ -3292,7 +3307,9 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      animation: v2MsgIn 0.2s ease-out;
+    }
+    .v2-gemini-enter {
+      animation: v2MsgIn 0.18s ease-out both;
     }
     .v2-gemini-reply .v2-tutor-reply-body {
       font-family: var(--v2-font);
@@ -14332,7 +14349,7 @@ Return ONLY valid JSON:
       }
 
       renderChatsList();
-      renderMessages();
+      renderMessages({ forceBottom: true });
     }
 
     function tokenizeClickableWords(text) {
@@ -14446,7 +14463,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
       else m.reactions.push({ emoji, actor });
       state.activeReactionPickerMsgId = null;
       saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-      renderMessages();
+      renderMessages({ preserveScroll: true });
     }
 
     function renderTicksHtml(status) {
@@ -14493,9 +14510,125 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         </div>`;
     }
 
-    function renderMessages() {
+    const CHAT_SCROLL_CONTAINERS = ['messagesContainer', 'tutorHistoryContainer', 'v2GeminiMessages'];
+    const _chatScrollState = new WeakMap();
+    let _chatScrollResizeObserver = null;
+
+    function getChatScrollMeta(el) {
+      let meta = _chatScrollState.get(el);
+      if (!meta) {
+        meta = { pinned: true, forceUntil: 0, raf1: 0, raf2: 0 };
+        _chatScrollState.set(el, meta);
+        const clearForce = () => { meta.forceUntil = 0; };
+        el.addEventListener('wheel', clearForce, { passive: true });
+        el.addEventListener('touchmove', clearForce, { passive: true });
+        el.addEventListener('scroll', () => {
+          if (Date.now() < meta.forceUntil) {
+            meta.pinned = true;
+            return;
+          }
+          const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+          meta.pinned = dist <= 120;
+        }, { passive: true });
+        if (typeof ResizeObserver === 'function') {
+          if (!_chatScrollResizeObserver) {
+            _chatScrollResizeObserver = new ResizeObserver(entries => {
+              for (const entry of entries) {
+                const target = entry.target;
+                const m = _chatScrollState.get(target);
+                if (!m) continue;
+                if (m.pinned || Date.now() < m.forceUntil) {
+                  target.scrollTop = target.scrollHeight;
+                }
+              }
+            });
+          }
+          _chatScrollResizeObserver.observe(el);
+        }
+      }
+      return meta;
+    }
+
+    function bindChatScrollImages(el) {
+      if (!el) return;
+      el.querySelectorAll('img').forEach(img => {
+        if (img.complete || img.dataset.scrollPinBound === '1') return;
+        img.dataset.scrollPinBound = '1';
+        const onSettled = () => {
+          const meta = getChatScrollMeta(el);
+          if (meta.pinned || Date.now() < meta.forceUntil) {
+            el.scrollTop = el.scrollHeight;
+            requestAnimationFrame(() => {
+              if (meta.pinned || Date.now() < meta.forceUntil) {
+                el.scrollTop = el.scrollHeight;
+              }
+            });
+          }
+        };
+        img.addEventListener('load', onSettled, { once: true });
+        img.addEventListener('error', onSettled, { once: true });
+      });
+    }
+
+    function pinChatScrollToBottom(el, { force = false, settleMs = 420 } = {}) {
+      if (!el) return;
+      const meta = getChatScrollMeta(el);
+      if (!force && !meta.pinned && Date.now() >= meta.forceUntil) {
+        bindChatScrollImages(el);
+        return;
+      }
+      meta.pinned = true;
+      if (force) {
+        meta.forceUntil = Math.max(meta.forceUntil, Date.now() + settleMs);
+      }
+      const apply = () => {
+        if (!el.isConnected) return;
+        if (!force && !meta.pinned && Date.now() >= meta.forceUntil) return;
+        el.scrollTop = el.scrollHeight;
+      };
+      apply();
+      bindChatScrollImages(el);
+      if (meta.raf1) cancelAnimationFrame(meta.raf1);
+      if (meta.raf2) cancelAnimationFrame(meta.raf2);
+      meta.raf1 = requestAnimationFrame(() => {
+        meta.raf1 = 0;
+        apply();
+        meta.raf2 = requestAnimationFrame(() => {
+          meta.raf2 = 0;
+          apply();
+        });
+      });
+    }
+
+    function repinVisibleChatContainers({ force = false, settleMs = 260 } = {}) {
+      CHAT_SCROLL_CONTAINERS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.classList.contains('hidden')) return;
+        if (el.offsetParent === null) return;
+        pinChatScrollToBottom(el, { force, settleMs });
+      });
+    }
+
+    function renderMessages(opts = {}) {
       const container = document.getElementById('messagesContainer');
-      const msgs = state.messages[state.activeChatId] || [];
+      if (!container) return;
+      const chatId = state.activeChatId;
+      const msgs = state.messages[chatId] || [];
+      const meta = getChatScrollMeta(container);
+      const chatChanged = state._lastRenderedChatId !== chatId;
+      const prevCount = chatChanged ? 0 : (state._lastRenderedMsgCount || 0);
+      const prevScrollTop = container.scrollTop;
+      const prevDistFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+      const wasNearBottom = prevDistFromBottom <= 120 || meta.pinned || Date.now() < meta.forceUntil;
+      const forceBottom = Boolean(opts.forceBottom || chatChanged);
+      const keepScroll = Boolean(opts.preserveScroll && !forceBottom);
+      const shouldPinBottom = forceBottom || (!keepScroll && wasNearBottom);
+      if (shouldPinBottom) {
+        meta.pinned = true;
+        meta.forceUntil = Math.max(meta.forceUntil, Date.now() + (forceBottom ? 450 : 280));
+      }
+      state._lastRenderedChatId = chatId;
+      state._lastRenderedMsgCount = msgs.length;
       container.innerHTML = '';
 
       if (!msgs.length) {
@@ -14538,9 +14671,9 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         const isUser = msg.sender === 'user';
         const prevMsg = idx > 0 ? msgs[idx - 1] : null;
         const sameSender = Boolean(prevMsg && prevMsg.sender === msg.sender && (!groupMode || isUser || prevMsg.senderId === msg.senderId));
-        const isRecent = idx >= msgs.length - 2;
+        const isNewlyAppended = !chatChanged && msgs.length > prevCount && idx >= prevCount;
         const wrap = document.createElement('div');
-        wrap.className = `group flex flex-col w-full min-w-0 ${isUser ? 'items-end' : 'items-start'} space-y-1 relative ${sameSender ? 'v2-msg-grouped' : 'v2-msg-new-speaker'} ${isRecent ? 'v2-msg-enter' : ''}`;
+        wrap.className = `group flex flex-col w-full min-w-0 ${isUser ? 'items-end' : 'items-start'} space-y-1 relative ${sameSender ? 'v2-msg-grouped' : 'v2-msg-new-speaker'} ${isNewlyAppended ? 'v2-msg-enter' : ''}`;
 
         if (!isUser && groupMode) {
           const f = getFriend(msg.senderId);
@@ -14663,7 +14796,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             const activeSel = (window.getSelection()?.toString() || '').trim();
             if (activeSel.length >= 2) return;
             state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === msg.id ? null : msg.id;
-            renderMessages();
+            renderMessages({ preserveScroll: true });
           }, 640);
         }, { passive: true });
         bubble.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
@@ -14680,7 +14813,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           if (activeSel.length >= 2) return;
           e.preventDefault();
           state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === msg.id ? null : msg.id;
-          renderMessages();
+          renderMessages({ preserveScroll: true });
         });
 
         const actionsDiv = document.createElement('div');
@@ -14777,7 +14910,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             const ok = await copyTextToClipboard(m.text);
             showToast(ok ? '📋 Metin kopyalandı!' : 'Kopyalanamadı.', ok ? 'success' : 'error');
           }
-          renderMessages();
+          renderMessages({ preserveScroll: true });
         });
       });
 
@@ -14787,7 +14920,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           if (m) {
             delete m.tip;
             saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-            renderMessages();
+            renderMessages({ preserveScroll: true });
           }
         });
       });
@@ -14798,7 +14931,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         btn.addEventListener('click', () => {
           const id = btn.dataset.toggleTranscript;
           state.transcriptRevealedIds[id] = !state.transcriptRevealedIds[id];
-          renderMessages();
+          renderMessages({ preserveScroll: true });
         });
       });
 
@@ -14807,7 +14940,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           e.stopPropagation();
           const id = btn.dataset.reactOpen;
           state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === id ? null : id;
-          renderMessages();
+          renderMessages({ preserveScroll: true });
         });
       });
 
@@ -14834,7 +14967,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
 
           if (state.playingAudioMsgId === targetId) {
             stopCurrentlyPlayingAudio();
-            renderMessages();
+            renderMessages({ preserveScroll: true });
             return;
           }
 
@@ -14847,7 +14980,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
 
           state.playingAudioMsgId = targetId;
           state.playingElapsedSec = 0;
-          renderMessages();
+          renderMessages({ preserveScroll: true });
 
           let audioBuf = state.audioBuffers[m.id] || null;
           let url = state.audioObjectUrls[m.id] || null;
@@ -14879,7 +15012,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           const finishPlayback = () => {
             if (state.playingAudioMsgId === targetId) {
               stopCurrentlyPlayingAudio();
-              renderMessages();
+              renderMessages({ preserveScroll: true });
             }
           };
 
@@ -14969,7 +15102,12 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         });
       });
 
-      container.scrollTop = container.scrollHeight;
+      if (shouldPinBottom) {
+        pinChatScrollToBottom(container, { force: forceBottom, settleMs: forceBottom ? 450 : 280 });
+      } else {
+        container.scrollTop = prevScrollTop;
+        bindChatScrollImages(container);
+      }
     }
 
     async function verifyUserMessageManually(msgId) {
@@ -14984,7 +15122,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
       if (state.checkingUserMsgIds[msgId]) return;
 
       state.checkingUserMsgIds[msgId] = true;
-      renderMessages();
+      renderMessages({ preserveScroll: true });
 
       const prompt = `Check this English chat message written by a Turkish learner for grammar, spelling, and natural conversational phrasing:
 Message: "${m.text}"
@@ -15010,7 +15148,7 @@ Return ONLY valid JSON:
         };
         saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
       }
-      renderMessages();
+      if (state.activeChatId === chatId) renderMessages({ preserveScroll: true });
     }
 
     async function autoCheckUserMessageTip(userMsg) {
@@ -15047,7 +15185,9 @@ Return ONLY valid JSON:
           explanation: parsed.explanation || ''
         };
         saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-        renderMessages();
+        if ((state.messages[state.activeChatId] || []).includes(userMsg)) {
+          renderMessages();
+        }
       }
     }
 
@@ -15143,7 +15283,7 @@ Return ONLY valid JSON:
 
       playMinimalChatSound('send');
       saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-      renderMessages();
+      renderMessages({ forceBottom: true });
       renderChatsList();
 
       if (isGroupChat(chatId)) {
@@ -15199,6 +15339,7 @@ Return ONLY valid JSON:
       if (state.activeChatId === friendId) {
         document.getElementById('typingIndicatorText').textContent = `${friend.name} yazıyor`;
         typingBar.classList.remove('hidden');
+        pinChatScrollToBottom(document.getElementById('messagesContainer'));
       }
 
       const userSentVoice = Boolean(options.isVoice || options.audioBase64);
@@ -15370,6 +15511,7 @@ Omit [TIP] when the message is already fine.
         if (i > 0) {
           document.getElementById('typingIndicatorText').textContent = `${friend.name} yazıyor`;
           typingBar.classList.remove('hidden');
+          pinChatScrollToBottom(document.getElementById('messagesContainer'));
           await sleep(1100 + Math.random() * 800);
           typingBar.classList.add('hidden');
         }
@@ -15379,6 +15521,7 @@ Omit [TIP] when the message is already fine.
         if (aiDecidedVoice && i === 0 && bubbles[i]) {
           document.getElementById('typingIndicatorText').textContent = `🎤 ${friend.name} ses kaydediyor`;
           typingBar.classList.remove('hidden');
+          pinChatScrollToBottom(document.getElementById('messagesContainer'));
           const cleanSpoken = bubbles[i].replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim() || bubbles[i];
           const ttsPack = await generateGeminiTTS(cleanSpoken, friend.voice || 'Aoede');
           typingBar.classList.add('hidden');
@@ -15567,6 +15710,7 @@ Omit [TIP] when the message is already fine.
           document.getElementById('typingIndicatorText').textContent = `${speaker.name} yazıyor`;
           if (stopBtn) stopBtn.classList.toggle('hidden', !(isContinuous && !isMentionTargeted && !isUserFarewell && t >= 1));
           typingBar.classList.remove('hidden');
+          pinChatScrollToBottom(document.getElementById('messagesContainer'));
         }
         await sleep(1050 + Math.random() * 1050);
         if (state.groupBanterSession !== sessionId) {
@@ -15921,10 +16065,15 @@ Return ONLY valid JSON:
           else startTutorModeInChat('dailyWords');
         };
         remBanner.classList.remove('hidden');
+        pinChatScrollToBottom(document.getElementById('tutorHistoryContainer'), { force: true });
         clearTimeout(remBanner._t);
-        remBanner._t = setTimeout(() => remBanner.classList.add('hidden'), 6500);
+        remBanner._t = setTimeout(() => {
+          remBanner.classList.add('hidden');
+          pinChatScrollToBottom(document.getElementById('tutorHistoryContainer'));
+        }, 6500);
       } else {
         remBanner.classList.add('hidden');
+        pinChatScrollToBottom(document.getElementById('tutorHistoryContainer'), { force: true });
       }
 
       if (initialQuestion) {
@@ -16230,7 +16379,7 @@ Return ONLY valid JSON:
         });
       });
 
-      container.scrollTop = container.scrollHeight;
+      pinChatScrollToBottom(container, { force: true });
     }
 
     function formatTutorRichText(raw) {
@@ -20098,13 +20247,17 @@ self.addEventListener('fetch', event => {
       const submitFullTutor = () => {
         const q = getEditableValue(fullTutorEl).trim();
         setEditableValue(fullTutorEl, '');
+        if (fullTutorEl) fullTutorEl.style.height = 'auto';
         if (q) {
           closeTutorChipPanel();
           askTutorQuestion(q);
         }
       };
       bindPlainContentEditable(fullTutorEl, { submitOnEnter: true, onSubmit: submitFullTutor });
-      document.getElementById('fullTutorSubmitBtn')?.addEventListener('click', submitFullTutor);
+      const fullTutorSubmitBtn = document.getElementById('fullTutorSubmitBtn');
+      fullTutorSubmitBtn?.addEventListener('pointerdown', e => e.preventDefault());
+      fullTutorSubmitBtn?.addEventListener('mousedown', e => e.preventDefault());
+      fullTutorSubmitBtn?.addEventListener('click', submitFullTutor);
       document.getElementById('closeTutorPageBtn').addEventListener('click', () => {
         document.getElementById('tutorFullPage').classList.add('hidden');
       });
@@ -20459,29 +20612,33 @@ self.addEventListener('fetch', event => {
         }
         if (kbOpen) {
           if (activeId === 'messageInput') {
-            const msgBox = document.getElementById('messagesContainer');
-            if (msgBox) requestAnimationFrame(() => { msgBox.scrollTop = msgBox.scrollHeight; });
+            pinChatScrollToBottom(document.getElementById('messagesContainer'));
           } else if (activeId === 'fullTutorInput') {
-            const tutorBox = document.getElementById('tutorHistoryContainer');
-            if (tutorBox) requestAnimationFrame(() => { tutorBox.scrollTop = tutorBox.scrollHeight; });
+            pinChatScrollToBottom(document.getElementById('tutorHistoryContainer'));
           } else if (activeId === 'v2GeminiModalInput') {
-            const gemBox = document.getElementById('v2GeminiMessages');
-            if (gemBox) requestAnimationFrame(() => { gemBox.scrollTop = gemBox.scrollHeight; });
+            pinChatScrollToBottom(document.getElementById('v2GeminiMessages'));
           } else if (activeId === 'writingDiaryTextarea') {
             const libBox = document.getElementById('libraryContentContainer');
             if (libBox) requestAnimationFrame(() => { libBox.scrollTop = 0; });
-          } else if (activeEl && activeEl.scrollIntoView) {
+          } else if (focusedEditable && activeEl && activeEl.scrollIntoView) {
             requestAnimationFrame(() => {
               try { activeEl.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } catch {}
             });
+          } else {
+            repinVisibleChatContainers();
           }
+        } else {
+          repinVisibleChatContainers();
         }
       };
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', syncMobileVisualViewport);
         window.visualViewport.addEventListener('scroll', syncMobileVisualViewport);
       }
-      window.addEventListener('resize', syncMobileVisualViewport);
+      window.addEventListener('resize', () => {
+        syncMobileVisualViewport();
+        repinVisibleChatContainers();
+      });
       window.addEventListener('scroll', () => {
         if (window.innerWidth < 768 && document.documentElement.classList.contains('ios-kb-open')) {
           if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
@@ -20500,10 +20657,12 @@ self.addEventListener('fetch', event => {
         setTimeout(() => {
           syncMobileVisualViewport();
           if (window.innerWidth < 768) window.scrollTo(0, 0);
+          repinVisibleChatContainers();
         }, 60);
         setTimeout(() => {
           syncMobileVisualViewport();
           if (window.innerWidth < 768) window.scrollTo(0, 0);
+          repinVisibleChatContainers();
         }, 260);
       });
 
@@ -20515,7 +20674,10 @@ self.addEventListener('fetch', event => {
         },
         onSubmit: val => handleSendMessage(val)
       });
-      document.getElementById('sendMessageBtn')?.addEventListener('click', () => {
+      const sendMessageBtnEl = document.getElementById('sendMessageBtn');
+      sendMessageBtnEl?.addEventListener('pointerdown', e => e.preventDefault());
+      sendMessageBtnEl?.addEventListener('mousedown', e => e.preventDefault());
+      sendMessageBtnEl?.addEventListener('click', () => {
         handleSendMessage(getEditableValue(msgInput));
       });
 
@@ -21554,6 +21716,8 @@ self.addEventListener('fetch', event => {
       const renderV2GeminiModal = () => {
         if (!v2GeminiMessages) return;
         const list = state.v2GeminiHistory || [];
+        const prevGeminiCount = state._lastGeminiRenderedCount || 0;
+        state._lastGeminiRenderedCount = list.length;
         if (!list.length) {
           v2GeminiMessages.innerHTML = `
             <div class="v2-gemini-feed h-full">
@@ -21577,9 +21741,10 @@ self.addEventListener('fetch', event => {
         }
 
         const html = list.map((msg, idx) => {
+          const enterCls = (prevGeminiCount > 0 && idx >= prevGeminiCount) ? ' v2-gemini-enter' : '';
           if (msg.role === 'user') {
             return `
-              <div class="flex justify-end">
+              <div class="flex justify-end${enterCls}">
                 <div class="v2-gemini-user-bubble msg-wrap-safe">
                   ${msg.image ? `<img src="${escapeHtml(msg.image)}" data-gemini-preview-img="${escapeHtml(msg.image)}" data-gemini-preview-cap="Gönderilen fotoğraf" alt="Gönderilen fotoğraf" class="v2-gemini-user-img" />` : ''}
                   ${msg.text ? `<div>${escapeHtml(msg.text)}</div>` : ''}
@@ -21588,7 +21753,7 @@ self.addEventListener('fetch', event => {
           }
           if (msg.pending) {
             return `
-              <div class="v2-gemini-reply">
+              <div class="v2-gemini-reply${enterCls}">
                 <div class="v2-tutor-reply-tag">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
                   <span>Gemini</span>
@@ -21599,7 +21764,7 @@ self.addEventListener('fetch', event => {
           const sources = Array.isArray(msg.sources) ? msg.sources.slice(0, 4) : [];
           const respImages = Array.isArray(msg.images) ? msg.images.filter(Boolean).slice(0, 3) : [];
           return `
-            <div class="v2-gemini-reply msg-wrap-safe">
+            <div class="v2-gemini-reply msg-wrap-safe${enterCls}">
               <div class="flex items-center justify-between gap-2">
                 <div class="v2-tutor-reply-tag">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
@@ -21660,9 +21825,7 @@ self.addEventListener('fetch', event => {
             document.getElementById('openSettingsBtn')?.click();
           });
         });
-        requestAnimationFrame(() => {
-          v2GeminiMessages.scrollTop = v2GeminiMessages.scrollHeight;
-        });
+        pinChatScrollToBottom(v2GeminiMessages, { force: true });
       };
 
       const askV2Gemini = async (rawQuestion, imgDataUrl = null, imgMime = 'image/jpeg') => {
@@ -21820,6 +21983,8 @@ self.addEventListener('fetch', event => {
         toggleV2GeminiInlineBar(false);
         openV2GeminiModal(q);
       });
+      v2GeminiModalSubmitBtn?.addEventListener('pointerdown', e => e.preventDefault());
+      v2GeminiModalSubmitBtn?.addEventListener('mousedown', e => e.preventDefault());
       v2GeminiModalForm?.addEventListener('submit', e => {
         e.preventDefault();
         const q = (v2GeminiModalInput?.value || '').trim();
@@ -21833,6 +21998,7 @@ self.addEventListener('fetch', event => {
       });
       document.getElementById('clearV2GeminiChatBtn')?.addEventListener('click', () => {
         state.v2GeminiHistory = [];
+        state._lastGeminiRenderedCount = 0;
         try { localStorage.removeItem(V2_GEMINI_STORAGE_KEY); } catch {}
         renderV2GeminiModal();
       });
