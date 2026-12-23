@@ -1,14 +1,14 @@
-const CACHE_NAME = 'novma-pwa-v3';
+const CACHE_NAME = 'novma-pwa-v4';
 const APP_SHELL = [
   './',
   './index2.html',
   './index.html',
-  './manifest.json',
+  './manifest.json?v=4',
   './models.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './icon-192.png?v=4',
+  './icon-512.png?v=4',
+  './icon-maskable-512.png?v=4',
+  './apple-touch-icon.png?v=4'
 ];
 
 self.addEventListener('install', event => {

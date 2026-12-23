@@ -11,9 +11,10 @@
   <meta name="apple-mobile-web-app-title" content="NOVMA">
   <meta name="theme-color" content="#5b4ef5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111015" media="(prefers-color-scheme: dark)">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b4ef5'/%3E%3Cstop offset='1' stop-color='%237c5cfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 13C20.5 13 11.5 21 11.5 30.8c0 4.8 2 9.1 5.4 12.4L14.5 51l8.7-3.1c2.8.8 5.7 1.2 8.8 1.2 11.5 0 20.5-8 20.5-18.3S43.5 13 32 13z' fill='%23fff'/%3E%3Cpath d='M24 38V23l16 15V23' stroke='%235b4ef5' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json?v=4">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4">
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=4">
   <title>NOVMA v2 — Social Sanctuary</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -5068,21 +5069,7 @@
           <div id="settingsCheckResultsList" class="v2-check-list"></div>
         </section>
 
-        <!-- 8. PWA / Ana Ekrana Ekle -->
-        <div id="pwaInstallCard" class="v2-set-group">
-          <div class="v2-set-head">
-            <span class="v2-set-ico" aria-hidden="true">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="v2-set-title">Ana Ekrana Ekle (PWA)</div>
-              <div id="pwaInstallHint" class="v2-set-sub">Uygulama gibi tam ekran kullan</div>
-            </div>
-            <button id="pwaInstallBtn" type="button" class="px-3 min-h-[34px] rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition flex-shrink-0">Yükle</button>
-          </div>
-        </div>
-
-        <!-- 9. Collapsible GitHub Pages Yayın Paketi -->
+        <!-- 8. Collapsible GitHub Pages Yayın Paketi -->
         <details class="v2-set-group v2-set-details">
           <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
@@ -19740,17 +19727,17 @@ LIVE PHONE CALL STYLE RULES:
         btn.disabled = true;
       }
 
-      const swCode = `const CACHE_NAME = 'novma-pwa-v3';
+      const swCode = `const CACHE_NAME = 'novma-pwa-v4';
 const APP_SHELL = [
   './',
   './index2.html',
   './index.html',
-  './manifest.json',
+  './manifest.json?v=4',
   './models.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './icon-192.png?v=4',
+  './icon-512.png?v=4',
+  './icon-maskable-512.png?v=4',
+  './apple-touch-icon.png?v=4'
 ];
 
 self.addEventListener('install', event => {
@@ -19806,9 +19793,9 @@ self.addEventListener('fetch', event => {
         background_color: '#111015',
         theme_color: '#5b4ef5',
         icons: [
-          { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: './icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: './icon-192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './icon-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: './icon-maskable-512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }, null, 2);
 
@@ -21903,77 +21890,7 @@ self.addEventListener('fetch', event => {
         });
       }
 
-      // Service Worker & PWA Install (Chrome + Safari)
-      const pwaInstallBtn = document.getElementById('pwaInstallBtn');
-      const pwaInstallHint = document.getElementById('pwaInstallHint');
-      const isStandalonePwa = () => (
-        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-        window.navigator.standalone === true
-      );
-      const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-      let deferredInstallPrompt = null;
-
-      const updatePwaInstallUI = () => {
-        if (!pwaInstallBtn || !pwaInstallHint) return;
-        if (isStandalonePwa()) {
-          pwaInstallHint.textContent = 'Uygulama ana ekranda kurulu ve tam ekran çalışıyor.';
-          pwaInstallBtn.textContent = 'Kurulu';
-          pwaInstallBtn.disabled = true;
-          pwaInstallBtn.classList.add('opacity-60');
-          return;
-        }
-        pwaInstallBtn.disabled = false;
-        pwaInstallBtn.classList.remove('opacity-60');
-        if (deferredInstallPrompt) {
-          pwaInstallHint.textContent = 'Tek dokunuşla cihazına uygulama olarak yükle.';
-          pwaInstallBtn.textContent = 'Yükle';
-        } else if (isIosDevice) {
-          pwaInstallHint.textContent = 'Safari’de Paylaş → Ana Ekrana Ekle ile kur.';
-          pwaInstallBtn.textContent = 'Nasıl?';
-        } else {
-          pwaInstallHint.textContent = 'Tarayıcı menüsünden “Ana ekrana ekle” veya “Yükle” seç.';
-          pwaInstallBtn.textContent = 'Yükle';
-        }
-      };
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        window.__novmaInstallPrompt = e;
-        updatePwaInstallUI();
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        window.__novmaInstallPrompt = null;
-        updatePwaInstallUI();
-        if (typeof showToast === 'function') showToast('NOVMA ana ekrana eklendi!', 'success');
-      });
-
-      if (pwaInstallBtn) {
-        pwaInstallBtn.addEventListener('click', async () => {
-          if (isStandalonePwa()) return;
-          if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            try {
-              const choice = await deferredInstallPrompt.userChoice;
-              if (choice?.outcome === 'accepted') {
-                deferredInstallPrompt = null;
-                window.__novmaInstallPrompt = null;
-              }
-            } catch {}
-            updatePwaInstallUI();
-            return;
-          }
-          if (isIosDevice) {
-            if (typeof showToast === 'function') showToast('Safari alt çubuktaki Paylaş simgesi → “Ana Ekrana Ekle” seç.', 'info');
-          } else {
-            if (typeof showToast === 'function') showToast('Chrome menüsü (⋮) → “Uygulamayı yükle” / “Ana ekrana ekle” seç.', 'info');
-          }
-        });
-      }
-      updatePwaInstallUI();
-
+      // Service Worker (cache busting & offline shell)
       if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
       }
