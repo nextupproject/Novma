@@ -7121,7 +7121,7 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
             link: link || (ytVideoId ? `https://www.youtube.com/watch?v=${ytVideoId}` : ''),
             guid: ytVideoId ? `yt:video:${ytVideoId}` : (getTxt('guid') || getTxt('id')),
             videoId: ytVideoId || '',
-            pubDate: getTxt('pubDate') || getTxt('published') || getTxt('updated') || '',
+            pubDate: getTxt('pubDate') || getTxt('published') || getTxt('updated') || getTagTxt('dc:date') || '',
             description: desc,
             content: getTxt('content\\:encoded') || desc,
             author: authorName,
@@ -7252,8 +7252,9 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       if (!topicInfo?.isDomain) return [];
       try {
         const pNum = Math.max(1, Number(page) || 1);
+        const afterIso = new Date(Date.now() - MAX_CONTENT_AGE_MS).toISOString();
         // Direct WordPress REST API — zero proxy needed, returns full article content + real HD featured media cover images!
-        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=15&page=${pNum}&_embed=1`, {}, 4500);
+        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=15&page=${pNum}&after=${encodeURIComponent(afterIso)}&orderby=date&order=desc&_embed=1`, {}, 4500);
         if (!res.ok) return [];
         const posts = await res.json();
         if (!Array.isArray(posts) || !posts.length) return [];
@@ -7269,7 +7270,7 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
             thumbnail: cover,
             pubDate: p?.date_gmt || p?.date || ''
           };
-        }).filter(x => x.title);
+        }).filter(x => x.title && isRecentPublishedDate(x.pubDate, MAX_CONTENT_AGE_DAYS, false));
       } catch {
         return [];
       }
@@ -7304,7 +7305,9 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
         ? `\nDO NOT repeat or closely paraphrase any of these already-shown headlines:\n${excludeTitles.slice(0, 22).map(t => `- ${t}`).join('\n')}\n`
         : '';
 
-      const prompt = `Use Google Search to find REAL, recent, SUBSTANTIVE full-length news articles, interviews, travel/venue guides, artist features, and blog posts (skip ultra-short blurbs, photo captions, stubs, or paywalled teasers) for these user-tracked topics, proper names, and websites:
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const cutoffIso = new Date(Date.now() - MAX_CONTENT_AGE_MS).toISOString().slice(0, 10);
+      const prompt = `Today is ${todayIso}. Use Google Search to find REAL, RECENT (STRICTLY published between ${cutoffIso} and ${todayIso} — last 1 to 2 months ONLY; DO NOT include older or undated evergreen articles), SUBSTANTIVE full-length news articles, interviews, travel/venue guides, artist features, and blog posts (skip ultra-short blurbs, photo captions, stubs, or paywalled teasers) for these user-tracked topics, proper names, and websites:
 ${targetSpecs}
 ${skipBlock}
 Return ONLY a valid JSON array (no markdown fences) where each item has:
@@ -7314,11 +7317,11 @@ Return ONLY a valid JSON array (no markdown fences) where each item has:
   "title": "clean real headline (plain text, no HTML entities)",
   "fullText": "complete, self-contained 2 to 3 paragraph English article (minimum 90 words, clean complete sentences, NEVER use [...], [..], […], or 'Read more')",
   "source": "website, magazine, or blog name (e.g. We Rave You, Resident Advisor, Lonely Planet, The Verge)",
-  "pubDate": "ISO publication date YYYY-MM-DD if available, else empty string",
+  "pubDate": "REQUIRED exact ISO publication date YYYY-MM-DD (must be between ${cutoffIso} and ${todayIso})",
   "url": "direct https:// URL of the real article or blog post (never a google redirect)",
   "imageQuery": "4-5 specific visual English keywords describing the best real photo for this article (e.g. Tomorrowland Belgium mainstage festival night lights)"
 }
-Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topics, proper names, and sites fairly.`;
+Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cutoffIso} and ${todayIso}, covering ALL listed topics, proper names, and sites fairly.`;
 
       const metaRes = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -7341,7 +7344,9 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
           ) || topicInfos[0];
           const cleanTitle = decodeHtmlEntities(it.title || '').trim();
           const cleanBody = stripArticleHtmlToPlain(it.fullText || it.summary || '');
+          const pubDateStr = String(it.pubDate || it.publishedAt || it.date || '').trim();
           if (!cleanTitle || !isSubstantiveCompleteArticle(cleanBody, cleanTitle)) return null;
+          if (!isRecentPublishedDate(pubDateStr, MAX_CONTENT_AGE_DAYS, false)) return null;
           const safeUrl = safeExternalUrl(it.url || '');
           const isBlog = String(it.kind || '').toLowerCase() === 'blog';
           const imgQ = decodeHtmlEntities(it.imageQuery || '').trim();
@@ -7354,7 +7359,7 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
             summary: buildCleanArticleSummary(cleanBody, 260),
             fullText: cleanBody,
             source: decodeHtmlEntities(it.source || matchedTopic?.host || 'Web Blog'),
-            pubDate: String(it.pubDate || it.publishedAt || it.date || '').trim(),
+            pubDate: pubDateStr,
             url: safeUrl !== '#' ? safeUrl : '',
             imageQuery: imgQ,
             coverImage: buildInstantHeadlineImage(imgQ || cleanTitle, matchedTopic?.clean || ''),
@@ -7379,6 +7384,51 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
     const FEED_AUTO_REFRESH_MS = 24 * 60 * 60 * 1000;
     const FEED_ITEM_EXPIRY_MS = 48 * 60 * 60 * 1000;
     const FEED_TOMBSTONE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+    const MAX_CONTENT_AGE_DAYS = 60; // Strictly last 1-2 months only
+    const MAX_CONTENT_AGE_MS = MAX_CONTENT_AGE_DAYS * 24 * 60 * 60 * 1000;
+
+    function parsePublishTimestampMs(rawDate) {
+      if (!rawDate) return 0;
+      if (typeof rawDate === 'number' && isFinite(rawDate) && rawDate > 0) {
+        return rawDate < 1e12 ? rawDate * 1000 : rawDate;
+      }
+      const s = String(rawDate).trim();
+      if (!s) return 0;
+      const normalized = /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T12:00:00Z` : s;
+      const ms = Date.parse(normalized);
+      return isNaN(ms) ? 0 : ms;
+    }
+
+    function isRecentPublishedDate(rawDate, maxDays = MAX_CONTENT_AGE_DAYS, allowMissing = false) {
+      const ms = parsePublishTimestampMs(rawDate);
+      if (!ms) return Boolean(allowMissing);
+      const now = Date.now();
+      const maxAgeMs = maxDays * 24 * 60 * 60 * 1000;
+      if (ms > now + 2 * 24 * 60 * 60 * 1000) return false; // reject bogus future dates
+      return (now - ms) <= maxAgeMs;
+    }
+
+    function isRecentYoutubePublished(item, maxDays = MAX_CONTENT_AGE_DAYS) {
+      if (!item) return false;
+      if (item.pubDate) {
+        return isRecentPublishedDate(item.pubDate, maxDays, false);
+      }
+      const rel = String(item.publishedText || '').toLowerCase().trim();
+      if (!rel) return true; // Only allow unknown if provider omitted date entirely
+      if (/\b(year|years|yıl)\b/.test(rel)) return false;
+      if (/\b(second|seconds|minute|minutes|hour|hours|day|days|week|weeks|saniye|dakika|saat|gün|hafta)\b/.test(rel)) return true;
+      const mMonth = rel.match(/(\d+)\s*(month|months|ay)\b/);
+      if (mMonth) {
+        const months = Number(mMonth[1]) || 0;
+        return months <= Math.max(1, Math.round(maxDays / 30));
+      }
+      if (/^(streamed|premiered|published)\b/.test(rel)) {
+        const stripped = rel.replace(/^(streamed|premiered|published)\s+(live\s+)?(on\s+)?/, '').trim();
+        const ms = parsePublishTimestampMs(stripped);
+        if (ms) return isRecentPublishedDate(ms, maxDays, false);
+      }
+      return true;
+    }
 
     function newsTitleDedupeKey(title) {
       return String(title || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, ' ').trim().slice(0, 58);
@@ -7436,6 +7486,15 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
             newsRemoved++;
             continue;
           }
+          if (it.pubDate && !isRecentPublishedDate(it.pubDate, MAX_CONTENT_AGE_DAYS, false)) {
+            const dkOld = newsTitleDedupeKey(it.title);
+            if (dkOld) {
+              log.news[dkOld] = now;
+              logDirty = true;
+            }
+            newsRemoved++;
+            continue;
+          }
           const addedAt = Number(it.addedAt) || 0;
           if (!addedAt) {
             it.addedAt = legacyBase;
@@ -7464,12 +7523,21 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
         }
       }
 
-      // 2) Prune Feed videos & podcasts older than 48h
+      // 2) Prune Feed videos & podcasts older than 48h or published > 60 days ago
       if (state.v2FeedVideoCache && Array.isArray(state.v2FeedVideoCache.items)) {
         const legacyVidBase = Number(state.v2FeedVideoCache.lastWaveTs || state.v2FeedVideoCache.ts) || now;
         const keptMedia = [];
         for (const v of state.v2FeedVideoCache.items) {
           if (!v || !v.videoId) continue;
+          const isStaleMedia = v.feedKind === 'podcast'
+            ? (v.pubDate && !isRecentPublishedDate(v.pubDate, MAX_CONTENT_AGE_DAYS, false))
+            : !isRecentYoutubePublished(v, MAX_CONTENT_AGE_DAYS);
+          if (isStaleMedia) {
+            log.media[v.videoId] = now;
+            logDirty = true;
+            mediaRemoved++;
+            continue;
+          }
           const addedAt = Number(v.addedAt) || 0;
           if (!addedAt) {
             v.addedAt = legacyVidBase;
@@ -7648,6 +7716,8 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
       const mapRssToArticle = (item, tInfo, kindLabel = 'news', allowCompact = false) => {
         const directUrl = extractDirectNewsUrl(item);
         if (String(directUrl || '').toLowerCase().includes('news.google.com')) return null;
+        const pubDateRaw = item.pubDate || item.publishedAt || item.isoDate || '';
+        if (!isRecentPublishedDate(pubDateRaw, MAX_CONTENT_AGE_DAYS, false)) return null;
         const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
         if (!cleanTitle) return null;
         if (existingTitleKeys.has(dedupeKey(cleanTitle))) return null;
@@ -7769,11 +7839,13 @@ Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topic
       const cleanBuckets = topicInfos.map(t => {
         const unique = [];
         for (const a of (perTopicBuckets[t.display] || [])) {
+          if (!isRecentPublishedDate(a.pubDate, MAX_CONTENT_AGE_DAYS, false)) continue;
           const k = dedupeKey(a.title);
           if (!k || seenTitles.has(k)) continue;
           seenTitles.add(k);
           unique.push(a);
         }
+        unique.sort((a, b) => parsePublishTimestampMs(b.pubDate) - parsePublishTimestampMs(a.pubDate));
         return unique;
       });
 
@@ -8169,13 +8241,14 @@ Context: "${cleanBody}"`;
       const cleanQ = String(query || '').trim();
       if (!cleanQ) return [];
       try {
-        const lim = Math.min(25, Math.max(4, maxCount * 3 + skipCount));
+        const lim = Math.min(50, Math.max(16, maxCount * 8 + skipCount));
         const res = await fetchWithTimeout(`https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=${lim}&term=${encodeURIComponent(cleanQ)}`, {}, 5500);
         if (!res.ok) return [];
         const data = await res.json();
         const hits = Array.isArray(data?.results) ? data.results : [];
         return hits
-          .filter(r => r && /^https:\/\//i.test(r.episodeUrl || ''))
+          .filter(r => r && /^https:\/\//i.test(r.episodeUrl || '') && isRecentPublishedDate(r.releaseDate, MAX_CONTENT_AGE_DAYS, false))
+          .sort((a, b) => parsePublishTimestampMs(b.releaseDate) - parsePublishTimestampMs(a.releaseDate))
           .slice(skipCount, skipCount + maxCount + 4)
           .map(r => {
             const durSec = Math.round((Number(r.trackTimeMillis) || 0) / 1000);
@@ -8232,7 +8305,8 @@ Context: "${cleanBody}"`;
       const prevItems = appendMore ? state.v2FeedVideoCache.items.slice() : [];
       const wave = force ? ((state.v2VideoRefreshWave || 0) + 1) : 0;
       if (force) state.v2VideoRefreshWave = wave;
-      const vidMods = ['', 'new', 'latest', '2026', 'interview', 'deep dive', 'explained', 'episode'];
+      const curYear = String(new Date().getFullYear());
+      const vidMods = [curYear, 'latest', 'new', 'recent', `${curYear} interview`, `${curYear} news`, 'this month', 'episode'];
       const vMod = vidMods[wave % vidMods.length];
       const podSkip = appendMore ? Math.min(8, wave * 2) : 0;
 
@@ -8247,14 +8321,14 @@ Context: "${cleanBody}"`;
         const ytQuery = vMod ? `${seed} ${vMod}` : seed;
         const podQuery = vMod ? `${seed} ${vMod}` : seed;
         const [vidRes, applePodRes] = await Promise.allSettled([
-          fetchRealYoutubeSearch(ytQuery, 8),
+          fetchRealYoutubeSearch(ytQuery, 12),
           fetchApplePodcastEpisodes(podQuery, 3, podSkip)
         ]);
 
         if (applePodRes.status === 'fulfilled' && applePodRes.value?.length) {
           let addedPod = 0;
           applePodRes.value.forEach(p => {
-            if (addedPod < 2 && p && p.audioUrl && !seen.has(p.videoId)) {
+            if (addedPod < 2 && p && p.audioUrl && !seen.has(p.videoId) && isRecentPublishedDate(p.pubDate, MAX_CONTENT_AGE_DAYS, false)) {
               seen.add(p.videoId);
               podcastVideos.push({ ...p, matchedTopic: seed });
               addedPod++;
@@ -8264,9 +8338,11 @@ Context: "${cleanBody}"`;
 
         if (vidRes.status === 'fulfilled' && vidRes.value?.length) {
           try {
-            const verified = await verifyRealYoutubeSearchResults(vidRes.value, '', seen, 2);
+            const recentYtCandidates = vidRes.value.filter(v => isRecentYoutubePublished(v, MAX_CONTENT_AGE_DAYS));
+            recentYtCandidates.sort((a, b) => parsePublishTimestampMs(b.pubDate) - parsePublishTimestampMs(a.pubDate));
+            const verified = await verifyRealYoutubeSearchResults(recentYtCandidates, '', seen, 2);
             verified.forEach(v => {
-              if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId)) {
+              if (v && isValidYoutubeId(v.videoId) && !seen.has(v.videoId) && isRecentYoutubePublished(v, MAX_CONTENT_AGE_DAYS)) {
                 seen.add(v.videoId);
                 regularVideos.push({
                   ...v,
@@ -10802,12 +10878,15 @@ Return ONLY valid JSON:
             const dur = formatYtDuration(it.duration);
             const author = decodeHtmlEntities(it.uploaderName || 'YouTube').trim();
             const rawDesc = decodeHtmlEntities(it.shortDescription || '').trim();
+            const uploadedMs = Number(it.uploaded) > 0 ? Number(it.uploaded) : 0;
             return {
               videoId: vidId,
               title: decodeHtmlEntities(it.title || '').trim(),
               author,
               description: cleanVideoDescription(rawDesc || `${author}${dur ? ` • ${dur}` : ''}`, 175),
               durationText: dur,
+              pubDate: uploadedMs ? new Date(uploadedMs).toISOString() : '',
+              publishedText: String(it.uploadedDate || '').trim(),
               url: `https://www.youtube.com/watch?v=${vidId}`,
               thumb: `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`
             };
@@ -10827,12 +10906,15 @@ Return ONLY valid JSON:
             const dur = formatYtDuration(it.lengthSeconds);
             const author = decodeHtmlEntities(it.author || 'YouTube').trim();
             const rawDesc = decodeHtmlEntities(it.description || '').trim();
+            const pubSec = Number(it.published) > 0 ? Number(it.published) : 0;
             return {
               videoId: it.videoId,
               title: decodeHtmlEntities(it.title || '').trim(),
               author,
               description: cleanVideoDescription(rawDesc || `${author}${dur ? ` • ${dur}` : ''}`, 175),
               durationText: dur,
+              pubDate: pubSec ? new Date(pubSec * 1000).toISOString() : '',
+              publishedText: String(it.publishedText || '').trim(),
               url: `https://www.youtube.com/watch?v=${it.videoId}`,
               thumb: `https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg`
             };
