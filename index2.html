@@ -1853,32 +1853,44 @@
       width: 100%;
     }
     .v2-post-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .v2-post-video .v2-post-media,
-    .v2-post-embed {
+    .v2-post-video .v2-post-media {
       margin-top: 10px;
+      margin-left: 0;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 0;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--v2-line);
-      background-color: #000;
-      aspect-ratio: 16 / 9;
-      margin-left: -52px;
-      width: calc(100% + 52px);
-      min-height: 204px;
-      position: relative;
-      z-index: 2;
-    }
-    @media (min-width: 640px) {
-      .v2-post-video .v2-post-media,
-      .v2-post-embed {
-        margin-left: 0;
-        width: 100%;
-        min-height: 260px;
-      }
-    }
-    .v2-post-video .v2-post-media {
       background-color: var(--v2-surface-soft);
+      position: relative;
     }
-    .v2-post-embed iframe {
+    .v2-feed-video-modal-sheet {
+      width: 100%;
+      max-width: 760px;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: #0b0b12;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72);
+      animation: v2PopIn 0.2s var(--v2-ease);
+    }
+    .v2-feed-video-modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(15, 15, 24, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .v2-feed-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .v2-feed-video-frame iframe {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -4763,6 +4775,25 @@
     </header>
     <div class="flex-1 min-h-0 relative overflow-hidden bg-[#f4f1ff]">
       <iframe id="v2GamesIframe" title="NOVMA Flashcards & Games" class="absolute inset-0 w-full h-full block border-0" allow="autoplay; clipboard-write" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- MODAL: FEED POPUP VIDEO PLAYER -->
+  <div id="v2FeedVideoModal" class="hidden fixed inset-0 z-[65] bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="v2FeedVideoModalTitle">
+    <div class="v2-feed-video-modal-sheet">
+      <div class="v2-feed-video-modal-head">
+        <div class="min-w-0 flex-1">
+          <h3 id="v2FeedVideoModalTitle" class="text-[14.5px] font-bold leading-snug truncate text-white">Video</h3>
+          <p id="v2FeedVideoModalSub" class="text-[11.5px] text-white/65 truncate mt-0.5">YouTube</p>
+        </div>
+        <a id="v2FeedVideoExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center flex-shrink-0" title="YouTube'da aç" aria-label="YouTube'da aç">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
+        <button id="closeV2FeedVideoModalBtn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center flex-shrink-0" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="v2FeedVideoFrameWrap" class="v2-feed-video-frame"></div>
     </div>
   </div>
 
@@ -12537,6 +12568,53 @@ Return ONLY a JSON array (no markdown):
     state.v2FeedTab = state.v2FeedTab || 'stream';
     state.v2FeedTopicFilter = state.v2FeedTopicFilter || 'all';
 
+    function closeFeedVideoPopup() {
+      const modal = document.getElementById('v2FeedVideoModal');
+      const wrap = document.getElementById('v2FeedVideoFrameWrap');
+      if (wrap) wrap.innerHTML = '';
+      if (modal) modal.classList.add('hidden');
+      state.v2PlayingInlineVideoId = null;
+    }
+
+    function openFeedVideoPopup(video) {
+      if (!video || !video.videoId) return;
+      const modal = document.getElementById('v2FeedVideoModal');
+      const wrap = document.getElementById('v2FeedVideoFrameWrap');
+      const titleEl = document.getElementById('v2FeedVideoModalTitle');
+      const subEl = document.getElementById('v2FeedVideoModalSub');
+      const extLink = document.getElementById('v2FeedVideoExternalLink');
+      if (!modal || !wrap) return;
+
+      // Pause any active podcast audio so video & podcast never overlap
+      if (state.v2Podcast?.playing) {
+        const podEl = document.getElementById('novmaPodcastAudio');
+        try { podEl?.pause(); } catch {}
+      }
+
+      if (!modal.dataset.v2Bound) {
+        modal.dataset.v2Bound = '1';
+        document.getElementById('closeV2FeedVideoModalBtn')?.addEventListener('click', closeFeedVideoPopup);
+        modal.addEventListener('click', e => {
+          if (e.target.id === 'v2FeedVideoModal') closeFeedVideoPopup();
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeFeedVideoPopup();
+        });
+      }
+
+      const cleanTitle = decodeHtmlEntities(video.title || 'YouTube Video');
+      const subParts = [decodeHtmlEntities(video.author || 'YouTube')];
+      if (video.durationText) subParts.push(video.durationText);
+      if (titleEl) titleEl.textContent = cleanTitle;
+      if (subEl) subEl.textContent = subParts.join(' • ');
+      if (extLink) extLink.href = safeExternalUrl(video.url || `https://www.youtube.com/watch?v=${video.videoId}`);
+
+      const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(video.videoId)}?autoplay=1&rel=0&playsinline=1`;
+      wrap.innerHTML = `<iframe src="${embedSrc}" title="${escapeHtml(cleanTitle)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>`;
+      state.v2PlayingInlineVideoId = video.videoId;
+      modal.classList.remove('hidden');
+    }
+
     function renderDailyFeedPage(opts = {}) {
       pruneExpiredFeedAndNews({ skipRender: true });
       const container = document.getElementById('dailyFeedContent');
@@ -12659,19 +12737,17 @@ Return ONLY a JSON array (no markdown):
 
         const renderFeedMediaCard = (v, idxNum) => {
           const isPodcast = v.feedKind === 'podcast';
-          const isInlinePlaying = state.v2PlayingInlineVideoId === v.videoId;
           const isPodCurrent = state.v2Podcast?.video?.videoId === v.videoId;
           const isPodPlaying = isPodCurrent && Boolean(state.v2Podcast?.playing);
           const isPodLoading = isPodCurrent && Boolean(state.v2Podcast?.loading);
           const isPodSaved = isPodcastSaved(v.videoId);
           const vPubDate = formatNewsPublishDate(v.pubDate || '', false);
           const vThumb = escapeHtml(v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`);
-          const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(v.videoId)}?autoplay=1&rel=0&playsinline=1`;
           const actionLabel = isPodcast
             ? (isPodLoading ? 'Hazırlanıyor...' : (isPodPlaying ? 'Duraklat' : (isPodCurrent ? 'Devam et' : 'Sadece Dinle')))
-            : (isInlinePlaying ? 'Oynatıcıyı kapat' : 'İzle');
+            : 'İzle';
           return `
-            <article class="v2-post-row v2-post-video ${isInlinePlaying ? 'is-embed-open' : ''}" data-feed-vid-card="${escapeHtml(v.videoId)}" data-feed-vid-idx="${idxNum}">
+            <article class="v2-post-row v2-post-video" data-feed-vid-card="${escapeHtml(v.videoId)}" data-feed-vid-idx="${idxNum}">
               <div class="v2-post-rail">
                 <div class="v2-post-avatar ${isPodcast ? 'v2-post-avatar-pod' : 'v2-post-avatar-vid'}">
                   ${isPodcast
@@ -12690,10 +12766,6 @@ Return ONLY a JSON array (no markdown):
                 </div>
                 <h3 class="v2-post-title" style="cursor:pointer" data-feed-play-video="${idxNum}">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
                 <div class="v2-post-media-slot">
-                ${isInlinePlaying ? `
-                  <div class="v2-post-embed">
-                    <iframe src="${embedSrc}" title="${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>
-                  </div>` : `
                   <button type="button" data-feed-play-video="${idxNum}" class="v2-post-content text-left w-full block">
                     <div class="v2-post-media relative">
                       <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" decoding="async" />
@@ -12707,7 +12779,7 @@ Return ONLY a JSON array (no markdown):
                         </span>
                       </div>
                     </div>
-                  </button>`}
+                  </button>
                 </div>
                 ${isPodCurrent ? `
                   <div class="v2-pod-inline-state">
@@ -12985,41 +13057,6 @@ Return ONLY a JSON array (no markdown):
           openInAppArticleReader(item);
         });
       });
-      const buildThumbBtnHtml = (vObj, idxNum) => {
-        const vThumb = escapeHtml(vObj.thumb || `https://i.ytimg.com/vi/${vObj.videoId}/hqdefault.jpg`);
-        return `<button type="button" data-feed-play-video="${idxNum}" class="v2-post-content text-left w-full block">
-          <div class="v2-post-media relative">
-            <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(vObj.title || ''))}" loading="lazy" decoding="async" />
-            <div class="v2-vid-play-overlay">
-              <span class="v2-vid-play-btn">
-                <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              </span>
-            </div>
-          </div>
-        </button>`;
-      };
-      const bindThumbClickInside = (slotEl) => {
-        slotEl?.querySelectorAll('[data-feed-play-video]').forEach(el => {
-          el.addEventListener('click', onFeedPlayVideoClick);
-        });
-      };
-      const closeAnyInlineEmbedInPlace = () => {
-        const openCards = container.querySelectorAll('[data-feed-vid-card].is-embed-open');
-        openCards.forEach(card => {
-          const idxNum = Number(card.dataset.feedVidIdx);
-          const prevVid = feedVideos[idxNum];
-          const slot = card.querySelector('.v2-post-media-slot');
-          card.classList.remove('is-embed-open');
-          if (slot && prevVid) {
-            slot.innerHTML = buildThumbBtnHtml(prevVid, idxNum);
-            bindThumbClickInside(slot);
-          }
-          if (prevVid) {
-            const lbl = card.querySelector(`[data-feed-vid-label="${prevVid.videoId}"]`);
-            if (lbl) lbl.textContent = 'İzle';
-          }
-        });
-      };
       const onFeedPlayVideoClick = (e) => {
         const btn = e.currentTarget;
         const idxNum = Number(btn.dataset.feedPlayVideo);
@@ -13029,34 +13066,7 @@ Return ONLY a JSON array (no markdown):
           togglePodcastAudioOnly(v);
           return;
         }
-        // Regular YouTube video: swap ONLY this card's media slot in place -> ZERO scroll jump!
-        const card = container.querySelector(`[data-feed-vid-card="${CSS.escape ? CSS.escape(v.videoId) : v.videoId}"]`);
-        const slot = card?.querySelector('.v2-post-media-slot');
-        const lbl = card?.querySelector(`[data-feed-vid-label="${CSS.escape ? CSS.escape(v.videoId) : v.videoId}"]`);
-        if (!card || !slot) return;
-
-        if (state.v2PlayingInlineVideoId === v.videoId) {
-          state.v2PlayingInlineVideoId = null;
-          card.classList.remove('is-embed-open');
-          slot.innerHTML = buildThumbBtnHtml(v, idxNum);
-          bindThumbClickInside(slot);
-          if (lbl) lbl.textContent = 'İzle';
-          state._v2FeedRenderedSig = computeFeedSig();
-          return;
-        }
-
-        // Pause podcast audio so video & podcast never overlap
-        if (state.v2Podcast?.playing) {
-          const podEl = document.getElementById('novmaPodcastAudio');
-          try { podEl?.pause(); } catch {}
-        }
-        closeAnyInlineEmbedInPlace();
-        state.v2PlayingInlineVideoId = v.videoId;
-        card.classList.add('is-embed-open');
-        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(v.videoId)}?autoplay=1&rel=0&playsinline=1`;
-        slot.innerHTML = `<div class="v2-post-embed"><iframe src="${embedSrc}" title="${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe></div>`;
-        if (lbl) lbl.textContent = 'Oynatıcıyı kapat';
-        state._v2FeedRenderedSig = computeFeedSig();
+        openFeedVideoPopup(v);
       };
       container.querySelectorAll('[data-feed-play-video]').forEach(btn => {
         btn.addEventListener('click', onFeedPlayVideoClick);
