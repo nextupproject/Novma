@@ -1783,6 +1783,10 @@
       border-bottom: 1px solid var(--v2-line);
       transition: background-color 0.15s ease;
     }
+    .v2-post-row:not(.is-embed-open) {
+      content-visibility: auto;
+      contain-intrinsic-size: 0 320px;
+    }
     .v2-post-row:hover { background-color: color-mix(in srgb, var(--v2-surface) 60%, transparent); }
     .v2-post-rail {
       display: flex;
@@ -1845,9 +1849,11 @@
       overflow: hidden;
       border: 1px solid var(--v2-line);
       background-color: var(--v2-surface-soft);
-      max-height: 280px;
+      aspect-ratio: 16 / 10;
+      width: 100%;
     }
-    .v2-post-media img { width: 100%; height: 100%; max-height: 280px; object-fit: cover; display: block; }
+    .v2-post-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .v2-post-video .v2-post-media,
     .v2-post-embed {
       margin-top: 10px;
       border-radius: 16px;
@@ -1855,8 +1861,22 @@
       border: 1px solid var(--v2-line);
       background-color: #000;
       aspect-ratio: 16 / 9;
-      width: 100%;
+      margin-left: -52px;
+      width: calc(100% + 52px);
+      min-height: 204px;
       position: relative;
+      z-index: 2;
+    }
+    @media (min-width: 640px) {
+      .v2-post-video .v2-post-media,
+      .v2-post-embed {
+        margin-left: 0;
+        width: 100%;
+        min-height: 260px;
+      }
+    }
+    .v2-post-video .v2-post-media {
+      background-color: var(--v2-surface-soft);
     }
     .v2-post-embed iframe {
       position: absolute;
@@ -1959,6 +1979,8 @@
     }
     .v2-post-action-btn svg { width: 16px; height: 16px; }
     .v2-post-action-btn:hover { background-color: var(--v2-brand-soft); color: var(--v2-brand-ink); }
+    .v2-post-action-btn.is-saved { color: var(--v2-brand-ink); background-color: var(--v2-brand-soft); font-weight: 700; }
+    .v2-post-pubdate { font-size: 11.5px; color: var(--v2-ink-subtle); font-weight: 500; white-space: nowrap; }
 
     /* Daily words / goals / video cards inside Feed -> Kelimeler & Hedef */
     .v2-feed-sec-label {
@@ -3099,6 +3121,11 @@
       font-size: 12.5px; font-weight: 600; color: var(--v2-ink-soft);
     }
     .v2-reader-readtime { font-size: 12.5px; color: var(--v2-ink-muted); font-weight: 500; }
+    .v2-reader-pubdate {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; color: var(--v2-ink-muted);
+      white-space: nowrap;
+    }
     .v2-reader-ext { font-size: 12.5px; font-weight: 600; color: var(--v2-brand-ink); text-decoration: none; }
     .v2-reader-title {
       font-family: var(--v2-font);
@@ -3231,9 +3258,11 @@
       color: #fff;
       padding: 12px 16px;
       border-radius: 20px 20px 6px 20px;
+      font-family: var(--v2-font);
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.45;
+      line-height: 1.48;
+      letter-spacing: -0.01em;
       max-width: 86%;
       box-shadow: 0 8px 20px -10px rgba(91, 78, 245, 0.65);
       animation: v2MsgIn 0.18s ease-out;
@@ -3244,10 +3273,23 @@
       border-radius: 22px 22px 22px 8px;
       padding: 14px 16px;
       box-shadow: var(--v2-shadow-xs);
+      font-family: var(--v2-font);
       display: flex;
       flex-direction: column;
       gap: 10px;
       animation: v2MsgIn 0.2s ease-out;
+    }
+    .v2-gemini-reply .v2-tutor-reply-body {
+      font-family: var(--v2-font);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.56;
+      letter-spacing: -0.008em;
+      color: var(--v2-ink);
+    }
+    #v2GeminiModalInput,
+    #v2GeminiBarInput {
+      font-family: var(--v2-font);
     }
     .v2-gemini-sources {
       display: flex;
@@ -4094,6 +4136,10 @@
             <button type="button" data-lib-sub="videos" class="lib-sub-btn v2-lib-pill">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
               <span>Videolar</span>
+            </button>
+            <button type="button" data-lib-sub="podcasts" class="lib-sub-btn v2-lib-pill">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              <span>Podcastler</span>
             </button>
           </div>
           <div id="v2LibSearchWrap" class="v2-lib-search-wrap flex-shrink-0">
@@ -5312,6 +5358,7 @@
       VIDEO_TOPIC_HISTORY: 'novma_video_topic_history_v1',
       TOPICS: 'novma_topics_v9',
       NEWS_CACHE: 'novma_news_cache_v9',
+      FEED_VIDEO_CACHE: 'novma_v2_feed_videos_v1',
       STATS: 'novma_stats_v9',
       FRIEND_MEMORIES: 'novma_friend_memories_v9',
       FRIEND_RULES: 'novma_friend_rules_v1',
@@ -5640,7 +5687,8 @@
       tips: [],
       writings: [],
       savedNews: [],
-      videos: []
+      videos: [],
+      podcasts: []
     };
 
     const FALLBACK_DAILY_WORDS = [
@@ -6040,6 +6088,75 @@
 
     if (!state.library.writings) state.library.writings = [];
     if (!state.library.savedNews) state.library.savedNews = [];
+    if (!Array.isArray(state.library.podcasts)) state.library.podcasts = [];
+
+    function formatNewsPublishDate(rawDate, includeTime = false) {
+      if (!rawDate) return '';
+      const s = String(rawDate).trim();
+      if (!s) return '';
+      const normalized = /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T12:00:00Z` : s;
+      const d = new Date(normalized);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const nowY = new Date().getFullYear();
+      if (y < 1995 || y > nowY + 1) return '';
+      try {
+        const datePart = new Intl.DateTimeFormat('tr-TR', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }).format(d);
+        if (!includeTime) return datePart;
+        const hasClock = /T\d{2}:\d{2}|\b\d{1,2}:\d{2}\b/.test(s);
+        if (!hasClock || (d.getUTCHours() === 0 && d.getUTCMinutes() === 0)) return datePart;
+        const timePart = new Intl.DateTimeFormat('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(d);
+        return `${datePart} • ${timePart}`;
+      } catch {
+        return '';
+      }
+    }
+
+    function isPodcastSaved(videoId) {
+      if (!videoId) return false;
+      return Array.isArray(state.library?.podcasts) && state.library.podcasts.some(p => p && p.videoId === videoId);
+    }
+
+    function toggleSavePodcastToLibrary(podcast) {
+      if (!podcast || !podcast.videoId) return false;
+      if (!Array.isArray(state.library.podcasts)) state.library.podcasts = [];
+      const idx = state.library.podcasts.findIndex(p => p && p.videoId === podcast.videoId);
+      let saved = false;
+      if (idx >= 0) {
+        state.library.podcasts.splice(idx, 1);
+        saved = false;
+        showToast('Podcast Library\'den kaldırıldı', 'info');
+      } else {
+        state.library.podcasts.unshift({
+          videoId: podcast.videoId,
+          isApplePodcast: Boolean(podcast.isApplePodcast),
+          audioUrl: podcast.audioUrl || '',
+          title: decodeHtmlEntities(podcast.title || 'Podcast'),
+          author: decodeHtmlEntities(podcast.author || 'Podcast'),
+          description: decodeHtmlEntities(podcast.description || ''),
+          durationText: podcast.durationText || '',
+          matchedTopic: podcast.matchedTopic || '',
+          pubDate: podcast.pubDate || '',
+          feedKind: 'podcast',
+          url: podcast.url || '',
+          thumb: podcast.thumb || '',
+          savedAt: new Date().toLocaleDateString('tr-TR')
+        });
+        saved = true;
+        showToast('Podcast Library → Podcastler sekmesine kaydedildi!', 'success');
+      }
+      saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+      if (typeof updateLibBadge === 'function') updateLibBadge();
+      if (state.activeNav === 'library' && state.activeLibSub === 'podcasts') renderLibrary();
+      return saved;
+    }
 
     // =========================================================================
     // HELPERS
@@ -7130,11 +7247,12 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       return (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim();
     }
 
-    async function fetchDirectWordPressApiItems(topicInfo) {
+    async function fetchDirectWordPressApiItems(topicInfo, page = 1) {
       if (!topicInfo?.isDomain) return [];
       try {
+        const pNum = Math.max(1, Number(page) || 1);
         // Direct WordPress REST API — zero proxy needed, returns full article content + real HD featured media cover images!
-        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=8&_embed=1`, {}, 4500);
+        const res = await fetchWithTimeout(`https://${topicInfo.host}/wp-json/wp/v2/posts?per_page=15&page=${pNum}&_embed=1`, {}, 4500);
         if (!res.ok) return [];
         const posts = await res.json();
         if (!Array.isArray(posts) || !posts.length) return [];
@@ -7147,7 +7265,8 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
             description: p?.excerpt?.rendered || '',
             content: p?.content?.rendered || p?.excerpt?.rendered || '',
             author: p?._embedded?.author?.[0]?.name || topicInfo.host,
-            thumbnail: cover
+            thumbnail: cover,
+            pubDate: p?.date_gmt || p?.date || ''
           };
         }).filter(x => x.title);
       } catch {
@@ -7155,10 +7274,10 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       }
     }
 
-    async function fetchDirectSiteRssItems(topicInfo) {
+    async function fetchDirectSiteRssItems(topicInfo, page = 1) {
       if (!topicInfo?.isDomain) return [];
       // 1) Try direct WordPress JSON API first (instant, zero proxy, HD featured cover image!)
-      const wpItems = await fetchDirectWordPressApiItems(topicInfo);
+      const wpItems = await fetchDirectWordPressApiItems(topicInfo, page);
       if (wpItems.length) return wpItems;
 
       // 2) Try standard site RSS/Atom feed paths sequentially (avoid burst 429)
@@ -7172,18 +7291,21 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       return [];
     }
 
-    async function fetchGeminiWebAndBlogNews(topicInfos, neededMap = {}) {
+    async function fetchGeminiWebAndBlogNews(topicInfos, neededMap = {}, excludeTitles = []) {
       if (!getActiveApiKey() || !topicInfos.length) return [];
       const targetSpecs = topicInfos.map(t => {
         const need = Math.max(1, neededMap[t.display] || 3);
         return t.isDomain
           ? `- Website "${t.host}" (find ${need} recent substantive, full-length real articles/blog posts from ${t.host})`
-          : `- Topic / Proper Name "${t.display}" (may be an artist, band, DJ, venue/place, festival, specific city, country, brand, or interest — search broadly across Google News, blogs, magazines, official sites, and web guides for ${need} recent substantive real stories/guides/articles about "${t.clean}")`;
+          : `- Topic / Proper Name "${t.display}" (may be an artist, band, DJ, venue/place, festival, specific city, country, brand, or interest — search broadly across blogs, magazines, official sites, and web guides for ${need} recent substantive real stories/guides/articles about "${t.clean}")`;
       }).join('\n');
+      const skipBlock = Array.isArray(excludeTitles) && excludeTitles.length
+        ? `\nDO NOT repeat or closely paraphrase any of these already-shown headlines:\n${excludeTitles.slice(0, 22).map(t => `- ${t}`).join('\n')}\n`
+        : '';
 
       const prompt = `Use Google Search to find REAL, recent, SUBSTANTIVE full-length news articles, interviews, travel/venue guides, artist features, and blog posts (skip ultra-short blurbs, photo captions, stubs, or paywalled teasers) for these user-tracked topics, proper names, and websites:
 ${targetSpecs}
-
+${skipBlock}
 Return ONLY a valid JSON array (no markdown fences) where each item has:
 {
   "topic": "exact topic label from the list above (e.g. #tomorrowland, #Berghain, #Osaka, or weraveyou.com)",
@@ -7191,14 +7313,15 @@ Return ONLY a valid JSON array (no markdown fences) where each item has:
   "title": "clean real headline (plain text, no HTML entities)",
   "fullText": "complete, self-contained 2 to 3 paragraph English article (minimum 90 words, clean complete sentences, NEVER use [...], [..], […], or 'Read more')",
   "source": "website, magazine, or blog name (e.g. We Rave You, Resident Advisor, Lonely Planet, The Verge)",
+  "pubDate": "ISO publication date YYYY-MM-DD if available, else empty string",
   "url": "direct https:// URL of the real article or blog post (never a google redirect)",
   "imageQuery": "4-5 specific visual English keywords describing the best real photo for this article (e.g. Tomorrowland Belgium mainstage festival night lights)"
 }
-Return 8 to 14 substantive full items total covering ALL listed topics, proper names, and sites fairly.`;
+Return 10 to 16 BRAND-NEW substantive full items total covering ALL listed topics, proper names, and sites fairly.`;
 
       const metaRes = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.35, maxOutputTokens: 4096 }
+        generationConfig: { temperature: 0.45, maxOutputTokens: 4096 }
       }, { task: 'word', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
 
       const rawText = typeof metaRes === 'string' ? metaRes : (metaRes?.text || '');
@@ -7230,6 +7353,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
             summary: buildCleanArticleSummary(cleanBody, 260),
             fullText: cleanBody,
             source: decodeHtmlEntities(it.source || matchedTopic?.host || 'Web Blog'),
+            pubDate: String(it.pubDate || it.publishedAt || it.date || '').trim(),
             url: safeUrl !== '#' ? safeUrl : '',
             imageQuery: imgQ,
             coverImage: buildInstantHeadlineImage(imgQ || cleanTitle, matchedTopic?.clean || ''),
@@ -7249,10 +7373,11 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
       return u.includes('news.google.com') || /google\s*news/i.test(s) || id.includes('gnews');
     }
 
-    async function fetchDailyTopicNews(force = false) {
+    async function fetchDailyTopicNews(force = false, opts = {}) {
       const todayKey = getTodayDateKey();
       const topics = (state.topics || []).filter(Boolean);
       const topicsKey = topics.join('|');
+      const appendMore = Boolean(force && opts.appendMore && state.newsCache?.topicsKey === topicsKey && state.newsCache?.items?.length);
       if (!force && state.newsCache && state.newsCache.date === todayKey && state.newsCache.topicsKey === topicsKey && state.newsCache.cacheVersion === 'v2_30_nogn' && state.newsCache.items?.length) {
         const validCached = state.newsCache.items.filter(it => {
           if (isGoogleNewsItem(it)) return false;
@@ -7270,15 +7395,25 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
           saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
           buildTickerItems();
           if (typeof renderV2Stories === 'function') renderV2Stories();
-          return;
+          return { added: 0, total: validCached.length };
         }
       }
 
+      const prevItems = appendMore ? state.newsCache.items.filter(it => !isGoogleNewsItem(it)) : [];
+      const dedupeKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, ' ').trim().slice(0, 58);
+      const existingTitleKeys = new Set(prevItems.map(a => dedupeKey(a.title)).filter(Boolean));
+      const wave = force ? ((state.v2NewsRefreshWave || 0) + 1) : 0;
+      if (force) state.v2NewsRefreshWave = wave;
+      const wpPage = (wave % 4) + 1;
+      const waveMods = ['', 'latest', 'analysis', 'new', 'interview', 'report', 'guide', 'trending'];
+      const modA = waveMods[wave % waveMods.length];
+      const modB = waveMods[(wave + 3) % waveMods.length];
+
       state.newsLoading = true;
-      if (!document.getElementById('newsFullPage').classList.contains('hidden')) {
+      if (!appendMore && !document.getElementById('newsFullPage').classList.contains('hidden')) {
         renderNewsFullPage();
       }
-      if (!document.getElementById('dailyFeedFullPage').classList.contains('hidden')) {
+      if (!appendMore && !state.newsCache?.items?.length && !document.getElementById('dailyFeedFullPage').classList.contains('hidden')) {
         renderDailyFeedPage();
       }
 
@@ -7291,6 +7426,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
         if (String(directUrl || '').toLowerCase().includes('news.google.com')) return null;
         const cleanTitle = decodeHtmlEntities(item.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
         if (!cleanTitle) return null;
+        if (appendMore && existingTitleKeys.has(dedupeKey(cleanTitle))) return null;
         // Prefer full article content (content:encoded / WP content.rendered) over truncated excerpt/description!
         const cleanContent = stripArticleHtmlToPlain(item.content || '');
         const cleanDesc = stripArticleHtmlToPlain(item.description || '');
@@ -7323,6 +7459,7 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
           summary: buildCleanArticleSummary(bestFullText, 260),
           fullText: bestFullText,
           source: sourceGuess,
+          pubDate: item.pubDate || item.publishedAt || item.isoDate || '',
           url: directUrl,
           imageQuery: extractVisualKeywords(cleanTitle, tInfo.clean, 5),
           coverImage: rssCover || buildInstantHeadlineImage(cleanTitle, tInfo.clean),
@@ -7331,41 +7468,43 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
         };
       };
 
-      const targetPerTopic = topicInfos.length <= 3 ? 10 : (topicInfos.length <= 6 ? 7 : 5);
+      const targetPerTopic = topicInfos.length <= 3 ? 12 : (topicInfos.length <= 6 ? 8 : 6);
 
       // Step 1: Polite-staggered multi-source RSS discovery per topic/site/proper-noun (NO Google News!)
       for (const tInfo of topicInfos) {
         const bucket = perTopicBuckets[tInfo.display];
         try {
           if (tInfo.isDomain) {
-            // 1A) Direct WordPress JSON / site RSS feed FIRST -> full article text + real direct URLs + HD cover photos!
-            const directItems = await fetchDirectSiteRssItems(tInfo);
-            for (const it of directItems.slice(force ? 1 : 0, 20)) {
+            // 1A) Direct WordPress JSON (paginated on each refresh!) / site RSS feed FIRST
+            const directItems = await fetchDirectSiteRssItems(tInfo, wpPage);
+            for (const it of directItems.slice(0, 24)) {
               if (bucket.length >= targetPerTopic) break;
               const art = mapRssToArticle(it, tInfo, 'blog', false);
               if (art) bucket.push(art);
             }
-            // 1B) Fallback to Bing News site: query if direct feed returned fewer than needed
-            if (bucket.length < Math.min(4, targetPerTopic)) {
-              const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(`site:${tInfo.host}`)}&format=rss`, 5000);
-              for (const it of bItems.slice(0, 18)) {
+            // 1B) Fallback / extra wave from Bing News site: query
+            if (bucket.length < Math.min(5, targetPerTopic)) {
+              const qSite = modA ? `site:${tInfo.host} ${modA}` : `site:${tInfo.host}`;
+              const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(qSite)}&format=rss`, 5000);
+              for (const it of bItems.slice(0, 20)) {
                 if (bucket.length >= targetPerTopic) break;
                 const art = mapRssToArticle(it, tInfo, 'news', true);
                 if (art) bucket.push(art);
               }
             }
           } else {
-            // For #tags & proper nouns (artists, venues, specific cities/countries), query Bing News RSS + broad blog/interview Bing RSS (NO Google News)
-            const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(tInfo.clean)}&format=rss`, 5000);
-            for (const it of bItems.slice(force ? 1 : 0, 20)) {
+            // For #tags & proper nouns, rotate Bing News RSS modifiers across refresh waves!
+            const qPrimary = modA ? `${tInfo.clean} ${modA}` : tInfo.clean;
+            const bItems = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(qPrimary)}&format=rss`, 5000);
+            for (const it of bItems.slice(0, 24)) {
               if (bucket.length >= targetPerTopic) break;
               const art = mapRssToArticle(it, tInfo, 'news', true);
               if (art) bucket.push(art);
             }
-            if (bucket.length < Math.min(6, targetPerTopic)) {
-              const broadQ = `"${tInfo.clean}" (blog OR interview OR guide OR review)`;
+            if (bucket.length < targetPerTopic) {
+              const broadQ = `"${tInfo.clean}" (${modB || 'blog'} OR interview OR guide OR review)`;
               const bBroad = await fetchRssItemsViaJson(`https://www.bing.com/news/search?q=${encodeURIComponent(broadQ)}&format=rss`, 5000);
-              for (const it of bBroad.slice(0, 16)) {
+              for (const it of bBroad.slice(0, 20)) {
                 if (bucket.length >= targetPerTopic) break;
                 const art = mapRssToArticle(it, tInfo, 'blog', true);
                 if (art) bucket.push(art);
@@ -7373,17 +7512,17 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
             }
           }
         } catch {}
-        await sleep(140);
+        await sleep(120);
       }
 
-      // Step 2: Smart Gemini Google Search Grounding for blogs, custom sites & proper nouns (artists, venues, cities, countries)!
+      // Step 2: Smart Gemini Google Search Grounding (skips already-loaded titles when refreshing!)
       if (getActiveApiKey() && topicInfos.length) {
         const neededMap = {};
         const aiTargets = [];
         for (const tInfo of topicInfos) {
           const count = perTopicBuckets[tInfo.display].length;
-          if (count < 4) {
-            neededMap[tInfo.display] = 4;
+          if (count < 5) {
+            neededMap[tInfo.display] = 5;
             aiTargets.push(tInfo);
           } else if (aiTargets.length < 6) {
             neededMap[tInfo.display] = 2;
@@ -7391,17 +7530,18 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
           }
         }
         if (aiTargets.length) {
-          const aiArticles = await fetchGeminiWebAndBlogNews(aiTargets, neededMap);
+          const excludeTitles = prevItems.slice(0, 24).map(a => a.title).filter(Boolean);
+          const aiArticles = await fetchGeminiWebAndBlogNews(aiTargets, neededMap, excludeTitles);
           for (const a of aiArticles) {
+            if (appendMore && existingTitleKeys.has(dedupeKey(a.title))) continue;
             if (!perTopicBuckets[a.topic]) perTopicBuckets[a.topic] = [];
             perTopicBuckets[a.topic].unshift(a);
           }
         }
       }
 
-      // Step 3: Deduplicate & interleave topics fairly up to 30 daily articles!
-      const seenTitles = new Set();
-      const dedupeKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/gi, ' ').trim().slice(0, 58);
+      // Step 3: Deduplicate & interleave up to +30 brand-new articles for this wave!
+      const seenTitles = new Set(existingTitleKeys);
       const cleanBuckets = topicInfos.map(t => {
         const unique = [];
         for (const a of (perTopicBuckets[t.display] || [])) {
@@ -7413,13 +7553,13 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
         return unique;
       });
 
-      let collected = [];
+      let newWave = [];
       let round = 0;
-      while (collected.length < 30 && round < 12) {
+      while (newWave.length < 30 && round < 14) {
         let addedAny = false;
         for (const b of cleanBuckets) {
-          if (b[round] && collected.length < 30) {
-            collected.push(b[round]);
+          if (b[round] && newWave.length < 30) {
+            newWave.push(b[round]);
             addedAny = true;
           }
         }
@@ -7427,8 +7567,11 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
         round++;
       }
 
+      // Merge new wave in front of previous cache (keep up to 120 items total)
+      let collected = appendMore ? [...newWave, ...prevItems].slice(0, 120) : newWave;
+
       if (!collected.length) {
-        collected = [
+        collected = prevItems.length ? prevItems : [
           {
             id: 'news_fb_1',
             emoji: '🗞️',
@@ -7456,7 +7599,9 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
 
       // Step 4: Rate-limit-friendly batched HD Cover Photo enrichment (2 at a time, avoids Microlink 429!)
       (async () => {
-        const needList = collected.map((art, idx) => ({ art, idx })).filter(x => x.art.needsHdCover).slice(0, 18);
+        const needList = newWave.map(art => ({ art, idx: collected.findIndex(x => x.id === art.id) }))
+          .filter(x => x.idx >= 0 && x.art.needsHdCover)
+          .slice(0, 18);
         for (let i = 0; i < needList.length; i += 2) {
           const batch = needList.slice(i, i + 2);
           let changed = false;
@@ -7480,6 +7625,8 @@ Return 8 to 14 substantive full items total covering ALL listed topics, proper n
           if (i + 2 < needList.length) await sleep(280);
         }
       })();
+
+      return { added: newWave.length, total: collected.length };
     }
 
     function openNewsFullPage(selectedIdx = 0) {
@@ -7718,7 +7865,7 @@ Context: "${cleanBody}"`;
     state.v2NewsOpenedFromFeed = false;
     state.v2ReaderMode = 'word'; // 'word' | 'sentence'
     state.v2SelectedWords = [];  // [{ el, word, idx }]
-    state.v2FeedVideoCache = state.v2FeedVideoCache || { key: '', items: [], ts: 0 };
+    state.v2FeedVideoCache = loadJSON(STORAGE_KEYS.FEED_VIDEO_CACHE, { key: '', items: [], ts: 0 }) || { key: '', items: [], ts: 0 };
 
     function estimateReadingTime(text) {
       const clean = decodeHtmlEntities(text || '').replace(/\s+/g, ' ').trim();
@@ -7768,11 +7915,11 @@ Context: "${cleanBody}"`;
       // Sort by interest/hype score DESC so the most engaging stories lead naturally
       pool.sort((a, b) => b.score - a.score);
 
-      // Full Feed (up to 30 stories — NOT restricted to just featured 5-6!).
+      // Full Feed (up to 120 stories — preserves every wave pulled via Yenile!).
       // Put a diverse wave first (max 2 per source domain), then append the rest so every story is readable.
       const picked = [];
       const srcCount = {};
-      const limit = 30;
+      const limit = 120;
       for (const entry of pool) {
         if (picked.length >= limit) break;
         const srcKey = (decodeHtmlEntities(entry.n.source || '') || 'other').toLowerCase();
@@ -7791,17 +7938,18 @@ Context: "${cleanBody}"`;
 
     const FEED_PODCAST_RE = /\b(podcast|interview|talk|conversation|discussion|episode|ep\.?\s*\d+|roportaj|röportaj|sohbet|konuşma|keynote|panel|chat\s+with)\b/i;
 
-    async function fetchApplePodcastEpisodes(query, maxCount = 2) {
+    async function fetchApplePodcastEpisodes(query, maxCount = 2, skipCount = 0) {
       const cleanQ = String(query || '').trim();
       if (!cleanQ) return [];
       try {
-        const res = await fetchWithTimeout(`https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=${Math.max(2, maxCount * 2)}&term=${encodeURIComponent(cleanQ)}`, {}, 5500);
+        const lim = Math.min(25, Math.max(4, maxCount * 3 + skipCount));
+        const res = await fetchWithTimeout(`https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=${lim}&term=${encodeURIComponent(cleanQ)}`, {}, 5500);
         if (!res.ok) return [];
         const data = await res.json();
         const hits = Array.isArray(data?.results) ? data.results : [];
         return hits
           .filter(r => r && /^https:\/\//i.test(r.episodeUrl || ''))
-          .slice(0, maxCount)
+          .slice(skipCount, skipCount + maxCount + 4)
           .map(r => {
             const durSec = Math.round((Number(r.trackTimeMillis) || 0) / 1000);
             const durTxt = durSec > 0 ? formatPodTime(durSec) : '';
@@ -7814,6 +7962,7 @@ Context: "${cleanBody}"`;
               author: decodeHtmlEntities(r.collectionName || r.artistName || 'Apple Podcasts'),
               description: decodeHtmlEntities(r.description || '').slice(0, 180),
               durationText: durTxt,
+              pubDate: r.releaseDate || '',
               feedKind: 'podcast',
               url: r.trackViewUrl || r.collectionViewUrl || '',
               thumb: r.artworkUrl600 || r.artworkUrl160 || r.artworkUrl100 || ''
@@ -7824,7 +7973,7 @@ Context: "${cleanBody}"`;
       }
     }
 
-    async function ensureFeedTopicVideos(force = false, focusTopic = '') {
+    async function ensureFeedTopicVideos(force = false, focusTopic = '', opts = {}) {
       const topics = (state.topics || []).filter(Boolean);
       const rawSeeds = [];
       if (focusTopic && focusTopic.toLowerCase() !== 'all') rawSeeds.push(focusTopic);
@@ -7843,25 +7992,38 @@ Context: "${cleanBody}"`;
       if (!querySeeds.length) querySeeds.push('AI technology', 'Design');
 
       const key = `podcast_v3|${querySeeds.join('|').toLowerCase()}`;
-      if (!force && state.v2FeedVideoCache.key === key && state.v2FeedVideoCache.items?.length && (Date.now() - state.v2FeedVideoCache.ts < 30 * 60 * 1000)) {
+      if (!force && state.v2FeedVideoCache.key === key && state.v2FeedVideoCache.items?.length && (Date.now() - state.v2FeedVideoCache.ts < 6 * 60 * 60 * 1000)) {
+        state._v2LastVideoAdded = 0;
         return state.v2FeedVideoCache.items;
       }
 
+      const appendMore = Boolean(force && opts.appendMore && state.v2FeedVideoCache?.items?.length);
+      const prevItems = appendMore ? state.v2FeedVideoCache.items.slice() : [];
+      const wave = force ? ((state.v2VideoRefreshWave || 0) + 1) : 0;
+      if (force) state.v2VideoRefreshWave = wave;
+      const vidMods = ['', 'new', 'latest', '2026', 'interview', 'deep dive', 'explained', 'episode'];
+      const vMod = vidMods[wave % vidMods.length];
+      const podSkip = appendMore ? Math.min(8, wave * 2) : 0;
+
       const regularVideos = [];
       const podcastVideos = [];
-      const seen = new Set();
+      const seen = new Set(prevItems.map(x => x?.videoId).filter(Boolean));
 
       for (const seed of querySeeds) {
+        const ytQuery = vMod ? `${seed} ${vMod}` : seed;
+        const podQuery = vMod ? `${seed} ${vMod}` : seed;
         const [vidRes, applePodRes] = await Promise.allSettled([
-          fetchRealYoutubeSearch(seed, 5),
-          fetchApplePodcastEpisodes(seed, 2)
+          fetchRealYoutubeSearch(ytQuery, 8),
+          fetchApplePodcastEpisodes(podQuery, 3, podSkip)
         ]);
 
         if (applePodRes.status === 'fulfilled' && applePodRes.value?.length) {
+          let addedPod = 0;
           applePodRes.value.forEach(p => {
-            if (p && p.audioUrl && !seen.has(p.videoId)) {
+            if (addedPod < 2 && p && p.audioUrl && !seen.has(p.videoId)) {
               seen.add(p.videoId);
               podcastVideos.push({ ...p, matchedTopic: seed });
+              addedPod++;
             }
           });
         }
@@ -7885,16 +8047,19 @@ Context: "${cleanBody}"`;
         }
       }
 
-      // Interleave audio-only Apple Podcasts (lock-screen safe!) and inline YouTube videos smoothly
-      const collected = [];
+      // Interleave newly discovered Apple Podcasts & YouTube videos smoothly
+      const newWave = [];
       const maxLen = Math.max(podcastVideos.length, regularVideos.length);
       for (let i = 0; i < maxLen; i++) {
-        if (podcastVideos[i]) collected.push(podcastVideos[i]);
-        if (regularVideos[i]) collected.push(regularVideos[i]);
+        if (podcastVideos[i]) newWave.push(podcastVideos[i]);
+        if (regularVideos[i]) newWave.push(regularVideos[i]);
       }
 
+      state._v2LastVideoAdded = newWave.length;
+      const collected = appendMore ? [...newWave, ...prevItems].slice(0, 60) : newWave;
       if (collected.length) {
         state.v2FeedVideoCache = { key, items: collected, ts: Date.now() };
+        saveJSON(STORAGE_KEYS.FEED_VIDEO_CACHE, state.v2FeedVideoCache);
       }
       return collected;
     }
@@ -8038,12 +8203,14 @@ Context: "${cleanBody}"`;
         updatePodcastMediaSession(state.v2Podcast.video, true);
         syncPodcastMiniPlayerUI();
         if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+        if (state.activeNav === 'library' && state.activeLibSub === 'podcasts') renderLibrary();
       });
       audioEl.addEventListener('pause', () => {
         state.v2Podcast.playing = false;
         updatePodcastMediaSession(state.v2Podcast.video, false);
         syncPodcastMiniPlayerUI();
         if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+        if (state.activeNav === 'library' && state.activeLibSub === 'podcasts') renderLibrary();
       });
       audioEl.addEventListener('timeupdate', () => {
         const cur = audioEl.currentTime || 0;
@@ -8099,6 +8266,7 @@ Context: "${cleanBody}"`;
       }
       syncPodcastMiniPlayerUI();
       if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+      if (state.activeNav === 'library' && state.activeLibSub === 'podcasts') renderLibrary();
     }
 
     async function togglePodcastAudioOnly(video) {
@@ -8299,9 +8467,10 @@ Context: "${cleanBody}"`;
         })();
         const sourceLabel = decodeHtmlEntities(art.source || rawHost || 'Haber');
         const favUrl = rawHost ? `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(rawHost)}` : '';
+        const pubDateLabel = formatNewsPublishDate(art.pubDate || art.publishedAt || art.date || '', true);
 
         if (hdrTitle) hdrTitle.textContent = sourceLabel;
-        if (hdrSub) hdrSub.textContent = `${mins} dk okuma • ${words} kelime`;
+        if (hdrSub) hdrSub.textContent = pubDateLabel ? `${pubDateLabel} • ${mins} dk okuma` : `${mins} dk okuma • ${words} kelime`;
 
         state.v2SelectedWords = [];
 
@@ -8336,7 +8505,7 @@ Context: "${cleanBody}"`;
             <!-- Editorial Meta + Headline -->
             <div class="v2-reader-meta-block">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="v2-post-topic">${escapeHtml(art.topic || 'News')}</span>
                   <span class="v2-reader-source">
                     ${favUrl ? `<img src="${escapeHtml(favUrl)}" alt="" class="w-4 h-4 rounded-sm" onerror="this.remove()" />` : ''}
@@ -8346,6 +8515,11 @@ Context: "${cleanBody}"`;
                 </div>
                 ${safeSrcLink !== '#' ? `<a href="${escapeHtml(safeSrcLink)}" target="_blank" rel="noopener noreferrer" class="v2-reader-ext">Kaynak ↗</a>` : ''}
               </div>
+              ${pubDateLabel ? `
+                <div class="v2-reader-pubdate">
+                  <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                  <span>Yayınlanma: ${escapeHtml(pubDateLabel)}</span>
+                </div>` : ''}
               <h1 id="articleReaderTitle" class="v2-reader-title msg-selectable-text">${tokenizeClickableWords(cleanTitle)}</h1>
             </div>
 
@@ -8455,6 +8629,7 @@ Context: "${cleanBody}"`;
       const featTime = estimateReadingTime(`${featTitle} ${featured.fullText || featSummary}`);
       const featFallback = buildInstantHeadlineImage(featured.imageQuery || featTitle, featured.topic);
       const featCover = featured.coverImage || featFallback;
+      const featDate = formatNewsPublishDate(featured.pubDate || featured.publishedAt || featured.date || '', false);
       const others = items.filter((_, i) => i !== (state.selectedNewsIndex % items.length));
       const isFeatSaved = state.library.savedNews.some(x => decodeHtmlEntities(x.title) === featTitle);
 
@@ -8471,6 +8646,7 @@ Context: "${cleanBody}"`;
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="v2-post-topic">${escapeHtml(featured.topic || 'News')}</span>
                   <span class="text-[12px] font-medium" style="color:var(--v2-ink-muted)">${escapeHtml(decodeHtmlEntities(featured.source || ''))}</span>
+                  ${featDate ? `<span class="v2-post-pubdate ml-auto">${escapeHtml(featDate)}</span>` : ''}
                 </div>
                 <h3 class="text-[18px] font-bold leading-snug" style="color:var(--v2-ink);font-family:var(--v2-font)">${escapeHtml(featTitle)}</h3>
                 <p class="text-[14px] leading-relaxed line-clamp-2" style="color:var(--v2-ink-muted)">${escapeHtml(featSummary)}</p>
@@ -8487,6 +8663,7 @@ Context: "${cleanBody}"`;
             ${others.map((n, oIdx) => {
               const oTitle = decodeHtmlEntities(n.title || '');
               const oTime = estimateReadingTime(`${oTitle} ${n.fullText || n.summary || ''}`);
+              const oDate = formatNewsPublishDate(n.pubDate || n.publishedAt || n.date || '', false);
               const oFallback = buildInstantHeadlineImage(n.imageQuery || oTitle, n.topic);
               const thumb = n.coverImage || oFallback;
               return `
@@ -8500,6 +8677,7 @@ Context: "${cleanBody}"`;
                     <span class="ml-auto flex-shrink-0" style="color:var(--v2-ink-subtle)">${oTime.mins} dk</span>
                   </div>
                   <div class="font-semibold text-[14.5px] leading-snug line-clamp-2 mt-1" style="color:var(--v2-ink)">${escapeHtml(oTitle)}</div>
+                  ${oDate ? `<div class="v2-post-pubdate mt-1">${escapeHtml(oDate)}</div>` : ''}
                 </div>
               </button>`;
             }).join('')}
@@ -11363,15 +11541,15 @@ Return ONLY a JSON array (no markdown):
     state.v2FeedTab = state.v2FeedTab || 'stream';
     state.v2FeedTopicFilter = state.v2FeedTopicFilter || 'all';
 
-    function renderDailyFeedPage() {
+    function renderDailyFeedPage(opts = {}) {
       const container = document.getElementById('dailyFeedContent');
       const feed = state.dailyFeed;
       if (!container) return;
-      const curFeedViewKey = `${state.v2FeedTab || 'stream'}|${state.v2FeedTopicFilter || 'all'}`;
-      const keepFeedScrollTop = (state._lastFeedViewKey === curFeedViewKey) ? (container.scrollTop || 0) : 0;
-      state._lastFeedViewKey = curFeedViewKey;
+      const curTab = state.v2FeedTab || 'stream';
+      const curFilter = state.v2FeedTopicFilter || 'all';
+      const curFeedViewKey = `${curTab}|${curFilter}`;
 
-      if (state.v2FeedTab === 'daily') {
+      if (curTab === 'daily') {
         if (feed) {
           feed.seen = true;
           saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
@@ -11381,6 +11559,39 @@ Return ONLY a JSON array (no markdown):
         markV2FeedSeen();
         if (typeof renderV2Stories === 'function') renderV2Stories();
       }
+
+      const computeFeedSig = () => {
+        const newsArr = state.newsCache?.items || [];
+        const vidArr = state.v2FeedVideoCache?.items || [];
+        return [
+          curTab,
+          curFilter,
+          (state.topics || []).join(','),
+          newsArr.length,
+          newsArr[0]?.id || '',
+          vidArr.length,
+          vidArr[0]?.videoId || '',
+          state.v2Podcast?.video?.videoId || '',
+          state.v2Podcast?.playing ? 1 : 0,
+          state.v2Podcast?.loading ? 1 : 0,
+          state.v2PlayingInlineVideoId || '',
+          feed?.date || '',
+          (feed?.words || []).length,
+          state.stats?.todayWords ? 1 : 0,
+          state.stats?.todayWritings ? 1 : 0,
+          state.stats?.todayNewsRead ? 1 : 0,
+          (state.library?.podcasts || []).length
+        ].join('|');
+      };
+      const feedSig = computeFeedSig();
+
+      if (!opts.force && container.children.length > 0 && state._v2FeedRenderedSig === feedSig) {
+        return;
+      }
+      state._v2FeedRenderedSig = feedSig;
+
+      const keepFeedScrollTop = (state._lastFeedViewKey === curFeedViewKey) ? (container.scrollTop || 0) : 0;
+      state._lastFeedViewKey = curFeedViewKey;
 
       document.querySelectorAll('[data-v2-feed-tab]').forEach(b => {
         b.classList.toggle('is-active', b.dataset.v2FeedTab === state.v2FeedTab);
@@ -11486,6 +11697,7 @@ Return ONLY a JSON array (no markdown):
                     <span class="v2-post-source truncate">${escapeHtml(sourceLabel)}</span>
                     <span class="v2-post-topic">${escapeHtml(topicLabel)}</span>
                     ${pos < 2 ? `<span class="v2-hype-badge">Öne çıkan</span>` : ''}
+                    ${formatNewsPublishDate(n.pubDate || n.publishedAt || n.date || '', false) ? `<span class="v2-post-pubdate">${escapeHtml(formatNewsPublishDate(n.pubDate || n.publishedAt || n.date || '', false))}</span>` : ''}
                     <span class="text-[11.5px] ml-auto" style="color:var(--v2-ink-subtle)">${estimateReadingTime(`${n.title || ''} ${n.fullText || n.summary || ''}`).mins} dk</span>
                   </div>
                   <button type="button" data-feed-read="${idx}" class="v2-post-content text-left w-full">
@@ -11493,7 +11705,7 @@ Return ONLY a JSON array (no markdown):
                     ${summary ? `<p class="v2-post-excerpt">${escapeHtml(summary)}</p>` : ''}
                     ${safeCover ? `
                       <div class="v2-post-media">
-                        <img src="${escapeHtml(safeCover)}" alt="${escapeHtml(decodeHtmlEntities(n.title || ''))}" loading="lazy" onerror="this.parentElement.remove()" />
+                        <img src="${escapeHtml(safeCover)}" alt="${escapeHtml(decodeHtmlEntities(n.title || ''))}" loading="lazy" decoding="async" onerror="this.parentElement.remove()" />
                       </div>` : ''}
                   </button>
                   <div class="v2-post-actions">
@@ -11524,13 +11736,15 @@ Return ONLY a JSON array (no markdown):
               const isPodCurrent = state.v2Podcast?.video?.videoId === v.videoId;
               const isPodPlaying = isPodCurrent && Boolean(state.v2Podcast?.playing);
               const isPodLoading = isPodCurrent && Boolean(state.v2Podcast?.loading);
+              const isPodSaved = isPodcastSaved(v.videoId);
+              const vPubDate = formatNewsPublishDate(v.pubDate || '', false);
               const vThumb = escapeHtml(v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`);
               const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(v.videoId)}?autoplay=1&rel=0&playsinline=1`;
               const actionLabel = isPodcast
                 ? (isPodLoading ? 'Hazırlanıyor...' : (isPodPlaying ? 'Duraklat' : (isPodCurrent ? 'Devam et' : 'Sadece Dinle')))
                 : (isInlinePlaying ? 'Oynatıcıyı kapat' : 'İzle');
               html += `
-                <article class="v2-post-row v2-post-video">
+                <article class="v2-post-row v2-post-video ${isInlinePlaying ? 'is-embed-open' : ''}" data-feed-vid-card="${escapeHtml(v.videoId)}" data-feed-vid-idx="${vidCursor - 1}">
                   <div class="v2-post-rail">
                     <div class="v2-post-avatar ${isPodcast ? 'v2-post-avatar-pod' : 'v2-post-avatar-vid'}">
                       ${isPodcast
@@ -11544,16 +11758,18 @@ Return ONLY a JSON array (no markdown):
                       <span class="v2-post-source truncate">${escapeHtml(decodeHtmlEntities(v.author || 'YouTube'))}</span>
                       <span class="v2-post-topic">#${escapeHtml(v.matchedTopic || (isPodcast ? 'Podcast' : 'Video'))}</span>
                       <span class="v2-hype-badge ${isPodcast ? 'is-pod' : 'is-vid'}">${isPodcast ? 'Podcast • Ses' : 'Video'}</span>
+                      ${vPubDate ? `<span class="v2-post-pubdate">${escapeHtml(vPubDate)}</span>` : ''}
                       ${v.durationText ? `<span class="text-[11.5px] ml-auto" style="color:var(--v2-ink-subtle)">${escapeHtml(v.durationText)}</span>` : ''}
                     </div>
                     <h3 class="v2-post-title" style="cursor:pointer" data-feed-play-video="${vidCursor - 1}">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
+                    <div class="v2-post-media-slot">
                     ${isInlinePlaying ? `
                       <div class="v2-post-embed">
                         <iframe src="${embedSrc}" title="${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>
                       </div>` : `
-                      <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-content text-left w-full">
+                      <button type="button" data-feed-play-video="${vidCursor - 1}" class="v2-post-content text-left w-full block">
                         <div class="v2-post-media relative">
-                          <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" />
+                          <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" decoding="async" />
                           <div class="v2-vid-play-overlay">
                             <span class="v2-vid-play-btn">
                               ${isPodcast
@@ -11565,6 +11781,7 @@ Return ONLY a JSON array (no markdown):
                           </div>
                         </div>
                       </button>`}
+                    </div>
                     ${isPodCurrent ? `
                       <div class="v2-pod-inline-state">
                         <span>${isPodLoading ? '⏳ Ses akışı hazırlanıyor...' : (isPodPlaying ? '🎧 Sadece ses çalıyor • Kilit ekranda devam eder' : '⏸ Podcast duraklatıldı')}</span>
@@ -11574,8 +11791,13 @@ Return ONLY a JSON array (no markdown):
                         ${isPodcast
                           ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`
                           : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`}
-                        <span>${actionLabel}</span>
+                        <span data-feed-vid-label="${escapeHtml(v.videoId)}">${actionLabel}</span>
                       </button>
+                      ${isPodcast ? `
+                        <button type="button" data-feed-save-podcast="${vidCursor - 1}" class="v2-post-action-btn ${isPodSaved ? 'is-saved' : ''}">
+                          <svg viewBox="0 0 24 24" fill="${isPodSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                          <span>${isPodSaved ? 'Kaydedildi' : 'Kaydet'}</span>
+                        </button>` : ''}
                       <a href="${escapeHtml(safeExternalUrl(v.url || ''))}" target="_blank" rel="noopener noreferrer" class="v2-post-action-btn ml-auto" title="${v.isApplePodcast ? "Apple Podcasts'ta aç" : "YouTube'da aç"}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
                       </a>
@@ -11740,28 +11962,94 @@ Return ONLY a JSON array (no markdown):
           openInAppArticleReader(item);
         });
       });
+      const buildThumbBtnHtml = (vObj, idxNum) => {
+        const vThumb = escapeHtml(vObj.thumb || `https://i.ytimg.com/vi/${vObj.videoId}/hqdefault.jpg`);
+        return `<button type="button" data-feed-play-video="${idxNum}" class="v2-post-content text-left w-full block">
+          <div class="v2-post-media relative">
+            <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(vObj.title || ''))}" loading="lazy" decoding="async" />
+            <div class="v2-vid-play-overlay">
+              <span class="v2-vid-play-btn">
+                <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+            </div>
+          </div>
+        </button>`;
+      };
+      const bindThumbClickInside = (slotEl) => {
+        slotEl?.querySelectorAll('[data-feed-play-video]').forEach(el => {
+          el.addEventListener('click', onFeedPlayVideoClick);
+        });
+      };
+      const closeAnyInlineEmbedInPlace = () => {
+        const openCards = container.querySelectorAll('[data-feed-vid-card].is-embed-open');
+        openCards.forEach(card => {
+          const idxNum = Number(card.dataset.feedVidIdx);
+          const prevVid = feedVideos[idxNum];
+          const slot = card.querySelector('.v2-post-media-slot');
+          card.classList.remove('is-embed-open');
+          if (slot && prevVid) {
+            slot.innerHTML = buildThumbBtnHtml(prevVid, idxNum);
+            bindThumbClickInside(slot);
+          }
+          if (prevVid) {
+            const lbl = card.querySelector(`[data-feed-vid-label="${prevVid.videoId}"]`);
+            if (lbl) lbl.textContent = 'İzle';
+          }
+        });
+      };
+      const onFeedPlayVideoClick = (e) => {
+        const btn = e.currentTarget;
+        const idxNum = Number(btn.dataset.feedPlayVideo);
+        const v = feedVideos[idxNum];
+        if (!v) return;
+        if (v.feedKind === 'podcast') {
+          togglePodcastAudioOnly(v);
+          return;
+        }
+        // Regular YouTube video: swap ONLY this card's media slot in place -> ZERO scroll jump!
+        const card = container.querySelector(`[data-feed-vid-card="${CSS.escape ? CSS.escape(v.videoId) : v.videoId}"]`);
+        const slot = card?.querySelector('.v2-post-media-slot');
+        const lbl = card?.querySelector(`[data-feed-vid-label="${CSS.escape ? CSS.escape(v.videoId) : v.videoId}"]`);
+        if (!card || !slot) return;
+
+        if (state.v2PlayingInlineVideoId === v.videoId) {
+          state.v2PlayingInlineVideoId = null;
+          card.classList.remove('is-embed-open');
+          slot.innerHTML = buildThumbBtnHtml(v, idxNum);
+          bindThumbClickInside(slot);
+          if (lbl) lbl.textContent = 'İzle';
+          state._v2FeedRenderedSig = computeFeedSig();
+          return;
+        }
+
+        // Pause podcast audio so video & podcast never overlap
+        if (state.v2Podcast?.playing) {
+          const podEl = document.getElementById('novmaPodcastAudio');
+          try { podEl?.pause(); } catch {}
+        }
+        closeAnyInlineEmbedInPlace();
+        state.v2PlayingInlineVideoId = v.videoId;
+        card.classList.add('is-embed-open');
+        const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(v.videoId)}?autoplay=1&rel=0&playsinline=1`;
+        slot.innerHTML = `<div class="v2-post-embed"><iframe src="${embedSrc}" title="${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe></div>`;
+        if (lbl) lbl.textContent = 'Oynatıcıyı kapat';
+        state._v2FeedRenderedSig = computeFeedSig();
+      };
       container.querySelectorAll('[data-feed-play-video]').forEach(btn => {
+        btn.addEventListener('click', onFeedPlayVideoClick);
+      });
+      container.querySelectorAll('[data-feed-save-podcast]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const v = feedVideos[Number(btn.dataset.feedPlayVideo)];
+          const idxNum = Number(btn.dataset.feedSavePodcast);
+          const v = feedVideos[idxNum];
           if (!v) return;
-          if (v.feedKind === 'podcast') {
-            togglePodcastAudioOnly(v);
-            return;
-          }
-          // Regular YouTube video: embed & play inline right inside the Feed!
-          const prevScroll = container.scrollTop || 0;
-          if (state.v2PlayingInlineVideoId === v.videoId) {
-            state.v2PlayingInlineVideoId = null;
-          } else {
-            // Pause podcast audio so video & podcast never overlap
-            if (state.v2Podcast?.playing) {
-              const podEl = document.getElementById('novmaPodcastAudio');
-              try { podEl?.pause(); } catch {}
-            }
-            state.v2PlayingInlineVideoId = v.videoId;
-          }
-          renderDailyFeedPage();
-          requestAnimationFrame(() => { container.scrollTop = prevScroll; });
+          const saved = toggleSavePodcastToLibrary(v);
+          btn.classList.toggle('is-saved', saved);
+          const svg = btn.querySelector('svg');
+          if (svg) svg.setAttribute('fill', saved ? 'currentColor' : 'none');
+          const span = btn.querySelector('span');
+          if (span) span.textContent = saved ? 'Kaydedildi' : 'Kaydet';
+          state._v2FeedRenderedSig = computeFeedSig();
         });
       });
       document.getElementById('v2FeedSeeAllNewsBtn')?.addEventListener('click', () => {
@@ -12312,13 +12600,14 @@ Return ONLY a JSON array (no markdown):
       const tipsAll = state.library.tips || [];
       const savedNewsAll = state.library.savedNews || [];
       const videosAll = Array.isArray(state.library.videos) ? state.library.videos : [];
+      const podcastsAll = Array.isArray(state.library.podcasts) ? state.library.podcasts : [];
       if (statsEl) {
         statsEl.innerHTML = `
           <span class="v2-lib-stat"><strong>${wordsAll.length}</strong> kelime</span>
           <span class="v2-lib-stat"><strong>${tipsAll.length}</strong> ipucu</span>
-          <span class="v2-lib-stat"><strong>${savedNewsAll.length + videosAll.length}</strong> kayıtlı</span>`;
+          <span class="v2-lib-stat"><strong>${savedNewsAll.length + videosAll.length + podcastsAll.length}</strong> kayıtlı</span>`;
       }
-      const isSearchable = ['words', 'tips', 'saved', 'videos'].includes(sub);
+      const isSearchable = ['words', 'tips', 'saved', 'videos', 'podcasts'].includes(sub);
       if (searchWrap) searchWrap.classList.toggle('hidden', !isSearchable);
       if (searchInp && searchInp.value !== (state.v2LibSearchQuery || '')) {
         searchInp.value = state.v2LibSearchQuery || '';
@@ -12421,7 +12710,7 @@ Return ONLY a JSON array (no markdown):
           <div class="v2-lib-card flex items-center gap-3.5 !p-3">
             ${n.coverImage ? `<img src="${escapeHtml(n.coverImage)}" alt="" class="w-[74px] h-[74px] rounded-[16px] object-cover flex-shrink-0 bg-slate-200 dark:bg-slate-800" loading="lazy" />` : ''}
             <div class="min-w-0 flex-1 space-y-1">
-              <div class="text-[11.5px] font-bold text-[var(--v2-brand-ink)] truncate">${escapeHtml(n.topic || 'Haber')}${n.savedAt ? ` • ${escapeHtml(n.savedAt)}` : ''}</div>
+              <div class="text-[11.5px] font-bold text-[var(--v2-brand-ink)] truncate">${escapeHtml(n.topic || 'Haber')}${formatNewsPublishDate(n.pubDate || '', false) ? ` • ${escapeHtml(formatNewsPublishDate(n.pubDate || '', false))}` : (n.savedAt ? ` • ${escapeHtml(n.savedAt)}` : '')}</div>
               <div class="font-bold text-[14px] text-[var(--v2-ink)] line-clamp-2 leading-snug">${escapeHtml(decodeHtmlEntities(n.title))}</div>
             </div>
             <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
@@ -12486,6 +12775,62 @@ Return ONLY a JSON array (no markdown):
           b.addEventListener('click', () => {
             state.library.videos.splice(Number(b.dataset.delSavedVideo), 1);
             saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+            renderLibrary();
+          });
+        });
+        return;
+      }
+
+      if (sub === 'podcasts') {
+        if (!Array.isArray(state.library.podcasts)) state.library.podcasts = [];
+        const list = podcastsAll
+          .map((p, realIdx) => ({ p, realIdx }))
+          .filter(({ p }) => !q || `${p.title || ''} ${p.author || ''} ${p.matchedTopic || ''}`.toLowerCase().includes(q));
+        if (!list.length) {
+          container.innerHTML = `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için kayıtlı podcast bulunamadı.` : 'Henüz kaydedilmiş podcastin yok. Feed ekranındaki podcast kartlarından Kaydet butonuna dokunarak buraya ekleyebilirsin.'}</div>`;
+          return;
+        }
+        container.innerHTML = list.map(({ p, realIdx }) => {
+          const isCur = state.v2Podcast?.video?.videoId === p.videoId;
+          const isPlaying = isCur && Boolean(state.v2Podcast?.playing);
+          const isLoading = isCur && Boolean(state.v2Podcast?.loading);
+          const pDate = formatNewsPublishDate(p.pubDate || '', false);
+          const playLabel = isLoading ? 'Hazırlanıyor...' : (isPlaying ? 'Duraklat' : (isCur ? 'Devam et' : 'Dinle'));
+          return `
+          <div class="v2-lib-card flex items-center gap-3.5 !p-3">
+            ${p.thumb ? `<img src="${escapeHtml(p.thumb)}" alt="${escapeHtml(p.title || 'Podcast')}" class="w-[74px] h-[74px] rounded-[16px] object-cover flex-shrink-0 bg-slate-200 dark:bg-slate-800" loading="lazy" />` : `
+              <div class="w-[74px] h-[74px] rounded-[16px] flex-shrink-0 bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] flex items-center justify-center">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </div>`}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="text-[11.5px] font-bold text-[var(--v2-brand-ink)] truncate">${escapeHtml(decodeHtmlEntities(p.author || 'Podcast'))}${pDate ? ` • ${escapeHtml(pDate)}` : (p.savedAt ? ` • ${escapeHtml(p.savedAt)}` : '')}${p.durationText ? ` • ${escapeHtml(p.durationText)}` : ''}</div>
+              <div class="font-bold text-[14px] text-[var(--v2-ink)] line-clamp-2 leading-snug">${escapeHtml(decodeHtmlEntities(p.title || 'Podcast'))}</div>
+              ${isCur && isPlaying ? `<div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">🎧 Arka planda çalıyor</div>` : ''}
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-1.5 flex-shrink-0">
+              <button type="button" data-play-saved-podcast="${realIdx}" class="min-h-[34px] px-3.5 rounded-full ${isPlaying ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-[12px] font-bold transition whitespace-nowrap">${playLabel}</button>
+              <button type="button" data-del-saved-podcast="${realIdx}" aria-label="Sil" class="v2-icon-btn !w-8 !h-8 text-rose-500">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+          </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-play-saved-podcast]').forEach(b => {
+          b.addEventListener('click', () => {
+            const pod = state.library.podcasts[Number(b.dataset.playSavedPodcast)];
+            if (pod) togglePodcastAudioOnly({ ...pod, feedKind: 'podcast' });
+          });
+        });
+        container.querySelectorAll('[data-del-saved-podcast]').forEach(b => {
+          b.addEventListener('click', () => {
+            const removed = state.library.podcasts[Number(b.dataset.delSavedPodcast)];
+            state.library.podcasts.splice(Number(b.dataset.delSavedPodcast), 1);
+            saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+            if (removed && state.v2Podcast?.video?.videoId === removed.videoId && !state.v2Podcast?.playing) {
+              syncPodcastMiniPlayerUI();
+            }
+            if (typeof updateLibBadge === 'function') updateLibBadge();
             renderLibrary();
           });
         });
@@ -17955,9 +18300,11 @@ self.addEventListener('fetch', event => {
       });
       document.getElementById('refreshNewsInPageBtn').addEventListener('click', async () => {
         stopNewsArticleAudio();
-        await fetchDailyTopicNews(true);
+        showToast('Yeni haberler aranıyor...', 'info');
+        const info = await fetchDailyTopicNews(true, { appendMore: true });
         renderNewsFullPage();
-        showToast('Haberler yenilendi!', 'success');
+        const added = info?.added || 0;
+        showToast(added > 0 ? `+${added} yeni haber eklendi (Toplam: ${info.total})` : 'Haberler güncel!', 'success');
       });
 
       // Multi-word / sentence cursor selection across Chats, Group chats, News, Tutor & Library -> automatic word-translator modal
@@ -18063,10 +18410,6 @@ self.addEventListener('fetch', event => {
       });
       document.getElementById('closeDailyFeedPageBtn').addEventListener('click', () => {
         document.getElementById('dailyFeedFullPage').classList.add('hidden');
-      });
-      document.getElementById('refreshDailyFeedBtn').addEventListener('click', async () => {
-        await ensureDailyFeed(true);
-        renderDailyFeedPage();
       });
 
       // Tutor Full Page & Chips
@@ -19663,9 +20006,27 @@ self.addEventListener('fetch', event => {
         document.getElementById('openTopicsBtn')?.click();
       });
       document.getElementById('refreshDailyFeedBtn')?.addEventListener('click', async () => {
+        if (state.v2FeedTab === 'daily') {
+          await ensureDailyFeed(true);
+          renderDailyFeedPage({ force: true });
+          showToast('Günlük hedefler ve kelimeler yenilendi!', 'success');
+          return;
+        }
         const focus = state.v2FeedTopicFilter && state.v2FeedTopicFilter !== 'all' ? state.v2FeedTopicFilter : '';
-        await Promise.all([fetchDailyTopicNews(true), ensureFeedTopicVideos(true, focus)]);
-        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) renderDailyFeedPage();
+        showToast('Yeni haber, video ve podcastler aranıyor...', 'info');
+        const [newsInfo] = await Promise.all([
+          fetchDailyTopicNews(true, { appendMore: true }),
+          ensureFeedTopicVideos(true, focus, { appendMore: true })
+        ]);
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
+          renderDailyFeedPage({ force: true });
+        }
+        const nAdded = newsInfo?.added || 0;
+        const vAdded = state._v2LastVideoAdded || 0;
+        const parts = [];
+        if (nAdded > 0) parts.push(`+${nAdded} haber`);
+        if (vAdded > 0) parts.push(`+${vAdded} video/podcast`);
+        showToast(parts.length ? `${parts.join(', ')} eklendi (Toplam: ${newsInfo?.total || 0} haber)` : 'Tüm içerikler güncel!', 'success');
       });
       const v2MoreBtn = document.getElementById('v2ChatMoreBtn');
       const v2MoreMenu = document.getElementById('v2ChatMoreMenu');
