@@ -3699,6 +3699,142 @@
     .v2-set-details[open] .v2-set-chevron { transform: rotate(180deg); }
     .v2-set-chevron { transition: transform 0.18s ease; }
 
+    /* === Settings PIN Lock, App-Wide Usage Breakdown & Daily Check === */
+    .v2-pin-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 12px 0 18px;
+    }
+    .v2-pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid var(--v2-line-strong);
+      background: transparent;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .v2-pin-dot.is-filled {
+      background: var(--v2-brand);
+      border-color: var(--v2-brand);
+      transform: scale(1.12);
+    }
+    .v2-pin-dot.is-error {
+      background: var(--v2-danger);
+      border-color: var(--v2-danger);
+    }
+    .v2-pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 270px;
+      margin: 0 auto;
+    }
+    .v2-pin-key {
+      height: 54px;
+      border-radius: 16px;
+      background: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      color: var(--v2-ink);
+      font-family: var(--v2-font);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.14s ease;
+    }
+    .v2-pin-key:active { transform: scale(0.94); background: var(--v2-brand-soft); }
+    .v2-pin-key.is-muted { font-size: 13px; font-weight: 700; color: var(--v2-ink-muted); }
+    @keyframes v2PinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .v2-pin-shake { animation: v2PinShake 0.34s ease; }
+
+    .v2-usage-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--v2-line);
+    }
+    .v2-usage-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .v2-usage-bar-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--v2-surface);
+      overflow: hidden;
+      border: 1px solid var(--v2-line);
+    }
+    .v2-usage-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--v2-brand-grad);
+    }
+
+    .v2-check-summary {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      border: 1px solid var(--v2-line);
+      background: var(--v2-surface);
+      color: var(--v2-ink);
+    }
+    .v2-check-summary.is-ok { background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.28); color: #047857; }
+    html.dark .v2-check-summary.is-ok { color: #6ee7b7; }
+    .v2-check-summary.is-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.32); color: #b45309; }
+    html.dark .v2-check-summary.is-warn { color: #fcd34d; }
+    .v2-check-summary.is-error { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.32); color: #be123c; }
+    html.dark .v2-check-summary.is-error { color: #fda4af; }
+    .v2-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .v2-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+    }
+    .v2-check-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .v2-check-dot.is-ok { background: #10b981; }
+    .v2-check-dot.is-warn { background: #f59e0b; }
+    .v2-check-dot.is-error { background: #f43f5e; }
+    .v2-daily-check-banner {
+      margin: 0 14px 10px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--v2-line);
+      background: var(--v2-surface);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: var(--v2-shadow-xs);
+    }
+    .v2-daily-check-banner.is-ok { border-color: rgba(16, 185, 129, 0.28); background: rgba(16, 185, 129, 0.06); }
+    .v2-daily-check-banner.is-warn { border-color: rgba(245, 158, 11, 0.34); background: rgba(245, 158, 11, 0.08); }
+    .v2-daily-check-banner.is-error { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.08); }
+
     /* Keyframes */
     @keyframes v2MsgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -4666,7 +4802,7 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </span>
             <div class="min-w-0 flex-1">
-              <div class="v2-set-title">Bütçe &amp; Kullanım</div>
+              <div class="v2-set-title">Bütçe &amp; Kullanım (Tüm Uygulama)</div>
               <div id="settingsUsagePct" class="text-[11.5px] font-bold text-[var(--v2-brand-ink)]">%100 • ~6250 mesaj</div>
             </div>
             <button id="resetUsageBtn" type="button" class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold">Sıfırla</button>
@@ -4675,12 +4811,15 @@
             <div id="settingsUsageBar" class="h-full rounded-full transition-all" style="width: 100%; background: var(--v2-brand-grad);"></div>
           </div>
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span id="settingsUsageStats" class="text-[11.5px] text-[var(--v2-ink-muted)]">Harcanan: $0.0000 / $5.00 • 0 token</span>
+            <span id="settingsUsageStats" class="text-[11.5px] text-[var(--v2-ink-muted)]">Harcanan: $0.0000 / $5.00 • 0 istek • 0 token</span>
             <div class="flex items-center gap-1.5">
               <button type="button" data-budget="5" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$5</button>
               <button type="button" data-budget="10" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$10</button>
               <input id="settingsBudgetInput" type="number" step="1" min="1" value="5" class="w-16 min-h-[30px] rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-surface)] px-2.5 text-center text-[12px] font-bold outline-none">
             </div>
+          </div>
+          <div id="settingsUsageBreakdown" class="v2-usage-breakdown">
+            <div class="text-[11px] text-[var(--v2-ink-muted)]">Henüz kaydedilen API harcaması yok. Sohbet, Tutor, Haber, TTS, Arama ve Canlı Arama harcamaları burada otomatik toplanır.</div>
           </div>
         </section>
 
@@ -4827,7 +4966,23 @@
           </div>
         </section>
 
-        <!-- 7. Collapsible GitHub Pages Yayın Paketi -->
+        <!-- 7. Check (Günlük Sistem, Model, API, Güvenlik & Kullanım Kontrolü) -->
+        <section id="settingsCheckSection" class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico is-emerald" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Check • Sistem &amp; Güvenlik</div>
+              <div id="settingsCheckMeta" class="v2-set-sub">24 saatte bir otomatik kontrol</div>
+            </div>
+            <button id="runSettingsCheckBtn" type="button" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11px] font-extrabold whitespace-nowrap">Şimdi Kontrol Et</button>
+          </div>
+          <div id="settingsCheckSummaryBox" class="v2-check-summary">Henüz günlük kontrol çalıştırılmadı.</div>
+          <div id="settingsCheckResultsList" class="v2-check-list"></div>
+        </section>
+
+        <!-- 8. Collapsible GitHub Pages Yayın Paketi -->
         <details class="v2-set-group v2-set-details">
           <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
@@ -4846,6 +5001,50 @@
 
       <div class="p-4 border-t border-[var(--v2-line)] bg-[var(--v2-surface)] flex-shrink-0" style="padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));">
         <button id="saveSettingsBtn" type="button" class="w-full min-h-[46px] rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[14px]">Ayarları Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS PIN LOCK -->
+  <div id="settingsPinModal" class="hidden fixed inset-0 z-[70] v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsPinTitle">
+    <div class="v2-modal-sheet w-full sm:max-w-[340px] overflow-hidden">
+      <div class="v2-sheet-handle sm:hidden" aria-hidden="true"></div>
+      <div class="v2-modal-header">
+        <div class="flex items-center gap-2.5">
+          <span class="v2-set-ico" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <div>
+            <h3 id="settingsPinTitle" class="v2-modal-title leading-tight">Ayarlar Kilidi</h3>
+            <p class="text-[11.5px] text-[var(--v2-ink-muted)]">Devam etmek için 4 haneli şifreyi gir</p>
+          </div>
+        </div>
+        <button id="closeSettingsPinBtn" type="button" class="v2-modal-close" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 pt-4 pb-6 text-center" style="padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));">
+        <div id="settingsPinDots" class="v2-pin-dots" aria-live="polite">
+          <span class="v2-pin-dot"></span>
+          <span class="v2-pin-dot"></span>
+          <span class="v2-pin-dot"></span>
+          <span class="v2-pin-dot"></span>
+        </div>
+        <p id="settingsPinError" class="text-[12px] font-bold text-rose-500 min-h-[18px] mb-2"></p>
+        <div class="v2-pin-pad">
+          <button type="button" class="v2-pin-key" data-pin-digit="1">1</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="2">2</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="3">3</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="4">4</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="5">5</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="6">6</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="7">7</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="8">8</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="9">9</button>
+          <button type="button" class="v2-pin-key is-muted" data-pin-act="clear">Sil</button>
+          <button type="button" class="v2-pin-key" data-pin-digit="0">0</button>
+          <button type="button" class="v2-pin-key is-muted" data-pin-act="back" aria-label="Geri sil">⌫</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5360,6 +5559,7 @@
       NEWS_CACHE: 'novma_news_cache_v9',
       FEED_VIDEO_CACHE: 'novma_v2_feed_videos_v1',
       FEED_EXPIRED_LOG: 'novma_v2_expired_items_v1',
+      SYSTEM_CHECK: 'novma_v2_system_check_v1',
       STATS: 'novma_stats_v9',
       FRIEND_MEMORIES: 'novma_friend_memories_v9',
       FRIEND_RULES: 'novma_friend_rules_v1',
@@ -5587,7 +5787,13 @@
       'gemini-4-hydrogen': { inPerM: 1.50, outPerM: 7.50, avgMsgCost: 0.0048 },
       'gemini-3.8-flash': { inPerM: 0.75, outPerM: 3.75, avgMsgCost: 0.0022 },
       'gemini-3.5-flash-lite': { inPerM: 0.30, outPerM: 2.50, avgMsgCost: 0.0008 },
-      'gemini-3-flash-preview': { inPerM: 0.50, outPerM: 3.00, avgMsgCost: 0.0015 }
+      'gemini-3-flash-preview': { inPerM: 0.50, outPerM: 3.00, avgMsgCost: 0.0015 },
+      'gemini-3.8-flash-tts': { inPerM: 0.50, outPerM: 10.00, avgMsgCost: 0.0032 },
+      'gemini-3.8-flash-lite-tts': { inPerM: 0.30, outPerM: 6.00, avgMsgCost: 0.0020 },
+      'gemini-2.5-flash-preview-tts': { inPerM: 0.50, outPerM: 10.00, avgMsgCost: 0.0032 },
+      'gemini-2.5-flash-native-audio-preview-12-2025': { inPerM: 3.00, outPerM: 12.00, avgMsgCost: 0.0065 },
+      'gemini-2.5-flash-native-audio-preview-09-2025': { inPerM: 3.00, outPerM: 12.00, avgMsgCost: 0.0065 },
+      'gemini-2.0-flash-live-001': { inPerM: 2.00, outPerM: 8.00, avgMsgCost: 0.0045 }
     };
 
     const DEFAULT_FRIENDS = [
@@ -5933,7 +6139,17 @@
         budgetUsd: 5,
         spentUsd: 0,
         totalTokens: 0,
-        requests: 0
+        requests: 0,
+        byAction: {},
+        recentEvents: []
+      }),
+      systemCheck: loadJSON(STORAGE_KEYS.SYSTEM_CHECK, {
+        lastRunTs: 0,
+        overall: 'pending',
+        summary: '',
+        checks: [],
+        errorLog: [],
+        netEvents: []
       }),
       appearance: loadJSON(STORAGE_KEYS.APPEARANCE, {
         bubbleTheme: 'indigo',
@@ -6962,6 +7178,16 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       const s = state.stats;
       const items = [];
 
+      const sc = state.systemCheck;
+      if (sc && sc.lastRunTs && sc.summary) {
+        items.push({
+          kind: 'check',
+          emoji: sc.overall === 'ok' ? '🛡️' : (sc.overall === 'error' ? '🚨' : '⚠️'),
+          text: sc.summary,
+          sub: `Günlük kontrol • ${formatCheckTimeTr(sc.lastRunTs)} • Detay için dokun`
+        });
+      }
+
       const cachedNews = state.newsCache?.items || [];
       cachedNews.forEach((n, idx) => {
         items.push({
@@ -7326,7 +7552,7 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
       const metaRes = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.45, maxOutputTokens: 4096 }
-      }, { task: 'word', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
+      }, { task: 'word', usageAction: 'news', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
 
       const rawText = typeof metaRes === 'string' ? metaRes : (metaRes?.text || '');
       if (!rawText) return [];
@@ -9072,22 +9298,80 @@ Return ONLY the 3 complete English paragraphs.`;
       return (BUBBLE_THEMES[key] || BUBBLE_THEMES.indigo).cls;
     }
 
-    function recordApiUsage(modelName, usageMeta) {
-      if (!usageMeta) return;
+    const USAGE_ACTION_LABELS = {
+      chat: 'Sohbet (1\'e 1 & Grup)',
+      live_stream: 'Canlı Yanıt Akışı',
+      live_ws: 'Canlı Arama (Sesli)',
+      gemini_popup: 'Gemini Arama Popup',
+      tutor: 'AI Tutor',
+      word: 'Kelime & Çeviri',
+      news: 'Haber / Blog Arama',
+      tts: 'Seslendirme (TTS)',
+      daily_feed: 'Günlük Kelimeler',
+      test: 'API Testi'
+    };
+
+    function ensureUsageState() {
+      if (!state.usage || typeof state.usage !== 'object') {
+        state.usage = { budgetUsd: 5, spentUsd: 0, totalTokens: 0, requests: 0, byAction: {}, recentEvents: [] };
+      }
+      if (!state.usage.byAction || typeof state.usage.byAction !== 'object') state.usage.byAction = {};
+      if (!Array.isArray(state.usage.recentEvents)) state.usage.recentEvents = [];
+      return state.usage;
+    }
+
+    function resolveUsageActionKey(task, opts = {}) {
+      if (opts.usageAction && USAGE_ACTION_LABELS[opts.usageAction]) return opts.usageAction;
+      if (opts.liveFast) return 'live_stream';
+      if (task === 'chat' || task === 'tutor' || task === 'word') return task;
+      return 'chat';
+    }
+
+    function recordApiUsage(modelName, usageMeta, actionKey = 'chat', estFallback = null) {
+      const u = ensureUsageState();
       const pricing = MODEL_PRICING[modelName] || MODEL_PRICING['gemini-3.5-flash-lite'];
-      const inTok = usageMeta.promptTokenCount || 0;
-      const outTok = usageMeta.candidatesTokenCount || 0;
+      let inTok = Number(usageMeta?.promptTokenCount) || 0;
+      let outTok = Number(usageMeta?.candidatesTokenCount) || 0;
+      if (usageMeta && !outTok && Number(usageMeta.totalTokenCount) > inTok) {
+        outTok = Number(usageMeta.totalTokenCount) - inTok;
+      }
+      if (inTok === 0 && outTok === 0 && estFallback) {
+        inTok = Math.max(0, Math.round(Number(estFallback.inTok) || 0));
+        outTok = Math.max(0, Math.round(Number(estFallback.outTok) || 0));
+      }
+      if (inTok === 0 && outTok === 0) return;
       const cost = (inTok / 1e6) * pricing.inPerM + (outTok / 1e6) * pricing.outPerM;
-      state.usage.spentUsd = (state.usage.spentUsd || 0) + cost;
-      state.usage.totalTokens = (state.usage.totalTokens || 0) + inTok + outTok;
-      state.usage.requests = (state.usage.requests || 0) + 1;
-      saveJSON(STORAGE_KEYS.USAGE, state.usage);
+      const act = USAGE_ACTION_LABELS[actionKey] ? actionKey : 'chat';
+
+      u.spentUsd = (Number(u.spentUsd) || 0) + cost;
+      u.totalTokens = (Number(u.totalTokens) || 0) + inTok + outTok;
+      u.requests = (Number(u.requests) || 0) + 1;
+      if (!u.byAction[act]) {
+        u.byAction[act] = { label: USAGE_ACTION_LABELS[act], cost: 0, inTok: 0, outTok: 0, requests: 0 };
+      }
+      u.byAction[act].cost += cost;
+      u.byAction[act].inTok += inTok;
+      u.byAction[act].outTok += outTok;
+      u.byAction[act].requests += 1;
+
+      u.recentEvents.push({
+        ts: Date.now(),
+        action: act,
+        model: modelName || 'unknown',
+        inTok,
+        outTok,
+        cost
+      });
+      if (u.recentEvents.length > 150) u.recentEvents = u.recentEvents.slice(-150);
+
+      saveJSON(STORAGE_KEYS.USAGE, u);
       updateUsageUI();
     }
 
     function updateUsageUI() {
-      const budget = Math.max(0.5, Number(state.usage.budgetUsd) || 5);
-      const spent = Number(state.usage.spentUsd) || 0;
+      const u = ensureUsageState();
+      const budget = Math.max(0.5, Number(u.budgetUsd) || 5);
+      const spent = Number(u.spentUsd) || 0;
       const remaining = Math.max(0, budget - spent);
       const pct = Math.max(0, Math.min(100, Math.round((remaining / budget) * 100)));
       const chatModel = state.models?.chat || 'gemini-3.5-flash-lite';
@@ -9097,9 +9381,384 @@ Return ONLY the 3 complete English paragraphs.`;
       const pctEl = document.getElementById('settingsUsagePct');
       const barEl = document.getElementById('settingsUsageBar');
       const statsEl = document.getElementById('settingsUsageStats');
-      if (pctEl) pctEl.textContent = `%${pct} • ~${estMsgs} mesaj`;
+      const breakdownEl = document.getElementById('settingsUsageBreakdown');
+      if (pctEl) pctEl.textContent = `%${pct} kalan • ~${estMsgs.toLocaleString('tr-TR')} mesaj`;
       if (barEl) barEl.style.width = `${pct}%`;
-      if (statsEl) statsEl.textContent = `Harcanan: $${spent.toFixed(4)} / $${budget.toFixed(2)} • ${(state.usage.totalTokens || 0).toLocaleString()} token`;
+      if (statsEl) statsEl.textContent = `Harcanan: $${spent.toFixed(4)} / $${budget.toFixed(2)} • ${(u.requests || 0).toLocaleString('tr-TR')} istek • ${(u.totalTokens || 0).toLocaleString('tr-TR')} token`;
+
+      if (breakdownEl) {
+        const entries = Object.entries(u.byAction || {})
+          .map(([k, v]) => ({ key: k, ...v }))
+          .filter(x => x && (x.cost > 0 || x.requests > 0))
+          .sort((a, b) => (b.cost || 0) - (a.cost || 0));
+        if (!entries.length) {
+          breakdownEl.innerHTML = `<div class="text-[11px] text-[var(--v2-ink-muted)]">Henüz kaydedilen API harcaması yok. Sohbet, Tutor, Haber, TTS, Arama ve Canlı Arama harcamaları burada otomatik toplanır.</div>`;
+        } else {
+          const totalCost = entries.reduce((acc, x) => acc + (x.cost || 0), 0) || spent || 0.000001;
+          breakdownEl.innerHTML = `
+            <div class="text-[10.5px] font-bold uppercase tracking-wider text-[var(--v2-ink-muted)] mb-0.5">Aksiyon Bazlı API Dağılımı</div>
+            ${entries.slice(0, 6).map(x => {
+              const share = Math.max(2, Math.min(100, Math.round(((x.cost || 0) / totalCost) * 100)));
+              const tok = (x.inTok || 0) + (x.outTok || 0);
+              return `
+                <div class="v2-usage-row">
+                  <div class="flex items-center justify-between gap-2 text-[11.5px]">
+                    <span class="font-semibold text-[var(--v2-ink)] truncate">${escapeHtml(x.label || USAGE_ACTION_LABELS[x.key] || x.key)}</span>
+                    <span class="font-bold text-[var(--v2-brand-ink)] whitespace-nowrap">$${(x.cost || 0).toFixed(4)} <span class="text-[var(--v2-ink-muted)] font-medium">(${x.requests}x • ${tok.toLocaleString('tr-TR')}t)</span></span>
+                  </div>
+                  <div class="v2-usage-bar-track"><div class="v2-usage-bar-fill" style="width:${share}%"></div></div>
+                </div>`;
+            }).join('')}`;
+        }
+      }
+    }
+
+    // === DAILY SYSTEM CHECK ENGINE (Runs max once per 24h automatically) ===
+    const SYSTEM_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+    function ensureSystemCheckState() {
+      if (!state.systemCheck || typeof state.systemCheck !== 'object') {
+        state.systemCheck = { lastRunTs: 0, overall: 'pending', summary: '', checks: [], errorLog: [], netEvents: [] };
+      }
+      if (!Array.isArray(state.systemCheck.checks)) state.systemCheck.checks = [];
+      if (!Array.isArray(state.systemCheck.errorLog)) state.systemCheck.errorLog = [];
+      if (!Array.isArray(state.systemCheck.netEvents)) state.systemCheck.netEvents = [];
+      return state.systemCheck;
+    }
+
+    function recordSystemError(kind, msg) {
+      try {
+        const sc = ensureSystemCheckState();
+        const cleanMsg = String(msg || 'Bilinmeyen hata').replace(/\s+/g, ' ').trim().slice(0, 180);
+        const now = Date.now();
+        const last = sc.errorLog[sc.errorLog.length - 1];
+        if (last && last.msg === cleanMsg && now - last.ts < 5000) return;
+        sc.errorLog.push({ ts: now, kind: String(kind || 'error'), msg: cleanMsg });
+        if (sc.errorLog.length > 30) sc.errorLog = sc.errorLog.slice(-30);
+        saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
+      } catch {}
+    }
+
+    function recordNetSecurityEvent(kind, statusCode, detail = '') {
+      try {
+        const sc = ensureSystemCheckState();
+        sc.netEvents.push({ ts: Date.now(), kind: String(kind || 'api'), status: Number(statusCode) || 0, detail: String(detail || '').slice(0, 100) });
+        if (sc.netEvents.length > 80) sc.netEvents = sc.netEvents.slice(-80);
+        saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
+      } catch {}
+    }
+
+    function installSystemErrorWatchers() {
+      if (window._novmaErrorWatchersInstalled) return;
+      window._novmaErrorWatchersInstalled = true;
+      window.addEventListener('error', (ev) => {
+        if (ev?.target && ev.target !== window && (ev.target.tagName === 'IMG' || ev.target.tagName === 'SCRIPT')) return;
+        recordSystemError('error', ev?.message || 'JS Çalışma Hatası');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        const reason = ev?.reason?.message || String(ev?.reason || 'Promise hatası');
+        if (/AbortError|Failed to fetch/i.test(reason)) return;
+        recordSystemError('rejection', reason);
+      });
+    }
+
+    function estimateLocalStorageKb() {
+      let bytes = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || '';
+          const v = localStorage.getItem(k) || '';
+          bytes += (k.length + v.length) * 2;
+        }
+      } catch {}
+      return Math.round(bytes / 1024);
+    }
+
+    function formatCheckTimeTr(ts) {
+      if (!ts) return 'Henüz çalışmadı';
+      try {
+        return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+      } catch {
+        return '';
+      }
+    }
+
+    function renderSystemCheckUI() {
+      const sc = ensureSystemCheckState();
+      const metaEl = document.getElementById('settingsCheckMeta');
+      const sumEl = document.getElementById('settingsCheckSummaryBox');
+      const listEl = document.getElementById('settingsCheckResultsList');
+      if (metaEl) {
+        metaEl.textContent = sc.lastRunTs
+          ? `Son kontrol: ${formatCheckTimeTr(sc.lastRunTs)} • 24s otomatik`
+          : '24 saatte bir otomatik kontrol';
+      }
+      if (sumEl) {
+        sumEl.className = `v2-check-summary ${sc.overall === 'ok' ? 'is-ok' : (sc.overall === 'warn' ? 'is-warn' : (sc.overall === 'error' ? 'is-error' : ''))}`;
+        sumEl.textContent = sc.summary || 'Henüz günlük kontrol çalıştırılmadı. İlk kontrol otomatik olarak arka planda yapılır.';
+      }
+      if (listEl) {
+        if (!sc.checks.length) {
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.innerHTML = sc.checks.map(c => {
+          const cls = c.status === 'ok' ? 'is-ok' : (c.status === 'warn' ? 'is-warn' : 'is-error');
+          const badge = c.status === 'ok' ? 'OK' : (c.status === 'warn' ? 'UYARI' : 'SORUN');
+          return `
+            <div class="v2-check-item">
+              <span class="v2-check-dot ${cls}" aria-hidden="true"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[12px] font-bold text-[var(--v2-ink)]">${escapeHtml(c.title)}</span>
+                  <span class="text-[10px] font-extrabold opacity-75">${badge}</span>
+                </div>
+                <div class="text-[11px] text-[var(--v2-ink-muted)] leading-snug mt-0.5 break-words">${escapeHtml(c.detail)}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    async function runSystemHealthCheck(opts = {}) {
+      if (state._systemCheckRunning) return state.systemCheck;
+      state._systemCheckRunning = true;
+      const btn = document.getElementById('runSettingsCheckBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Kontrol...'; }
+
+      const now = Date.now();
+      const dayAgo = now - 24 * 60 * 60 * 1000;
+      const sc = ensureSystemCheckState();
+      const checks = [];
+
+      try {
+        // 1. Uygulama doğru çalışıyor mu?
+        const hasCoreDom = Boolean(document.getElementById('novmaAppRoot') && document.getElementById('messagesContainer') && document.getElementById('dailyFeedFullPage'));
+        const hasFriends = Array.isArray(state.friends) && state.friends.length > 0;
+        const swOk = ('serviceWorker' in navigator);
+        checks.push({
+          id: 'app',
+          title: 'Uygulama Sağlığı',
+          status: (hasCoreDom && hasFriends) ? 'ok' : 'error',
+          detail: hasCoreDom && hasFriends
+            ? `Arayüz, ${state.friends.length} arkadaş, ${state.groups?.length || 0} grup hazır • SW: ${swOk ? 'destekli' : 'yok'}.`
+            : 'Bazı temel arayüz veya veri bileşenleri eksik görünüyor.'
+        });
+
+        // 2. Buglar oluşuyor mu?
+        const recentBugs = (sc.errorLog || []).filter(e => e && e.ts >= dayAgo);
+        checks.push({
+          id: 'bugs',
+          title: 'Bug & Hata Kaydı (24s)',
+          status: recentBugs.length === 0 ? 'ok' : (recentBugs.length >= 4 ? 'error' : 'warn'),
+          detail: recentBugs.length === 0
+            ? 'Son 24 saatte yakalanan JS/uygulama hatası yok.'
+            : `${recentBugs.length} hata kaydedildi. Son: "${recentBugs[recentBugs.length - 1].msg.slice(0, 95)}"`
+        });
+
+        // 3. Gemini Modelleri & API Güncel mi?
+        const apiKey = getActiveApiKey();
+        let apiStatus = 'warn';
+        let apiDetail = 'Gemini API anahtarı henüz girilmemiş.';
+        let modelStatus = 'warn';
+        let modelDetail = 'Model kontrolü için Gemini API anahtarı gerekli.';
+        if (apiKey) {
+          const t0 = performance.now();
+          try {
+            const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`, {}, 6500);
+            const ms = Math.round(performance.now() - t0);
+            if (res.ok) {
+              const data = await res.json();
+              const ids = new Set((data?.models || []).map(m => String(m.name || '').replace(/^models\//, '')));
+              apiStatus = 'ok';
+              apiDetail = `Gemini API aktif (${ms} ms, ${ids.size} model listelendi).`;
+              const activeSet = [
+                ['Sohbet', state.models?.chat],
+                ['Kelime', state.models?.word],
+                ['Tutor', state.models?.tutor]
+              ].filter(([, m]) => Boolean(m));
+              const missing = activeSet.filter(([, m]) => !ids.has(m)).map(([lbl, m]) => `${lbl}:${m}`);
+              const heliumOk = ids.has('gemini-helium');
+              if (!missing.length) {
+                modelStatus = 'ok';
+                modelDetail = `Tüm aktif modeller güncel • Gemini Helium: ${heliumOk ? 'mevcut' : 'listede görünmedi'}.`;
+              } else {
+                modelStatus = 'warn';
+                modelDetail = `Eksik/eski model: ${missing.join(', ')}. Ayarlardan güncelle.`;
+              }
+            } else {
+              recordNetSecurityEvent('gemini_check', res.status, 'Model listesi hatası');
+              apiStatus = (res.status === 401 || res.status === 403) ? 'error' : 'warn';
+              apiDetail = `Gemini API HTTP ${res.status} döndürdü (${ms} ms).`;
+              modelStatus = 'warn';
+              modelDetail = `Model listesi alınamadı (HTTP ${res.status}).`;
+            }
+          } catch (err) {
+            apiStatus = 'warn';
+            apiDetail = `Gemini API bağlantı kontrolü zaman aşımı / ağ hatası.`;
+            modelStatus = 'warn';
+            modelDetail = 'Ağ hatası nedeniyle model sürümü doğrulanamadı.';
+          }
+        }
+        // Check Apple Podcasts public API availability too
+        try {
+          const pRes = await fetchWithTimeout('https://itunes.apple.com/search?media=podcast&limit=1&term=technology', {}, 4500);
+          apiDetail += ` • Podcast API: ${pRes.ok ? 'OK' : 'HTTP ' + pRes.status}`;
+          if (!pRes.ok && apiStatus === 'ok') apiStatus = 'warn';
+        } catch {
+          apiDetail += ' • Podcast API: ulaşılamadı';
+        }
+        checks.push({ id: 'apis', title: 'API Sağlığı & Bağlantı', status: apiStatus, detail: apiDetail });
+        checks.push({ id: 'models', title: 'Gemini Modelleri Güncelliği', status: modelStatus, detail: modelDetail });
+
+        // 4. GitHub'dan çekilemeyen / indexlenemeyen dosya var mı?
+        const ghMissing = [];
+        let ghChecked = 0;
+        const ghTargets = ['./models.json', './manifest.json'];
+        for (const p of ghTargets) {
+          ghChecked++;
+          try {
+            const r = await fetchWithTimeout(p, { cache: 'no-store' }, 4500);
+            if (!r.ok) ghMissing.push(`${p} (${r.status})`);
+          } catch {
+            ghMissing.push(`${p} (erişilemedi)`);
+          }
+        }
+        checks.push({
+          id: 'github',
+          title: 'GitHub & Dosya İndeksleme',
+          status: ghMissing.length === 0 ? 'ok' : 'warn',
+          detail: ghMissing.length === 0
+            ? `${ghChecked} temel yayın dosyası (models.json, manifest.json) erişilebilir.`
+            : `Çekilemeyen dosya: ${ghMissing.join(', ')}`
+        });
+
+        // 5. Güvenlik & Spam aktivitesi
+        const recentNet = (sc.netEvents || []).filter(e => e && e.ts >= dayAgo);
+        const spam429 = recentNet.filter(e => e.status === 429).length;
+        const authErrs = recentNet.filter(e => e.status === 401 || e.status === 403).length;
+        const allUrls = [
+          ...(state.newsCache?.items || []).map(x => x?.url),
+          ...(state.library?.savedNews || []).map(x => x?.url),
+          ...(state.library?.podcasts || []).map(x => x?.audioUrl)
+        ].filter(Boolean);
+        const unsafeUrls = allUrls.filter(u => /^\s*(javascript|vbscript|data):/i.test(String(u))).length;
+        const isHttps = location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+        let secStatus = 'ok';
+        const secNotes = [];
+        if (unsafeUrls > 0) { secStatus = 'error'; secNotes.push(`${unsafeUrls} güvensiz URL`); }
+        if (authErrs >= 3) { secStatus = 'error'; secNotes.push(`${authErrs} yetki hatası (401/403)`); }
+        if (spam429 >= 5) { if (secStatus === 'ok') secStatus = 'warn'; secNotes.push(`${spam429} hız limiti (429)`); }
+        if (!isHttps) { if (secStatus === 'ok') secStatus = 'warn'; secNotes.push('HTTP bağlantısı'); }
+        checks.push({
+          id: 'security',
+          title: 'Güvenlik & Spam Kontrolü',
+          status: secStatus,
+          detail: secNotes.length
+            ? `Tespit: ${secNotes.join(' • ')} • Ayarlar PIN kilidi aktif.`
+            : `Temiz • 0 güvensiz bağlantı • 401/403: ${authErrs}, 429: ${spam429} • PIN kilidi aktif.`
+        });
+
+        // 6. Olağan dışı kullanım aktivitesi
+        const u = ensureUsageState();
+        const ev24 = (u.recentEvents || []).filter(e => e && e.ts >= dayAgo);
+        const spend24 = ev24.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+        const budget = Math.max(0.5, Number(u.budgetUsd) || 5);
+        const remPct = Math.round((Math.max(0, budget - (Number(u.spentUsd) || 0)) / budget) * 100);
+        const nightBurst = ev24.filter(e => {
+          const hr = new Date(e.ts).getHours();
+          return hr >= 2 && hr < 5;
+        }).length;
+        const anomalies = [];
+        if (ev24.length >= 120) anomalies.push(`yüksek yoğunluk (${ev24.length} istek/24s)`);
+        if (spend24 > budget * 0.25) anomalies.push(`24s içinde bütçenin %${Math.round((spend24 / budget) * 100)}'i harcandı`);
+        if (remPct < 15) anomalies.push(`kalan bütçe kritik (%${remPct})`);
+        if (nightBurst >= 35) anomalies.push(`gece yoğun kullanımı (${nightBurst} istek)`);
+        checks.push({
+          id: 'anomaly',
+          title: 'Olağan Dışı Kullanım (24s)',
+          status: anomalies.length === 0 ? 'ok' : (remPct < 10 ? 'error' : 'warn'),
+          detail: anomalies.length === 0
+            ? `Normal • Son 24s: ${ev24.length} istek, $${spend24.toFixed(4)} • Kalan bütçe: %${remPct}.`
+            : `Dikkat: ${anomalies.join(' • ')}.`
+        });
+
+        // 7. Aşırı API tüketen aksiyonlar
+        const actionRows = Object.entries(u.byAction || {})
+          .map(([k, v]) => ({ key: k, label: v.label || USAGE_ACTION_LABELS[k] || k, cost: Number(v.cost) || 0, requests: Number(v.requests) || 0 }))
+          .filter(x => x.cost > 0 || x.requests > 0)
+          .sort((a, b) => b.cost - a.cost);
+        const totalActCost = actionRows.reduce((a, b) => a + b.cost, 0);
+        let topStatus = 'ok';
+        let topDetail = 'Henüz kayıtlı API tüketimi yok.';
+        if (actionRows.length && totalActCost > 0) {
+          const top = actionRows[0];
+          const share = Math.round((top.cost / totalActCost) * 100);
+          topDetail = actionRows.slice(0, 3).map(x => `${x.label}: $${x.cost.toFixed(4)} (${Math.round((x.cost / totalActCost) * 100)}%)`).join(' • ');
+          if (share >= 65 && totalActCost >= 0.05) topStatus = 'warn';
+        }
+        checks.push({
+          id: 'top_consumers',
+          title: 'En Çok API Tüketen Aksiyonlar',
+          status: topStatus,
+          detail: topDetail
+        });
+
+        // 8. Arka Plan Sistem Kontrolleri (Depolama, Önbellek, Yedek)
+        const lsKb = estimateLocalStorageKb();
+        const lsPct = Math.min(100, Math.round((lsKb / 5120) * 100));
+        const newsCnt = state.newsCache?.items?.length || 0;
+        const vidCnt = state.v2FeedVideoCache?.items?.length || 0;
+        const lastBackupTs = Number(state.driveBackup?.lastBackupTs || 0);
+        const backupAgeDays = lastBackupTs ? Math.floor((now - lastBackupTs) / (24 * 60 * 60 * 1000)) : null;
+        const bgNotes = [
+          `Depolama: ${lsKb} KB (~%${lsPct})`,
+          `Önbellek: ${newsCnt} haber, ${vidCnt} video/podcast`,
+          `Kütüphane: ${state.library?.words?.length || 0} kelime, ${state.library?.podcasts?.length || 0} podcast`,
+          backupAgeDays === null ? 'Yedek: henüz yok' : `Son yedek: ${backupAgeDays} gün önce`
+        ];
+        const bgWarn = lsPct >= 80 || (backupAgeDays !== null && backupAgeDays >= 14);
+        checks.push({
+          id: 'background',
+          title: 'Arka Plan & Depolama Sağlığı',
+          status: lsPct >= 92 ? 'error' : (bgWarn ? 'warn' : 'ok'),
+          detail: bgNotes.join(' • ')
+        });
+
+        const okCnt = checks.filter(c => c.status === 'ok').length;
+        const warnCnt = checks.filter(c => c.status === 'warn').length;
+        const errCnt = checks.filter(c => c.status === 'error').length;
+        const overall = errCnt > 0 ? 'error' : (warnCnt > 0 ? 'warn' : 'ok');
+        const summary = errCnt > 0
+          ? `Sistem Check: ${okCnt}/${checks.length} OK • ${errCnt} sorun, ${warnCnt} uyarı`
+          : (warnCnt > 0
+            ? `Sistem Check: ${okCnt}/${checks.length} OK • ${warnCnt} uyarı`
+            : `Sistem Check: Tüm kontroller sağlıklı (${okCnt}/${checks.length} OK)`);
+
+        sc.lastRunTs = now;
+        sc.overall = overall;
+        sc.summary = summary;
+        sc.checks = checks;
+        saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
+
+        renderSystemCheckUI();
+        if (typeof buildTickerItems === 'function') buildTickerItems();
+        if (typeof updateDailyBadge === 'function') updateDailyBadge();
+        if (opts.manual) showToast(summary, overall === 'error' ? 'error' : (overall === 'warn' ? 'info' : 'success'));
+        return sc;
+      } finally {
+        state._systemCheckRunning = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Şimdi Kontrol Et'; }
+      }
+    }
+
+    async function maybeRunDailySystemCheck(reason = 'auto') {
+      const sc = ensureSystemCheckState();
+      if (sc.lastRunTs && (Date.now() - Number(sc.lastRunTs) < SYSTEM_CHECK_INTERVAL_MS)) {
+        renderSystemCheckUI();
+        return { skipped: true, lastRunTs: sc.lastRunTs };
+      }
+      return runSystemHealthCheck({ manual: false, reason });
     }
 
     function updateChatSfxButtonUI() {
@@ -9973,10 +10632,13 @@ Return ONLY the 3 complete English paragraphs.`;
 
             if (res.ok) {
               const data = await res.json();
-              recordApiUsage(model, data.usageMetadata);
               const cand = data.candidates?.[0];
               const parts = cand?.content?.parts || [];
               const text = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
+              const actKey = resolveUsageActionKey(task, options);
+              const estIn = Math.ceil((JSON.stringify(body.contents || []).length + JSON.stringify(body.systemInstruction || '').length) / 4);
+              const estOut = Math.ceil((text || '').length / 4);
+              recordApiUsage(model, data.usageMetadata, actKey, { inTok: estIn, outTok: estOut });
               if (text) {
                 if (options.liveFast) {
                   state._cachedWorkingLiveModel = model;
@@ -9994,6 +10656,9 @@ Return ONLY the 3 complete English paragraphs.`;
               break;
             }
 
+            if (res.status === 401 || res.status === 403 || res.status === 429) {
+              recordNetSecurityEvent(resolveUsageActionKey(task, options), res.status, model);
+            }
             const errJson = await res.json().catch(() => ({}));
             const errMsg = `HTTP ${res.status}: ${errJson?.error?.message || res.statusText}`;
             lastErr = errMsg;
@@ -10086,7 +10751,9 @@ Return ONLY the 3 complete English paragraphs.`;
             if (fullText.trim()) {
               state._cachedWorkingLiveModel = model;
               if (!withExtras) state._cachedLiveSkipExtras = true;
-              if (lastUsage) recordApiUsage(model, lastUsage);
+              const estIn = Math.ceil((JSON.stringify(body.contents || []).length + JSON.stringify(body.systemInstruction || '').length) / 4);
+              const estOut = Math.ceil(fullText.length / 4);
+              recordApiUsage(model, lastUsage, 'live_stream', { inTok: estIn, outTok: estOut });
               return fullText.trim();
             }
             break;
@@ -10129,10 +10796,20 @@ Return ONLY the 3 complete English paragraphs.`;
               }
             })
           }, timeoutMs);
-          if (!res.ok) continue;
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403 || res.status === 429) {
+              recordNetSecurityEvent('tts', res.status, ttsModel);
+            }
+            continue;
+          }
           const data = await res.json();
           const inline = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData;
           if (!inline?.data) continue;
+          const estInTok = Math.max(10, Math.ceil(spokenText.length / 4));
+          const pcmBytes = Math.floor((inline.data.length * 3) / 4);
+          const estAudioSec = Math.max(1, pcmBytes / (24000 * 2));
+          const estOutTok = Math.round(estAudioSec * 32);
+          recordApiUsage(ttsModel, data.usageMetadata, 'tts', { inTok: estInTok, outTok: estOutTok });
           if (options.liveFast) state._cachedWorkingLiveTtsModel = ttsModel;
           else state._cachedWorkingTtsModel = ttsModel;
           const rateMatch = String(inline.mimeType || '').match(/rate=(\d+)/i);
@@ -11832,7 +12509,8 @@ Return ONLY a JSON array (no markdown):
       const feed = state.dailyFeed;
       const goalsLeft = typeof getMissingDailyGoals === 'function' ? getMissingDailyGoals().length : 0;
       const unseenDailyWords = (feed && !feed.seen) ? (feed.words?.length ? 1 : 1) : 0;
-      const count = Math.min(99, goalsLeft + unseenDailyWords);
+      const checkAlert = (state.systemCheck && (state.systemCheck.overall === 'warn' || state.systemCheck.overall === 'error')) ? 1 : 0;
+      const count = Math.min(99, goalsLeft + unseenDailyWords + checkAlert);
       if (count <= 0) {
         badge.classList.add('hidden');
         return;
@@ -11899,7 +12577,8 @@ Return ONLY a JSON array (no markdown):
           state.stats?.todayWords ? 1 : 0,
           state.stats?.todayWritings ? 1 : 0,
           state.stats?.todayNewsRead ? 1 : 0,
-          (state.library?.podcasts || []).length
+          (state.library?.podcasts || []).length,
+          state.systemCheck?.lastRunTs || 0
         ].join('|');
       };
       const feedSig = computeFeedSig();
@@ -12143,6 +12822,20 @@ Return ONLY a JSON array (no markdown):
           }
         }
       } else {
+        // Daily System Check Summary Banner (from once-per-24h automatic check)
+        const scDaily = state.systemCheck;
+        if (scDaily && scDaily.lastRunTs && scDaily.summary) {
+          const scCls = scDaily.overall === 'ok' ? 'is-ok' : (scDaily.overall === 'error' ? 'is-error' : 'is-warn');
+          html += `<div class="v2-feed-sec-label">Günlük sistem özeti</div>
+            <div class="v2-daily-check-banner ${scCls}">
+              <span class="v2-check-dot ${scCls} !mt-0" aria-hidden="true"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-[13.5px] font-bold leading-snug text-[var(--v2-ink)]">${escapeHtml(scDaily.summary)}</div>
+                <div class="text-[11.5px] text-[var(--v2-ink-muted)] mt-0.5">${escapeHtml(formatCheckTimeTr(scDaily.lastRunTs))} • Ayarlar → Check</div>
+              </div>
+              <button type="button" id="openCheckFromDailyBtn" class="v2-pill-action flex-shrink-0">Detay</button>
+            </div>`;
+        }
         // Daily Goals, 2 B2-C1 Words & YouTube Recommendation (clean v2 cards)
         const missingGoals = getMissingDailyGoals();
         if (missingGoals.length) {
@@ -12416,6 +13109,12 @@ Return ONLY a JSON array (no markdown):
             showToast('Zaten kayıtlı', 'info');
           }
         });
+      });
+
+      document.getElementById('openCheckFromDailyBtn')?.addEventListener('click', () => {
+        document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+        state._openSettingsToCheck = true;
+        document.getElementById('openSettingsBtn')?.click();
       });
 
       container.querySelectorAll('[data-goal-act]').forEach(btn => {
@@ -17708,8 +18407,14 @@ LIVE PHONE CALL STYLE RULES:
           return;
         }
 
+        if (msg.usageMetadata) {
+          state._liveWsTurnUsage = msg.usageMetadata;
+        }
+
         if (msg.setupComplete) {
           didSetupComplete = true;
+          state._liveWsTurnAudioBytes = 0;
+          state._liveWsTurnUsage = null;
           clearTimeout(state.liveCallWsConnectTimer);
           state.liveCallWsConnectTimer = null;
           state.liveCallWsReady = true;
@@ -17737,6 +18442,7 @@ LIVE PHONE CALL STYLE RULES:
           for (const part of parts) {
             const inl = part?.inlineData;
             if (inl?.data && /audio/i.test(inl.mimeType || '')) {
+              state._liveWsTurnAudioBytes = (state._liveWsTurnAudioBytes || 0) + Math.floor((inl.data.length * 3) / 4);
               enqueueLiveWsPcmChunk(inl.data, inl.mimeType, sessionId);
             }
           }
@@ -17754,6 +18460,12 @@ LIVE PHONE CALL STYLE RULES:
         }
 
         if (sc.turnComplete) {
+          const audioSec = Math.max(0, (state._liveWsTurnAudioBytes || 0) / (24000 * 2));
+          const inTxEst = Math.max(20, Math.ceil(String(state.liveCallPendingUserTx || '').length / 3) + 60);
+          const outTokEst = Math.max(10, Math.round(audioSec * 32));
+          recordApiUsage(modelName, state._liveWsTurnUsage, 'live_ws', { inTok: inTxEst, outTok: outTokEst });
+          state._liveWsTurnAudioBytes = 0;
+          state._liveWsTurnUsage = null;
           state.liveCallModelTurnDone = true;
           commitLiveWsTurnToHistory(friend.name);
           if (!state.liveCallActiveAudioSources || state.liveCallActiveAudioSources.size === 0) {
@@ -18564,7 +19276,10 @@ self.addEventListener('fetch', event => {
       window.addEventListener('pagehide', () => persistCriticalStateVaultNow());
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) persistCriticalStateVaultNow();
-        else runAutoFeedCycle('resume');
+        else {
+          runAutoFeedCycle('resume');
+          maybeRunDailySystemCheck('resume');
+        }
       });
 
       if (localStorage.getItem(STORAGE_KEYS.THEME) === 'dark') {
@@ -18615,6 +19330,9 @@ self.addEventListener('fetch', event => {
         const item = items[state.tickerIndex % items.length];
         if (item.kind === 'news') {
           openNewsFullPage(item.newsIndex || 0);
+        } else if (item.kind === 'check') {
+          state._openSettingsToCheck = true;
+          document.getElementById('openSettingsBtn')?.click();
         } else {
           state.activeLibSub = item.libSub || 'words';
           switchSidebarNav(item.navTarget || 'library');
@@ -19659,7 +20377,14 @@ self.addEventListener('fetch', event => {
         showToast('Profilin kaydedildi! AI arkadaşların artık seni buna göre tanıyor.', 'success');
       });
 
-      // Settings Modal
+      // Settings Modal (Protected by 4-digit PIN lock)
+      const verifySettingsPin = (pin) => {
+        const s = `novma_set_pin:${String(pin || '').trim()}`;
+        let x = 5381;
+        for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) >>> 0;
+        return x.toString(16) === '44203fc';
+      };
+
       const openSettingsModal = async () => {
         await restorePersistedApiKey();
         populateModelSelectors();
@@ -19673,13 +20398,107 @@ self.addEventListener('fetch', event => {
         document.getElementById('settingsBudgetInput').value = state.usage?.budgetUsd || 5;
         renderBubbleThemePicker();
         updateUsageUI();
+        renderSystemCheckUI();
         updateDriveBackupStatusUI();
         updateSettingsSheetsCountUI();
         updateChatSfxButtonUI();
         document.getElementById('settingsModal').classList.remove('hidden');
+        if (state._openSettingsToCheck) {
+          state._openSettingsToCheck = false;
+          setTimeout(() => {
+            document.getElementById('settingsCheckSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        }
       };
-      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+
+      const pinModal = document.getElementById('settingsPinModal');
+      const pinDotsWrap = document.getElementById('settingsPinDots');
+      const pinErrEl = document.getElementById('settingsPinError');
+      let pinBuffer = '';
+      const renderPinDots = (isErr = false) => {
+        if (!pinDotsWrap) return;
+        const dots = [...pinDotsWrap.querySelectorAll('.v2-pin-dot')];
+        dots.forEach((d, idx) => {
+          d.classList.toggle('is-filled', !isErr && idx < pinBuffer.length);
+          d.classList.toggle('is-error', isErr);
+        });
+      };
+      const closeSettingsPinModal = () => {
+        pinBuffer = '';
+        if (pinErrEl) pinErrEl.textContent = '';
+        renderPinDots(false);
+        pinModal?.classList.add('hidden');
+      };
+      const openSettingsPinGate = () => {
+        pinBuffer = '';
+        if (pinErrEl) pinErrEl.textContent = '';
+        renderPinDots(false);
+        pinModal?.classList.remove('hidden');
+      };
+      const submitPinDigit = (digit) => {
+        if (!pinModal || pinModal.classList.contains('hidden')) return;
+        if (pinBuffer.length >= 4) return;
+        if (pinErrEl) pinErrEl.textContent = '';
+        pinBuffer += String(digit);
+        renderPinDots(false);
+        if (pinBuffer.length === 4) {
+          if (verifySettingsPin(pinBuffer)) {
+            closeSettingsPinModal();
+            openSettingsModal();
+          } else {
+            renderPinDots(true);
+            if (pinErrEl) pinErrEl.textContent = 'Hatalı şifre! Tekrar dene.';
+            pinDotsWrap?.classList.remove('v2-pin-shake');
+            void pinDotsWrap?.offsetWidth;
+            pinDotsWrap?.classList.add('v2-pin-shake');
+            setTimeout(() => {
+              pinBuffer = '';
+              renderPinDots(false);
+            }, 420);
+          }
+        }
+      };
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsPinGate);
+      document.getElementById('closeSettingsPinBtn')?.addEventListener('click', closeSettingsPinModal);
+      pinModal?.addEventListener('click', e => {
+        if (e.target.id === 'settingsPinModal') {
+          state._openSettingsToCheck = false;
+          closeSettingsPinModal();
+        }
+      });
+      pinModal?.querySelectorAll('[data-pin-digit]').forEach(btn => {
+        btn.addEventListener('click', () => submitPinDigit(btn.dataset.pinDigit));
+      });
+      pinModal?.querySelectorAll('[data-pin-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.pinAct;
+          if (act === 'clear') pinBuffer = '';
+          else if (act === 'back') pinBuffer = pinBuffer.slice(0, -1);
+          if (pinErrEl) pinErrEl.textContent = '';
+          renderPinDots(false);
+        });
+      });
+      document.addEventListener('keydown', e => {
+        if (!pinModal || pinModal.classList.contains('hidden')) return;
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          submitPinDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          pinBuffer = pinBuffer.slice(0, -1);
+          if (pinErrEl) pinErrEl.textContent = '';
+          renderPinDots(false);
+        } else if (e.key === 'Escape') {
+          state._openSettingsToCheck = false;
+          closeSettingsPinModal();
+        }
+      });
+
       document.getElementById('closeSettingsBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+      document.getElementById('runSettingsCheckBtn')?.addEventListener('click', () => {
+        runSystemHealthCheck({ manual: true, reason: 'manual' });
+      });
       document.getElementById('settingsSyncAllSheetsBtn')?.addEventListener('click', e => {
         syncAllWordsAndTipsToSheet(e.currentTarget);
       });
@@ -19709,12 +20528,15 @@ self.addEventListener('fetch', event => {
         b.addEventListener('click', () => { document.getElementById('settingsBudgetInput').value = b.dataset.budget; });
       });
       document.getElementById('resetUsageBtn').addEventListener('click', () => {
-        state.usage.spentUsd = 0;
-        state.usage.totalTokens = 0;
-        state.usage.requests = 0;
-        saveJSON(STORAGE_KEYS.USAGE, state.usage);
+        const u = ensureUsageState();
+        u.spentUsd = 0;
+        u.totalTokens = 0;
+        u.requests = 0;
+        u.byAction = {};
+        u.recentEvents = [];
+        saveJSON(STORAGE_KEYS.USAGE, u);
         updateUsageUI();
-        showToast('Token sayacı sıfırlandı.', 'info');
+        showToast('Tüm uygulama API sayacı sıfırlandı.', 'info');
       });
       document.getElementById('presetQualityBtn').addEventListener('click', () => {
         document.getElementById('settingsChatModel').value = 'gemini-helium';
@@ -19776,7 +20598,7 @@ self.addEventListener('fetch', event => {
 
         const old = state.apiKey;
         state.apiKey = tempKey;
-        const out = await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }] }, { task: 'tutor', enableSearch: false, fastMode: true, returnMeta: true, returnError: true, suppressErrorToast: true });
+        const out = await callGeminiAPI({ contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }] }, { task: 'tutor', usageAction: 'test', enableSearch: false, fastMode: true, returnMeta: true, returnError: true, suppressErrorToast: true });
         if (out && out.text) {
           await persistApiKeyForever(tempKey);
           resBox.className = 'px-3 py-2 rounded-xl text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
@@ -20206,7 +21028,7 @@ self.addEventListener('fetch', event => {
               parts: [{ text: 'Sen NOVMA içindeki hızlı, net ve yardımcı Gemini asistanısın. Kullanıcının yazdığı dilde (varsayılan Türkçe) açık ve düzenli yanıt ver. Gerektiğinde web aramasından yararlan, kısa başlıklar ve madde işaretleri kullan. Kullanıcı fotoğraf gönderirse görseli dikkatlice inceleyip detaylı analiz et. Eğer kullanıcı bir yer, nesne, sanatçı, tasarım, ürün veya görsel görmek istiyorsa yanıtının EN SONUNA tek satır olarak "[IMAGE_QUERY: 4-5 descriptive English photo keywords]" ekleyebilirsin; uygulama bu sorguyla gerçek görsel gösterecektir.' }]
             },
             generationConfig: { temperature: 0.55, maxOutputTokens: 2048 }
-          }, { task: 'tutor', modelOverride: 'gemini-helium', enableSearch: !cleanImg, returnMeta: true, returnError: true, suppressErrorToast: true });
+          }, { task: 'tutor', usageAction: 'gemini_popup', modelOverride: 'gemini-helium', enableSearch: !cleanImg, returnMeta: true, returnError: true, suppressErrorToast: true });
 
           if (result && typeof result === 'object' && result.text) {
             let replyText = String(result.text || '');
@@ -20379,6 +21201,8 @@ self.addEventListener('fetch', event => {
       }
 
       // Boot sequence — paint interactive UI immediately, defer background network fetches
+      installSystemErrorWatchers();
+      renderSystemCheckUI();
       renderChatsList();
       if (window.innerWidth >= 768) {
         openChat(state.activeChatId);
@@ -20391,6 +21215,7 @@ self.addEventListener('fetch', event => {
       scheduleBgInit(() => {
         runAutoFeedCycle('boot');
         ensureDailyFeed(false);
+        maybeRunDailySystemCheck('boot');
       });
       setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
