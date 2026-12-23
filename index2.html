@@ -2128,7 +2128,7 @@
       top: 0;
       left: 0;
       right: 0;
-      z-index: 8;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2170,56 +2170,67 @@
       font-weight: 700;
       max-width: 58%;
     }
-    .v2-shorts-swipe-zone {
+    .v2-shorts-gesture-layer {
       position: absolute;
-      top: 72px;
-      bottom: 132px;
-      width: 28px;
+      inset: 0;
       z-index: 6;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      background: transparent;
     }
-    .v2-shorts-swipe-zone.is-left { left: 0; }
-    .v2-shorts-swipe-zone.is-right { right: 0; width: 58px; }
-    .v2-shorts-nav-rail {
+    .v2-shorts-gesture-layer:active { cursor: grabbing; }
+    .v2-shorts-tap-pulse {
       position: absolute;
-      right: 12px;
+      left: 50%;
       top: 50%;
-      transform: translateY(-50%);
-      z-index: 9;
+      width: 66px;
+      height: 66px;
+      margin-left: -33px;
+      margin-top: -33px;
+      border-radius: 9999px;
+      background: rgba(15, 15, 24, 0.62);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.75);
     }
+    .v2-shorts-tap-pulse.is-show {
+      animation: v2ShortsPulseFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes v2ShortsPulseFade {
+      0% { opacity: 0; transform: scale(0.72); }
+      28% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+    .v2-shorts-glass-btn.is-saved {
+      background: rgba(91, 78, 245, 0.88);
+      border-color: rgba(196, 181, 253, 0.75);
+      color: #fff;
+      box-shadow: 0 4px 14px -2px rgba(91, 78, 245, 0.65);
+    }
+    .v2-shorts-frame-wrap.is-dragging { transition: none !important; }
+    .v2-shorts-frame-wrap.is-snapping { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .v2-shorts-bottom-scrim {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 8;
-      padding: 40px 14px max(18px, env(safe-area-inset-bottom));
-      background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.56) 58%, rgba(0, 0, 0, 0) 100%);
+      z-index: 9;
+      padding: 38px 14px max(20px, env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.45) 56%, rgba(0, 0, 0, 0) 100%);
       color: #fff;
       pointer-events: none;
       touch-action: none;
     }
     .v2-shorts-bottom-scrim > * { pointer-events: auto; }
-    .v2-shorts-action-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .v2-shorts-action-chip:hover { background: rgba(255, 255, 255, 0.24); }
     .v2-pod-inline-state {
       margin-top: 8px;
       padding: 9px 12px;
@@ -5304,18 +5315,21 @@
     <div id="v2ShortsStage" class="v2-shorts-stage">
       <div id="v2ShortsFrameWrap" class="v2-shorts-frame-wrap"></div>
 
-      <!-- Edge swipe zones so mobile users can swipe vertically even while iframe occupies center -->
-      <div id="v2ShortsSwipeLeft" class="v2-shorts-swipe-zone is-left" aria-hidden="true"></div>
-      <div id="v2ShortsSwipeRight" class="v2-shorts-swipe-zone is-right" aria-hidden="true"></div>
+      <!-- Full-screen gesture layer so vertical swipe up/down works everywhere over the iframe, plus tap Play/Pause -->
+      <div id="v2ShortsGestureLayer" class="v2-shorts-gesture-layer" aria-label="Yukarı/aşağı kaydır veya duraklatmak için dokun"></div>
+      <div id="v2ShortsTapPulse" class="v2-shorts-tap-pulse" aria-hidden="true"></div>
 
       <!-- Top Overlay Bar -->
       <div class="v2-shorts-topbar">
         <div class="v2-shorts-progress-dots">
-          <span id="v2ShortsTopicPill" class="truncate" style="color:#fda4af">#Shorts</span>
+          <span id="v2ShortsTopicPill" class="truncate" style="color:#c4b5fd">#Shorts</span>
           <span style="opacity:0.45">•</span>
           <span id="v2ShortsCounter" class="tabular-nums flex-shrink-0">1/1</span>
         </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="v2ShortsSaveBtn" type="button" class="v2-shorts-glass-btn" title="Library → Video'ya kaydet" aria-label="Library Video sekmesine kaydet">
+            <svg id="v2ShortsSaveIco" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          </button>
           <button id="v2ShortsMuteBtn" type="button" class="v2-shorts-glass-btn" title="Sesi aç/kapat" aria-label="Sesi aç veya kapat">
             <svg id="v2ShortsMuteIcoOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <svg id="v2ShortsMuteIcoOff" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -5329,30 +5343,13 @@
         </div>
       </div>
 
-      <!-- Vertical Previous / Next Floating Controls -->
-      <div class="v2-shorts-nav-rail">
-        <button id="v2ShortsPrevBtn" type="button" class="v2-shorts-glass-btn" title="Önceki Short" aria-label="Önceki Short">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-        </button>
-        <button id="v2ShortsNextBtn" type="button" class="v2-shorts-glass-btn" title="Sonraki Short" aria-label="Sonraki Short">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-      </div>
-
-      <!-- Bottom Info & Actions Scrim (also supports vertical swipe) -->
+      <!-- Bottom Info Scrim (also supports vertical swipe) -->
       <div id="v2ShortsBottomScrim" class="v2-shorts-bottom-scrim">
         <div class="flex items-center gap-2 text-[11.5px] font-semibold text-white/80 mb-1">
           <span id="v2ShortsAuthor" class="truncate">YouTube</span>
           <span id="v2ShortsDur" class="hidden px-1.5 py-0.5 rounded bg-white/16 text-[10px] font-bold"></span>
         </div>
-        <h3 id="v2ShortsTitle" class="text-[14.5px] font-bold leading-snug line-clamp-2 text-white mb-2.5">Short</h3>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="v2ShortsCopyBtn" type="button" class="v2-shorts-action-chip">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            <span>Linki kopyala</span>
-          </button>
-          <span class="text-[10.5px] text-white/55 ml-auto">↑↓ Kaydır veya ok tuşları</span>
-        </div>
+        <h3 id="v2ShortsTitle" class="text-[14.5px] font-bold leading-snug line-clamp-2 text-white">Short</h3>
       </div>
     </div>
   </div>
@@ -10238,21 +10235,163 @@ Context: "${cleanBody}"`;
       });
     }
 
+    // === YouTube IFrame API loader & persistent Shorts player controller ===
+    state._v2YtApiPromise = null;
+    state._v2ShortsYtPlayer = null;
+    state._v2ShortsPlayerReady = false;
+    state._v2ShortsUserPaused = false;
+    state._v2ShortsAutoplayTimer = null;
+    state._v2ShortsPulseTimer = null;
+
+    function ensureYoutubeIframeApi(timeoutMs = 3800) {
+      if (window.YT && typeof window.YT.Player === 'function') return Promise.resolve(true);
+      if (state._v2YtApiPromise) return state._v2YtApiPromise;
+      state._v2YtApiPromise = new Promise(resolve => {
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          resolve(ok);
+        };
+        const prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          try { if (typeof prevReady === 'function') prevReady(); } catch {}
+          finish(Boolean(window.YT && typeof window.YT.Player === 'function'));
+        };
+        if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+          const s = document.createElement('script');
+          s.src = 'https://www.youtube.com/iframe_api';
+          s.async = true;
+          s.onerror = () => finish(false);
+          document.head.appendChild(s);
+        }
+        setTimeout(() => finish(Boolean(window.YT && typeof window.YT.Player === 'function')), timeoutMs);
+      });
+      return state._v2YtApiPromise;
+    }
+
+    function sendShortsIframeCmd(func, args = '') {
+      try {
+        const iframe = document.querySelector('#v2ShortsFrameWrap iframe');
+        if (!iframe || !iframe.contentWindow) return;
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+      } catch {}
+    }
+
+    function disableShortsCaptions() {
+      const p = state._v2ShortsYtPlayer;
+      if (p) {
+        try { p.unloadModule('captions'); } catch {}
+        try { p.unloadModule('cc'); } catch {}
+        try { p.setOption('captions', 'track', {}); } catch {}
+        try { p.setOption('cc', 'track', {}); } catch {}
+        try { p.setOption('captions', 'reload', false); } catch {}
+      }
+      sendShortsIframeCmd('unloadModule', ['captions']);
+      sendShortsIframeCmd('unloadModule', ['cc']);
+    }
+
+    function syncShortsMuteUI() {
+      const st = state.v2ShortsViewer;
+      const muteOn = document.getElementById('v2ShortsMuteIcoOn');
+      const muteOff = document.getElementById('v2ShortsMuteIcoOff');
+      if (muteOn && muteOff) {
+        muteOn.classList.toggle('hidden', Boolean(st?.muted));
+        muteOff.classList.toggle('hidden', !st?.muted);
+      }
+    }
+
+    function syncShortsSaveBtnUI() {
+      const btn = document.getElementById('v2ShortsSaveBtn');
+      const ico = document.getElementById('v2ShortsSaveIco');
+      const cur = state.v2ShortsViewer?.list?.[state.v2ShortsViewer.index];
+      const saved = Boolean(cur?.videoId && typeof isLibraryVideoSaved === 'function' && isLibraryVideoSaved(cur.videoId));
+      if (btn) {
+        btn.classList.toggle('is-saved', saved);
+        btn.setAttribute('aria-pressed', String(saved));
+        btn.title = saved ? 'Library → Video\'dan kaldır' : 'Library → Video\'ya kaydet';
+      }
+      if (ico) ico.setAttribute('fill', saved ? 'currentColor' : 'none');
+    }
+
+    function showShortsTapPulse(kind) {
+      const el = document.getElementById('v2ShortsTapPulse');
+      if (!el) return;
+      el.innerHTML = kind === 'pause'
+        ? `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+        : `<svg class="w-7 h-7 ml-1" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+      el.classList.remove('is-show');
+      void el.offsetWidth;
+      el.classList.add('is-show');
+      clearTimeout(state._v2ShortsPulseTimer);
+      state._v2ShortsPulseTimer = setTimeout(() => el.classList.remove('is-show'), 580);
+    }
+
+    function toggleShortsPlayPause() {
+      const st = state.v2ShortsViewer;
+      if (!st || !st.open) return;
+      const p = state._v2ShortsYtPlayer;
+      if (p && state._v2ShortsPlayerReady && typeof p.getPlayerState === 'function') {
+        try {
+          const ps = p.getPlayerState();
+          if (ps === 1 || ps === 3) {
+            state._v2ShortsUserPaused = true;
+            p.pauseVideo();
+            showShortsTapPulse('pause');
+          } else {
+            state._v2ShortsUserPaused = false;
+            p.playVideo();
+            disableShortsCaptions();
+            showShortsTapPulse('play');
+          }
+          return;
+        } catch {}
+      }
+      state._v2ShortsUserPaused = !state._v2ShortsUserPaused;
+      sendShortsIframeCmd(state._v2ShortsUserPaused ? 'pauseVideo' : 'playVideo');
+      if (!state._v2ShortsUserPaused) disableShortsCaptions();
+      showShortsTapPulse(state._v2ShortsUserPaused ? 'pause' : 'play');
+    }
+
+    function scheduleShortsAutoplaySafetyNet() {
+      clearTimeout(state._v2ShortsAutoplayTimer);
+      state._v2ShortsAutoplayTimer = setTimeout(() => {
+        const st = state.v2ShortsViewer;
+        if (!st || !st.open || state._v2ShortsUserPaused) return;
+        const p = state._v2ShortsYtPlayer;
+        if (p && state._v2ShortsPlayerReady && typeof p.getPlayerState === 'function') {
+          try {
+            const ps = p.getPlayerState();
+            if (ps !== 1 && ps !== 3) {
+              // If browser blocked unmuted autoplay, fallback to muted autoplay so video ALWAYS starts immediately!
+              if (!st.muted) {
+                st.muted = true;
+                syncShortsMuteUI();
+                try { p.mute(); } catch {}
+              }
+              p.playVideo();
+              disableShortsCaptions();
+            }
+          } catch {}
+        } else {
+          sendShortsIframeCmd('playVideo');
+          disableShortsCaptions();
+        }
+      }, 950);
+    }
+
     function updateShortsViewerMetaOnly() {
       const st = state.v2ShortsViewer;
       if (!st || !st.open) return;
       const countEl = document.getElementById('v2ShortsCounter');
-      const prevBtn = document.getElementById('v2ShortsPrevBtn');
-      const nextBtn = document.getElementById('v2ShortsNextBtn');
       if (countEl) countEl.textContent = `${st.index + 1}/${st.list.length}${st.loadingMore ? '+' : ''}`;
-      if (prevBtn) prevBtn.disabled = st.index <= 0;
-      if (nextBtn) nextBtn.disabled = st.index >= st.list.length - 1;
+      syncShortsSaveBtnUI();
+      syncShortsMuteUI();
     }
 
     function maybePrefetchMoreTopicShorts() {
       const st = state.v2ShortsViewer;
       if (!st || !st.open || !st.topicKey || st.loadingMore) return;
-      // Continuously fetch more Shorts as user approaches end of current topic queue!
       if (st.index < st.list.length - 4) return;
       const b = state.v2FeedShortsCache?.byTopic?.[st.topicKey];
       const rawTopic = b?.rawTopic || st.topicDisplay;
@@ -10262,6 +10401,138 @@ Context: "${cleanBody}"`;
       loadMoreShortsForTopic(entry, { wantAdd: 15, maxWaves: 3 }).finally(() => {
         if (state.v2ShortsViewer) state.v2ShortsViewer.loadingMore = false;
         updateShortsViewerMetaOnly();
+      });
+    }
+
+    function mountOrLoadShortsVideo(item, slideDir = '') {
+      const frameWrap = document.getElementById('v2ShortsFrameWrap');
+      if (!frameWrap || !item || !isValidYoutubeId(item.videoId)) return;
+      const st = state.v2ShortsViewer;
+      const vid = item.videoId;
+      state._v2ShortsUserPaused = false;
+
+      // Smooth slide transition
+      frameWrap.classList.remove('is-slide-up', 'is-slide-down', 'is-dragging', 'is-snapping');
+      frameWrap.style.transform = '';
+      if (slideDir === 'up' || slideDir === 'down') {
+        void frameWrap.offsetWidth;
+        frameWrap.classList.add(slideDir === 'up' ? 'is-slide-up' : 'is-slide-down');
+      }
+
+      // Fast path: reuse persistent YT.Player instance so browser keeps audio/autoplay permission!
+      if (state._v2ShortsYtPlayer && state._v2ShortsPlayerReady && typeof state._v2ShortsYtPlayer.loadVideoById === 'function') {
+        try {
+          if (st.muted) state._v2ShortsYtPlayer.mute();
+          else state._v2ShortsYtPlayer.unMute();
+          state._v2ShortsYtPlayer.loadVideoById({ videoId: vid, startSeconds: 0 });
+          state._v2ShortsYtPlayer.playVideo();
+          disableShortsCaptions();
+          setTimeout(disableShortsCaptions, 350);
+          scheduleShortsAutoplaySafetyNet();
+          return;
+        } catch {}
+      }
+
+      // Try creating persistent YT.Player via YouTube IFrame API
+      const renderDirectIframeFallback = () => {
+        const current = state.v2ShortsViewer?.list?.[state.v2ShortsViewer.index];
+        if (!state.v2ShortsViewer?.open || !current || current.videoId !== vid) return;
+        const encVid = encodeURIComponent(vid);
+        const muteParam = state.v2ShortsViewer.muted ? '&mute=1' : '&mute=0';
+        const originParam = /^https?:$/i.test(location.protocol) ? `&origin=${encodeURIComponent(location.origin)}` : '';
+        const src = `https://www.youtube.com/embed/${encVid}?autoplay=1&playsinline=1&rel=0&controls=0&cc_load_policy=0&iv_load_policy=3&fs=0&disablekb=1&loop=1&playlist=${encVid}&modestbranding=1&enablejsapi=1${muteParam}${originParam}`;
+        frameWrap.innerHTML = `<iframe src="${src}" title="${escapeHtml(decodeHtmlEntities(item.title || 'YouTube Short'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>`;
+        const ifr = frameWrap.querySelector('iframe');
+        if (ifr) {
+          ifr.addEventListener('load', () => {
+            sendShortsIframeCmd('playVideo');
+            disableShortsCaptions();
+            setTimeout(disableShortsCaptions, 400);
+          }, { once: true });
+        }
+        scheduleShortsAutoplaySafetyNet();
+      };
+
+      ensureYoutubeIframeApi(3200).then(ok => {
+        const current = state.v2ShortsViewer?.list?.[state.v2ShortsViewer.index];
+        if (!state.v2ShortsViewer?.open || !current) return;
+        if (!ok || !window.YT || typeof window.YT.Player !== 'function') {
+          renderDirectIframeFallback();
+          return;
+        }
+        // Destroy any stale player safely before creating fresh one
+        if (state._v2ShortsYtPlayer) {
+          try { state._v2ShortsYtPlayer.destroy(); } catch {}
+          state._v2ShortsYtPlayer = null;
+          state._v2ShortsPlayerReady = false;
+        }
+        const hostId = 'v2ShortsYtPlayerHost';
+        frameWrap.innerHTML = `<div id="${hostId}" style="width:100%;height:100%"></div>`;
+        const pVars = {
+          autoplay: 1,
+          playsinline: 1,
+          rel: 0,
+          controls: 0,
+          cc_load_policy: 0,
+          iv_load_policy: 3,
+          fs: 0,
+          disablekb: 1,
+          modestbranding: 1,
+          loop: 1,
+          playlist: current.videoId,
+          mute: state.v2ShortsViewer.muted ? 1 : 0
+        };
+        if (/^https?:$/i.test(location.protocol)) pVars.origin = location.origin;
+
+        try {
+          state._v2ShortsYtPlayer = new YT.Player(hostId, {
+            videoId: current.videoId,
+            width: '100%',
+            height: '100%',
+            playerVars: pVars,
+            events: {
+              onReady: (ev) => {
+                state._v2ShortsPlayerReady = true;
+                if (!state.v2ShortsViewer?.open) {
+                  try { ev.target.stopVideo(); } catch {}
+                  return;
+                }
+                const activeNow = state.v2ShortsViewer.list[state.v2ShortsViewer.index];
+                if (activeNow && activeNow.videoId !== current.videoId) {
+                  try { ev.target.loadVideoById({ videoId: activeNow.videoId, startSeconds: 0 }); } catch {}
+                }
+                try {
+                  if (state.v2ShortsViewer.muted) ev.target.mute();
+                  else ev.target.unMute();
+                  ev.target.playVideo();
+                } catch {}
+                disableShortsCaptions();
+                setTimeout(disableShortsCaptions, 350);
+                scheduleShortsAutoplaySafetyNet();
+              },
+              onStateChange: (ev) => {
+                // Loop cleanly on ENDED (0) & ensure CC stays off when PLAYING (1) or CUED (5)
+                if (ev.data === 0) {
+                  try { ev.target.seekTo(0); ev.target.playVideo(); } catch {}
+                } else if (ev.data === 1) {
+                  state._v2ShortsConsecErrors = 0;
+                  disableShortsCaptions();
+                } else if (ev.data === 5) {
+                  disableShortsCaptions();
+                }
+              },
+              onError: () => {
+                // Skip up to 3 consecutive broken/unembeddable Shorts automatically
+                state._v2ShortsConsecErrors = (Number(state._v2ShortsConsecErrors) || 0) + 1;
+                if (state._v2ShortsConsecErrors <= 3 && state.v2ShortsViewer?.open && state.v2ShortsViewer.index < state.v2ShortsViewer.list.length - 1) {
+                  setTimeout(() => navigateShortsViewer(1), 320);
+                }
+              }
+            }
+          });
+        } catch {
+          renderDirectIframeFallback();
+        }
       });
     }
 
@@ -10275,14 +10546,11 @@ Context: "${cleanBody}"`;
 
       markShortWatched(item.videoId);
 
-      const frameWrap = document.getElementById('v2ShortsFrameWrap');
       const topicEl = document.getElementById('v2ShortsTopicPill');
       const authorEl = document.getElementById('v2ShortsAuthor');
       const durEl = document.getElementById('v2ShortsDur');
       const titleEl = document.getElementById('v2ShortsTitle');
       const extEl = document.getElementById('v2ShortsExternalLink');
-      const muteOn = document.getElementById('v2ShortsMuteIcoOn');
-      const muteOff = document.getElementById('v2ShortsMuteIcoOff');
 
       if (topicEl) topicEl.textContent = st.topicDisplay || getShortsTopicDisplay(item.matchedTopic || 'Shorts');
       if (authorEl) authorEl.textContent = decodeHtmlEntities(item.author || 'YouTube');
@@ -10296,24 +10564,8 @@ Context: "${cleanBody}"`;
       }
       if (titleEl) titleEl.textContent = decodeHtmlEntities(item.title || 'YouTube Short');
       if (extEl) extEl.href = safeExternalUrl(item.url || `https://www.youtube.com/shorts/${item.videoId}`);
-      if (muteOn && muteOff) {
-        muteOn.classList.toggle('hidden', Boolean(st.muted));
-        muteOff.classList.toggle('hidden', !st.muted);
-      }
       updateShortsViewerMetaOnly();
-
-      if (frameWrap) {
-        frameWrap.classList.remove('is-slide-up', 'is-slide-down');
-        const vid = encodeURIComponent(item.videoId);
-        const muteParam = st.muted ? '&mute=1' : '';
-        const src = `https://www.youtube.com/embed/${vid}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${vid}&modestbranding=1&enablejsapi=1${muteParam}`;
-        frameWrap.innerHTML = `<iframe src="${src}" title="${escapeHtml(decodeHtmlEntities(item.title || 'YouTube Short'))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>`;
-        if (slideDir === 'up' || slideDir === 'down') {
-          void frameWrap.offsetWidth;
-          frameWrap.classList.add(slideDir === 'up' ? 'is-slide-up' : 'is-slide-down');
-        }
-      }
-
+      mountOrLoadShortsVideo(item, slideDir);
       maybePrefetchMoreTopicShorts();
     }
 
@@ -10323,6 +10575,12 @@ Context: "${cleanBody}"`;
       const nextIdx = st.index + delta;
       if (nextIdx < 0 || nextIdx >= st.list.length) {
         if (delta > 0) maybePrefetchMoreTopicShorts();
+        const frameWrap = document.getElementById('v2ShortsFrameWrap');
+        if (frameWrap) {
+          frameWrap.classList.remove('is-dragging');
+          frameWrap.classList.add('is-snapping');
+          frameWrap.style.transform = '';
+        }
         return;
       }
       st.index = nextIdx;
@@ -10330,18 +10588,41 @@ Context: "${cleanBody}"`;
     }
 
     function closeShortsViewer() {
+      clearTimeout(state._v2ShortsAutoplayTimer);
+      clearTimeout(state._v2ShortsPulseTimer);
+      if (state._v2ShortsYtPlayer) {
+        try { state._v2ShortsYtPlayer.stopVideo(); } catch {}
+        try { state._v2ShortsYtPlayer.destroy(); } catch {}
+        state._v2ShortsYtPlayer = null;
+        state._v2ShortsPlayerReady = false;
+      }
       const modal = document.getElementById('v2ShortsViewerModal');
       const frameWrap = document.getElementById('v2ShortsFrameWrap');
-      if (frameWrap) frameWrap.innerHTML = '';
+      if (frameWrap) {
+        frameWrap.innerHTML = '';
+        frameWrap.style.transform = '';
+      }
       if (modal) modal.classList.add('hidden');
       state.v2ShortsViewer.open = false;
       refreshShortsRailInPlace();
     }
 
     function toggleShortsViewerMute() {
-      if (!state.v2ShortsViewer?.open) return;
-      state.v2ShortsViewer.muted = !state.v2ShortsViewer.muted;
-      renderActiveShortInViewer('');
+      const st = state.v2ShortsViewer;
+      if (!st?.open) return;
+      st.muted = !st.muted;
+      syncShortsMuteUI();
+      const p = state._v2ShortsYtPlayer;
+      if (p && state._v2ShortsPlayerReady) {
+        try {
+          if (st.muted) p.mute();
+          else { p.unMute(); p.playVideo(); }
+          disableShortsCaptions();
+          return;
+        } catch {}
+      }
+      sendShortsIframeCmd(st.muted ? 'mute' : 'unMute');
+      if (!st.muted) sendShortsIframeCmd('playVideo');
     }
 
     function bindShortsViewerControlsOnce() {
@@ -10350,46 +10631,119 @@ Context: "${cleanBody}"`;
       modal.dataset.v2Bound = '1';
 
       document.getElementById('closeV2ShortsModalBtn')?.addEventListener('click', closeShortsViewer);
-      document.getElementById('v2ShortsPrevBtn')?.addEventListener('click', () => navigateShortsViewer(-1));
-      document.getElementById('v2ShortsNextBtn')?.addEventListener('click', () => navigateShortsViewer(1));
       document.getElementById('v2ShortsMuteBtn')?.addEventListener('click', toggleShortsViewerMute);
-      document.getElementById('v2ShortsCopyBtn')?.addEventListener('click', async () => {
+      document.getElementById('v2ShortsSaveBtn')?.addEventListener('click', () => {
         const cur = state.v2ShortsViewer?.list?.[state.v2ShortsViewer.index];
-        const link = cur?.url || (cur?.videoId ? `https://www.youtube.com/shorts/${cur.videoId}` : '');
-        if (!link) return;
-        try {
-          await navigator.clipboard.writeText(link);
-          showToast('Short linki kopyalandı!', 'success');
-        } catch {
-          showToast(link, 'info');
-        }
+        if (!cur || !isValidYoutubeId(cur.videoId)) return;
+        toggleSaveLibraryVideo({
+          videoId: cur.videoId,
+          title: cur.title || 'YouTube Short',
+          author: cur.author || 'YouTube',
+          description: `${state.v2ShortsViewer?.topicDisplay || '#Shorts'} • YouTube Shorts`,
+          url: cur.url || `https://www.youtube.com/shorts/${cur.videoId}`,
+          thumb: cur.thumb || `https://i.ytimg.com/vi/${cur.videoId}/hqdefault.jpg`
+        });
+        syncShortsSaveBtnUI();
       });
 
       modal.addEventListener('click', e => {
         if (e.target === modal) closeShortsViewer();
       });
 
-      // Vertical swipe support on edge strips & bottom overlay scrim
-      const attachVerticalSwipe = (el) => {
+      // Full-screen swipe up/down (touch + mouse drag) with live rubber-band follow & tap-to-pause
+      const attachFullSwipe = (el, allowTapToggle) => {
         if (!el) return;
+        const frameWrap = document.getElementById('v2ShortsFrameWrap');
         let startY = 0;
-        let active = false;
+        let startX = 0;
+        let startTs = 0;
+        let dragging = false;
+        let moved = false;
+
+        const onStart = (x, y) => {
+          startX = x;
+          startY = y;
+          startTs = Date.now();
+          dragging = true;
+          moved = false;
+          if (frameWrap) frameWrap.classList.remove('is-snapping', 'is-slide-up', 'is-slide-down');
+        };
+        const onMove = (x, y, ev) => {
+          if (!dragging) return;
+          const dy = y - startY;
+          const dx = x - startX;
+          if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx) * 0.8) {
+            moved = true;
+            if (ev && ev.cancelable) ev.preventDefault();
+            if (frameWrap) {
+              frameWrap.classList.add('is-dragging');
+              const clamped = Math.max(-180, Math.min(180, dy * 0.44));
+              frameWrap.style.transform = `translate3d(0, ${clamped}px, 0)`;
+            }
+          }
+        };
+        const onEnd = (x, y) => {
+          if (!dragging) return;
+          dragging = false;
+          const dy = y - startY;
+          const dx = x - startX;
+          const dt = Date.now() - startTs;
+          if (frameWrap) {
+            frameWrap.classList.remove('is-dragging');
+            frameWrap.classList.add('is-snapping');
+          }
+          if (dy <= -46 && Math.abs(dy) > Math.abs(dx)) {
+            navigateShortsViewer(1);
+          } else if (dy >= 46 && Math.abs(dy) > Math.abs(dx)) {
+            navigateShortsViewer(-1);
+          } else {
+            if (frameWrap) frameWrap.style.transform = '';
+            if (allowTapToggle && !moved && Math.abs(dy) < 12 && Math.abs(dx) < 12 && dt < 280) {
+              toggleShortsPlayPause();
+            }
+          }
+        };
+
         el.addEventListener('touchstart', e => {
           if (!e.touches?.[0]) return;
-          startY = e.touches[0].clientY;
-          active = true;
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
+        el.addEventListener('touchmove', e => {
+          if (!e.touches?.[0]) return;
+          onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
         el.addEventListener('touchend', e => {
-          if (!active || !e.changedTouches?.[0]) return;
-          active = false;
-          const dy = e.changedTouches[0].clientY - startY;
-          if (dy < -42) navigateShortsViewer(1);
-          else if (dy > 42) navigateShortsViewer(-1);
+          if (!e.changedTouches?.[0]) return;
+          onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
         }, { passive: true });
+        el.addEventListener('touchcancel', () => {
+          dragging = false;
+          if (frameWrap) {
+            frameWrap.classList.remove('is-dragging');
+            frameWrap.classList.add('is-snapping');
+            frameWrap.style.transform = '';
+          }
+        }, { passive: true });
+
+        // Desktop mouse drag support (ignore touch pointer events already handled above)
+        el.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'touch' || e.button !== 0) return;
+          try { el.setPointerCapture(e.pointerId); } catch {}
+          onStart(e.clientX, e.clientY);
+        });
+        el.addEventListener('pointermove', e => {
+          if (e.pointerType === 'touch') return;
+          onMove(e.clientX, e.clientY, e);
+        });
+        el.addEventListener('pointerup', e => {
+          if (e.pointerType === 'touch') return;
+          try { el.releasePointerCapture(e.pointerId); } catch {}
+          onEnd(e.clientX, e.clientY);
+        });
       };
-      attachVerticalSwipe(document.getElementById('v2ShortsSwipeLeft'));
-      attachVerticalSwipe(document.getElementById('v2ShortsSwipeRight'));
-      attachVerticalSwipe(document.getElementById('v2ShortsBottomScrim'));
+
+      attachFullSwipe(document.getElementById('v2ShortsGestureLayer'), true);
+      attachFullSwipe(document.getElementById('v2ShortsBottomScrim'), false);
 
       modal.addEventListener('wheel', e => {
         if (!state.v2ShortsViewer?.open) return;
@@ -10405,6 +10759,7 @@ Context: "${cleanBody}"`;
         if (e.key === 'Escape') closeShortsViewer();
         else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); navigateShortsViewer(1); }
         else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); navigateShortsViewer(-1); }
+        else if (e.key === ' ') { e.preventDefault(); toggleShortsPlayPause(); }
         else if (e.key === 'm' || e.key === 'M') toggleShortsViewerMute();
       });
     }
@@ -10422,7 +10777,6 @@ Context: "${cleanBody}"`;
         showToast(`${disp} için henüz Short bulunamadı.`, 'info');
         return;
       }
-      // Resume at the first unwatched Short so user continues seamlessly!
       const watched = state.v2WatchedShorts || {};
       const firstUnwatchedIdx = items.findIndex(s => !watched[s.videoId]);
       openShortsViewer(items, firstUnwatchedIdx >= 0 ? firstUnwatchedIdx : 0, { topicKey, topicDisplay: disp });
