@@ -6,12 +6,14 @@
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="NOVMA">
   <meta name="theme-color" content="#5b4ef5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111015" media="(prefers-color-scheme: dark)">
-      <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b4ef5'/%3E%3Cstop offset='1' stop-color='%237c5cfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 13C20.5 13 11.5 21 11.5 30.8c0 4.8 2 9.1 5.4 12.4L14.5 51l8.7-3.1c2.8.8 5.7 1.2 8.8 1.2 11.5 0 20.5-8 20.5-18.3S43.5 13 32 13z' fill='%23fff'/%3E%3Cpath d='M24 38V23l16 15V23' stroke='%235b4ef5' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b4ef5'/%3E%3Cstop offset='1' stop-color='%237c5cfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 13C20.5 13 11.5 21 11.5 30.8c0 4.8 2 9.1 5.4 12.4L14.5 51l8.7-3.1c2.8.8 5.7 1.2 8.8 1.2 11.5 0 20.5-8 20.5-18.3S43.5 13 32 13z' fill='%23fff'/%3E%3Cpath d='M24 38V23l16 15V23' stroke='%235b4ef5' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <title>NOVMA v2 — Social Sanctuary</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -5066,7 +5068,21 @@
           <div id="settingsCheckResultsList" class="v2-check-list"></div>
         </section>
 
-        <!-- 8. Collapsible GitHub Pages Yayın Paketi -->
+        <!-- 8. PWA / Ana Ekrana Ekle -->
+        <div id="pwaInstallCard" class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Ana Ekrana Ekle (PWA)</div>
+              <div id="pwaInstallHint" class="v2-set-sub">Uygulama gibi tam ekran kullan</div>
+            </div>
+            <button id="pwaInstallBtn" type="button" class="px-3 min-h-[34px] rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition flex-shrink-0">Yükle</button>
+          </div>
+        </div>
+
+        <!-- 9. Collapsible GitHub Pages Yayın Paketi -->
         <details class="v2-set-group v2-set-details">
           <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
@@ -9713,7 +9729,7 @@ Return ONLY the 3 complete English paragraphs.`;
         // 4. GitHub'dan çekilemeyen / indexlenemeyen dosya var mı?
         const ghMissing = [];
         let ghChecked = 0;
-        const ghTargets = ['./models.json', './manifest.json'];
+        const ghTargets = ['./models.json', './manifest.json', './sw.js', './icon-192.png'];
         for (const p of ghTargets) {
           ghChecked++;
           try {
@@ -9728,7 +9744,7 @@ Return ONLY the 3 complete English paragraphs.`;
           title: 'GitHub & Dosya İndeksleme',
           status: ghMissing.length === 0 ? 'ok' : 'warn',
           detail: ghMissing.length === 0
-            ? `${ghChecked} temel yayın dosyası (models.json, manifest.json) erişilebilir.`
+            ? `${ghChecked} temel PWA/yayın dosyası (models.json, manifest.json, sw.js, icon-192.png) erişilebilir.`
             : `Çekilemeyen dosya: ${ghMissing.join(', ')}`
         });
 
@@ -19724,20 +19740,32 @@ LIVE PHONE CALL STYLE RULES:
         btn.disabled = true;
       }
 
-      const swCode = `const CACHE_NAME = 'novma-pwa-v2';
-const APP_SHELL = ['./', './index.html', './manifest.json', './models.json'];
+      const swCode = `const CACHE_NAME = 'novma-pwa-v3';
+const APP_SHELL = [
+  './',
+  './index2.html',
+  './index.html',
+  './manifest.json',
+  './models.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then(cache => Promise.allSettled(APP_SHELL.map(url => cache.add(url))))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -19748,28 +19776,39 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('./index2.html')) || (await caches.match('./'));
+        }
+        return Response.error();
+      })
   );
 });`;
 
       const manifestCode = JSON.stringify({
+        id: './index2.html',
         name: 'NOVMA — Interactive English Social App',
         short_name: 'NOVMA',
-        start_url: './index.html',
+        description: 'NOVMA interactive English learning and social chat app.',
+        start_url: './index2.html',
         scope: './',
         display: 'standalone',
-        background_color: '#0f172a',
-        theme_color: '#4f46e5',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'portrait-primary',
+        background_color: '#111015',
+        theme_color: '#5b4ef5',
         icons: [
-          {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%234f46e5'/%3E%3Cpath d='M96 34C59 34 30 60 30 92c0 15 6 29 17 39l-6 25c-1 3 2 5 5 4l28-11c7 2 15 3 22 3 37 0 66-26 66-58S133 34 96 34z' fill='%23fff'/%3E%3Cpath d='M72 118V70l48 48V70' stroke='%234f46e5' stroke-width='13' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
-            sizes: '192x192',
-            type: 'image/svg+xml'
-          }
+          { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: './icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }, null, 2);
 
@@ -21862,6 +21901,81 @@ self.addEventListener('fetch', event => {
           v2MoreMenu.classList.add('hidden');
           v2MoreBtn.setAttribute('aria-expanded', 'false');
         });
+      }
+
+      // Service Worker & PWA Install (Chrome + Safari)
+      const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+      const pwaInstallHint = document.getElementById('pwaInstallHint');
+      const isStandalonePwa = () => (
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+      const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      let deferredInstallPrompt = null;
+
+      const updatePwaInstallUI = () => {
+        if (!pwaInstallBtn || !pwaInstallHint) return;
+        if (isStandalonePwa()) {
+          pwaInstallHint.textContent = 'Uygulama ana ekranda kurulu ve tam ekran çalışıyor.';
+          pwaInstallBtn.textContent = 'Kurulu';
+          pwaInstallBtn.disabled = true;
+          pwaInstallBtn.classList.add('opacity-60');
+          return;
+        }
+        pwaInstallBtn.disabled = false;
+        pwaInstallBtn.classList.remove('opacity-60');
+        if (deferredInstallPrompt) {
+          pwaInstallHint.textContent = 'Tek dokunuşla cihazına uygulama olarak yükle.';
+          pwaInstallBtn.textContent = 'Yükle';
+        } else if (isIosDevice) {
+          pwaInstallHint.textContent = 'Safari’de Paylaş → Ana Ekrana Ekle ile kur.';
+          pwaInstallBtn.textContent = 'Nasıl?';
+        } else {
+          pwaInstallHint.textContent = 'Tarayıcı menüsünden “Ana ekrana ekle” veya “Yükle” seç.';
+          pwaInstallBtn.textContent = 'Yükle';
+        }
+      };
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        window.__novmaInstallPrompt = e;
+        updatePwaInstallUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        window.__novmaInstallPrompt = null;
+        updatePwaInstallUI();
+        if (typeof showToast === 'function') showToast('NOVMA ana ekrana eklendi!', 'success');
+      });
+
+      if (pwaInstallBtn) {
+        pwaInstallBtn.addEventListener('click', async () => {
+          if (isStandalonePwa()) return;
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try {
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice?.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                window.__novmaInstallPrompt = null;
+              }
+            } catch {}
+            updatePwaInstallUI();
+            return;
+          }
+          if (isIosDevice) {
+            if (typeof showToast === 'function') showToast('Safari alt çubuktaki Paylaş simgesi → “Ana Ekrana Ekle” seç.', 'info');
+          } else {
+            if (typeof showToast === 'function') showToast('Chrome menüsü (⋮) → “Uygulamayı yükle” / “Ana ekrana ekle” seç.', 'info');
+          }
+        });
+      }
+      updatePwaInstallUI();
+
+      if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
       }
 
       // Boot sequence — paint interactive UI immediately, defer background network fetches
