@@ -917,12 +917,73 @@
       background: var(--v2-surface);
       color: var(--v2-ink-soft);
     }
+    .v2-feed-ring-icon {
+      width: 30px;
+      height: 29px;
+      border-radius: 8.5px;
+      border: 1.9px solid currentColor;
+      background: var(--v2-surface);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3.5px;
+      overflow: hidden;
+    }
+    .v2-feed-ring-top {
+      display: flex;
+      align-items: center;
+      gap: 3.5px;
+    }
+    .v2-feed-ring-thumb {
+      width: 9.5px;
+      height: 9px;
+      border-radius: 2.5px;
+      background: var(--v2-brand-grad);
+      flex-shrink: 0;
+    }
+    .v2-feed-ring-head {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .v2-feed-ring-head span,
+    .v2-feed-ring-lines span {
+      display: block;
+      height: 2px;
+      border-radius: 9999px;
+      background: var(--v2-ink);
+      opacity: 0.78;
+    }
+    .v2-feed-ring-head span:last-child {
+      width: 72%;
+      opacity: 0.52;
+    }
+    .v2-feed-ring-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .v2-feed-ring-lines span:last-child {
+      width: 68%;
+      opacity: 0.5;
+    }
     .v2-story-games-fill {
       background: var(--v2-surface);
       color: var(--v2-ink-soft);
-      font-size: 24px;
       line-height: 1;
     }
+    .v2-games-ring-svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+    .v2-games-grad-start { stop-color: #5b4ef5; }
+    .v2-games-grad-end { stop-color: #7c5cfa; }
+    html.dark .v2-games-grad-start { stop-color: #6354f5; }
+    html.dark .v2-games-grad-end { stop-color: #8665ff; }
     html.dark .v2-story-games-fill {
       background: var(--v2-surface);
       color: var(--v2-ink-soft);
@@ -1613,10 +1674,10 @@
     .v2-ticker-card {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 6px;
       min-height: 62px;
-      padding: 10px 10px 10px 12px;
-      border-radius: 22px;
+      padding: 9px 8px 9px 9px;
+      border-radius: 20px;
       background-color: var(--v2-surface);
       border: 1px solid var(--v2-line);
       box-shadow: var(--v2-shadow-sm);
@@ -1627,31 +1688,36 @@
       box-shadow: var(--v2-shadow-md);
     }
     .v2-ticker-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
       background-color: var(--v2-brand-soft);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 16px;
     }
     .v2-ticker-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--v2-ink);
-      line-height: 1.3;
+      line-height: 1.24;
       letter-spacing: -0.012em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: break-word;
     }
     .v2-ticker-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--v2-ink-muted);
-      line-height: 1.28;
+      line-height: 1.25;
       margin-top: 2px;
     }
     .v2-ticker-next {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -1663,8 +1729,8 @@
     }
     .v2-ticker-next:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
     .v2-ticker-topic {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -1684,8 +1750,8 @@
       align-items: center;
       gap: 8px;
       min-height: 62px;
-      padding: 8px 10px 8px 12px;
-      border-radius: 22px;
+      padding: 8px 8px 8px 9px;
+      border-radius: 20px;
       background-color: var(--v2-surface);
       border: 1.5px solid rgba(91, 78, 245, 0.48);
       box-shadow: 0 0 0 3px rgba(91, 78, 245, 0.1), var(--v2-shadow-md);
@@ -6154,12 +6220,12 @@
         </header>
 
         <!-- V2 MODERN ROTATING NEWS & DAILY ACTIVITY TICKER BAR + INLINE GEMINI SEARCH -->
-        <div id="sidebarNewsTicker" class="px-5 pb-3 flex-shrink-0">
+        <div id="sidebarNewsTicker" class="px-2.5 sm:px-3 pb-3 flex-shrink-0">
           <div id="v2TickerCard" class="v2-ticker-card">
-            <button id="tickerLinkEl" type="button" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+            <button id="tickerLinkEl" type="button" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
               <span id="tickerEmoji" class="v2-ticker-badge flex-shrink-0">📰</span>
               <div class="min-w-0 flex-1">
-                <div id="tickerText" class="v2-ticker-title truncate">Günlük haber ve hedefler yükleniyor...</div>
+                <div id="tickerText" class="v2-ticker-title">Günlük haber ve hedefler yükleniyor...</div>
                 <div id="tickerSub" class="v2-ticker-sub truncate">Okumak veya açmak için dokun</div>
               </div>
             </button>
@@ -11876,6 +11942,7 @@ Context: "${cleanBody}"`;
       if (collected.length) {
         state.v2FeedVideoCache = { key, items: collected, ts: waveNow, lastWaveTs: waveNow };
         saveJSON(STORAGE_KEYS.FEED_VIDEO_CACHE, state.v2FeedVideoCache);
+        if (typeof renderV2Stories === 'function') renderV2Stories();
       }
       return collected;
     }
@@ -12282,6 +12349,7 @@ Context: "${cleanBody}"`;
 
             // Refresh ONLY the Shorts rail UI incrementally (no jarring Feed scroll reset!)
             refreshShortsRailInPlace();
+            if (typeof renderV2Stories === 'function') renderV2Stories();
           } else {
             emptyWaves++;
             if (emptyWaves >= 2) break;
@@ -17072,7 +17140,14 @@ Return ONLY a JSON array (no markdown):
 
     const V2_FEED_SEEN_KEY = 'novma_v2_feed_seen_v1';
     function getV2FeedEntryKeys() {
+      const seen = new Set();
       const keys = [];
+      const pushKey = k => {
+        if (k && !seen.has(k)) {
+          seen.add(k);
+          keys.push(k);
+        }
+      };
       try {
         const news = typeof getCuratedFeedNews === 'function'
           ? getCuratedFeedNews(state.newsCache?.items || [], 'all')
@@ -17080,14 +17155,30 @@ Return ONLY a JSON array (no markdown):
         news.forEach(entry => {
           const a = entry?.n || entry;
           const k = String(a?.url || a?.id || a?.title || '').trim().toLowerCase().slice(0, 120);
-          if (k) keys.push(`n:${k}`);
+          if (k) pushKey(`n:${k}`);
         });
       } catch {}
       try {
-        (state.v2FeedVideoCache?.items || []).slice(0, 6).forEach(v => {
+        (state.v2FeedVideoCache?.items || []).slice(0, 30).forEach(v => {
           const k = String(v?.videoId || v?.title || '').trim();
-          if (k) keys.push(`v:${k}`);
+          if (k) pushKey(`v:${k}`);
         });
+      } catch {}
+      try {
+        const byTopic = state.v2FeedShortsCache?.byTopic || {};
+        const watched = state.v2WatchedShorts || {};
+        Object.values(byTopic).forEach(bucket => {
+          (bucket?.items || []).slice(0, 3).forEach(sh => {
+            const id = String(sh?.videoId || '').trim();
+            if (id && !watched[id]) pushKey(`s:${id}`);
+          });
+        });
+      } catch {}
+      try {
+        const feed = state.dailyFeed;
+        if (feed && !feed.seen && (feed.words?.length || feed.date)) {
+          pushKey(`d:${String(feed.date || 'today')}`);
+        }
       } catch {}
       return keys;
     }
@@ -17102,7 +17193,9 @@ Return ONLY a JSON array (no markdown):
       const keys = getV2FeedEntryKeys();
       if (!keys.length) return;
       try {
-        localStorage.setItem(V2_FEED_SEEN_KEY, JSON.stringify(keys.slice(-80)));
+        const prev = loadJSON(V2_FEED_SEEN_KEY, []);
+        const merged = Array.from(new Set([...keys, ...(Array.isArray(prev) ? prev : [])]));
+        localStorage.setItem(V2_FEED_SEEN_KEY, JSON.stringify(merged.slice(0, 300)));
       } catch {}
     }
 
@@ -17203,15 +17296,19 @@ Return ONLY a JSON array (no markdown):
       const curFilter = state.v2FeedTopicFilter || 'all';
       const curFeedViewKey = `${curTab}|${curFilter}`;
 
-      if (curTab === 'daily') {
-        if (feed) {
-          feed.seen = true;
-          saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
+      const feedModalVisible = !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden');
+      if (feedModalVisible) {
+        if (curTab === 'daily') {
+          if (feed) {
+            feed.seen = true;
+            saveJSON(STORAGE_KEYS.DAILY_FEED, feed);
+          }
+          updateDailyBadge();
+          if (typeof renderV2Stories === 'function') renderV2Stories();
+        } else {
+          markV2FeedSeen();
+          if (typeof renderV2Stories === 'function') renderV2Stories();
         }
-        updateDailyBadge();
-      } else {
-        markV2FeedSeen();
-        if (typeof renderV2Stories === 'function') renderV2Stories();
       }
 
       const computeFeedSig = () => {
@@ -18019,17 +18116,46 @@ Return ONLY a JSON array (no markdown):
       if (!track || !Array.isArray(state?.friends)) return;
       const unseenFeed = typeof getV2FeedUnseenCount === 'function' ? getV2FeedUnseenCount() : 0;
       const dailyBtn = `
-        <button type="button" data-v2-story="daily" class="v2-story-item" aria-label="Feed${unseenFeed ? ` (${unseenFeed} yeni)` : ''}">
+        <button type="button" data-v2-story="daily" class="v2-story-item" aria-label="Feed${unseenFeed ? ` (${unseenFeed} yeni içerik)` : ''}">
           <div class="v2-story-ring is-daily ${unseenFeed > 0 ? 'has-updates' : ''}">
-            <div class="v2-story-inner v2-story-daily-fill">${V2_ICONS.newspaper}</div>
-            ${unseenFeed > 0 ? `<span class="v2-story-badge">${unseenFeed > 9 ? '9+' : unseenFeed}</span>` : ''}
+            <div class="v2-story-inner v2-story-daily-fill" aria-hidden="true">
+              <span class="v2-feed-ring-icon">
+                <span class="v2-feed-ring-top">
+                  <span class="v2-feed-ring-thumb"></span>
+                  <span class="v2-feed-ring-head">
+                    <span></span>
+                    <span></span>
+                  </span>
+                </span>
+                <span class="v2-feed-ring-lines">
+                  <span></span>
+                  <span></span>
+                </span>
+              </span>
+            </div>
+            ${unseenFeed > 0 ? `<span class="v2-story-badge">${unseenFeed > 99 ? '99+' : unseenFeed}</span>` : ''}
           </div>
           <span class="v2-story-label">Feed</span>
         </button>`;
       const gamesBtn = `
         <button type="button" data-v2-story="games" class="v2-story-item" aria-label="NOVMA Games">
           <div class="v2-story-ring is-games">
-            <div class="v2-story-inner v2-story-games-fill" aria-hidden="true">🎮</div>
+            <div class="v2-story-inner v2-story-games-fill" aria-hidden="true">
+              <svg class="v2-games-ring-svg" viewBox="0 0 32 32" fill="none">
+                <defs>
+                  <linearGradient id="v2GamesBrandGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" class="v2-games-grad-start"/>
+                    <stop offset="100%" class="v2-games-grad-end"/>
+                  </linearGradient>
+                </defs>
+                <path d="M9.5 9.5h13a6 6 0 0 1 5.9 4.9l1 5.6a4 4 0 0 1-3.9 4.7c-1.5 0-2.9-.7-3.7-1.9l-1.5-2.1a1.5 1.5 0 0 0-1.2-.6h-6.2a1.5 1.5 0 0 0-1.2.6l-1.5 2.1a4.5 4.5 0 0 1-3.7 1.9 4 4 0 0 1-3.9-4.7l1-5.6A6 6 0 0 1 9.5 9.5Z" fill="var(--v2-surface)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                <path d="M11 10.2h10" stroke="url(#v2GamesBrandGrad)" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M9.5 13.5v4.5M7.25 15.75h4.5" stroke="var(--v2-ink)" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="22.8" cy="14.3" r="1.45" fill="url(#v2GamesBrandGrad)"/>
+                <circle cx="20.2" cy="16.9" r="1.45" fill="url(#v2GamesBrandGrad)"/>
+                <circle cx="24.5" cy="17.1" r="1.15" fill="var(--v2-ink)" opacity="0.65"/>
+              </svg>
+            </div>
           </div>
           <span class="v2-story-label">Games</span>
         </button>`;
