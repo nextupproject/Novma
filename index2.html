@@ -3993,36 +3993,150 @@
       max-width: 640px;
       width: 100%;
       margin: 0 auto;
-      padding: 12px 14px 48px;
+      padding: 10px 14px 40px;
     }
-    .v2-quick-task-date {
-      flex-shrink: 0;
-      min-width: 136px;
-      max-width: 148px;
-      padding: 4px 6px;
-      border-radius: 9999px;
+    /* Two-row separated Tasks quick-add composer */
+    #v2QuickTaskForm {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      margin: 0 0 12px;
+      padding: 11px 12px 10px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    #v2QuickTaskForm:focus-within {
+      border-color: var(--v2-brand);
+      box-shadow: 0 0 0 3px var(--v2-brand-soft);
+    }
+    .v2-quick-task-row-text {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+    .v2-quick-task-row-text .v2-feed-composer-icon {
+      margin-top: 1px;
+      align-self: flex-start;
+    }
+    .v2-quick-task-textarea {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      field-sizing: content;
+      height: auto;
+      min-block-size: 1.6lh;
+      max-block-size: 8lh;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--v2-ink);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+    }
+    .v2-quick-task-textarea::placeholder {
+      color: var(--v2-ink-subtle);
+    }
+    .v2-quick-task-row-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--v2-line);
+    }
+    .v2-quick-task-pickers {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .v2-quick-task-picker-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .v2-quick-task-picker-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--v2-ink-muted);
+      padding-left: 4px;
+    }
+    .v2-quick-task-picker-wrap {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      padding: 0 10px;
+      min-height: 40px;
+      border-radius: 14px;
       background-color: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
-      font-size: 11.5px;
-      font-weight: 600;
       color: var(--v2-ink-soft);
-      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .v2-quick-task-date:focus {
+    .v2-quick-task-picker-wrap:focus-within {
       border-color: var(--v2-brand);
+      box-shadow: 0 0 0 2px var(--v2-brand-soft);
     }
-    @media (max-width: 440px) {
-      #v2QuickTaskForm {
-        flex-wrap: wrap;
-        border-radius: 20px;
-        padding: 10px 12px;
-      }
-      .v2-quick-task-date {
-        min-width: 0;
-        flex: 1;
-        max-width: none;
-      }
+    .v2-quick-task-date,
+    .v2-quick-task-time {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--v2-ink);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      box-sizing: border-box;
     }
+    .v2-quick-task-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .v2-quick-task-clear {
+      border: none;
+      background: transparent;
+      color: var(--v2-ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .v2-quick-task-clear:hover {
+      color: var(--v2-ink);
+      background: var(--v2-surface-soft);
+    }
+    .v2-quick-task-submit {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 22px;
+      border-radius: 9999px;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--v2-shadow-brand);
+      transition: transform 0.14s var(--v2-ease), opacity 0.14s ease;
+    }
+    .v2-quick-task-submit:active { transform: scale(0.96); }
     .v2-cal-connect-card {
       padding: 14px 15px;
       border-radius: 20px;
@@ -4039,7 +4153,7 @@
       border-radius: 16px;
       background-color: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 12px;
       color: var(--v2-ink-soft);
     }
@@ -4052,35 +4166,54 @@
     }
     .v2-cal-status-dot.is-connected { background: var(--v2-online); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
     .v2-cal-status-dot.is-syncing { background: var(--v2-brand); }
-    .v2-cal-toolbar {
+    .v2-cal-toolbar-top {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .v2-cal-seg {
-      display: inline-flex;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       padding: 3px;
       border-radius: 9999px;
       background-color: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
     }
     .v2-cal-seg-btn {
-      padding: 6px 12px;
+      padding: 8px 10px;
       border-radius: 9999px;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--v2-ink-muted);
       background: transparent;
       border: none;
       cursor: pointer;
+      text-align: center;
       transition: background-color 0.16s ease, color 0.16s ease;
     }
     .v2-cal-seg-btn.is-active {
       background-color: var(--v2-surface);
       color: var(--v2-ink);
       box-shadow: var(--v2-shadow-xs);
+    }
+    .v2-cal-today-btn {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s var(--v2-ease), opacity 0.14s ease;
+    }
+    .v2-cal-today-btn:active { transform: scale(0.96); }
+    .v2-cal-search-row {
+      margin-bottom: 8px;
     }
     .v2-cal-chip-dot {
       width: 8px;
@@ -4089,8 +4222,8 @@
       flex-shrink: 0;
     }
     .v2-cal-grid-card {
-      padding: 14px 12px;
-      border-radius: 22px;
+      padding: 14px 10px 16px;
+      border-radius: 24px;
       background-color: var(--v2-surface);
       border: 1px solid var(--v2-line);
       box-shadow: var(--v2-shadow-xs);
@@ -4101,12 +4234,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 0 2px 10px;
+      padding: 0 4px 12px;
     }
     .v2-cal-month-title {
       font-family: var(--v2-font);
-      font-size: 16.5px;
-      font-weight: 700;
+      font-size: 17.5px;
+      font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--v2-ink);
       text-transform: capitalize;
@@ -4115,20 +4248,20 @@
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--v2-ink-muted);
-      padding-bottom: 6px;
+      padding-bottom: 8px;
     }
     .v2-cal-days {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
+      gap: 4px;
     }
     .v2-cal-day {
       position: relative;
-      min-height: 46px;
-      border-radius: 14px;
+      min-height: clamp(58px, 8.1dvh, 76px);
+      border-radius: 16px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--v2-ink);
@@ -4136,17 +4269,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 13.5px;
+      gap: 4px;
+      padding: 4px 0;
+      font-size: 15.5px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: background-color 0.14s ease, transform 0.14s var(--v2-ease);
     }
     .v2-cal-day:hover { background-color: var(--v2-surface-soft); }
+    .v2-cal-day:active { transform: scale(0.95); }
     .v2-cal-day.is-outside { color: var(--v2-ink-subtle); font-weight: 500; }
     .v2-cal-day.is-today {
       border-color: var(--v2-brand);
+      background-color: var(--v2-brand-soft);
       color: var(--v2-brand-ink);
       font-weight: 800;
     }
@@ -4160,37 +4298,40 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      height: 6px;
+      gap: 3.5px;
+      height: 7px;
     }
     .v2-cal-dot {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 9999px;
     }
     .v2-cal-day.is-selected .v2-cal-dot {
-      background-color: rgba(255, 255, 255, 0.9) !important;
+      background-color: rgba(255, 255, 255, 0.92) !important;
     }
     .v2-cal-week-strip {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
+      gap: 5px;
     }
     .v2-cal-week-pill {
-      padding: 8px 2px;
+      min-height: 70px;
+      padding: 10px 2px;
       border-radius: 16px;
       border: 1px solid var(--v2-line);
       background-color: var(--v2-surface);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 5px;
       cursor: pointer;
+      touch-action: manipulation;
       color: var(--v2-ink);
       transition: background-color 0.14s ease, border-color 0.14s ease;
     }
-    .v2-cal-week-pill .wk-lbl { font-size: 10.5px; font-weight: 600; color: var(--v2-ink-muted); }
-    .v2-cal-week-pill .wk-num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .v2-cal-week-pill .wk-lbl { font-size: 11px; font-weight: 600; color: var(--v2-ink-muted); }
+    .v2-cal-week-pill .wk-num { font-size: 16.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .v2-cal-week-pill.is-today { border-color: var(--v2-brand); }
     .v2-cal-week-pill.is-selected {
       background: var(--v2-brand-grad);
@@ -4350,7 +4491,7 @@
     /* Native <dialog> for Calendar Event & Task forms (top-layer safe scroll containment) */
     dialog.v2-cal-dialog {
       width: min(94vw, 480px);
-      max-height: min(90dvh, 760px);
+      max-height: min(92dvh, 780px);
       margin: auto;
       padding: 0;
       border: 1px solid var(--v2-line-strong);
@@ -4363,6 +4504,13 @@
     dialog.v2-cal-dialog[open] {
       display: flex;
       flex-direction: column;
+    }
+    dialog.v2-cal-dialog > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: inherit;
     }
     dialog.v2-cal-dialog:modal {
       overscroll-behavior: contain;
@@ -4384,10 +4532,48 @@
     }
     .v2-cal-dialog-body {
       padding: 14px 16px 16px;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 11px;
+    }
+    .v2-cal-dialog-body .grid > * {
+      min-width: 0;
+    }
+    .v2-cal-dialog-body .v2-set-input,
+    .v2-cal-dialog-body .v2-set-select {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    .v2-cal-dialog-body textarea.v2-set-input {
+      field-sizing: content;
+      height: auto;
+      min-block-size: 3lh;
+      max-block-size: 10lh;
+      padding-top: 9px;
+      padding-bottom: 9px;
+      resize: none;
+    }
+    .v2-cal-dialog-body textarea.v2-cal-title-input {
+      min-block-size: 42px;
+      max-block-size: 6lh;
+      line-height: 1.4;
+    }
+    .v2-cal-dialog-error {
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(225, 29, 72, 0.11);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      color: var(--v2-danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-word;
     }
     .v2-cal-dialog-foot {
       display: flex;
@@ -5919,16 +6105,17 @@
   <dialog id="v2CalEventDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2CalEventDialogTitle">
     <form id="v2CalEventForm" method="dialog" class="flex flex-col min-h-0 flex-1">
       <div class="v2-cal-dialog-head">
-        <h1 id="v2CalEventDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Etkinlik</h1>
+        <h2 id="v2CalEventDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Etkinlik</h2>
         <button type="button" id="v2CalEventCloseBtn" class="v2-icon-btn" aria-label="Kapat">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="v2-cal-dialog-body">
+        <div id="v2CalEvError" class="v2-cal-dialog-error hidden" role="alert"></div>
         <input id="v2CalEvId" type="hidden">
         <div>
           <label for="v2CalEvTitle" class="v2-set-label">Başlık</label>
-          <input id="v2CalEvTitle" type="text" required autofocus placeholder="Örn: Ekip toplantısı" class="v2-set-input mt-1">
+          <input id="v2CalEvTitle" type="text" required placeholder="Örn: Ekip toplantısı" class="v2-set-input mt-1">
         </div>
         <label class="v2-set-switch">
           <span>Tüm gün</span>
@@ -5983,7 +6170,7 @@
         </div>
         <div>
           <label for="v2CalEvDesc" class="v2-set-label">Açıklama / Not</label>
-          <textarea id="v2CalEvDesc" rows="3" placeholder="Etkinlik detayları..." class="v2-set-input mt-1" style="height:auto;padding-top:9px;padding-bottom:9px"></textarea>
+          <textarea id="v2CalEvDesc" rows="3" placeholder="Etkinlik detayları..." class="v2-set-input mt-1"></textarea>
         </div>
         <div id="v2CalEvExtLinks" class="hidden flex flex-wrap gap-2 pt-1"></div>
       </div>
@@ -5999,17 +6186,18 @@
   <dialog id="v2CalTaskDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2CalTaskDialogTitle">
     <form id="v2CalTaskForm" method="dialog" class="flex flex-col min-h-0 flex-1">
       <div class="v2-cal-dialog-head">
-        <h1 id="v2CalTaskDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Görev</h1>
+        <h2 id="v2CalTaskDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Görev</h2>
         <button type="button" id="v2CalTaskCloseBtn" class="v2-icon-btn" aria-label="Kapat">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="v2-cal-dialog-body">
+        <div id="v2CalTaskError" class="v2-cal-dialog-error hidden" role="alert"></div>
         <input id="v2CalTaskId" type="hidden">
         <input id="v2CalTaskOrigListId" type="hidden">
         <div>
           <label for="v2CalTaskTitle" class="v2-set-label">Görev başlığı</label>
-          <input id="v2CalTaskTitle" type="text" required autofocus placeholder="Örn: Fatura öde" class="v2-set-input mt-1">
+          <textarea id="v2CalTaskTitle" rows="1" required placeholder="Örn: Fatura öde" class="v2-set-input v2-cal-title-input mt-1"></textarea>
         </div>
         <div>
           <label for="v2CalTaskList" class="v2-set-label">Liste</label>
@@ -6021,18 +6209,18 @@
             <input id="v2CalTaskDue" type="date" class="v2-set-input mt-1">
           </div>
           <div>
-            <label for="v2CalTaskRemTime" class="v2-set-label">Bildirim saati (uygulama)</label>
+            <label for="v2CalTaskRemTime" class="v2-set-label">Saat / Hatırlatma</label>
             <input id="v2CalTaskRemTime" type="time" class="v2-set-input mt-1">
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" id="v2CalTaskTodayBtn" class="v2-cal-pill is-brand" style="cursor:pointer;border:none;padding:5px 10px">Bugün</button>
-          <button type="button" id="v2CalTaskTomorrowBtn" class="v2-cal-pill" style="cursor:pointer;border:none;padding:5px 10px">Yarın</button>
-          <button type="button" id="v2CalTaskClearDateBtn" class="v2-cal-pill" style="cursor:pointer;border:none;padding:5px 10px">Tarihi temizle</button>
+          <button type="button" id="v2CalTaskTodayBtn" class="v2-cal-pill is-brand" style="cursor:pointer;border:none;padding:6px 12px">Bugün</button>
+          <button type="button" id="v2CalTaskTomorrowBtn" class="v2-cal-pill" style="cursor:pointer;border:none;padding:6px 12px">Yarın</button>
+          <button type="button" id="v2CalTaskClearDateBtn" class="v2-cal-pill" style="cursor:pointer;border:none;padding:6px 12px">Tarihi temizle</button>
         </div>
         <div>
           <label for="v2CalTaskNotes" class="v2-set-label">Notlar</label>
-          <textarea id="v2CalTaskNotes" rows="3" placeholder="Detay veya alt not ekle..." class="v2-set-input mt-1" style="height:auto;padding-top:9px;padding-bottom:9px"></textarea>
+          <textarea id="v2CalTaskNotes" rows="3" placeholder="Detay veya alt not ekle..." class="v2-set-input mt-1"></textarea>
         </div>
         <label id="v2CalTaskDoneWrap" class="hidden v2-set-switch">
           <span>Tamamlandı olarak işaretle</span>
@@ -6346,6 +6534,39 @@
             <button id="restoreBackupBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 font-bold text-[12.5px] transition">Yedek Yükle</button>
             <input id="restoreBackupFileInput" type="file" accept=".json,application/json" class="hidden">
           </div>
+        </section>
+
+        <!-- 6a. Google Calendar & Tasks -->
+        <section id="settingsGcalSection" class="v2-set-group">
+          <div class="v2-set-head">
+            <span class="v2-set-ico" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="v2-set-title">Google Calendar &amp; Tasks</div>
+              <div id="settingsGcalStatusSub" class="v2-set-sub">Yerel mod • Bağlı değil</div>
+            </div>
+            <span id="settingsGcalStatusDot" class="v2-cal-status-dot"></span>
+          </div>
+          <div id="settingsGcalStatusText" class="text-[11.5px] leading-relaxed text-[var(--v2-ink-muted)] px-1">
+            Yukarıdaki Google OAuth Client ID ile ortak çalışır.
+          </div>
+          <label class="v2-set-switch">
+            <span>Takvim &amp; görev tarayıcı bildirimleri</span>
+            <input id="settingsGcalBrowserNotifCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+          </label>
+          <div class="flex items-center gap-2">
+            <button id="settingsGcalConnectBtn" type="button" class="flex-1 min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">Bağlan / Senkronize Et</button>
+            <button id="settingsGcalDisconnectBtn" type="button" class="hidden min-h-[42px] px-4 rounded-[13px] bg-rose-500/12 text-rose-600 dark:text-rose-400 font-bold text-[12.5px] transition">Çıkış</button>
+          </div>
+          <details class="text-[11.5px] text-[var(--v2-ink-muted)] px-1 pt-0.5">
+            <summary class="cursor-pointer font-semibold select-none">Kurulum rehberi (1 dk)</summary>
+            <ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed">
+              <li>Google Cloud Console'da <strong>Google Calendar API</strong> ve <strong>Google Tasks API</strong>'yi etkinleştir.</li>
+              <li>OAuth 2.0 Web Client ID oluştur ve Authorized JavaScript origins'e bu sitenin adresini ekle.</li>
+              <li>Client ID'yi yukarıdaki <strong>Yedekleme &amp; Geri Yükleme</strong> kutusuna yapıştırıp <strong>Bağlan</strong>'a dokun.</li>
+            </ol>
+          </details>
         </section>
 
         <!-- 6b. Library → Google Drive & Gemini Notebook (NotebookLM) -->
@@ -22649,6 +22870,7 @@ LIVE PHONE CALL STYLE RULES:
         notifyGcalChanged();
         checkV2CalendarAndTaskReminders();
         renderV2CalendarModal();
+        updateSettingsGcalStatusUI();
         if (!silent) {
           showToast(tasksWarning ? `Takvim senkronize edildi (Tasks uyarısı: ${tasksWarning})` : 'Google Calendar & Tasks senkronize edildi!', tasksWarning ? 'info' : 'success');
         }
@@ -22656,8 +22878,51 @@ LIVE PHONE CALL STYLE RULES:
       } catch (err) {
         state._v2CalSyncing = false;
         renderV2CalendarModal();
+        updateSettingsGcalStatusUI();
         if (!silent) showToast(err?.message || 'Google bağlantısı başarısız', 'error');
         return false;
+      }
+    }
+
+    function updateSettingsGcalStatusUI() {
+      const dot = document.getElementById('settingsGcalStatusDot');
+      const sub = document.getElementById('settingsGcalStatusSub');
+      const txt = document.getElementById('settingsGcalStatusText');
+      const cb = document.getElementById('settingsGcalBrowserNotifCb');
+      const discBtn = document.getElementById('settingsGcalDisconnectBtn');
+      const connBtn = document.getElementById('settingsGcalConnectBtn');
+      const connected = Boolean(state.gcal?.connected);
+      const syncing = Boolean(state._v2CalSyncing);
+      if (dot) {
+        dot.classList.toggle('is-connected', connected && !syncing);
+        dot.classList.toggle('is-syncing', syncing);
+      }
+      if (sub) {
+        if (syncing) sub.textContent = 'Senkronize ediliyor...';
+        else if (connected) sub.textContent = `Google Bağlı${state.gcal.lastSyncLabel ? ' • ' + state.gcal.lastSyncLabel : ''}`;
+        else sub.textContent = 'Yerel mod • Bağlı değil';
+      }
+      if (txt) {
+        if (connected && state.gcal.accountEmail) {
+          txt.textContent = `Bağlı hesap: ${state.gcal.accountEmail}. Yedekleme & Geri Yükleme bölümündeki Google OAuth Client ID ile ortak çalışır.`;
+        } else {
+          txt.textContent = 'Yukarıdaki Yedekleme & Geri Yükleme bölümündeki Google OAuth Client ID ile ortak çalışır.';
+        }
+      }
+      if (cb) cb.checked = Boolean(state.gcal?.browserNotifEnabled);
+      if (discBtn) discBtn.classList.toggle('hidden', !connected);
+      if (connBtn) connBtn.textContent = syncing ? 'Senkronize ediliyor...' : (connected ? 'Şimdi Senkronize Et' : 'Google ile Bağlan');
+    }
+
+    function setV2CalDialogError(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (msg) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
       }
     }
 
@@ -22674,30 +22939,35 @@ LIVE PHONE CALL STYLE RULES:
       state.gcal.tasks = (state.gcal.tasks || []).filter(t => t.source === 'local');
       notifyGcalChanged();
       renderV2CalendarModal();
+      updateSettingsGcalStatusUI();
       showToast('Google bağlantısı kesildi (Yerel moda geçildi)', 'info');
     }
 
-    function toGoogleEventPayload(formVals) {
+    function toGoogleEventPayload(formVals, existingEv = null) {
       const payload = {
         summary: formVals.title,
         description: formVals.description || '',
         location: formVals.location || ''
       };
       if (formVals.colorId) payload.colorId = String(formVals.colorId);
+      const switchingAllDay = Boolean(existingEv && existingEv.allDay !== formVals.allDay);
       if (formVals.allDay) {
-        payload.start = { date: formVals.startDate, dateTime: null };
-        payload.end = { date: gcalAddDays(formVals.endDate || formVals.startDate, 1), dateTime: null };
+        payload.start = switchingAllDay ? { date: formVals.startDate, dateTime: null } : { date: formVals.startDate };
+        payload.end = switchingAllDay ? { date: gcalAddDays(formVals.endDate || formVals.startDate, 1), dateTime: null } : { date: gcalAddDays(formVals.endDate || formVals.startDate, 1) };
       } else {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
         const sLocal = new Date(`${formVals.startDate}T${formVals.startTime || '09:00'}:00`);
         let eLocal = new Date(`${formVals.endDate || formVals.startDate}T${formVals.endTime || '10:00'}:00`);
-        if (eLocal.getTime() <= sLocal.getTime()) {
+        if (Number.isNaN(sLocal.getTime())) {
+          throw new Error('Geçersiz başlangıç tarihi veya saati.');
+        }
+        if (Number.isNaN(eLocal.getTime()) || eLocal.getTime() <= sLocal.getTime()) {
           eLocal = new Date(sLocal.getTime() + 3600000);
         }
-        payload.start = { dateTime: sLocal.toISOString(), timeZone: tz, date: null };
-        payload.end = { dateTime: eLocal.toISOString(), timeZone: tz, date: null };
+        payload.start = switchingAllDay ? { dateTime: sLocal.toISOString(), timeZone: tz, date: null } : { dateTime: sLocal.toISOString(), timeZone: tz };
+        payload.end = switchingAllDay ? { dateTime: eLocal.toISOString(), timeZone: tz, date: null } : { dateTime: eLocal.toISOString(), timeZone: tz };
       }
-      if (formVals.reminderMinutes === null) {
+      if (formVals.reminderMinutes === null || formVals.reminderMinutes === undefined || !Number.isFinite(Number(formVals.reminderMinutes))) {
         payload.reminders = { useDefault: false, overrides: [] };
       } else {
         payload.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: Number(formVals.reminderMinutes) }] };
@@ -22711,10 +22981,11 @@ LIVE PHONE CALL STYLE RULES:
       const existing = existingId ? (state.gcal.events || []).find(e => e.id === existingId) : null;
 
       if (state.gcal?.connected && targetCalId !== 'local') {
-        const payload = toGoogleEventPayload(formVals);
+        const movingCal = Boolean(existing && existing.source === 'google' && existing.calendarId !== targetCalId);
+        const payload = toGoogleEventPayload(formVals, (!movingCal && existing && existing.source === 'google') ? existing : null);
         let savedRaw;
         if (existing && existing.source === 'google') {
-          if (existing.calendarId !== targetCalId) {
+          if (movingCal) {
             // Move event to new calendar by inserting into target then deleting from old
             savedRaw = await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCalId)}/events`, {
               method: 'POST', body: JSON.stringify(payload)
@@ -22738,6 +23009,14 @@ LIVE PHONE CALL STYLE RULES:
         state.gcal.events.push(norm);
         showToast(existing ? 'Etkinlik Google Takvim\'de güncellendi!' : 'Etkinlik Google Takvim\'e eklendi!', 'success');
       } else {
+        const sLocal = formVals.allDay ? null : new Date(`${formVals.startDate}T${formVals.startTime || '09:00'}:00`);
+        let eLocal = formVals.allDay ? null : new Date(`${formVals.endDate || formVals.startDate}T${formVals.endTime || '10:00'}:00`);
+        if (!formVals.allDay && (Number.isNaN(sLocal.getTime()))) {
+          throw new Error('Geçersiz başlangıç tarihi veya saati.');
+        }
+        if (!formVals.allDay && (Number.isNaN(eLocal.getTime()) || eLocal.getTime() <= sLocal.getTime())) {
+          eLocal = new Date(sLocal.getTime() + 3600000);
+        }
         const localObj = {
           id: existingId || `loc_ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           calendarId: targetCalId,
@@ -22747,8 +23026,8 @@ LIVE PHONE CALL STYLE RULES:
           allDay: formVals.allDay,
           startDate: formVals.allDay ? formVals.startDate : '',
           endDate: formVals.allDay ? gcalAddDays(formVals.endDate || formVals.startDate, 1) : '',
-          startDateTime: formVals.allDay ? '' : new Date(`${formVals.startDate}T${formVals.startTime || '09:00'}:00`).toISOString(),
-          endDateTime: formVals.allDay ? '' : new Date(`${formVals.endDate || formVals.startDate}T${formVals.endTime || '10:00'}:00`).toISOString(),
+          startDateTime: formVals.allDay ? '' : sLocal.toISOString(),
+          endDateTime: formVals.allDay ? '' : eLocal.toISOString(),
           colorId: formVals.colorId || '',
           htmlLink: '',
           meetUrl: '',
@@ -22803,13 +23082,16 @@ LIVE PHONE CALL STYLE RULES:
       const origListId = formVals.origListId || formVals.listId;
       const targetListId = formVals.listId || (state.gcal.taskLists[0]?.id || 'local-tasks');
       const existing = existingId ? (state.gcal.tasks || []).find(t => t.id === existingId) : null;
-      const dueRfc = formVals.dueDate ? `${formVals.dueDate}T00:00:00.000Z` : undefined;
+      const effectiveDueDate = formVals.dueDate || (formVals.remTime ? gcalTodayKey() : '');
+      const dueRfc = effectiveDueDate ? `${effectiveDueDate}T00:00:00.000Z` : undefined;
       const newStatus = formVals.done ? 'completed' : 'needsAction';
 
       let savedId = existingId;
       if (state.gcal?.connected && targetListId !== 'local-tasks') {
         const body = { title: formVals.title, notes: formVals.notes || '', status: newStatus };
-        body.due = dueRfc || null;
+        const isPatch = Boolean(existing && existing.source === 'google' && origListId === targetListId);
+        if (dueRfc) body.due = dueRfc;
+        else if (isPatch && existing?.dueDate) body.due = null;
         let saved;
         if (existing && existing.source === 'google') {
           if (origListId !== targetListId) {
@@ -22837,7 +23119,7 @@ LIVE PHONE CALL STYLE RULES:
           listId: targetListId,
           title: saved.title || formVals.title,
           notes: saved.notes || '',
-          dueDate: saved.due ? String(saved.due).slice(0, 10) : '',
+          dueDate: saved.due ? String(saved.due).slice(0, 10) : effectiveDueDate,
           status: saved.status === 'completed' ? 'completed' : 'needsAction',
           completedAt: saved.completed || '',
           source: 'google'
@@ -22851,7 +23133,7 @@ LIVE PHONE CALL STYLE RULES:
           listId: targetListId,
           title: formVals.title,
           notes: formVals.notes || '',
-          dueDate: formVals.dueDate || '',
+          dueDate: effectiveDueDate,
           status: newStatus,
           completedAt: newStatus === 'completed' ? new Date().toISOString() : '',
           source: 'local'
@@ -22906,9 +23188,16 @@ LIVE PHONE CALL STYLE RULES:
       showToast('Görev silindi', 'info');
     }
 
+    function safeGcalDate(isoStr) {
+      if (!isoStr) return null;
+      const dt = new Date(isoStr);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+
     function openV2CalEventDialog(evOrOpts = {}) {
       const dlg = document.getElementById('v2CalEventDialog');
       if (!dlg) return;
+      setV2CalDialogError('v2CalEvError', '');
       const isEdit = Boolean(evOrOpts && evOrOpts.id);
       const ev = isEdit ? evOrOpts : null;
       document.getElementById('v2CalEventDialogTitle').textContent = isEdit ? 'Etkinliği Düzenle' : 'Yeni Etkinlik';
@@ -22921,24 +23210,25 @@ LIVE PHONE CALL STYLE RULES:
       document.getElementById('v2CalEvEndTimeWrap').classList.toggle('hidden', allDay);
 
       const defaultDate = evOrOpts?.defaultDate || state.v2CalSelectedDate || gcalTodayKey();
-      const sDt = ev?.startDateTime ? new Date(ev.startDateTime) : null;
-      const eDt = ev?.endDateTime ? new Date(ev.endDateTime) : null;
-      document.getElementById('v2CalEvStartDate').value = ev ? (allDay ? ev.startDate : gcalDateKey(sDt)) : defaultDate;
-      document.getElementById('v2CalEvEndDate').value = ev ? (allDay ? gcalAddDays(ev.endDate, -1) : gcalDateKey(eDt || sDt)) : defaultDate;
+      const sDt = safeGcalDate(ev?.startDateTime);
+      const eDt = safeGcalDate(ev?.endDateTime);
+      document.getElementById('v2CalEvStartDate').value = ev ? (allDay ? (ev.startDate || defaultDate) : (sDt ? gcalDateKey(sDt) : (ev.startDate || defaultDate))) : defaultDate;
+      document.getElementById('v2CalEvEndDate').value = ev ? (allDay ? (ev.endDate ? gcalAddDays(ev.endDate, -1) : (ev.startDate || defaultDate)) : (eDt ? gcalDateKey(eDt) : (sDt ? gcalDateKey(sDt) : (ev.startDate || defaultDate)))) : defaultDate;
       const nextHour = (new Date().getHours() + 1) % 24;
       document.getElementById('v2CalEvStartTime').value = sDt ? gcalTimeStr(sDt) : `${gcalPad2(nextHour)}:00`;
       document.getElementById('v2CalEvEndTime').value = eDt ? gcalTimeStr(eDt) : `${gcalPad2((nextHour + 1) % 24)}:00`;
 
       const calSel = document.getElementById('v2CalEvCalendar');
       const writableCals = (state.gcal.calendars || []).filter(c => !c.accessRole || c.accessRole === 'owner' || c.accessRole === 'writer');
-      const calOpts = writableCals.length ? writableCals : state.gcal.calendars;
+      const calOpts = writableCals.length ? writableCals : (state.gcal.calendars || [{ id: 'local', summary: 'Yerel Takvim' }]);
       calSel.innerHTML = calOpts.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.summary)}</option>`).join('');
-      if (ev?.calendarId) calSel.value = ev.calendarId;
+      if (ev?.calendarId && Array.from(calSel.options).some(o => o.value === ev.calendarId)) calSel.value = ev.calendarId;
 
       const remSel = document.getElementById('v2CalEvReminder');
       remSel.value = ev ? (ev.reminderMinutes === null ? 'none' : String(ev.reminderMinutes)) : '10';
       document.getElementById('v2CalEvLocation').value = ev?.location || '';
-      document.getElementById('v2CalEvDesc').value = ev?.description || '';
+      const descEl = document.getElementById('v2CalEvDesc');
+      descEl.value = ev?.description || '';
 
       state._v2CalPickedColor = ev?.colorId || '';
       const colorWrap = document.getElementById('v2CalEvColors');
@@ -22968,66 +23258,41 @@ LIVE PHONE CALL STYLE RULES:
 
       document.getElementById('v2CalEvDeleteBtn').classList.toggle('hidden', !isEdit);
       if (!dlg.open) dlg.showModal();
+      syncAutoGrowTextarea(descEl);
     }
 
     function openV2CalTaskDialog(taskOrOpts = {}) {
       const dlg = document.getElementById('v2CalTaskDialog');
       if (!dlg) return;
+      setV2CalDialogError('v2CalTaskError', '');
       const isEdit = Boolean(taskOrOpts && taskOrOpts.id);
       const t = isEdit ? taskOrOpts : null;
       document.getElementById('v2CalTaskDialogTitle').textContent = isEdit ? 'Görevi Düzenle' : 'Yeni Görev';
       document.getElementById('v2CalTaskId').value = t?.id || '';
       document.getElementById('v2CalTaskOrigListId').value = t?.listId || '';
-      document.getElementById('v2CalTaskTitle').value = t?.title || '';
-      document.getElementById('v2CalTaskNotes').value = t?.notes || '';
+      const titleEl = document.getElementById('v2CalTaskTitle');
+      titleEl.value = t?.title || '';
+      const notesEl = document.getElementById('v2CalTaskNotes');
+      notesEl.value = t?.notes || '';
       document.getElementById('v2CalTaskDue').value = t?.dueDate || (taskOrOpts?.defaultDate || '');
       document.getElementById('v2CalTaskRemTime').value = t ? (state.gcal.taskReminderTimes[t.id] || '') : '';
       const listSel = document.getElementById('v2CalTaskList');
-      listSel.innerHTML = (state.gcal.taskLists || []).map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+      listSel.innerHTML = (state.gcal.taskLists || [{ id: 'local-tasks', title: 'Görevlerim' }]).map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
       if (t?.listId) listSel.value = t.listId;
       else if (state.v2TasksListFilter !== 'all') listSel.value = state.v2TasksListFilter;
       document.getElementById('v2CalTaskDoneWrap').classList.toggle('hidden', !isEdit);
       document.getElementById('v2CalTaskDoneCb').checked = t?.status === 'completed';
       document.getElementById('v2CalTaskDeleteBtn').classList.toggle('hidden', !isEdit);
       if (!dlg.open) dlg.showModal();
+      syncAutoGrowTextarea(titleEl);
+      syncAutoGrowTextarea(notesEl);
     }
 
-    function renderV2GoogleStatusBannerHtml() {
-      const clientId = (state.driveBackup?.clientId || '').trim();
-      const connected = Boolean(state.gcal?.connected);
-      if (connected) {
-        return `<div class="v2-cal-status-bar">
-          <span class="v2-cal-status-dot ${state._v2CalSyncing ? 'is-syncing' : 'is-connected'}"></span>
-          <div class="min-w-0 flex-1 truncate">
-            <strong>${state._v2CalSyncing ? 'Senkronize ediliyor...' : 'Google Bağlı'}</strong>
-            ${state.gcal.accountEmail ? ` • ${escapeHtml(state.gcal.accountEmail)}` : ''}
-            ${state.gcal.lastSyncLabel ? ` • ${escapeHtml(state.gcal.lastSyncLabel)}` : ''}
-          </div>
-          <button type="button" data-cal-action="toggle-bnotif" class="v2-cal-pill ${state.gcal.browserNotifEnabled ? 'is-brand' : ''}" style="border:none;cursor:pointer" title="Tarayıcı bildirimleri">${state.gcal.browserNotifEnabled ? '🔔 Açık' : '🔕 Bildirim'}</button>
-          <button type="button" data-cal-action="disconnect" class="v2-cal-pill" style="border:none;cursor:pointer">Çıkış</button>
-        </div>`;
-      }
-      return `<div class="v2-cal-connect-card">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="v2-cal-status-dot"></span>
-            <div class="text-[13.5px] font-bold text-[var(--v2-ink)] truncate">Google Calendar &amp; Tasks Bağla</div>
-          </div>
-          <span class="v2-cal-pill">Yerel mod</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <input type="text" data-cal-clientid-input value="${escapeHtml(clientId)}" placeholder="Google OAuth Client ID (Ayarlar ile ortak)" class="v2-set-input flex-1 min-w-0">
-          <button type="button" data-cal-action="connect" class="v2-feed-follow-btn flex-shrink-0" style="min-height:40px">${state._v2CalSyncing ? '...' : 'Bağlan'}</button>
-        </div>
-        <details class="mt-2.5 text-[11.5px] text-[var(--v2-ink-muted)]">
-          <summary class="cursor-pointer font-semibold select-none">Kurulum rehberi (1 dk)</summary>
-          <ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed">
-            <li>Google Cloud Console'da <strong>Google Calendar API</strong> ve <strong>Google Tasks API</strong>'yi etkinleştir.</li>
-            <li>OAuth 2.0 Web Client ID oluştur ve Authorized JavaScript origins'e <code class="px-1 rounded bg-[var(--v2-surface-soft)]">${escapeHtml(location.origin || 'https://...')}</code> ekle.</li>
-            <li>Client ID'yi yukarıya yapıştırıp <strong>Bağlan</strong>'a dokun (Ayarlar → Drive yedeğiyle aynı Client ID'yi paylaşır).</li>
-          </ol>
-        </details>
-      </div>`;
+    function syncAutoGrowTextarea(el) {
+      if (!el || typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content')) return;
+      el.style.height = 'auto';
+      const maxH = el.classList.contains('v2-cal-title-input') ? 140 : 190;
+      el.style.height = `${Math.min(el.scrollHeight, maxH)}px`;
     }
 
     function renderV2CalEventCardHtml(ev, showDate = false) {
@@ -23060,19 +23325,19 @@ LIVE PHONE CALL STYLE RULES:
       const todayKey = gcalTodayKey();
       const selDate = state.v2CalSelectedDate || todayKey;
 
-      let html = renderV2GoogleStatusBannerHtml();
-
-      // View mode segmented switcher + search
-      html += `<div class="v2-cal-toolbar">
+      // Top row fills space cleanly: Ay | Hafta | Ajanda + Bugün
+      let html = `<div class="v2-cal-toolbar-top">
         <div class="v2-cal-seg">
           <button type="button" data-cal-view="month" class="v2-cal-seg-btn ${state.v2CalView === 'month' ? 'is-active' : ''}">Ay</button>
           <button type="button" data-cal-view="week" class="v2-cal-seg-btn ${state.v2CalView === 'week' ? 'is-active' : ''}">Hafta</button>
           <button type="button" data-cal-view="agenda" class="v2-cal-seg-btn ${state.v2CalView === 'agenda' ? 'is-active' : ''}">Ajanda</button>
         </div>
-        <button type="button" data-cal-action="today" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:6px 12px">Bugün</button>
-        <div class="v2-search-field flex-1 min-w-[140px]" style="height:36px;padding:0 12px">
+        <button type="button" data-cal-action="today" class="v2-cal-today-btn">Bugün</button>
+      </div>
+      <div class="v2-cal-search-row">
+        <div class="v2-search-field w-full" style="height:38px;padding:0 13px">
           <svg class="w-3.5 h-3.5 opacity-60 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" data-cal-search value="${escapeHtml(state.v2CalSearch || '')}" placeholder="Etkinlik ara..." class="w-full min-w-0 bg-transparent border-0 outline-none text-[13px]">
+          <input type="search" data-cal-search value="${escapeHtml(state.v2CalSearch || '')}" placeholder="Etkinlik ara..." class="w-full min-w-0 bg-transparent border-0 outline-none text-[14px]">
         </div>
       </div>`;
 
@@ -23296,16 +23561,39 @@ LIVE PHONE CALL STYLE RULES:
       const noDue = allTasks.filter(t => t.status !== 'completed' && !t.dueDate);
       const completed = allTasks.filter(t => t.status === 'completed');
 
-      let html = renderV2GoogleStatusBannerHtml();
+      // Preserve any draft when background sync re-renders the list
+      const prevTitle = body.querySelector('#v2QuickTaskInput')?.value || '';
+      const prevDate = body.querySelector('#v2QuickTaskDate')?.value || '';
+      const prevTime = body.querySelector('#v2QuickTaskTime')?.value || '';
 
-      // Quick Add Task composer (exact Feed composer design!)
-      html += `<form id="v2QuickTaskForm" class="v2-feed-composer" style="margin:0 0 10px">
-        <div class="v2-feed-composer-icon">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      // Two-row separated Quick Add Task composer (auto-growing textarea + labeled date & time pickers)
+      let html = `<form id="v2QuickTaskForm" novalidate>
+        <div class="v2-quick-task-row-text">
+          <div class="v2-feed-composer-icon" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </div>
+          <textarea id="v2QuickTaskInput" rows="1" placeholder="Yeni görev ekle..." aria-label="Yeni görev" class="v2-quick-task-textarea"></textarea>
         </div>
-        <input id="v2QuickTaskInput" type="text" placeholder="Yeni görev ekle..." class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
-        <input id="v2QuickTaskDate" type="date" aria-label="Son tarih" class="v2-quick-task-date" />
-        <button type="submit" class="v2-feed-follow-btn">Ekle</button>
+        <div class="v2-quick-task-row-meta">
+          <div class="v2-quick-task-pickers">
+            <label class="v2-quick-task-picker-field">
+              <span class="v2-quick-task-picker-lbl">Tarih</span>
+              <span class="v2-quick-task-picker-wrap">
+                <input id="v2QuickTaskDate" type="date" aria-label="Son tarih" class="v2-quick-task-date" />
+              </span>
+            </label>
+            <label class="v2-quick-task-picker-field">
+              <span class="v2-quick-task-picker-lbl">Saat</span>
+              <span class="v2-quick-task-picker-wrap">
+                <input id="v2QuickTaskTime" type="time" aria-label="Saat" class="v2-quick-task-time" />
+              </span>
+            </label>
+          </div>
+          <div class="v2-quick-task-actions">
+            <button type="button" id="v2QuickTaskClearMeta" class="v2-quick-task-clear">Tarih &amp; saati temizle</button>
+            <button type="submit" class="v2-quick-task-submit">Ekle</button>
+          </div>
+        </div>
       </form>`;
 
       // Task list filter chips
@@ -23351,16 +23639,59 @@ LIVE PHONE CALL STYLE RULES:
       }
 
       body.innerHTML = html;
+      const quickInput = body.querySelector('#v2QuickTaskInput');
+      const quickDate = body.querySelector('#v2QuickTaskDate');
+      const quickTime = body.querySelector('#v2QuickTaskTime');
+      if (quickInput && prevTitle) {
+        quickInput.value = prevTitle;
+        syncAutoGrowTextarea(quickInput);
+      }
+      if (quickDate && prevDate) quickDate.value = prevDate;
+      if (quickTime && prevTime) quickTime.value = prevTime;
+      body.querySelector('#v2QuickTaskClearMeta')?.addEventListener('click', () => {
+        if (quickDate) quickDate.value = '';
+        if (quickTime) quickTime.value = '';
+      });
+      quickInput?.addEventListener('input', () => syncAutoGrowTextarea(quickInput));
+      quickInput?.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          body.querySelector('#v2QuickTaskForm')?.requestSubmit();
+        }
+      });
+
       bindV2CalSharedActions(body);
       body.querySelector('#v2QuickTaskForm')?.addEventListener('submit', async e => {
         e.preventDefault();
-        const title = (body.querySelector('#v2QuickTaskInput')?.value || '').trim();
-        const dueDate = (body.querySelector('#v2QuickTaskDate')?.value || '').trim();
-        if (!title) return;
+        const title = (quickInput?.value || '').trim();
+        const dueDate = (quickDate?.value || '').trim();
+        const remTime = (quickTime?.value || '').trim();
+        if (!title) {
+          quickInput?.focus();
+          return;
+        }
+        const submitBtn = body.querySelector('.v2-quick-task-submit');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = '...';
+        }
         const targetListId = filterId !== 'all' ? filterId : (state.gcal.taskLists[0]?.id || 'local-tasks');
         try {
-          await saveV2Task({ title, dueDate, listId: targetListId, notes: '', done: false });
+          if (quickInput) quickInput.value = '';
+          if (quickDate) quickDate.value = '';
+          if (quickTime) quickTime.value = '';
+          await saveV2Task({ title, dueDate, remTime, listId: targetListId, notes: '', done: false });
         } catch (err) {
+          if (quickInput) {
+            quickInput.value = title;
+            syncAutoGrowTextarea(quickInput);
+          }
+          if (quickDate) quickDate.value = dueDate;
+          if (quickTime) quickTime.value = remTime;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Ekle';
+          }
           showToast(err?.message || 'Görev eklenemedi', 'error');
         }
       });
@@ -23395,53 +23726,12 @@ LIVE PHONE CALL STYLE RULES:
     }
 
     function bindV2CalSharedActions(rootEl) {
-      rootEl.querySelector('[data-cal-action="connect"]')?.addEventListener('click', async () => {
-        const inp = rootEl.querySelector('[data-cal-clientid-input]');
-        const cid = (inp?.value || state.driveBackup?.clientId || '').trim();
-        if (!cid) {
-          showToast('Lütfen Google OAuth Client ID gir.', 'info');
-          inp?.focus();
-          return;
-        }
-        state.driveBackup.clientId = cid;
-        saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
-        const setInp = document.getElementById('settingsGoogleClientIdInput');
-        if (setInp) setInp.value = cid;
-        await syncGoogleCalendarAndTasks({ silent: false, interactive: true });
-      });
-      rootEl.querySelector('[data-cal-action="disconnect"]')?.addEventListener('click', () => {
-        if (confirm('Google Calendar & Tasks bağlantısını kesmek istiyor musun?')) {
-          disconnectGoogleWorkspace();
-        }
-      });
       rootEl.querySelector('[data-cal-action="today"]')?.addEventListener('click', () => {
         const today = new Date();
         state.v2CalSelectedDate = gcalDateKey(today);
         state.v2CalCursorYear = today.getFullYear();
         state.v2CalCursorMonth = today.getMonth();
         renderV2CalendarTabBody();
-      });
-      rootEl.querySelector('[data-cal-action="toggle-bnotif"]')?.addEventListener('click', async () => {
-        if (typeof Notification !== 'function') {
-          showToast('Bu tarayıcı bildirim iznini desteklemiyor. Uygulama içi bildirimler aktif!', 'info');
-          return;
-        }
-        if (state.gcal.browserNotifEnabled) {
-          state.gcal.browserNotifEnabled = false;
-          saveGcalState();
-          renderV2CalendarModal();
-          showToast('Tarayıcı bildirimleri kapatıldı', 'info');
-          return;
-        }
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') {
-          state.gcal.browserNotifEnabled = true;
-          saveGcalState();
-          renderV2CalendarModal();
-          showToast('Tarayıcı + uygulama içi hatırlatmalar aktif!', 'success');
-        } else {
-          showToast('Bildirim izni verilmedi; uygulama içi bildirimler çalışmaya devam eder.', 'info');
-        }
       });
     }
 
@@ -23505,7 +23795,7 @@ LIVE PHONE CALL STYLE RULES:
           await syncGoogleCalendarAndTasks({ silent: false, interactive: true });
         } else {
           renderV2CalendarModal();
-          showToast('Google senkronizasyonu için Client ID girip Bağlan\'a dokun.', 'info');
+          showToast('Google bağlantısı için Ayarlar → Google Calendar & Tasks bölümünden Client ID girip bağlan.', 'info');
         }
       });
       document.getElementById('v2CalQuickCreateBtn')?.addEventListener('click', () => {
@@ -23535,21 +23825,30 @@ LIVE PHONE CALL STYLE RULES:
       document.getElementById('v2CalPanelCalendar')?.addEventListener('beforematch', () => setV2CalActiveTab('calendar'));
       document.getElementById('v2CalPanelTasks')?.addEventListener('beforematch', () => setV2CalActiveTab('tasks'));
 
-      // Native <dialog> wiring + Safari light-dismiss fallback for closedby="any"
+      // Native <dialog> wiring + Safari light-dismiss fallback (guarded against native date/time pickers)
       const evDlg = document.getElementById('v2CalEventDialog');
       const taskDlg = document.getElementById('v2CalTaskDialog');
       [evDlg, taskDlg].forEach(dlg => {
         if (!dlg) return;
         dlg.addEventListener('close', () => { dlg.returnValue = ''; });
         if (!('closedBy' in HTMLDialogElement.prototype)) {
-          const isOutside = (e) => {
+          const isBackdropClick = (e) => {
+            if (e.target !== dlg) return false;
             const r = dlg.getBoundingClientRect();
             return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
           };
           let pressedOutside = false;
-          dlg.addEventListener('pointerdown', e => { pressedOutside = isOutside(e); });
-          dlg.addEventListener('pointerup', e => { if (pressedOutside && isOutside(e)) dlg.close(); });
+          dlg.addEventListener('pointerdown', e => { pressedOutside = isBackdropClick(e); });
+          dlg.addEventListener('pointerup', e => {
+            if (pressedOutside && isBackdropClick(e)) dlg.close();
+            pressedOutside = false;
+          });
         }
+      });
+
+      ['v2CalEvDesc', 'v2CalTaskTitle', 'v2CalTaskNotes'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', () => syncAutoGrowTextarea(el));
       });
 
       document.getElementById('v2CalEvAllDay')?.addEventListener('change', e => {
@@ -23561,8 +23860,15 @@ LIVE PHONE CALL STYLE RULES:
       document.getElementById('v2CalEvCancelBtn')?.addEventListener('click', () => evDlg?.close());
       document.getElementById('v2CalEventForm')?.addEventListener('submit', async e => {
         e.preventDefault();
+        setV2CalDialogError('v2CalEvError', '');
         const title = document.getElementById('v2CalEvTitle').value.trim();
-        if (!title) return;
+        if (!title) {
+          setV2CalDialogError('v2CalEvError', 'Lütfen etkinlik başlığı gir.');
+          document.getElementById('v2CalEvTitle')?.focus();
+          return;
+        }
+        const saveBtn = document.getElementById('v2CalEvSaveBtn');
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Kaydediliyor...'; }
         const remRaw = document.getElementById('v2CalEvReminder').value;
         try {
           await saveV2CalendarEvent({
@@ -23581,17 +23887,24 @@ LIVE PHONE CALL STYLE RULES:
           });
           evDlg?.close();
         } catch (err) {
-          showToast(err?.message || 'Etkinlik kaydedilemedi', 'error');
+          const msg = err?.message || 'Etkinlik kaydedilemedi';
+          setV2CalDialogError('v2CalEvError', msg);
+          showToast(msg, 'error');
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Kaydet'; }
         }
       });
       document.getElementById('v2CalEvDeleteBtn')?.addEventListener('click', async () => {
         const id = document.getElementById('v2CalEvId').value;
         if (!id || !confirm('Bu etkinliği silmek istiyor musun?')) return;
+        setV2CalDialogError('v2CalEvError', '');
         try {
           await deleteV2CalendarEvent(id);
           evDlg?.close();
         } catch (err) {
-          showToast(err?.message || 'Etkinlik silinemedi', 'error');
+          const msg = err?.message || 'Etkinlik silinemedi';
+          setV2CalDialogError('v2CalEvError', msg);
+          showToast(msg, 'error');
         }
       });
 
@@ -23609,8 +23922,15 @@ LIVE PHONE CALL STYLE RULES:
       });
       document.getElementById('v2CalTaskForm')?.addEventListener('submit', async e => {
         e.preventDefault();
+        setV2CalDialogError('v2CalTaskError', '');
         const title = document.getElementById('v2CalTaskTitle').value.trim();
-        if (!title) return;
+        if (!title) {
+          setV2CalDialogError('v2CalTaskError', 'Lütfen görev başlığı gir.');
+          document.getElementById('v2CalTaskTitle')?.focus();
+          return;
+        }
+        const saveBtn = document.getElementById('v2CalTaskSaveBtn');
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Kaydediliyor...'; }
         try {
           await saveV2Task({
             id: document.getElementById('v2CalTaskId').value,
@@ -23624,17 +23944,24 @@ LIVE PHONE CALL STYLE RULES:
           });
           taskDlg?.close();
         } catch (err) {
-          showToast(err?.message || 'Görev kaydedilemedi', 'error');
+          const msg = err?.message || 'Görev kaydedilemedi';
+          setV2CalDialogError('v2CalTaskError', msg);
+          showToast(msg, 'error');
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Kaydet'; }
         }
       });
       document.getElementById('v2CalTaskDeleteBtn')?.addEventListener('click', async () => {
         const id = document.getElementById('v2CalTaskId').value;
         if (!id || !confirm('Bu görevi silmek istiyor musun?')) return;
+        setV2CalDialogError('v2CalTaskError', '');
         try {
           await deleteV2Task(id);
           taskDlg?.close();
         } catch (err) {
-          showToast(err?.message || 'Görev silinemedi', 'error');
+          const msg = err?.message || 'Görev silinemedi';
+          setV2CalDialogError('v2CalTaskError', msg);
+          showToast(msg, 'error');
         }
       });
 
@@ -25931,6 +26258,7 @@ self.addEventListener('fetch', event => {
         updateUsageUI();
         renderSystemCheckUI();
         updateDriveBackupStatusUI();
+        if (typeof updateSettingsGcalStatusUI === 'function') updateSettingsGcalStatusUI();
         populateLibraryExportCategorySelect();
         const nbIdEl = document.getElementById('settingsNotebookIdInput');
         if (nbIdEl) nbIdEl.value = state.librarySync?.notebookId || '';
@@ -26158,6 +26486,52 @@ self.addEventListener('fetch', event => {
         state.driveBackup.weeklyAuto = document.getElementById('settingsWeeklyDriveBackupCb').checked;
         saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
         uploadBackupToGoogleDrive(false);
+      });
+
+      // Google Calendar & Tasks (moved out of Calendar/Tasks top bar into Settings)
+      document.getElementById('settingsGcalConnectBtn')?.addEventListener('click', async () => {
+        const cid = document.getElementById('settingsGoogleClientIdInput').value.trim();
+        if (!cid) {
+          showToast('Lütfen önce yukarıdaki alana Google OAuth Client ID gir.', 'info');
+          document.getElementById('settingsGoogleClientIdInput')?.focus();
+          return;
+        }
+        state.driveBackup.clientId = cid;
+        saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
+        await syncGoogleCalendarAndTasks({ silent: false, interactive: true });
+      });
+      document.getElementById('settingsGcalDisconnectBtn')?.addEventListener('click', () => {
+        if (confirm('Google Calendar & Tasks bağlantısını kesmek istiyor musun?')) {
+          disconnectGoogleWorkspace();
+        }
+      });
+      document.getElementById('settingsGcalBrowserNotifCb')?.addEventListener('change', async e => {
+        const want = Boolean(e.target.checked);
+        if (!want) {
+          state.gcal.browserNotifEnabled = false;
+          saveGcalState();
+          updateSettingsGcalStatusUI();
+          showToast('Takvim & görev tarayıcı bildirimleri kapatıldı', 'info');
+          return;
+        }
+        if (typeof Notification !== 'function') {
+          e.target.checked = false;
+          showToast('Bu tarayıcı bildirim iznini desteklemiyor. Uygulama içi hatırlatmalar aktif!', 'info');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          state.gcal.browserNotifEnabled = true;
+          saveGcalState();
+          updateSettingsGcalStatusUI();
+          showToast('Tarayıcı + uygulama içi hatırlatmalar aktif!', 'success');
+        } else {
+          e.target.checked = false;
+          state.gcal.browserNotifEnabled = false;
+          saveGcalState();
+          updateSettingsGcalStatusUI();
+          showToast('Bildirim izni verilmedi; uygulama içi hatırlatmalar çalışmaya devam eder.', 'info');
+        }
       });
 
       // Library → Google Drive 'NOVMA Library/' & Gemini Notebook (NotebookLM)
