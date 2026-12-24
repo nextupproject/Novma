@@ -4917,26 +4917,186 @@
       user-select: text;
       -webkit-user-select: text;
     }
-    .v2-note-viewer-divider {
-      height: 1px;
-      background-color: var(--v2-line);
-      margin: 0 0 16px;
-      opacity: 0.7;
+    .v2-note-edit-title {
+      width: 100%;
+      border: 0;
+      outline: none;
+      resize: none;
+      background: transparent;
+      padding: 0;
+      margin: 0 0 14px;
+      font-family: inherit;
+      font-size: clamp(26px, 7vw, 33px) !important;
+      font-weight: 800 !important;
+      line-height: 1.18 !important;
+      letter-spacing: -0.03em;
+      color: var(--v2-ink);
+      field-sizing: content;
+      min-block-size: 1.2lh;
+      max-block-size: 6lh;
     }
-    .v2-note-viewer-text {
+    .v2-note-edit-title::placeholder {
+      color: var(--v2-ink-muted);
+      opacity: 0.58;
+    }
+    .v2-note-divider-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 2px 0 18px;
+      width: 100%;
+    }
+    .v2-note-divider-bar::before {
+      content: '';
+      width: 34px;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: var(--v2-brand);
+      opacity: 0.52;
+      flex-shrink: 0;
+    }
+    .v2-note-divider-bar::after {
+      content: '';
+      flex: 1 1 auto;
+      height: 1px;
+      background: var(--v2-line);
+    }
+    .v2-note-viewer-text,
+    .v2-note-edit-body {
       font-size: 16.5px;
       line-height: 1.66;
       color: var(--v2-ink);
-      white-space: pre-wrap;
       word-break: break-word;
       user-select: text;
       -webkit-user-select: text;
       margin: 0;
     }
+    .v2-note-viewer-text {
+      white-space: pre-wrap;
+    }
+    .v2-note-edit-body {
+      min-height: 36dvh;
+      outline: none;
+      white-space: pre-wrap;
+      padding-bottom: 40px;
+    }
+    .v2-note-edit-body[data-empty="true"]::before {
+      content: attr(data-placeholder);
+      color: var(--v2-ink-muted);
+      opacity: 0.65;
+      pointer-events: none;
+      display: block;
+    }
+    .v2-note-viewer-text ul,
+    .v2-note-edit-body ul {
+      list-style: disc;
+      padding-left: 22px;
+      margin: 6px 0;
+    }
+    .v2-note-viewer-text ol,
+    .v2-note-edit-body ol {
+      list-style: decimal;
+      padding-left: 22px;
+      margin: 6px 0;
+    }
+    .v2-note-viewer-text li,
+    .v2-note-edit-body li {
+      margin: 2px 0;
+    }
+    .v2-note-viewer-text mark,
+    .v2-note-edit-body mark {
+      color: inherit;
+      border-radius: 5px;
+      padding: 1px 3px;
+    }
+    .v2-note-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 4px 0;
+    }
+    .v2-note-check-box {
+      width: 19px;
+      height: 19px;
+      margin-top: 4px;
+      border-radius: 6px;
+      border: 1.7px solid var(--v2-line-strong);
+      background: var(--v2-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .v2-note-check-row.is-checked .v2-note-check-box {
+      background: var(--v2-brand);
+      border-color: var(--v2-brand);
+    }
+    .v2-note-check-row.is-checked .v2-note-check-text {
+      text-decoration: line-through;
+      color: var(--v2-ink-muted);
+    }
+    .v2-note-check-text {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
     .v2-note-viewer-empty {
       font-size: 15px;
       color: var(--v2-ink-muted);
       font-style: italic;
+    }
+    .v2-note-viewer-done-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: var(--v2-shadow-brand);
+    }
+    .v2-note-cat-select {
+      min-height: 26px;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--v2-line-strong);
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink);
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .v2-note-reminder-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dark .v2-note-reminder-pill {
+      color: #fbbf24;
+      background-color: rgba(245, 158, 11, 0.18);
     }
     .v2-note-viewer-summary {
       margin-top: 22px;
@@ -4972,30 +5132,48 @@
       border-top: 1px solid var(--v2-line);
       flex-shrink: 0;
     }
+    .v2-note-viewer-toolbar-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .v2-note-viewer-toolbar-scroll::-webkit-scrollbar { display: none; }
     .v2-note-viewer-tool-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      min-height: 38px;
-      padding: 0 11px;
+      gap: 4px;
+      min-height: 36px;
+      padding: 0 10px;
       border-radius: 9999px;
       border: 1px solid var(--v2-line);
       background-color: var(--v2-surface-soft);
       color: var(--v2-ink-soft);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 650;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
-    .v2-note-viewer-tool-btn:hover { background-color: var(--v2-line); }
+    @media (hover: hover) {
+      .v2-note-viewer-tool-btn:hover { background-color: var(--v2-line); }
+    }
     .v2-note-viewer-tool-btn.is-brand {
       background-color: var(--v2-brand-soft);
       border-color: transparent;
       color: var(--v2-brand-ink);
     }
+    .v2-note-viewer-tool-btn.is-amber {
+      background-color: rgba(245, 158, 11, 0.14);
+      border-color: transparent;
+      color: #b45309;
+    }
+    .dark .v2-note-viewer-tool-btn.is-amber { color: #fbbf24; }
     .v2-note-viewer-tool-btn.is-ok {
       background-color: rgba(16, 185, 129, 0.12);
       border-color: transparent;
@@ -5010,6 +5188,114 @@
     }
     .dark .v2-note-viewer-tool-btn.is-danger { color: #fb7185; }
     .v2-note-viewer-tool-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* In-place formatting toolbar (Apple Notes-inspired, accessible role="toolbar") */
+    .v2-note-color-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      background-color: var(--v2-surface-soft);
+      border-top: 1px solid var(--v2-line);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .v2-note-color-bar::-webkit-scrollbar { display: none; }
+    .v2-note-color-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--v2-ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .v2-note-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid var(--v2-line-strong);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      transition: transform 0.12s ease;
+    }
+    .v2-note-swatch:active { transform: scale(0.92); }
+    .v2-note-fmt-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      background-color: var(--v2-surface);
+      border-top: 1px solid var(--v2-line);
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+      flex-shrink: 0;
+    }
+    .v2-note-fmt-toolbar::-webkit-scrollbar { display: none; }
+    .v2-note-fmt-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .v2-note-fmt-sep {
+      width: 0;
+      height: 22px;
+      border-left: 1px solid var(--v2-line);
+      margin: 0 5px;
+      flex-shrink: 0;
+    }
+    .v2-note-fmt-btn {
+      min-inline-size: 38px;
+      min-block-size: 38px;
+      padding: 0 8px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--v2-ink);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      scroll-snap-align: nearest;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .v2-note-fmt-btn:focus-visible {
+      outline: 2px solid var(--v2-brand);
+      outline-offset: 2px;
+    }
+    .v2-note-fmt-btn[aria-pressed="true"] {
+      background-color: var(--v2-brand-soft);
+      border-color: rgba(91, 78, 245, 0.35);
+      color: var(--v2-brand-ink);
+    }
+    .v2-note-fmt-btn .v2-fmt-a-underline {
+      display: inline-block;
+      line-height: 1;
+      border-bottom: 3px solid var(--v2-brand);
+      padding-bottom: 1px;
+    }
+    @media (pointer: coarse) {
+      .v2-note-fmt-btn {
+        min-inline-size: 40px;
+        min-block-size: 40px;
+      }
+    }
+    /* Toggle read vs edit views cleanly */
+    .v2-note-viewer:not(.is-editing) .v2-note-only-edit { display: none !important; }
+    .v2-note-viewer.is-editing .v2-note-only-read { display: none !important; }
+    .v2-note-viewer.is-editing .v2-note-viewer-summary { display: none !important; }
+
 
 
     /* === Compact Chat Long-Press / Action Popup (#deleteActionModal) === */
@@ -6736,21 +7022,25 @@
     </div>
   </div>
 
-  <!-- MODAL: READ-ONLY NOTE VIEWER (Apple Notes-inspired) -->
+  <!-- MODAL: NOTE VIEWER & IN-PLACE RICH EDITOR (Apple Notes-inspired) -->
   <div id="v2NoteViewerModal" class="hidden fixed inset-0 z-[64] v2-note-viewer flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2NoteViewerTitle">
     <header class="v2-note-viewer-header">
-      <button id="v2NoteViewerBackBtn" type="button" class="v2-note-viewer-back" aria-label="Notlara dön">
+      <button id="v2NoteViewerBackBtn" type="button" class="v2-note-viewer-back v2-note-only-read" aria-label="Notlara dön">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         <span>Notlar</span>
+      </button>
+      <button id="v2NoteEditCancelBtn" type="button" class="v2-note-viewer-back v2-note-only-edit" aria-label="Düzenlemeyi iptal et">
+        <span>Vazgeç</span>
       </button>
       <div class="flex items-center gap-2 flex-shrink-0">
         <button id="v2NoteViewerPinBtn" type="button" class="v2-note-viewer-pin-btn" aria-label="Sabitle" title="Sabitle">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
         </button>
-        <button id="v2NoteViewerEditBtn" type="button" class="v2-note-viewer-edit-btn">
+        <button id="v2NoteViewerEditBtn" type="button" class="v2-note-viewer-edit-btn v2-note-only-read">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
           <span>Düzenle</span>
         </button>
+        <button id="v2NoteEditSaveBtn" type="button" class="v2-note-viewer-done-btn v2-note-only-edit">Bitti</button>
       </div>
     </header>
     <div id="v2NoteViewerScroll" class="v2-note-viewer-scroll">
@@ -6758,30 +7048,111 @@
         <div class="v2-note-viewer-meta">
           <span id="v2NoteViewerDate" class="v2-note-viewer-date"></span>
           <div class="v2-note-viewer-badges">
-            <span id="v2NoteViewerCat" class="v2-cal-pill"></span>
+            <span id="v2NoteViewerCat" class="v2-cal-pill v2-note-only-read"></span>
+            <select id="v2NoteEditCatSelect" aria-label="Kategori" class="v2-note-cat-select v2-note-only-edit"></select>
+            <button id="v2NoteViewerReminderBadge" type="button" class="hidden v2-note-reminder-pill" title="Hatırlatıcıyı düzenle"></button>
             <span id="v2NoteViewerNbBadge" class="hidden v2-cal-pill is-ok">Notebook</span>
           </div>
         </div>
-        <h1 id="v2NoteViewerTitle" class="v2-note-viewer-title"></h1>
-        <div id="v2NoteViewerDivider" class="v2-note-viewer-divider"></div>
-        <div id="v2NoteViewerText" class="v2-note-viewer-text"></div>
+        <h1 id="v2NoteViewerTitle" class="v2-note-viewer-title v2-note-only-read"></h1>
+        <textarea id="v2NoteEditTitle" rows="1" placeholder="Başlık" aria-label="Not başlığı" class="v2-note-edit-title v2-note-only-edit"></textarea>
+        <div id="v2NoteViewerDivider" class="v2-note-divider-bar" aria-hidden="true"></div>
+        <div id="v2NoteViewerText" class="v2-note-viewer-text v2-note-only-read"></div>
+        <div id="v2NoteEditBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Not içeriği" data-placeholder="Notunu yazmaya başla..." data-empty="true" class="v2-note-edit-body v2-note-only-edit"></div>
         <section id="v2NoteViewerSummaryWrap" class="hidden v2-note-viewer-summary" aria-label="AI Özeti">
           <div class="v2-note-viewer-summary-head">✨ AI Özet</div>
           <div id="v2NoteViewerSummaryText" class="v2-note-viewer-summary-text"></div>
         </section>
       </article>
     </div>
-    <footer class="v2-note-viewer-toolbar">
-      <div class="flex items-center gap-1.5 min-w-0 overflow-x-auto">
-        <button id="v2NoteViewerSummarizeBtn" type="button" class="v2-note-viewer-tool-btn is-brand">✨ Özet</button>
-        <button id="v2NoteViewerPushNbBtn" type="button" class="v2-note-viewer-tool-btn is-ok">☁️ Notebook</button>
-        <button id="v2NoteViewerCopyBtn" type="button" class="v2-note-viewer-tool-btn">Kopyala</button>
+    <p id="v2NoteFmtStatus" role="status" class="sr-only"></p>
+    <!-- Read mode bottom toolbar -->
+    <footer class="v2-note-viewer-toolbar v2-note-only-read" style="padding-left:10px;padding-right:10px;gap:5px">
+      <div class="v2-note-viewer-toolbar-scroll" style="gap:5px">
+        <button id="v2NoteViewerSummarizeBtn" type="button" class="v2-note-viewer-tool-btn is-brand" style="padding:0 9px;font-size:11.5px">✨ Özet</button>
+        <button id="v2NoteViewerReminderBtn" type="button" class="v2-note-viewer-tool-btn is-amber" style="padding:0 9px;font-size:11.5px">⏰ Hatırlatıcı</button>
+        <button id="v2NoteViewerPushNbBtn" type="button" class="v2-note-viewer-tool-btn is-ok" style="padding:0 9px;font-size:11.5px">☁️ Notebook</button>
       </div>
-      <button id="v2NoteViewerDeleteBtn" type="button" class="v2-note-viewer-tool-btn is-danger" aria-label="Notu sil" title="Notu sil">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-      </button>
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button id="v2NoteViewerCopyBtn" type="button" class="v2-note-viewer-tool-btn" aria-label="Notu kopyala" title="Notu kopyala" style="padding:0 9px">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        </button>
+        <button id="v2NoteViewerDeleteBtn" type="button" class="v2-note-viewer-tool-btn is-danger" aria-label="Notu sil" title="Notu sil" style="padding:0 9px">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+      </div>
     </footer>
+    <!-- Edit mode expandable color / highlight bar -->
+    <div id="v2NoteColorBar" class="hidden v2-note-color-bar v2-note-only-edit" role="group" aria-label="Renk seçenekleri"></div>
+    <!-- Edit mode Apple Notes formatting toolbar -->
+    <div id="v2NoteEditToolbar" class="v2-note-fmt-toolbar v2-note-only-edit" role="toolbar" focusgroup="toolbar wrap" aria-label="Metin biçimlendirme" aria-controls="v2NoteEditBody">
+      <div class="v2-note-fmt-group" role="group" aria-label="Yazı stili">
+        <button type="button" class="v2-note-fmt-btn" data-fmt-cmd="bold" aria-pressed="false" aria-label="Kalın" title="Kalın"><strong>B</strong></button>
+        <button type="button" class="v2-note-fmt-btn" data-fmt-cmd="italic" aria-pressed="false" aria-label="İtalik" title="İtalik"><em>I</em></button>
+        <button type="button" class="v2-note-fmt-btn" data-fmt-cmd="underline" aria-pressed="false" aria-label="Altı çizili" title="Altı çizili"><span style="text-decoration:underline">U</span></button>
+        <button type="button" class="v2-note-fmt-btn" data-fmt-cmd="strikeThrough" aria-pressed="false" aria-label="Üstü çizili" title="Üstü çizili"><span style="text-decoration:line-through">S</span></button>
+      </div>
+      <span class="v2-note-fmt-sep" role="separator" aria-orientation="vertical"></span>
+      <div class="v2-note-fmt-group" role="group" aria-label="Renk ve vurgu">
+        <button type="button" class="v2-note-fmt-btn" data-fmt-panel="fore" aria-expanded="false" aria-label="Metin rengi" title="Metin rengi"><span class="v2-fmt-a-underline">A</span></button>
+        <button type="button" class="v2-note-fmt-btn" data-fmt-panel="hilite" aria-expanded="false" aria-label="Vurgu rengi" title="Vurgu rengi">
+          <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+        </button>
+      </div>
+      <span class="v2-note-fmt-sep" role="separator" aria-orientation="vertical"></span>
+      <div class="v2-note-fmt-group" role="group" aria-label="Listeler">
+        <button type="button" class="v2-note-fmt-btn" data-fmt-cmd="insertUnorderedList" aria-pressed="false" aria-label="Madde listesi" title="Madde listesi">
+          <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        </button>
+        <button type="button" class="v2-note-fmt-btn" data-fmt-action="checklist" aria-label="Kontrol listesi" title="Kontrol listesi">
+          <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1.5"/><path d="m5 8 1.2 1.2L8.2 7"/><path d="M13 8h8"/><rect x="3" y="13" width="6" height="6" rx="1.5"/><path d="M13 16h8"/></svg>
+        </button>
+      </div>
+      <span class="v2-note-fmt-sep" role="separator" aria-orientation="vertical"></span>
+      <div class="v2-note-fmt-group" role="group" aria-label="Temizle ve hatırlatıcı">
+        <button type="button" class="v2-note-fmt-btn" data-fmt-cmd="removeFormat" aria-label="Biçimlendirmeyi temizle" title="Biçimlendirmeyi temizle" style="font-size:13px">T<sub style="font-size:9px">×</sub></button>
+        <button type="button" id="v2NoteEditReminderBtn" class="v2-note-fmt-btn" aria-label="Hatırlatıcı ekle" title="Google Tasks hatırlatıcı">⏰</button>
+      </div>
+    </div>
   </div>
+
+  <!-- NATIVE DIALOG: ADD / EDIT NOTE REMINDER (SYNCED TO GOOGLE TASKS) -->
+  <dialog id="v2NoteReminderDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2NoteReminderDialogTitle">
+    <form id="v2NoteReminderForm" method="dialog" class="flex flex-col min-h-0 flex-1">
+      <div class="v2-cal-dialog-head">
+        <h2 id="v2NoteReminderDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">⏰ Hatırlatıcı Ekle</h2>
+        <button type="button" id="v2NoteRemCloseBtn" class="v2-icon-btn" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="v2-cal-dialog-body">
+        <div id="v2NoteRemError" class="v2-cal-dialog-error hidden" role="alert"></div>
+        <div id="v2NoteRemStatusPill" class="v2-cal-pill self-start">Google Tasks</div>
+        <div>
+          <label for="v2NoteRemTitleInput" class="v2-set-label">Hatırlatıcı başlığı</label>
+          <input id="v2NoteRemTitleInput" type="text" required placeholder="Örn: Toplantı notlarını gözden geçir" class="v2-set-input mt-1">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="v2NoteRemDateInput" class="v2-set-label">Tarih</label>
+            <input id="v2NoteRemDateInput" type="date" required class="v2-set-input mt-1">
+          </div>
+          <div>
+            <label for="v2NoteRemTimeInput" class="v2-set-label">Saat</label>
+            <input id="v2NoteRemTimeInput" type="time" class="v2-set-input mt-1">
+          </div>
+        </div>
+        <p class="text-[12px] text-[var(--v2-ink-muted)] leading-relaxed">
+          Kaydedince doğrudan <strong>Google Tasks</strong> listene (ve bildirim zamanlayıcısına) eklenir.
+        </p>
+      </div>
+      <div class="v2-cal-dialog-foot">
+        <button type="button" id="v2NoteRemDeleteBtn" class="hidden mr-auto px-3.5 min-h-[40px] rounded-full text-[13px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400">Kaldır</button>
+        <button type="button" id="v2NoteRemCancelBtn" class="px-4 min-h-[40px] rounded-full text-[13px] font-semibold bg-[var(--v2-surface-soft)] text-[var(--v2-ink-soft)]">Vazgeç</button>
+        <button type="submit" id="v2NoteRemSaveBtn" class="px-5 min-h-[40px] rounded-full text-[13px] font-bold text-white" style="background:var(--v2-brand-grad);box-shadow:var(--v2-shadow-brand)">Tasks'a Ekle</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- NATIVE DIALOG: CREATE / EDIT / SUMMARIZE NOTE -->
   <dialog id="v2NoteDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2NoteDialogTitle">
@@ -24317,6 +24688,13 @@ LIVE PHONE CALL STYLE RULES:
       notifyGcalChanged();
       checkV2CalendarAndTaskReminders();
       renderV2CalendarModal();
+      return {
+        id: savedId,
+        listId: targetListId,
+        dueDate: effectiveDueDate,
+        remTime: formVals.remTime || '',
+        source: (state.gcal?.connected && targetListId !== 'local-tasks') ? 'google' : 'local'
+      };
     }
 
     async function toggleV2TaskCompleted(taskId, listId) {
@@ -25321,8 +25699,10 @@ LIVE PHONE CALL STYLE RULES:
         return true;
       } catch (err) {
         state._v2NotesSyncing = false;
-        state.v2Notes.lastError = err?.message || 'Notebook senkronizasyonu başarısız';
-        saveV2NotesState();
+        if (!silent || (state.v2Notes?.notebooks || []).length > 0) {
+          state.v2Notes.lastError = err?.message || 'Notebook senkronizasyonu başarısız';
+          saveV2NotesState();
+        }
         renderV2NotesModal();
         if (!silent) showToast(state.v2Notes.lastError, 'error');
         return false;
@@ -25470,6 +25850,293 @@ LIVE PHONE CALL STYLE RULES:
       }
     }
 
+    const NOTE_FORE_COLORS = [
+      { label: 'Varsayılan', value: 'default', swatch: 'var(--v2-ink)', text: 'Aa' },
+      { label: 'Kırmızı', value: '#e11d48', swatch: '#e11d48' },
+      { label: 'Turuncu', value: '#ea580c', swatch: '#ea580c' },
+      { label: 'Kehribar', value: '#ca8a04', swatch: '#ca8a04' },
+      { label: 'Yeşil', value: '#059669', swatch: '#059669' },
+      { label: 'Mavi', value: '#2563eb', swatch: '#2563eb' },
+      { label: 'Mor', value: '#7c3aed', swatch: '#7c3aed' }
+    ];
+    const NOTE_HILITE_COLORS = [
+      { label: 'Temizle', value: 'transparent', swatch: 'var(--v2-surface)', text: '×' },
+      { label: 'Sarı', value: 'rgba(250, 204, 21, 0.42)', swatch: '#fde047' },
+      { label: 'Yeşil', value: 'rgba(52, 211, 153, 0.34)', swatch: '#6ee7b7' },
+      { label: 'Mavi', value: 'rgba(96, 165, 250, 0.34)', swatch: '#93c5fd' },
+      { label: 'Pembe', value: 'rgba(244, 114, 182, 0.34)', swatch: '#f9a8d4' },
+      { label: 'Mor', value: 'rgba(167, 139, 250, 0.34)', swatch: '#c4b5fd' }
+    ];
+    const NOTE_SAFE_COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)|transparent|inherit|currentcolor)$/i;
+    const NOTE_SAFE_CLASSES = new Set(['v2-note-check-row', 'is-checked', 'v2-note-check-box', 'v2-note-check-text']);
+    const NOTE_ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'BR', 'P', 'DIV', 'UL', 'OL', 'LI', 'SPAN', 'MARK']);
+    const NOTE_DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'NOSCRIPT', 'TEMPLATE']);
+
+    let _v2NoteSavedRange = null;
+    let _v2NoteActiveColorPanel = '';
+    let _v2NoteIsNewDraft = false;
+
+    function sanitizeNoteStyle(styleText) {
+      const out = [];
+      String(styleText || '').split(';').forEach(decl => {
+        const idx = decl.indexOf(':');
+        if (idx === -1) return;
+        const prop = decl.slice(0, idx).trim().toLowerCase();
+        const val = decl.slice(idx + 1).trim();
+        if ((prop === 'color' || prop === 'background-color') && NOTE_SAFE_COLOR_RE.test(val)) {
+          out.push(`${prop}:${val}`);
+        } else if (prop === 'text-decoration' && /^(none|underline|line-through|underline line-through|line-through underline)$/i.test(val)) {
+          out.push(`text-decoration:${val.toLowerCase()}`);
+        }
+      });
+      return out.join(';');
+    }
+
+    function sanitizeNoteHtml(rawHtml) {
+      const src = String(rawHtml || '');
+      if (!src) return '';
+      const parsed = new DOMParser().parseFromString(src, 'text/html');
+      const outDoc = document.implementation.createHTMLDocument('');
+      const cleanNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) return outDoc.createTextNode(node.nodeValue || '');
+        if (node.nodeType !== Node.ELEMENT_NODE) return null;
+        const tag = node.tagName.toUpperCase();
+        if (NOTE_DROP_TAGS.has(tag)) return null;
+        if (tag === 'FONT') {
+          const span = outDoc.createElement('span');
+          const c = (node.getAttribute('color') || '').trim();
+          if (NOTE_SAFE_COLOR_RE.test(c)) span.setAttribute('style', `color:${c}`);
+          node.childNodes.forEach(ch => {
+            const cleaned = cleanNode(ch);
+            if (cleaned) span.appendChild(cleaned);
+          });
+          return span;
+        }
+        if (!NOTE_ALLOWED_TAGS.has(tag)) {
+          const frag = outDoc.createDocumentFragment();
+          node.childNodes.forEach(ch => {
+            const cleaned = cleanNode(ch);
+            if (cleaned) frag.appendChild(cleaned);
+          });
+          return frag;
+        }
+        const el = outDoc.createElement(tag.toLowerCase());
+        const safeStyle = sanitizeNoteStyle(node.getAttribute('style'));
+        if (safeStyle) el.setAttribute('style', safeStyle);
+        const safeClasses = [...(node.classList || [])].filter(cls => NOTE_SAFE_CLASSES.has(cls));
+        if (safeClasses.length) el.className = safeClasses.join(' ');
+        if (el.classList.contains('v2-note-check-box')) {
+          el.setAttribute('contenteditable', 'false');
+          el.setAttribute('role', 'checkbox');
+          const parentChecked = node.parentElement?.classList?.contains('is-checked');
+          el.setAttribute('aria-checked', String(Boolean(parentChecked)));
+          el.textContent = parentChecked ? '✓' : '';
+          return el;
+        }
+        node.childNodes.forEach(ch => {
+          const cleaned = cleanNode(ch);
+          if (cleaned) el.appendChild(cleaned);
+        });
+        return el;
+      };
+      const container = outDoc.createElement('div');
+      parsed.body.childNodes.forEach(ch => {
+        const cleaned = cleanNode(ch);
+        if (cleaned) container.appendChild(cleaned);
+      });
+      return container.innerHTML;
+    }
+
+    function htmlToNotePlainText(html) {
+      const parsed = new DOMParser().parseFromString(sanitizeNoteHtml(html), 'text/html');
+      parsed.querySelectorAll('.v2-note-check-row').forEach(row => {
+        const checked = row.classList.contains('is-checked');
+        const box = row.querySelector('.v2-note-check-box');
+        if (box) box.textContent = checked ? '☑ ' : '☐ ';
+      });
+      parsed.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+      parsed.querySelectorAll('div, p, li').forEach(blk => {
+        if (blk.nextSibling) blk.appendChild(parsed.createTextNode('\n'));
+      });
+      return (parsed.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function plainTextToSafeNoteHtml(text) {
+      return escapeHtml(String(text || '')).replace(/\n/g, '<br>');
+    }
+
+    function formatNoteReminderTr(dueDate, remTime) {
+      if (!dueDate) return '';
+      try {
+        const [y, m, d] = dueDate.split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        const dayStr = dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+        return remTime ? `${dayStr} ${remTime}` : dayStr;
+      } catch {
+        return dueDate;
+      }
+    }
+
+    function syncNoteEditorEmptyFlag() {
+      const ed = document.getElementById('v2NoteEditBody');
+      if (!ed) return;
+      const hasCheck = Boolean(ed.querySelector('.v2-note-check-row, li'));
+      const txt = (ed.textContent || '').replace(/\u200B/g, '').trim();
+      ed.setAttribute('data-empty', String(!hasCheck && !txt));
+    }
+
+    function announceNoteFmt(msg) {
+      const s = document.getElementById('v2NoteFmtStatus');
+      if (s) s.textContent = msg;
+    }
+
+    function saveNoteEditorSelection() {
+      const ed = document.getElementById('v2NoteEditBody');
+      const sel = window.getSelection();
+      if (!ed || !sel || !sel.rangeCount) return;
+      const r = sel.getRangeAt(0);
+      if (ed.contains(r.commonAncestorContainer)) {
+        _v2NoteSavedRange = r.cloneRange();
+      }
+    }
+
+    function restoreNoteEditorSelection() {
+      const ed = document.getElementById('v2NoteEditBody');
+      if (!ed) return;
+      ed.focus({ preventScroll: true });
+      if (!_v2NoteSavedRange) return;
+      const sel = window.getSelection();
+      if (!sel) return;
+      try {
+        sel.removeAllRanges();
+        sel.addRange(_v2NoteSavedRange);
+      } catch {}
+    }
+
+    function syncNoteFmtToolbarState() {
+      const bar = document.getElementById('v2NoteEditToolbar');
+      if (!bar) return;
+      ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList'].forEach(cmd => {
+        const btn = bar.querySelector(`[data-fmt-cmd="${cmd}"]`);
+        if (!btn) return;
+        let on = false;
+        try { on = Boolean(document.queryCommandState(cmd)); } catch {}
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    }
+
+    function toggleNoteColorBar(panel) {
+      const bar = document.getElementById('v2NoteColorBar');
+      const toolbar = document.getElementById('v2NoteEditToolbar');
+      if (!bar) return;
+      if (!panel || _v2NoteActiveColorPanel === panel) {
+        _v2NoteActiveColorPanel = '';
+        bar.classList.add('hidden');
+        toolbar?.querySelectorAll('[data-fmt-panel]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        return;
+      }
+      _v2NoteActiveColorPanel = panel;
+      const isFore = panel === 'fore';
+      const swatches = isFore ? NOTE_FORE_COLORS : NOTE_HILITE_COLORS;
+      bar.innerHTML = `<span class="v2-note-color-label">${isFore ? 'Yazı Rengi' : 'Vurgu'}</span>` +
+        swatches.map(s => `<button type="button" class="v2-note-swatch" data-note-color-kind="${panel}" data-note-color-val="${escapeHtml(s.value)}" aria-label="${escapeHtml(s.label)}" title="${escapeHtml(s.label)}" style="background:${s.swatch};color:${s.text === 'Aa' ? 'var(--v2-surface)' : 'var(--v2-ink-muted)'}">${s.text || ''}</button>`).join('');
+      bar.classList.remove('hidden');
+      toolbar?.querySelectorAll('[data-fmt-panel]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.fmtPanel === panel)));
+      bar.querySelectorAll('[data-note-color-val]').forEach(sw => {
+        sw.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          applyNoteColor(sw.dataset.noteColorKind, sw.dataset.noteColorVal);
+        });
+        sw.addEventListener('click', e => {
+          if (e.detail === 0) applyNoteColor(sw.dataset.noteColorKind, sw.dataset.noteColorVal);
+        });
+      });
+    }
+
+    function applyNoteColor(kind, val) {
+      restoreNoteEditorSelection();
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      try {
+        document.execCommand('styleWithCSS', false, true);
+        if (kind === 'fore') {
+          if (val === 'default') {
+            const range = sel.getRangeAt(0);
+            if (!range.collapsed) {
+              const span = document.createElement('span');
+              span.style.color = 'inherit';
+              try {
+                range.surroundContents(span);
+              } catch {
+                document.execCommand('foreColor', false, getComputedStyle(document.documentElement).getPropertyValue('--v2-ink').trim() || '#111827');
+              }
+            }
+          } else {
+            document.execCommand('foreColor', false, val);
+          }
+          announceNoteFmt('Metin rengi uygulandı');
+        } else {
+          document.execCommand('hiliteColor', false, val);
+          announceNoteFmt(val === 'transparent' ? 'Vurgu temizlendi' : 'Vurgu uygulandı');
+        }
+      } catch {
+        if (kind === 'hilite') {
+          try { document.execCommand('backColor', false, val); } catch {}
+        }
+      }
+      saveNoteEditorSelection();
+      syncNoteEditorEmptyFlag();
+      syncNoteFmtToolbarState();
+    }
+
+    function applyNoteFormat(cmd) {
+      restoreNoteEditorSelection();
+      try {
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand(cmd, false, null);
+      } catch {}
+      saveNoteEditorSelection();
+      syncNoteEditorEmptyFlag();
+      syncNoteFmtToolbarState();
+    }
+
+    function insertNoteChecklistItem() {
+      restoreNoteEditorSelection();
+      const ed = document.getElementById('v2NoteEditBody');
+      if (!ed) return;
+      const row = document.createElement('div');
+      row.className = 'v2-note-check-row';
+      const box = document.createElement('span');
+      box.className = 'v2-note-check-box';
+      box.setAttribute('contenteditable', 'false');
+      box.setAttribute('role', 'checkbox');
+      box.setAttribute('aria-checked', 'false');
+      const txt = document.createElement('span');
+      txt.className = 'v2-note-check-text';
+      txt.appendChild(document.createTextNode('\u200B'));
+      row.appendChild(box);
+      row.appendChild(txt);
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        const range = sel.getRangeAt(0);
+        const selected = range.toString().trim();
+        if (selected) txt.textContent = selected;
+        range.deleteContents();
+        range.insertNode(row);
+      } else {
+        ed.appendChild(row);
+      }
+      const next = document.createRange();
+      next.selectNodeContents(txt);
+      next.collapse(false);
+      sel?.removeAllRanges();
+      sel?.addRange(next);
+      saveNoteEditorSelection();
+      syncNoteEditorEmptyFlag();
+      announceNoteFmt('Kontrol maddesi eklendi');
+    }
+
     function renderV2NoteViewer(noteOrId) {
       const modal = document.getElementById('v2NoteViewerModal');
       if (!modal) return false;
@@ -25480,6 +26147,7 @@ LIVE PHONE CALL STYLE RULES:
       state.v2ActiveNoteViewId = n.id || '';
       const dateEl = document.getElementById('v2NoteViewerDate');
       const catEl = document.getElementById('v2NoteViewerCat');
+      const remBadge = document.getElementById('v2NoteViewerReminderBadge');
       const nbBadge = document.getElementById('v2NoteViewerNbBadge');
       const pinBtn = document.getElementById('v2NoteViewerPinBtn');
       const titleEl = document.getElementById('v2NoteViewerTitle');
@@ -25491,6 +26159,14 @@ LIVE PHONE CALL STYLE RULES:
 
       if (dateEl) dateEl.textContent = formatNoteDateFullTr(n.updatedAt || n.createdAt);
       if (catEl) catEl.textContent = n.category || 'Genel';
+      if (remBadge) {
+        if (n.reminderDue) {
+          remBadge.textContent = `⏰ ${formatNoteReminderTr(n.reminderDue, n.reminderTime)}`;
+          remBadge.classList.remove('hidden');
+        } else {
+          remBadge.classList.add('hidden');
+        }
+      }
       if (nbBadge) nbBadge.classList.toggle('hidden', !n.notebookSourceName);
       if (pinBtn) {
         pinBtn.classList.toggle('is-pinned', Boolean(n.pinned));
@@ -25500,24 +26176,35 @@ LIVE PHONE CALL STYLE RULES:
 
       const cleanTitle = String(n.title || '').trim();
       const cleanBody = String(n.body || '').trim();
-      const displayTitle = cleanTitle || 'Başlıksız Not';
-      if (titleEl) titleEl.textContent = displayTitle;
+      const cleanHtml = n.bodyHtml ? sanitizeNoteHtml(n.bodyHtml) : '';
+      if (titleEl) titleEl.textContent = cleanTitle || 'Başlıksız Not';
+      divEl?.classList.remove('hidden');
 
-      const isDuplicateBody = Boolean(cleanTitle && cleanBody && cleanTitle === cleanBody);
+      const hasRichMarkup = Boolean(cleanHtml && /<(b|strong|i|em|u|s|strike|del|ul|ol|li|span|mark)/i.test(cleanHtml));
+      const isDuplicateBody = Boolean(!hasRichMarkup && cleanTitle && cleanBody && cleanTitle === cleanBody);
       if (textEl) {
-        if (cleanBody && !isDuplicateBody) {
-          textEl.textContent = n.body;
+        if (cleanHtml && !isDuplicateBody) {
+          textEl.innerHTML = cleanHtml;
           textEl.classList.remove('v2-note-viewer-empty');
-          divEl?.classList.remove('hidden');
+        } else if (cleanBody && !isDuplicateBody) {
+          textEl.innerHTML = plainTextToSafeNoteHtml(n.body);
+          textEl.classList.remove('v2-note-viewer-empty');
         } else if (!cleanBody && !cleanTitle) {
           textEl.textContent = 'Bu not henüz boş.';
           textEl.classList.add('v2-note-viewer-empty');
-          divEl?.classList.remove('hidden');
         } else {
           textEl.textContent = '';
           textEl.classList.remove('v2-note-viewer-empty');
-          divEl?.classList.add('hidden');
         }
+        // Index checkboxes so toggling in read mode persists accurately
+        textEl.querySelectorAll('.v2-note-check-row').forEach((row, i) => {
+          row.dataset.noteCheckIdx = String(i);
+          const box = row.querySelector('.v2-note-check-box');
+          if (box) {
+            box.setAttribute('aria-checked', String(row.classList.contains('is-checked')));
+            box.textContent = row.classList.contains('is-checked') ? '✓' : '';
+          }
+        });
       }
 
       const cleanSum = String(n.summary || '').trim();
@@ -25525,27 +26212,188 @@ LIVE PHONE CALL STYLE RULES:
         sumText.textContent = cleanSum;
         sumWrap.classList.toggle('hidden', !cleanSum);
       }
-
       if (pushBtn) {
-        pushBtn.textContent = n.notebookSourceName ? '☁️ Notebook ✓' : '☁️ Notebook';
+        pushBtn.textContent = n.notebookSourceName ? '☁️ NB ✓' : '☁️ Notebook';
+        pushBtn.title = n.notebookSourceName ? 'Google Notebook\'ta kayıtlı (yeniden gönder)' : 'Google Notebook\'a gönder';
       }
       return true;
     }
 
-    function openV2NoteViewer(noteOrId) {
-      bindV2NotesModalOnce();
-      if (!renderV2NoteViewer(noteOrId)) return;
+    function enterV2NoteEditMode(isNew = false) {
       const modal = document.getElementById('v2NoteViewerModal');
       if (!modal) return;
+      _v2NoteIsNewDraft = Boolean(isNew);
+      toggleNoteColorBar('');
+      const n = isNew ? { title: '', body: '', bodyHtml: '', category: (state.v2NotesCatFilter !== 'all' && state.v2NotesCatFilter !== 'pinned') ? state.v2NotesCatFilter : ((state.v2Notes.categories || [])[0] || 'Genel'), pinned: false, updatedAt: Date.now() } : (state.v2Notes?.notes || []).find(item => item.id === state.v2ActiveNoteViewId);
+      if (!n) return;
+
+      const dateEl = document.getElementById('v2NoteViewerDate');
+      const catSel = document.getElementById('v2NoteEditCatSelect');
+      const titleIn = document.getElementById('v2NoteEditTitle');
+      const bodyEd = document.getElementById('v2NoteEditBody');
+      const pinBtn = document.getElementById('v2NoteViewerPinBtn');
+      const remBadge = document.getElementById('v2NoteViewerReminderBadge');
+      const nbBadge = document.getElementById('v2NoteViewerNbBadge');
+
+      if (dateEl) dateEl.textContent = isNew ? 'Yeni Not' : formatNoteDateFullTr(n.updatedAt || n.createdAt);
+      if (pinBtn) {
+        pinBtn.classList.toggle('is-pinned', Boolean(n.pinned));
+        pinBtn.setAttribute('aria-pressed', String(Boolean(n.pinned)));
+      }
+      if (remBadge) {
+        if (!isNew && n.reminderDue) {
+          remBadge.textContent = `⏰ ${formatNoteReminderTr(n.reminderDue, n.reminderTime)}`;
+          remBadge.classList.remove('hidden');
+        } else {
+          remBadge.classList.add('hidden');
+        }
+      }
+      if (nbBadge) nbBadge.classList.toggle('hidden', isNew || !n.notebookSourceName);
+
+      if (catSel) {
+        const baseCats = state.v2Notes?.categories || V2_NOTES_DEFAULT_CATS;
+        const cats = (n.category && !baseCats.includes(n.category)) ? [n.category, ...baseCats] : baseCats;
+        catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') + '<option value="__new__">+ Yeni kategori...</option>';
+        catSel.value = n.category && cats.includes(n.category) ? n.category : cats[0];
+        catSel.dataset.prevCat = catSel.value;
+      }
+
+      if (titleIn) {
+        titleIn.value = n.title || '';
+        syncAutoGrowTextarea(titleIn);
+      }
+      if (bodyEd) {
+        const safeHtml = n.bodyHtml ? sanitizeNoteHtml(n.bodyHtml) : plainTextToSafeNoteHtml(n.body || '');
+        bodyEd.innerHTML = safeHtml;
+        syncNoteEditorEmptyFlag();
+      }
+      modal.classList.add('is-editing');
+      if (isNew) {
+        modal.classList.remove('hidden');
+        setTimeout(() => titleIn?.focus(), 60);
+      } else {
+        setTimeout(() => bodyEd?.focus({ preventScroll: true }), 60);
+      }
+      syncNoteFmtToolbarState();
+    }
+
+    function exitV2NoteEditMode(save = false) {
+      const modal = document.getElementById('v2NoteViewerModal');
+      if (!modal) return;
+      toggleNoteColorBar('');
+      if (!save) {
+        modal.classList.remove('is-editing');
+        if (_v2NoteIsNewDraft) {
+          _v2NoteIsNewDraft = false;
+          closeV2NoteViewer();
+        } else {
+          renderV2NoteViewer(state.v2ActiveNoteViewId);
+        }
+        return;
+      }
+      const titleVal = (document.getElementById('v2NoteEditTitle')?.value || '').trim();
+      const bodyEl = document.getElementById('v2NoteEditBody');
+      const cleanHtml = sanitizeNoteHtml(bodyEl?.innerHTML || '');
+      const plainBody = htmlToNotePlainText(cleanHtml);
+      const catSel = document.getElementById('v2NoteEditCatSelect');
+      const catVal = (catSel && catSel.value !== '__new__' ? catSel.value : (catSel?.dataset.prevCat || 'Genel')) || 'Genel';
+      const isPinned = document.getElementById('v2NoteViewerPinBtn')?.classList.contains('is-pinned') || false;
+
+      if (!titleVal && !plainBody) {
+        modal.classList.remove('is-editing');
+        if (_v2NoteIsNewDraft) {
+          _v2NoteIsNewDraft = false;
+          closeV2NoteViewer();
+        }
+        return;
+      }
+
+      const now = Date.now();
+      let targetNote;
+      if (_v2NoteIsNewDraft || !state.v2ActiveNoteViewId) {
+        targetNote = {
+          id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          title: titleVal || plainBody.split('\n')[0].slice(0, 48),
+          body: plainBody || titleVal,
+          bodyHtml: cleanHtml || plainTextToSafeNoteHtml(titleVal),
+          summary: '',
+          category: catVal,
+          pinned: isPinned,
+          createdAt: now,
+          updatedAt: now,
+          notebookId: '',
+          notebookSourceName: ''
+        };
+        state.v2Notes.notes.unshift(targetNote);
+        state.v2ActiveNoteViewId = targetNote.id;
+        _v2NoteIsNewDraft = false;
+      } else {
+        targetNote = (state.v2Notes.notes || []).find(item => item.id === state.v2ActiveNoteViewId);
+        if (targetNote) {
+          targetNote.title = titleVal || plainBody.split('\n')[0].slice(0, 48);
+          targetNote.body = plainBody;
+          targetNote.bodyHtml = cleanHtml;
+          targetNote.category = catVal;
+          targetNote.pinned = isPinned;
+          targetNote.updatedAt = now;
+        }
+      }
+      saveV2NotesState();
+      modal.classList.remove('is-editing');
+      if (targetNote) renderV2NoteViewer(targetNote);
+      renderV2NotesModal();
+      showToast('Not kaydedildi!', 'success');
+    }
+
+    function openV2NoteViewer(noteOrId, startEditing = false) {
+      bindV2NotesModalOnce();
+      const modal = document.getElementById('v2NoteViewerModal');
+      if (!modal) return;
+      modal.classList.remove('is-editing');
+      if (startEditing && !noteOrId) {
+        state.v2ActiveNoteViewId = '';
+        enterV2NoteEditMode(true);
+        return;
+      }
+      if (!renderV2NoteViewer(noteOrId)) return;
       modal.classList.remove('hidden');
       const scroller = document.getElementById('v2NoteViewerScroll');
       if (scroller) scroller.scrollTop = 0;
+      if (startEditing) enterV2NoteEditMode(false);
     }
 
     function closeV2NoteViewer() {
+      toggleNoteColorBar('');
       const modal = document.getElementById('v2NoteViewerModal');
-      if (modal) modal.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('is-editing');
+        modal.classList.add('hidden');
+      }
+      _v2NoteIsNewDraft = false;
+      _v2NoteSavedRange = null;
       state.v2ActiveNoteViewId = '';
+    }
+
+    function openV2NoteReminderDialog(note) {
+      const target = note || (state.v2Notes?.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+      const dlg = document.getElementById('v2NoteReminderDialog');
+      if (!dlg || !target) return;
+      setV2CalDialogError('v2NoteRemError', '');
+      const statusPill = document.getElementById('v2NoteRemStatusPill');
+      if (statusPill) {
+        const gcalReady = Boolean(state.gcal?.connected);
+        const hasClient = Boolean((state.driveBackup?.clientId || '').trim());
+        statusPill.textContent = gcalReady ? '🟢 Google Tasks bağlı' : (hasClient ? '🔄 Kaydedince Google Tasks\'a bağlanır' : 'Yerel görev (Client ID yok)');
+        statusPill.className = `v2-cal-pill self-start ${gcalReady ? 'is-ok' : 'is-brand'}`;
+      }
+      document.getElementById('v2NoteRemTitleInput').value = (target.title || '').trim() || 'Not hatırlatıcısı';
+      const tmr = new Date(Date.now() + 86400000);
+      const tmrStr = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;
+      document.getElementById('v2NoteRemDateInput').value = target.reminderDue || tmrStr;
+      document.getElementById('v2NoteRemTimeInput').value = target.reminderTime || '09:00';
+      document.getElementById('v2NoteRemDeleteBtn').classList.toggle('hidden', !target.reminderTaskId && !target.reminderDue);
+      document.getElementById('v2NoteRemSaveBtn').textContent = target.reminderTaskId ? 'Güncelle' : 'Tasks\'a Ekle';
+      if (!dlg.open) dlg.showModal();
     }
 
     function openV2NoteDialog(noteOrOpts = {}) {
@@ -25657,6 +26505,7 @@ LIVE PHONE CALL STYLE RULES:
             ${n.summary ? `<div class="v2-note-summary-box"><strong>✨ Özet:</strong> ${escapeHtml(n.summary)}</div>` : ''}
             <div class="v2-cal-event-meta">
               <span>${escapeHtml(formatNoteDateTr(n.updatedAt || n.createdAt))}</span>
+              ${n.reminderDue ? `<span class="v2-note-reminder-pill" style="cursor:pointer">⏰ ${escapeHtml(formatNoteReminderTr(n.reminderDue, n.reminderTime))}</span>` : ''}
               ${n.notebookSourceName ? `<span class="v2-cal-pill is-ok">📘 Notebook</span>` : ''}
             </div>
           </button>`;
@@ -25892,13 +26741,24 @@ LIVE PHONE CALL STYLE RULES:
       document.getElementById('v2NotesRefreshBtn')?.addEventListener('click', () => {
         syncGoogleNotebooksAndSources({ silent: false, interactive: true });
       });
-      document.getElementById('v2NotesQuickCreateBtn')?.addEventListener('click', () => openV2NoteDialog({}));
+      document.getElementById('v2NotesQuickCreateBtn')?.addEventListener('click', () => openV2NoteViewer(null, true));
       modal.querySelectorAll('[data-v2-notes-tab]').forEach(btn => {
         btn.addEventListener('click', () => setV2NotesActiveTab(btn.dataset.v2NotesTab));
       });
 
       document.getElementById('v2NoteViewerBackBtn')?.addEventListener('click', () => closeV2NoteViewer());
+      document.getElementById('v2NoteEditCancelBtn')?.addEventListener('click', () => exitV2NoteEditMode(false));
+      document.getElementById('v2NoteEditSaveBtn')?.addEventListener('click', () => exitV2NoteEditMode(true));
+
       document.getElementById('v2NoteViewerPinBtn')?.addEventListener('click', () => {
+        const viewer = document.getElementById('v2NoteViewerModal');
+        const pinBtn = document.getElementById('v2NoteViewerPinBtn');
+        if (viewer?.classList.contains('is-editing')) {
+          const next = !pinBtn?.classList.contains('is-pinned');
+          pinBtn?.classList.toggle('is-pinned', next);
+          pinBtn?.setAttribute('aria-pressed', String(next));
+          return;
+        }
         const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
         if (!note) return;
         note.pinned = !note.pinned;
@@ -25908,10 +26768,314 @@ LIVE PHONE CALL STYLE RULES:
         renderV2NotesModal();
         showToast(note.pinned ? 'Not sabitlendi' : 'Sabitleme kaldırıldı', 'info');
       });
+
       document.getElementById('v2NoteViewerEditBtn')?.addEventListener('click', () => {
-        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
-        if (note) openV2NoteDialog(note);
+        if (!state.v2ActiveNoteViewId) return;
+        enterV2NoteEditMode(false);
       });
+
+      // Inline category selector in edit mode
+      document.getElementById('v2NoteEditCatSelect')?.addEventListener('change', e => {
+        const sel = e.target;
+        if (sel.value === '__new__') {
+          const name = prompt('Yeni not kategorisi:');
+          if (!name || !name.trim()) {
+            sel.value = sel.dataset.prevCat || 'Genel';
+            return;
+          }
+          const clean = name.trim();
+          if (!state.v2Notes.categories.includes(clean)) {
+            state.v2Notes.categories.push(clean);
+            saveV2NotesState();
+          }
+          const opt = document.createElement('option');
+          opt.value = clean;
+          opt.textContent = clean;
+          sel.insertBefore(opt, sel.querySelector('option[value="__new__"]'));
+          sel.value = clean;
+        }
+        sel.dataset.prevCat = sel.value;
+      });
+
+      // Auto-growing inline bold title & Enter jumps to body
+      const editTitle = document.getElementById('v2NoteEditTitle');
+      const editBody = document.getElementById('v2NoteEditBody');
+      editTitle?.addEventListener('input', () => syncAutoGrowTextarea(editTitle));
+      editTitle?.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          editBody?.focus();
+        }
+      });
+
+      // Rich-text contenteditable handlers
+      editBody?.addEventListener('input', () => {
+        syncNoteEditorEmptyFlag();
+        saveNoteEditorSelection();
+        syncNoteFmtToolbarState();
+      });
+      ['keyup', 'pointerup', 'focus'].forEach(ev => {
+        editBody?.addEventListener(ev, () => {
+          saveNoteEditorSelection();
+          syncNoteFmtToolbarState();
+        });
+      });
+      document.addEventListener('selectionchange', () => {
+        const viewer = document.getElementById('v2NoteViewerModal');
+        if (!viewer || viewer.classList.contains('hidden') || !viewer.classList.contains('is-editing')) return;
+        saveNoteEditorSelection();
+        syncNoteFmtToolbarState();
+      });
+      editBody?.addEventListener('paste', e => {
+        e.preventDefault();
+        const plain = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+        if (plain) {
+          document.execCommand('insertText', false, plain);
+        }
+        syncNoteEditorEmptyFlag();
+      });
+      editBody?.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          exitV2NoteEditMode(true);
+          return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const sel = window.getSelection();
+          const row = sel?.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement)?.closest('.v2-note-check-row') : null;
+          if (row && editBody.contains(row)) {
+            e.preventDefault();
+            const txtEl = row.querySelector('.v2-note-check-text');
+            const curTxt = (txtEl?.textContent || '').replace(/\u200B/g, '').trim();
+            if (!curTxt) {
+              const br = document.createElement('div');
+              br.appendChild(document.createElement('br'));
+              row.replaceWith(br);
+              const r = document.createRange();
+              r.setStart(br, 0);
+              r.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(r);
+            } else {
+              const newRow = document.createElement('div');
+              newRow.className = 'v2-note-check-row';
+              const box = document.createElement('span');
+              box.className = 'v2-note-check-box';
+              box.setAttribute('contenteditable', 'false');
+              box.setAttribute('role', 'checkbox');
+              box.setAttribute('aria-checked', 'false');
+              const nt = document.createElement('span');
+              nt.className = 'v2-note-check-text';
+              nt.appendChild(document.createTextNode('\u200B'));
+              newRow.appendChild(box);
+              newRow.appendChild(nt);
+              row.after(newRow);
+              const r = document.createRange();
+              r.selectNodeContents(nt);
+              r.collapse(false);
+              sel.removeAllRanges();
+              sel.addRange(r);
+            }
+            saveNoteEditorSelection();
+            syncNoteEditorEmptyFlag();
+          }
+        }
+      });
+      // Toggle checkbox inside edit mode
+      editBody?.addEventListener('pointerdown', e => {
+        const box = e.target.closest('.v2-note-check-box');
+        if (!box) return;
+        e.preventDefault();
+        const row = box.closest('.v2-note-check-row');
+        if (!row) return;
+        const checked = row.classList.toggle('is-checked');
+        box.setAttribute('aria-checked', String(checked));
+        box.textContent = checked ? '✓' : '';
+      });
+      // Toggle checkbox inside READ mode (persists immediately!)
+      document.getElementById('v2NoteViewerText')?.addEventListener('click', e => {
+        const box = e.target.closest('.v2-note-check-box');
+        if (!box) return;
+        const row = box.closest('.v2-note-check-row');
+        if (!row) return;
+        const checked = row.classList.toggle('is-checked');
+        box.setAttribute('aria-checked', String(checked));
+        box.textContent = checked ? '✓' : '';
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (note) {
+          const cleanHtml = sanitizeNoteHtml(document.getElementById('v2NoteViewerText').innerHTML);
+          note.bodyHtml = cleanHtml;
+          note.body = htmlToNotePlainText(cleanHtml);
+          note.updatedAt = Date.now();
+          saveV2NotesState();
+          renderV2NotesModal();
+        }
+      });
+
+      // Formatting toolbar bindings (preserve selection via pointerdown preventDefault)
+      const fmtBar = document.getElementById('v2NoteEditToolbar');
+      if (fmtBar) {
+        fmtBar.querySelectorAll('[data-fmt-cmd]').forEach(btn => {
+          btn.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            applyNoteFormat(btn.dataset.fmtCmd);
+          });
+          btn.addEventListener('click', e => {
+            if (e.detail === 0) applyNoteFormat(btn.dataset.fmtCmd);
+          });
+        });
+        fmtBar.querySelectorAll('[data-fmt-panel]').forEach(btn => {
+          btn.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            saveNoteEditorSelection();
+            toggleNoteColorBar(btn.dataset.fmtPanel);
+          });
+          btn.addEventListener('click', e => {
+            if (e.detail === 0) {
+              saveNoteEditorSelection();
+              toggleNoteColorBar(btn.dataset.fmtPanel);
+            }
+          });
+        });
+        fmtBar.querySelector('[data-fmt-action="checklist"]')?.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          insertNoteChecklistItem();
+        });
+        fmtBar.querySelector('[data-fmt-action="checklist"]')?.addEventListener('click', e => {
+          if (e.detail === 0) insertNoteChecklistItem();
+        });
+        // Roving tabindex fallback only where native focusgroup is unsupported
+        if (!('focusGroup' in HTMLElement.prototype)) {
+          const items = [...fmtBar.querySelectorAll('button')];
+          items.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+          fmtBar.addEventListener('focusin', ({ target }) => {
+            if (items.includes(target)) items.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+          });
+          fmtBar.addEventListener('keydown', e => {
+            const idx = items.indexOf(document.activeElement);
+            if (idx === -1) return;
+            const rtl = getComputedStyle(fmtBar).direction === 'rtl';
+            let next = -1;
+            if (e.key === 'ArrowRight') next = (idx + (rtl ? -1 : 1) + items.length) % items.length;
+            else if (e.key === 'ArrowLeft') next = (idx + (rtl ? 1 : -1) + items.length) % items.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = items.length - 1;
+            if (next !== -1) {
+              e.preventDefault();
+              items[next].focus();
+            }
+          });
+        }
+      }
+
+      // Reminder triggers (Read toolbar, active badge, Edit toolbar)
+      const openReminderFromCurrent = () => {
+        if (document.getElementById('v2NoteViewerModal')?.classList.contains('is-editing')) {
+          if (_v2NoteIsNewDraft) exitV2NoteEditMode(true);
+        }
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (note) openV2NoteReminderDialog(note);
+        else showToast('Önce notu kaydet.', 'info');
+      };
+      document.getElementById('v2NoteViewerReminderBtn')?.addEventListener('click', openReminderFromCurrent);
+      document.getElementById('v2NoteViewerReminderBadge')?.addEventListener('click', openReminderFromCurrent);
+      document.getElementById('v2NoteEditReminderBtn')?.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        openReminderFromCurrent();
+      });
+
+      // Reminder Dialog setup & Google Tasks sync
+      const remDlg = document.getElementById('v2NoteReminderDialog');
+      if (remDlg) {
+        remDlg.addEventListener('close', () => { remDlg.returnValue = ''; });
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          const isBackdrop = (e) => {
+            if (e.target !== remDlg) return false;
+            const r = remDlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOut = false;
+          remDlg.addEventListener('pointerdown', e => { pressedOut = isBackdrop(e); });
+          remDlg.addEventListener('pointerup', e => { if (pressedOut && isBackdrop(e)) remDlg.close(); pressedOut = false; });
+        }
+      }
+      document.getElementById('v2NoteRemCloseBtn')?.addEventListener('click', () => remDlg?.close());
+      document.getElementById('v2NoteRemCancelBtn')?.addEventListener('click', () => remDlg?.close());
+
+      document.getElementById('v2NoteReminderForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        setV2CalDialogError('v2NoteRemError', '');
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (!note) return;
+        const title = (document.getElementById('v2NoteRemTitleInput').value || '').trim();
+        const dueDate = (document.getElementById('v2NoteRemDateInput').value || '').trim();
+        const remTime = (document.getElementById('v2NoteRemTimeInput').value || '').trim();
+        if (!title || !dueDate) {
+          setV2CalDialogError('v2NoteRemError', 'Başlık ve tarih gerekli.');
+          return;
+        }
+        const saveBtn = document.getElementById('v2NoteRemSaveBtn');
+        const prevTxt = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Ekleniyor...';
+        try {
+          // Automatically try connecting Google Tasks if Client ID is configured
+          const clientId = (state.driveBackup?.clientId || '').trim();
+          if (clientId && !state.gcal?.connected && typeof syncGoogleCalendarAndTasks === 'function') {
+            await syncGoogleCalendarAndTasks({ silent: false, interactive: true }).catch(() => {});
+          }
+          const snippet = String(note.body || '').trim().slice(0, 420);
+          const taskNotes = snippet ? `${snippet}\n\n— Novma Notes` : '— Novma Notes';
+          const listId = note.reminderListId || (state.gcal?.taskLists?.[0]?.id || 'local-tasks');
+          const res = await saveV2Task({
+            id: note.reminderTaskId || '',
+            origListId: note.reminderListId || listId,
+            listId,
+            title,
+            notes: taskNotes,
+            dueDate,
+            remTime,
+            done: false
+          });
+          note.reminderTaskId = res?.id || '';
+          note.reminderListId = res?.listId || listId;
+          note.reminderDue = res?.dueDate || dueDate;
+          note.reminderTime = remTime;
+          note.reminderSource = res?.source || 'local';
+          note.updatedAt = Date.now();
+          saveV2NotesState();
+          renderV2NoteViewer(note);
+          renderV2NotesModal();
+          remDlg?.close();
+        } catch (err) {
+          setV2CalDialogError('v2NoteRemError', err?.message || 'Hatırlatıcı eklenemedi.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = prevTxt;
+        }
+      });
+
+      document.getElementById('v2NoteRemDeleteBtn')?.addEventListener('click', async () => {
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (!note) return;
+        const tId = note.reminderTaskId;
+        const lId = note.reminderListId;
+        note.reminderTaskId = '';
+        note.reminderListId = '';
+        note.reminderDue = '';
+        note.reminderTime = '';
+        note.reminderSource = '';
+        saveV2NotesState();
+        renderV2NoteViewer(note);
+        renderV2NotesModal();
+        remDlg?.close();
+        if (tId && typeof deleteV2Task === 'function') {
+          await deleteV2Task(tId, lId).catch(() => {});
+        } else {
+          showToast('Hatırlatıcı kaldırıldı', 'info');
+        }
+      });
+
       document.getElementById('v2NoteViewerSummarizeBtn')?.addEventListener('click', async () => {
         const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
         if (!note) return;
@@ -26060,7 +27224,7 @@ LIVE PHONE CALL STYLE RULES:
             state.v2Notes.notes.unshift(note);
             document.getElementById('v2NoteId').value = note.id;
           }
-          Object.assign(note, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, summary, category: cat, pinned, updatedAt: now });
+          Object.assign(note, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, bodyHtml: plainTextToSafeNoteHtml(bodyTxt), summary, category: cat, pinned, updatedAt: now });
           await pushSingleNoteToNotebook(note, false);
           document.getElementById('v2NoteSyncedBadge').classList.remove('hidden');
           if (note.id && state.v2ActiveNoteViewId === note.id) renderV2NoteViewer(note.id);
@@ -26090,13 +27254,14 @@ LIVE PHONE CALL STYLE RULES:
         if (id) {
           const existing = (state.v2Notes.notes || []).find(n => n.id === id);
           if (existing) {
-            Object.assign(existing, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, summary, category: cat, pinned, updatedAt: now });
+            Object.assign(existing, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, bodyHtml: plainTextToSafeNoteHtml(bodyTxt), summary, category: cat, pinned, updatedAt: now });
           }
         } else {
           state.v2Notes.notes.unshift({
             id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
             title: title || bodyTxt.slice(0, 48),
             body: bodyTxt,
+            bodyHtml: plainTextToSafeNoteHtml(bodyTxt),
             summary,
             category: cat,
             pinned,
@@ -26129,10 +27294,11 @@ LIVE PHONE CALL STYLE RULES:
       });
 
       document.addEventListener('keydown', e => {
-        if (e.key !== 'Escape' || dlg?.open) return;
+        if (e.key !== 'Escape' || dlg?.open || remDlg?.open) return;
         const viewer = document.getElementById('v2NoteViewerModal');
         if (viewer && !viewer.classList.contains('hidden')) {
-          closeV2NoteViewer();
+          if (viewer.classList.contains('is-editing')) exitV2NoteEditMode(false);
+          else closeV2NoteViewer();
         } else if (!modal.classList.contains('hidden')) {
           modal.classList.add('hidden');
         }
@@ -26145,8 +27311,14 @@ LIVE PHONE CALL STYLE RULES:
       bindV2NotesModalOnce();
       modal.classList.remove('hidden');
       setV2NotesActiveTab(tab === 'notebook' ? 'notebook' : 'notes');
-      if ((state.driveBackup?.clientId || '').trim() && (Date.now() - (state.v2Notes?.lastSyncTs || 0) > 10 * 60 * 1000)) {
-        syncGoogleNotebooksAndSources({ silent: true, interactive: false }).catch(() => {});
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      if (clientId && !state.gcal?.manualDisconnect) {
+        if (!state.gcal?.connected && typeof syncGoogleCalendarAndTasks === 'function') {
+          syncGoogleCalendarAndTasks({ silent: true }).catch(() => {});
+        }
+        if ((Date.now() - (state.v2Notes?.lastSyncTs || 0)) > 10 * 60 * 1000) {
+          syncGoogleNotebooksAndSources({ silent: true, interactive: false }).catch(() => {});
+        }
       }
     };
 
@@ -29474,7 +30646,7 @@ self.addEventListener('fetch', event => {
       setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
       setTimeout(() => maybeRunDailyLibrarySync('boot'), 7500);
-      // Silently sign in & sync Google Calendar/Tasks + Web Push state on app open
+      // Silently sign in & sync Google Calendar/Tasks + Notebook + Web Push state on app open
       setTimeout(() => {
         if (typeof checkV2CalendarAndTaskReminders === 'function') checkV2CalendarAndTaskReminders();
         if (shouldAutoGoogleSync()) {
@@ -29482,12 +30654,21 @@ self.addEventListener('fetch', event => {
         }
         if (typeof scheduleNovmaPushSync === 'function') scheduleNovmaPushSync(2500);
       }, 1200);
+      setTimeout(() => {
+        if (shouldAutoGoogleSync() && typeof syncGoogleNotebooksAndSources === 'function') {
+          syncGoogleNotebooksAndSources({ silent: true, interactive: false }).catch(() => {});
+        }
+      }, 3200);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
         if (typeof checkV2CalendarAndTaskReminders === 'function') checkV2CalendarAndTaskReminders();
         const stale = (Date.now() - (state.gcal?.lastSyncTs || 0)) > 2 * 60 * 1000;
         if (stale && shouldAutoGoogleSync()) {
           syncGoogleCalendarAndTasks({ silent: true });
+        }
+        const nbStale = (Date.now() - (state.v2Notes?.lastSyncTs || 0)) > 10 * 60 * 1000;
+        if (nbStale && shouldAutoGoogleSync() && typeof syncGoogleNotebooksAndSources === 'function') {
+          syncGoogleNotebooksAndSources({ silent: true, interactive: false }).catch(() => {});
         }
         if (typeof scheduleNovmaPushSync === 'function') scheduleNovmaPushSync(1500);
       });
