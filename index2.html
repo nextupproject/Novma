@@ -4797,6 +4797,221 @@
       margin-bottom: 7px;
     }
 
+    /* === Read-Only Note Viewer (Apple Notes-inspired) === */
+    .v2-note-viewer {
+      background-color: var(--v2-surface);
+      color: var(--v2-ink);
+      animation: v2NoteViewIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes v2NoteViewIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .v2-note-viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(12px, env(safe-area-inset-top, 0px)) 14px 10px;
+      background-color: var(--v2-surface);
+      border-bottom: 1px solid var(--v2-line);
+      flex-shrink: 0;
+    }
+    .v2-note-viewer-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-height: 36px;
+      padding: 0 10px 0 6px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--v2-brand);
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease;
+    }
+    .v2-note-viewer-back:hover { background-color: var(--v2-brand-soft); }
+    .v2-note-viewer-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.14s ease;
+    }
+    .v2-note-viewer-edit-btn:active { transform: scale(0.97); }
+    .v2-note-viewer-pin-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .v2-note-viewer-pin-btn.is-pinned {
+      background-color: var(--v2-brand-soft);
+      color: var(--v2-brand);
+      border-color: rgba(91, 78, 245, 0.28);
+    }
+    .v2-note-viewer-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .v2-note-viewer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 22px 48px;
+    }
+    .v2-note-viewer-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .v2-note-viewer-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .v2-note-viewer-date {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--v2-ink-muted);
+      letter-spacing: -0.005em;
+    }
+    .v2-note-viewer-title {
+      font-size: clamp(26px, 7vw, 33px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--v2-ink);
+      margin: 0 0 14px;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .v2-note-viewer-divider {
+      height: 1px;
+      background-color: var(--v2-line);
+      margin: 0 0 16px;
+      opacity: 0.7;
+    }
+    .v2-note-viewer-text {
+      font-size: 16.5px;
+      line-height: 1.66;
+      color: var(--v2-ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+      margin: 0;
+    }
+    .v2-note-viewer-empty {
+      font-size: 15px;
+      color: var(--v2-ink-muted);
+      font-style: italic;
+    }
+    .v2-note-viewer-summary {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background-color: var(--v2-brand-soft);
+      border: 1px solid rgba(91, 78, 245, 0.2);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .v2-note-viewer-summary-head {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--v2-brand-ink);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .v2-note-viewer-summary-text {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--v2-ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .v2-note-viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      background-color: var(--v2-surface);
+      border-top: 1px solid var(--v2-line);
+      flex-shrink: 0;
+    }
+    .v2-note-viewer-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .v2-note-viewer-tool-btn:hover { background-color: var(--v2-line); }
+    .v2-note-viewer-tool-btn.is-brand {
+      background-color: var(--v2-brand-soft);
+      border-color: transparent;
+      color: var(--v2-brand-ink);
+    }
+    .v2-note-viewer-tool-btn.is-ok {
+      background-color: rgba(16, 185, 129, 0.12);
+      border-color: transparent;
+      color: #059669;
+    }
+    .dark .v2-note-viewer-tool-btn.is-ok { color: #34d399; }
+    .v2-note-viewer-tool-btn.is-danger {
+      background-color: rgba(225, 29, 72, 0.1);
+      border-color: transparent;
+      color: #e11d48;
+      padding: 0 10px;
+    }
+    .dark .v2-note-viewer-tool-btn.is-danger { color: #fb7185; }
+    .v2-note-viewer-tool-btn:disabled { opacity: 0.6; cursor: wait; }
+
+
     /* === Compact Chat Long-Press / Action Popup (#deleteActionModal) === */
     .v2-action-popup {
       background-color: var(--v2-surface) !important;
@@ -6519,6 +6734,53 @@
         <div id="v2NotebookMainBody" class="v2-cal-panel-inner"></div>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: READ-ONLY NOTE VIEWER (Apple Notes-inspired) -->
+  <div id="v2NoteViewerModal" class="hidden fixed inset-0 z-[64] v2-note-viewer flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2NoteViewerTitle">
+    <header class="v2-note-viewer-header">
+      <button id="v2NoteViewerBackBtn" type="button" class="v2-note-viewer-back" aria-label="Notlara dön">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Notlar</span>
+      </button>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="v2NoteViewerPinBtn" type="button" class="v2-note-viewer-pin-btn" aria-label="Sabitle" title="Sabitle">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button id="v2NoteViewerEditBtn" type="button" class="v2-note-viewer-edit-btn">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Düzenle</span>
+        </button>
+      </div>
+    </header>
+    <div id="v2NoteViewerScroll" class="v2-note-viewer-scroll">
+      <article class="v2-note-viewer-inner">
+        <div class="v2-note-viewer-meta">
+          <span id="v2NoteViewerDate" class="v2-note-viewer-date"></span>
+          <div class="v2-note-viewer-badges">
+            <span id="v2NoteViewerCat" class="v2-cal-pill"></span>
+            <span id="v2NoteViewerNbBadge" class="hidden v2-cal-pill is-ok">Notebook</span>
+          </div>
+        </div>
+        <h1 id="v2NoteViewerTitle" class="v2-note-viewer-title"></h1>
+        <div id="v2NoteViewerDivider" class="v2-note-viewer-divider"></div>
+        <div id="v2NoteViewerText" class="v2-note-viewer-text"></div>
+        <section id="v2NoteViewerSummaryWrap" class="hidden v2-note-viewer-summary" aria-label="AI Özeti">
+          <div class="v2-note-viewer-summary-head">✨ AI Özet</div>
+          <div id="v2NoteViewerSummaryText" class="v2-note-viewer-summary-text"></div>
+        </section>
+      </article>
+    </div>
+    <footer class="v2-note-viewer-toolbar">
+      <div class="flex items-center gap-1.5 min-w-0 overflow-x-auto">
+        <button id="v2NoteViewerSummarizeBtn" type="button" class="v2-note-viewer-tool-btn is-brand">✨ Özet</button>
+        <button id="v2NoteViewerPushNbBtn" type="button" class="v2-note-viewer-tool-btn is-ok">☁️ Notebook</button>
+        <button id="v2NoteViewerCopyBtn" type="button" class="v2-note-viewer-tool-btn">Kopyala</button>
+      </div>
+      <button id="v2NoteViewerDeleteBtn" type="button" class="v2-note-viewer-tool-btn is-danger" aria-label="Notu sil" title="Notu sil">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      </button>
+    </footer>
   </div>
 
   <!-- NATIVE DIALOG: CREATE / EDIT / SUMMARIZE NOTE -->
@@ -24968,6 +25230,17 @@ LIVE PHONE CALL STYLE RULES:
       }
     }
 
+    function formatNoteDateFullTr(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    state.v2ActiveNoteViewId = '';
+
     function buildNoteMarkdown(note) {
       const lines = [
         `# ${note.title || 'Novma Not'}`,
@@ -25190,11 +25463,89 @@ LIVE PHONE CALL STYLE RULES:
         state.v2Notes.notes.unshift(newNote);
         saveV2NotesState();
         renderV2NotesModal();
-        openV2NoteDialog(newNote);
+        openV2NoteViewer(newNote);
         showToast('Kategori özeti yeni sabit not olarak kaydedildi!', 'success');
       } catch (err) {
         showToast(err?.message || 'Özet çıkarılamadı', 'error');
       }
+    }
+
+    function renderV2NoteViewer(noteOrId) {
+      const modal = document.getElementById('v2NoteViewerModal');
+      if (!modal) return false;
+      const targetId = typeof noteOrId === 'string' ? noteOrId : (noteOrId?.id || state.v2ActiveNoteViewId);
+      const n = (state.v2Notes?.notes || []).find(item => item.id === targetId) || (noteOrId && typeof noteOrId === 'object' ? noteOrId : null);
+      if (!n) return false;
+
+      state.v2ActiveNoteViewId = n.id || '';
+      const dateEl = document.getElementById('v2NoteViewerDate');
+      const catEl = document.getElementById('v2NoteViewerCat');
+      const nbBadge = document.getElementById('v2NoteViewerNbBadge');
+      const pinBtn = document.getElementById('v2NoteViewerPinBtn');
+      const titleEl = document.getElementById('v2NoteViewerTitle');
+      const divEl = document.getElementById('v2NoteViewerDivider');
+      const textEl = document.getElementById('v2NoteViewerText');
+      const sumWrap = document.getElementById('v2NoteViewerSummaryWrap');
+      const sumText = document.getElementById('v2NoteViewerSummaryText');
+      const pushBtn = document.getElementById('v2NoteViewerPushNbBtn');
+
+      if (dateEl) dateEl.textContent = formatNoteDateFullTr(n.updatedAt || n.createdAt);
+      if (catEl) catEl.textContent = n.category || 'Genel';
+      if (nbBadge) nbBadge.classList.toggle('hidden', !n.notebookSourceName);
+      if (pinBtn) {
+        pinBtn.classList.toggle('is-pinned', Boolean(n.pinned));
+        pinBtn.setAttribute('aria-pressed', String(Boolean(n.pinned)));
+        pinBtn.title = n.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle';
+      }
+
+      const cleanTitle = String(n.title || '').trim();
+      const cleanBody = String(n.body || '').trim();
+      const displayTitle = cleanTitle || 'Başlıksız Not';
+      if (titleEl) titleEl.textContent = displayTitle;
+
+      const isDuplicateBody = Boolean(cleanTitle && cleanBody && cleanTitle === cleanBody);
+      if (textEl) {
+        if (cleanBody && !isDuplicateBody) {
+          textEl.textContent = n.body;
+          textEl.classList.remove('v2-note-viewer-empty');
+          divEl?.classList.remove('hidden');
+        } else if (!cleanBody && !cleanTitle) {
+          textEl.textContent = 'Bu not henüz boş.';
+          textEl.classList.add('v2-note-viewer-empty');
+          divEl?.classList.remove('hidden');
+        } else {
+          textEl.textContent = '';
+          textEl.classList.remove('v2-note-viewer-empty');
+          divEl?.classList.add('hidden');
+        }
+      }
+
+      const cleanSum = String(n.summary || '').trim();
+      if (sumWrap && sumText) {
+        sumText.textContent = cleanSum;
+        sumWrap.classList.toggle('hidden', !cleanSum);
+      }
+
+      if (pushBtn) {
+        pushBtn.textContent = n.notebookSourceName ? '☁️ Notebook ✓' : '☁️ Notebook';
+      }
+      return true;
+    }
+
+    function openV2NoteViewer(noteOrId) {
+      bindV2NotesModalOnce();
+      if (!renderV2NoteViewer(noteOrId)) return;
+      const modal = document.getElementById('v2NoteViewerModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const scroller = document.getElementById('v2NoteViewerScroll');
+      if (scroller) scroller.scrollTop = 0;
+    }
+
+    function closeV2NoteViewer() {
+      const modal = document.getElementById('v2NoteViewerModal');
+      if (modal) modal.classList.add('hidden');
+      state.v2ActiveNoteViewId = '';
     }
 
     function openV2NoteDialog(noteOrOpts = {}) {
@@ -25215,7 +25566,8 @@ LIVE PHONE CALL STYLE RULES:
       sumWrap.classList.toggle('hidden', !n?.summary);
 
       const catSel = document.getElementById('v2NoteCategorySelect');
-      const cats = state.v2Notes?.categories || V2_NOTES_DEFAULT_CATS;
+      const baseCats = state.v2Notes?.categories || V2_NOTES_DEFAULT_CATS;
+      const cats = (n?.category && !baseCats.includes(n.category)) ? [n.category, ...baseCats] : baseCats;
       catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       if (n?.category && cats.includes(n.category)) catSel.value = n.category;
       else if (state.v2NotesCatFilter !== 'all' && state.v2NotesCatFilter !== 'pinned' && cats.includes(state.v2NotesCatFilter)) {
@@ -25394,7 +25746,7 @@ LIVE PHONE CALL STYLE RULES:
       body.querySelectorAll('[data-note-open]').forEach(btn => {
         btn.addEventListener('click', () => {
           const found = (state.v2Notes.notes || []).find(n => n.id === btn.dataset.noteOpen);
-          if (found) openV2NoteDialog(found);
+          if (found) openV2NoteViewer(found);
         });
       });
     }
@@ -25533,13 +25885,106 @@ LIVE PHONE CALL STYLE RULES:
       if (!modal || modal.dataset.v2Bound) return;
       modal.dataset.v2Bound = '1';
 
-      document.getElementById('closeV2NotesModalBtn')?.addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('closeV2NotesModalBtn')?.addEventListener('click', () => {
+        closeV2NoteViewer();
+        modal.classList.add('hidden');
+      });
       document.getElementById('v2NotesRefreshBtn')?.addEventListener('click', () => {
         syncGoogleNotebooksAndSources({ silent: false, interactive: true });
       });
       document.getElementById('v2NotesQuickCreateBtn')?.addEventListener('click', () => openV2NoteDialog({}));
       modal.querySelectorAll('[data-v2-notes-tab]').forEach(btn => {
         btn.addEventListener('click', () => setV2NotesActiveTab(btn.dataset.v2NotesTab));
+      });
+
+      document.getElementById('v2NoteViewerBackBtn')?.addEventListener('click', () => closeV2NoteViewer());
+      document.getElementById('v2NoteViewerPinBtn')?.addEventListener('click', () => {
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (!note) return;
+        note.pinned = !note.pinned;
+        note.updatedAt = Date.now();
+        saveV2NotesState();
+        renderV2NoteViewer(note);
+        renderV2NotesModal();
+        showToast(note.pinned ? 'Not sabitlendi' : 'Sabitleme kaldırıldı', 'info');
+      });
+      document.getElementById('v2NoteViewerEditBtn')?.addEventListener('click', () => {
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (note) openV2NoteDialog(note);
+      });
+      document.getElementById('v2NoteViewerSummarizeBtn')?.addEventListener('click', async () => {
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (!note) return;
+        const cleanBody = String(note.body || '').trim();
+        const cleanTitle = String(note.title || '').trim();
+        if (!cleanBody && !cleanTitle) {
+          showToast('Özet çıkarmak için notta içerik olmalı.', 'info');
+          return;
+        }
+        const btn = document.getElementById('v2NoteViewerSummarizeBtn');
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ Özet...';
+        try {
+          const summary = await summarizeTextWithGemini(`Bu notu Türkçe olarak 2-5 net madde halinde özetle:\n\nBaşlık: ${cleanTitle}\n\n${cleanBody}`);
+          note.summary = summary;
+          note.updatedAt = Date.now();
+          saveV2NotesState();
+          renderV2NoteViewer(note);
+          renderV2NotesModal();
+          showToast('AI özeti oluşturuldu!', 'success');
+        } catch (err) {
+          showToast(err?.message || 'Özet çıkarılamadı', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = prev;
+        }
+      });
+      document.getElementById('v2NoteViewerPushNbBtn')?.addEventListener('click', async () => {
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (!note) return;
+        const btn = document.getElementById('v2NoteViewerPushNbBtn');
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ ...';
+        try {
+          await pushSingleNoteToNotebook(note, false);
+          renderV2NoteViewer(note);
+          renderV2NotesModal();
+        } catch (err) {
+          showToast(err?.message || 'Notebook\'a gönderilemedi', 'error');
+          btn.textContent = prev;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      document.getElementById('v2NoteViewerCopyBtn')?.addEventListener('click', async () => {
+        const note = (state.v2Notes.notes || []).find(n => n.id === state.v2ActiveNoteViewId);
+        if (!note) return;
+        const cleanTitle = String(note.title || '').trim();
+        const cleanBody = String(note.body || '').trim();
+        const copyText = (cleanTitle && cleanBody && cleanTitle !== cleanBody)
+          ? `${cleanTitle}\n\n${cleanBody}`
+          : (cleanBody || cleanTitle);
+        try {
+          await navigator.clipboard.writeText(copyText);
+          showToast('Not kopyalandı', 'success');
+        } catch {
+          showToast('Kopyalanamadı', 'error');
+        }
+      });
+      document.getElementById('v2NoteViewerDeleteBtn')?.addEventListener('click', async () => {
+        const id = state.v2ActiveNoteViewId;
+        if (!id || !confirm('Bu notu silmek istiyor musun?')) return;
+        const found = (state.v2Notes.notes || []).find(n => n.id === id);
+        if (found?.notebookSourceName && (state.driveBackup?.clientId || '').trim()) {
+          await deleteGoogleNotebookSource(found.notebookSourceName).catch(() => {});
+        }
+        state.v2Notes.notes = (state.v2Notes.notes || []).filter(n => n.id !== id);
+        saveV2NotesState();
+        closeV2NoteViewer();
+        renderV2NotesModal();
+        showToast('Not silindi', 'info');
       });
 
       const dlg = document.getElementById('v2NoteDialog');
@@ -25618,6 +26063,7 @@ LIVE PHONE CALL STYLE RULES:
           Object.assign(note, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, summary, category: cat, pinned, updatedAt: now });
           await pushSingleNoteToNotebook(note, false);
           document.getElementById('v2NoteSyncedBadge').classList.remove('hidden');
+          if (note.id && state.v2ActiveNoteViewId === note.id) renderV2NoteViewer(note.id);
           renderV2NotesModal();
         } catch (err) {
           setV2CalDialogError('v2NoteError', err?.message || 'Notebook\'a gönderilemedi');
@@ -25662,6 +26108,7 @@ LIVE PHONE CALL STYLE RULES:
         }
         saveV2NotesState();
         renderV2NotesModal();
+        if (id && state.v2ActiveNoteViewId === id) renderV2NoteViewer(id);
         dlg?.close();
         showToast(id ? 'Not güncellendi!' : 'Not kaydedildi!', 'success');
       });
@@ -25675,13 +26122,18 @@ LIVE PHONE CALL STYLE RULES:
         }
         state.v2Notes.notes = (state.v2Notes.notes || []).filter(n => n.id !== id);
         saveV2NotesState();
+        if (state.v2ActiveNoteViewId === id) closeV2NoteViewer();
         renderV2NotesModal();
         dlg?.close();
         showToast('Not silindi', 'info');
       });
 
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden') && !dlg?.open) {
+        if (e.key !== 'Escape' || dlg?.open) return;
+        const viewer = document.getElementById('v2NoteViewerModal');
+        if (viewer && !viewer.classList.contains('hidden')) {
+          closeV2NoteViewer();
+        } else if (!modal.classList.contains('hidden')) {
           modal.classList.add('hidden');
         }
       });
