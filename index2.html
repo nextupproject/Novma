@@ -4826,10 +4826,68 @@
       font-size: 12.5px; font-weight: 600; color: var(--v2-ink);
       cursor: pointer;
     }
-    .v2-set-details > summary { list-style: none; cursor: pointer; }
+    .v2-set-details {
+      gap: 0 !important;
+      padding: 11px 13px !important;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .v2-set-details[open] {
+      border-color: var(--v2-line-strong);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    .v2-set-details > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 40px;
+    }
     .v2-set-details > summary::-webkit-details-marker { display: none; }
     .v2-set-details[open] .v2-set-chevron { transform: rotate(180deg); }
-    .v2-set-chevron { transition: transform 0.18s ease; }
+    .v2-set-chevron { transition: transform 0.18s ease; flex-shrink: 0; }
+    .v2-set-details-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--v2-line);
+    }
+    .v2-notif-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+    }
+    .v2-notif-row-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .v2-notif-time {
+      flex-shrink: 0;
+      width: 96px;
+      min-height: 34px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--v2-line-strong);
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .v2-notif-time:focus {
+      border-color: var(--v2-brand);
+    }
 
     /* === Typography Controls: Bold Mode, Chat Font Size & App Font Scale === */
     :root {
@@ -6326,38 +6384,41 @@
         </button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto chat-scroll space-y-3.5 text-xs">
+      <div class="p-4 sm:p-5 overflow-y-auto chat-scroll space-y-2.5 text-xs">
         <!-- 1. Bütçe & Kullanım -->
-        <section class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsUsageAccordion" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Bütçe &amp; Kullanım (Tüm Uygulama)</div>
-              <div id="settingsUsagePct" class="text-[11.5px] font-bold text-[var(--v2-brand-ink)]">%100 • ~6250 mesaj</div>
+              <div id="settingsUsagePct" class="text-[11.5px] font-bold text-[var(--v2-brand-ink)] truncate">%100 • ~6250 mesaj</div>
             </div>
-            <button id="resetUsageBtn" type="button" class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold">Sıfırla</button>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line)] overflow-hidden">
-            <div id="settingsUsageBar" class="h-full rounded-full transition-all" style="width: 100%; background: var(--v2-brand-grad);"></div>
-          </div>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span id="settingsUsageStats" class="text-[11.5px] text-[var(--v2-ink-muted)]">Harcanan: $0.0000 / $5.00 • 0 istek • 0 token</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-budget="5" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$5</button>
-              <button type="button" data-budget="10" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$10</button>
-              <input id="settingsBudgetInput" type="number" step="1" min="1" value="5" class="w-16 min-h-[30px] rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-surface)] px-2.5 text-center text-[12px] font-bold outline-none">
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <div class="w-full h-2.5 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line)] overflow-hidden">
+              <div id="settingsUsageBar" class="h-full rounded-full transition-all" style="width: 100%; background: var(--v2-brand-grad);"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span id="settingsUsageStats" class="text-[11.5px] text-[var(--v2-ink-muted)]">Harcanan: $0.0000 / $5.00 • 0 istek • 0 token</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-budget="5" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$5</button>
+                <button type="button" data-budget="10" class="budget-preset-btn min-h-[30px] px-3 rounded-full bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] font-bold text-[11.5px]">$10</button>
+                <input id="settingsBudgetInput" type="number" step="1" min="1" value="5" class="w-16 min-h-[30px] rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-surface)] px-2.5 text-center text-[12px] font-bold outline-none">
+                <button id="resetUsageBtn" type="button" class="px-2.5 min-h-[30px] rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold">Sıfırla</button>
+              </div>
+            </div>
+            <div id="settingsUsageBreakdown" class="v2-usage-breakdown">
+              <div class="text-[11px] text-[var(--v2-ink-muted)]">Henüz kaydedilen API harcaması yok. Sohbet, Tutor, Haber, TTS, Arama ve Canlı Arama harcamaları burada otomatik toplanır.</div>
             </div>
           </div>
-          <div id="settingsUsageBreakdown" class="v2-usage-breakdown">
-            <div class="text-[11px] text-[var(--v2-ink-muted)]">Henüz kaydedilen API harcaması yok. Sohbet, Tutor, Haber, TTS, Arama ve Canlı Arama harcamaları burada otomatik toplanır.</div>
-          </div>
-        </section>
+        </details>
 
         <!-- 2. Gemini API & Modeller -->
-        <section class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsModelsAccordion" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
             </span>
@@ -6365,41 +6426,44 @@
               <div class="v2-set-title">Gemini API &amp; Modeller</div>
               <div id="activeModelsSummary" class="v2-set-sub truncate">Sohbet: Gemini 3.5 Flash-Lite • Tutor: Gemini 3.8 Flash</div>
             </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="settingsApiKeyInput" class="v2-set-label !mb-0">API Anahtarı</label>
-              <span id="apiKeySavedLockBadge" class="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">Kalıcı Kayıt Aktif</span>
-            </div>
-            <div class="flex gap-2">
-              <input id="settingsApiKeyInput" type="password" placeholder="AQ.Ab8RN6... veya AIzaSy..." class="v2-set-input flex-1">
-              <button id="testApiKeyBtn" type="button" class="min-h-[42px] px-4 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12.5px] whitespace-nowrap">Test</button>
-            </div>
-            <div id="apiKeyTestResultBox" class="hidden mt-2 px-3 py-2 rounded-xl text-[11.5px] font-semibold leading-snug"></div>
-          </div>
-          <div class="flex items-center gap-1.5 pt-0.5">
-            <button id="presetQualityBtn" type="button" class="flex-1 min-h-[34px] rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[11.5px]">En Gerçekçi Mod</button>
-            <button id="presetEconomyBtn" type="button" class="flex-1 min-h-[34px] rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold text-[11.5px]">Ekonomik Mod</button>
-          </div>
-          <div>
-            <label for="settingsChatModel" class="v2-set-label">Sohbetler (1'e 1 &amp; Grup)</label>
-            <select id="settingsChatModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
             <div>
-              <label for="settingsWordModel" class="v2-set-label">Kelime &amp; Çeviri</label>
-              <select id="settingsWordModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              <div class="flex items-center justify-between mb-1">
+                <label for="settingsApiKeyInput" class="v2-set-label !mb-0">API Anahtarı</label>
+                <span id="apiKeySavedLockBadge" class="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">Kalıcı Kayıt Aktif</span>
+              </div>
+              <div class="flex gap-2">
+                <input id="settingsApiKeyInput" type="password" placeholder="AQ.Ab8RN6... veya AIzaSy..." class="v2-set-input flex-1">
+                <button id="testApiKeyBtn" type="button" class="min-h-[42px] px-4 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12.5px] whitespace-nowrap">Test</button>
+              </div>
+              <div id="apiKeyTestResultBox" class="hidden mt-2 px-3 py-2 rounded-xl text-[11.5px] font-semibold leading-snug"></div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <button id="presetQualityBtn" type="button" class="flex-1 min-h-[34px] rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[11.5px]">En Gerçekçi Mod</button>
+              <button id="presetEconomyBtn" type="button" class="flex-1 min-h-[34px] rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold text-[11.5px]">Ekonomik Mod</button>
             </div>
             <div>
-              <label for="settingsTutorModel" class="v2-set-label">Tutor &amp; Gemini Arama</label>
-              <select id="settingsTutorModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              <label for="settingsChatModel" class="v2-set-label">Sohbetler (1'e 1 &amp; Grup)</label>
+              <select id="settingsChatModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="settingsWordModel" class="v2-set-label">Kelime &amp; Çeviri</label>
+                <select id="settingsWordModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              </div>
+              <div>
+                <label for="settingsTutorModel" class="v2-set-label">Tutor &amp; Gemini Arama</label>
+                <select id="settingsTutorModel" class="v2-set-select"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier • Hızlı)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (Yeni Nesil Flash)</option><option value="gemini-helium">Gemini Helium (En Gerçekçi)</option><option value="gemini-3-flash-preview">Gemini 3 Flash Preview</option></select>
+              </div>
             </div>
           </div>
-        </section>
+        </details>
 
         <!-- 3. Görünüm & Tipografi -->
-        <section class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsAppearanceAccordion" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
             </span>
@@ -6407,91 +6471,167 @@
               <div class="v2-set-title">Görünüm &amp; Tipografi</div>
               <div class="v2-set-sub">Sohbet rengi, kalın yazı &amp; boyut ayarları</div>
             </div>
-            <button id="resetAppearanceTypeBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--v2-surface-soft)] text-[var(--v2-ink-muted)] hover:text-[var(--v2-brand-ink)] whitespace-nowrap" title="Yazı boyutlarını ve kalınlığı sıfırla">Sıfırla</button>
-          </div>
-          <div id="bubbleThemePicker" class="grid grid-cols-6 gap-2">
-            <button type="button" data-bubble-key="indigo" title="İndigo" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-indigo-500 scale-105" style="background:#4f46e5"></button>
-            <button type="button" data-bubble-key="emerald" title="WhatsApp Yeşil" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#059669"></button>
-            <button type="button" data-bubble-key="sky" title="Telegram Mavi" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#0284c7"></button>
-            <button type="button" data-bubble-key="rose" title="Mercan Pembe" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#f43f5e"></button>
-            <button type="button" data-bubble-key="purple" title="Mor Gradyan" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#7c3aed"></button>
-            <button type="button" data-bubble-key="slate" title="Koyu Minimal" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#334155"></button>
-          </div>
-          <label class="v2-set-switch">
-            <span class="min-w-0 leading-snug">
-              <span class="block font-bold">Kalın Yazı (Bold)</span>
-              <span class="block text-[11px] font-medium" style="color:var(--v2-ink-muted)">Sohbet ve uygulama metinlerini kalın gösterir</span>
-            </span>
-            <input id="settingsBoldTextCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
-          </label>
-          <div>
-            <label for="settingsFontSelect" class="v2-set-label">Yazı Fontu</label>
-            <select id="settingsFontSelect" class="v2-set-select">
-              <option value="Inter">Inter (Modern Varsayılan)</option>
-              <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-              <option value="Nunito">Nunito (Yumuşak &amp; Yuvarlak)</option>
-              <option value="DM Sans">DM Sans</option>
-              <option value="Lora">Lora (Editoryal Serif)</option>
-              <option value="JetBrains Mono">JetBrains Mono</option>
-            </select>
-          </div>
-          <div class="v2-type-slider-card">
-            <div class="v2-type-slider-head">
-              <label for="settingsChatFontRange" class="v2-set-label !mb-0">Sohbet Yazı Boyutu</label>
-              <span id="settingsChatFontValue" class="v2-type-val-pill">15.5 px</span>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <div id="bubbleThemePicker" class="grid grid-cols-6 gap-2">
+              <button type="button" data-bubble-key="indigo" title="İndigo" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-indigo-500 scale-105" style="background:#4f46e5"></button>
+              <button type="button" data-bubble-key="emerald" title="WhatsApp Yeşil" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#059669"></button>
+              <button type="button" data-bubble-key="sky" title="Telegram Mavi" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#0284c7"></button>
+              <button type="button" data-bubble-key="rose" title="Mercan Pembe" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#f43f5e"></button>
+              <button type="button" data-bubble-key="purple" title="Mor Gradyan" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#7c3aed"></button>
+              <button type="button" data-bubble-key="slate" title="Koyu Minimal" class="h-10 rounded-xl flex items-center justify-center border-2 transition border-transparent" style="background:#334155"></button>
             </div>
-            <input id="settingsChatFontRange" type="range" min="13" max="22" step="0.5" value="15.5" class="v2-range-input">
-            <div class="v2-type-presets">
-              <button type="button" data-chat-font-preset="14" class="v2-type-preset-btn">Küçük</button>
-              <button type="button" data-chat-font-preset="15.5" class="v2-type-preset-btn">Normal</button>
-              <button type="button" data-chat-font-preset="17.5" class="v2-type-preset-btn">Büyük</button>
-              <button type="button" data-chat-font-preset="20" class="v2-type-preset-btn">Çok Büyük</button>
+            <label class="v2-set-switch">
+              <span class="min-w-0 leading-snug">
+                <span class="block font-bold">Kalın Yazı (Bold)</span>
+                <span class="block text-[11px] font-medium" style="color:var(--v2-ink-muted)">Sohbet ve uygulama metinlerini kalın gösterir</span>
+              </span>
+              <input id="settingsBoldTextCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <div class="flex items-end gap-2">
+              <div class="flex-1 min-w-0">
+                <label for="settingsFontSelect" class="v2-set-label">Yazı Fontu</label>
+                <select id="settingsFontSelect" class="v2-set-select">
+                  <option value="Inter">Inter (Modern Varsayılan)</option>
+                  <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                  <option value="Nunito">Nunito (Yumuşak &amp; Yuvarlak)</option>
+                  <option value="DM Sans">DM Sans</option>
+                  <option value="Lora">Lora (Editoryal Serif)</option>
+                  <option value="JetBrains Mono">JetBrains Mono</option>
+                </select>
+              </div>
+              <button id="resetAppearanceTypeBtn" type="button" class="text-[11px] font-bold px-3 min-h-[42px] rounded-[13px] bg-[var(--v2-surface-soft)] text-[var(--v2-ink-muted)] hover:text-[var(--v2-brand-ink)] whitespace-nowrap" title="Yazı boyutlarını ve kalınlığı sıfırla">Sıfırla</button>
+            </div>
+            <div class="v2-type-slider-card">
+              <div class="v2-type-slider-head">
+                <label for="settingsChatFontRange" class="v2-set-label !mb-0">Sohbet Yazı Boyutu</label>
+                <span id="settingsChatFontValue" class="v2-type-val-pill">15.5 px</span>
+              </div>
+              <input id="settingsChatFontRange" type="range" min="13" max="22" step="0.5" value="15.5" class="v2-range-input">
+              <div class="v2-type-presets">
+                <button type="button" data-chat-font-preset="14" class="v2-type-preset-btn">Küçük</button>
+                <button type="button" data-chat-font-preset="15.5" class="v2-type-preset-btn">Normal</button>
+                <button type="button" data-chat-font-preset="17.5" class="v2-type-preset-btn">Büyük</button>
+                <button type="button" data-chat-font-preset="20" class="v2-type-preset-btn">Çok Büyük</button>
+              </div>
+            </div>
+            <div class="v2-type-slider-card">
+              <div class="v2-type-slider-head">
+                <label for="settingsAppFontRange" class="v2-set-label !mb-0">Genel Uygulama Yazı Boyutu</label>
+                <span id="settingsAppFontValue" class="v2-type-val-pill">100%</span>
+              </div>
+              <input id="settingsAppFontRange" type="range" min="90" max="130" step="5" value="100" class="v2-range-input">
+              <div class="v2-type-presets">
+                <button type="button" data-app-scale-preset="0.95" class="v2-type-preset-btn">95%</button>
+                <button type="button" data-app-scale-preset="1" class="v2-type-preset-btn">100%</button>
+                <button type="button" data-app-scale-preset="1.15" class="v2-type-preset-btn">115%</button>
+                <button type="button" data-app-scale-preset="1.25" class="v2-type-preset-btn">125%</button>
+              </div>
+            </div>
+            <div class="v2-type-preview-wrap" aria-label="Canlı yazı önizleme">
+              <div class="v2-type-preview-bubble is-in">Hey! How's your day going?</div>
+              <div class="v2-type-preview-bubble is-out">Harika, yazı boyutu tam istediğim gibi 👌</div>
             </div>
           </div>
-          <div class="v2-type-slider-card">
-            <div class="v2-type-slider-head">
-              <label for="settingsAppFontRange" class="v2-set-label !mb-0">Genel Uygulama Yazı Boyutu</label>
-              <span id="settingsAppFontValue" class="v2-type-val-pill">100%</span>
-            </div>
-            <input id="settingsAppFontRange" type="range" min="90" max="130" step="5" value="100" class="v2-range-input">
-            <div class="v2-type-presets">
-              <button type="button" data-app-scale-preset="0.95" class="v2-type-preset-btn">95%</button>
-              <button type="button" data-app-scale-preset="1" class="v2-type-preset-btn">100%</button>
-              <button type="button" data-app-scale-preset="1.15" class="v2-type-preset-btn">115%</button>
-              <button type="button" data-app-scale-preset="1.25" class="v2-type-preset-btn">125%</button>
-            </div>
-          </div>
-          <div class="v2-type-preview-wrap" aria-label="Canlı yazı önizleme">
-            <div class="v2-type-preview-bubble is-in">Hey! How's your day going?</div>
-            <div class="v2-type-preview-bubble is-out">Harika, yazı boyutu tam istediğim gibi 👌</div>
-          </div>
-        </section>
+        </details>
 
-        <!-- 4. Bildirimler & Sesler -->
-        <section class="v2-set-group">
-          <div class="v2-set-head">
+        <!-- 4. Bildirimler & Sesler (Kapalıyken Web Push dahil) -->
+        <details id="settingsNotifAccordion" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico is-amber" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Bildirimler &amp; Sesler</div>
-              <div class="v2-set-sub">Mesaj efektleri ve otomatik mesajlar</div>
+              <div id="settingsPushStatusSub" class="v2-set-sub truncate">Arka plan push, tüm bildirim türleri ve ses</div>
             </div>
-            <button id="toggleChatSfxBtn" type="button" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11px] font-extrabold whitespace-nowrap">Sesler Açık</button>
+            <span id="settingsPushStatusDot" class="v2-cal-status-dot"></span>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <!-- Web Push Activation Card -->
+            <div class="p-3 rounded-[15px] bg-[var(--v2-surface)] border border-[var(--v2-line)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[12px] font-extrabold text-[var(--v2-ink)]">Kapalıyken Arka Plan Bildirimleri (Web Push)</div>
+                <span id="settingsPushStatePill" class="v2-cal-pill">Kapalı</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="requestNotifPermBtn" type="button" class="min-h-[40px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition">Bildirimleri Aç</button>
+                <button id="testPushServerBtn" type="button" class="min-h-[40px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12px] transition">Push Test Et</button>
+              </div>
+              <div>
+                <label for="settingsPushServerUrlInput" class="v2-set-label">Push Sunucu Adresi</label>
+                <input id="settingsPushServerUrlInput" type="url" placeholder="https://novma-push-server-....run.app" class="v2-set-input">
+              </div>
+              <div id="settingsPushHelpInfo" class="text-[10.5px] leading-relaxed text-[var(--v2-ink-muted)]">
+                Google Cloud üzerinde çalışır. iPhone'da ana ekrana ekli PWA'da uygulama kapalıyken de kilit ekranına bildirim düşer.
+              </div>
+            </div>
+
+            <!-- Sound controls -->
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-[var(--v2-ink-muted)] px-1 pt-1">Ses Ayarları</div>
+            <div class="v2-notif-row">
+              <span class="min-w-0 leading-snug">
+                <span class="block text-[12.5px] font-bold text-[var(--v2-ink)]">Uygulama içi mesaj &amp; uyarı sesleri</span>
+                <span class="block text-[11px] text-[var(--v2-ink-muted)]">Sohbet efektleri ve uygulama açıkken çalan uyarı</span>
+              </span>
+              <button id="toggleChatSfxBtn" type="button" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11px] font-extrabold whitespace-nowrap flex-shrink-0">Sesler Açık</button>
+            </div>
+            <label class="v2-set-switch">
+              <span class="min-w-0 leading-snug">
+                <span class="block font-bold">Arka plan bildirim sesi</span>
+                <span class="block text-[11px] font-medium text-[var(--v2-ink-muted)]">Kapatılırsa push bildirimleri sessiz düşer</span>
+              </span>
+              <input id="settingsPushSoundCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+
+            <!-- Category toggles -->
+            <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-[var(--v2-ink-muted)] px-1 pt-1">Bildirim Kategorileri</div>
+            <label class="v2-set-switch">
+              <span>📅 Takvim etkinlik hatırlatmaları</span>
+              <input id="settingsPushCalendarCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <label class="v2-set-switch">
+              <span>✅ Görevler (Tasks) hatırlatmaları</span>
+              <input id="settingsPushTasksCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <div class="v2-notif-row">
+              <label for="settingsPushDailyFeedCb" class="v2-notif-row-main">
+                <input id="settingsPushDailyFeedCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+                <span class="text-[12.5px] font-semibold text-[var(--v2-ink)] leading-snug">📰 Günlük yeni Feed &amp; haber</span>
+              </label>
+              <input id="settingsPushDailyFeedTime" type="time" value="09:00" aria-label="Günlük Feed bildirim saati" class="v2-notif-time">
+            </div>
+            <div class="v2-notif-row">
+              <label for="settingsPushDailyWordsCb" class="v2-notif-row-main">
+                <input id="settingsPushDailyWordsCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+                <span class="text-[12.5px] font-semibold text-[var(--v2-ink)] leading-snug">📚 Günün 2 kelimesi</span>
+              </label>
+              <input id="settingsPushDailyWordsTime" type="time" value="09:30" aria-label="Günün 2 kelimesi bildirim saati" class="v2-notif-time">
+            </div>
+            <div class="v2-notif-row">
+              <label for="settingsPushDailyGoalsCb" class="v2-notif-row-main">
+                <input id="settingsPushDailyGoalsCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+                <span class="text-[12.5px] font-semibold text-[var(--v2-ink)] leading-snug">🎯 Günlük hedefler hatırlatması</span>
+              </label>
+              <input id="settingsPushDailyGoalsTime" type="time" value="20:00" aria-label="Günlük hedefler bildirim saati" class="v2-notif-time">
+            </div>
+            <label class="v2-set-switch">
+              <span>🛡️ Sistem Check uyarı &amp; hata özeti</span>
+              <input id="settingsPushSystemCheckCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <label class="v2-set-switch">
+              <span class="leading-snug">💬 AI arkadaşlar hikaye, haber &amp; fikir için kendileri yazsın</span>
+              <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <button id="testProactiveNowBtn" type="button" class="w-full min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Uygulama İçi Mesaj Test Et</button>
           </div>
-          <label class="v2-set-switch">
-            <span class="leading-snug">Arkadaşlar hikaye, haber &amp; fikir için kendileri yazsın</span>
-            <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="requestNotifPermBtn" type="button" class="min-h-[40px] px-3 rounded-[13px] bg-indigo-600 text-white font-bold text-[12px]">Bildirim İzni</button>
-            <button id="testProactiveNowBtn" type="button" class="min-h-[40px] px-3 rounded-[13px] bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Mesaj Test Et</button>
-          </div>
-        </section>
+        </details>
 
         <!-- 5. Medya & Google Sheets -->
-        <section class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsMediaAccordion" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico is-emerald" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             </span>
@@ -6499,147 +6639,157 @@
               <div class="v2-set-title">YouTube &amp; Google Sheets</div>
               <div class="v2-set-sub">Oynatma listesi ve kelime aktarımı</div>
             </div>
-            <span id="settingsSheetsCountBadge" class="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 px-2.5 py-1 rounded-full whitespace-nowrap">0 kelime • 0 tip</span>
+            <span id="settingsSheetsCountBadge" class="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 px-2 py-0.5 rounded-full whitespace-nowrap">0 • 0</span>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <div>
+              <label for="settingsYoutubePlaylistInput" class="v2-set-label">YouTube Playlist Linki</label>
+              <input id="settingsYoutubePlaylistInput" type="url" placeholder="https://www.youtube.com/playlist?list=..." class="v2-set-input">
+            </div>
+            <div>
+              <label for="settingsWebhookInput" class="v2-set-label">Google Sheets Webhook URL</label>
+              <input id="settingsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/..." class="v2-set-input">
+            </div>
+            <button id="settingsSyncAllSheetsBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[12.5px] transition">Tüm Kelime ve İpuçlarını Sheets'e Aktar</button>
           </div>
-          <div>
-            <label for="settingsYoutubePlaylistInput" class="v2-set-label">YouTube Playlist Linki</label>
-            <input id="settingsYoutubePlaylistInput" type="url" placeholder="https://www.youtube.com/playlist?list=..." class="v2-set-input">
-          </div>
-          <div>
-            <label for="settingsWebhookInput" class="v2-set-label">Google Sheets Webhook URL</label>
-            <input id="settingsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/..." class="v2-set-input">
-          </div>
-          <button id="settingsSyncAllSheetsBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[12.5px] transition">Tüm Kelime ve İpuçlarını Sheets'e Aktar</button>
-        </section>
+        </details>
 
         <!-- 6. Google Drive Yedekleme -->
-        <section class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsBackupAccordion" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Yedekleme &amp; Geri Yükleme</div>
-              <div id="driveBackupStatusBadge" class="v2-set-sub">NOVMA Backup</div>
+              <div id="driveBackupStatusBadge" class="v2-set-sub truncate">NOVMA Backup</div>
+            </div>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <input id="settingsGoogleClientIdInput" type="text" placeholder="Google OAuth Client ID (isteğe bağlı)" class="v2-set-input">
+            <label class="v2-set-switch">
+              <span>Haftalık otomatik Google Drive'a yedekle</span>
+              <input id="settingsWeeklyDriveBackupCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <div id="lastDriveBackupInfo" class="text-[11px] text-[var(--v2-ink-muted)] px-1">Client ID girersen Drive'a, boşsa cihazına yedekler.</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="backupNowDriveBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">Yedekle</button>
+              <button id="restoreBackupBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 font-bold text-[12.5px] transition">Yedek Yükle</button>
+              <input id="restoreBackupFileInput" type="file" accept=".json,application/json" class="hidden">
             </div>
           </div>
-          <input id="settingsGoogleClientIdInput" type="text" placeholder="Google OAuth Client ID (isteğe bağlı)" class="v2-set-input">
-          <label class="v2-set-switch">
-            <span>Haftalık otomatik Google Drive'a yedekle</span>
-            <input id="settingsWeeklyDriveBackupCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
-          </label>
-          <div id="lastDriveBackupInfo" class="text-[11px] text-[var(--v2-ink-muted)] px-1">Client ID girersen Drive'a, boşsa cihazına yedekler.</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="backupNowDriveBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">Yedekle</button>
-            <button id="restoreBackupBtn" type="button" class="min-h-[42px] px-3 rounded-[13px] bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 font-bold text-[12.5px] transition">Yedek Yükle</button>
-            <input id="restoreBackupFileInput" type="file" accept=".json,application/json" class="hidden">
-          </div>
-        </section>
+        </details>
 
         <!-- 6a. Google Calendar & Tasks -->
-        <section id="settingsGcalSection" class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsGcalSection" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Google Calendar &amp; Tasks</div>
-              <div id="settingsGcalStatusSub" class="v2-set-sub">Yerel mod • Bağlı değil</div>
+              <div id="settingsGcalStatusSub" class="v2-set-sub truncate">Yerel mod • Bağlı değil</div>
             </div>
             <span id="settingsGcalStatusDot" class="v2-cal-status-dot"></span>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <div id="settingsGcalStatusText" class="text-[11.5px] leading-relaxed text-[var(--v2-ink-muted)] px-1">
+              Yedekleme &amp; Geri Yükleme bölümündeki Google OAuth Client ID ile ortak çalışır.
+            </div>
+            <label class="v2-set-switch">
+              <span>Takvim &amp; görev tarayıcı bildirimleri</span>
+              <input id="settingsGcalBrowserNotifCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <div class="flex items-center gap-2">
+              <button id="settingsGcalConnectBtn" type="button" class="flex-1 min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">Bağlan / Senkronize Et</button>
+              <button id="settingsGcalDisconnectBtn" type="button" class="hidden min-h-[42px] px-4 rounded-[13px] bg-rose-500/12 text-rose-600 dark:text-rose-400 font-bold text-[12.5px] transition">Çıkış</button>
+            </div>
+            <details class="text-[11.5px] text-[var(--v2-ink-muted)] px-1 pt-0.5">
+              <summary class="cursor-pointer font-semibold select-none">Kurulum rehberi (1 dk)</summary>
+              <ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed">
+                <li>Google Cloud Console'da <strong>Google Calendar API</strong> ve <strong>Google Tasks API</strong>'yi etkinleştir.</li>
+                <li>OAuth 2.0 Web Client ID oluştur ve Authorized JavaScript origins'e bu sitenin adresini ekle.</li>
+                <li>Client ID'yi <strong>Yedekleme &amp; Geri Yükleme</strong> kutusuna yapıştırıp <strong>Bağlan</strong>'a dokun.</li>
+              </ol>
+            </details>
           </div>
-          <div id="settingsGcalStatusText" class="text-[11.5px] leading-relaxed text-[var(--v2-ink-muted)] px-1">
-            Yukarıdaki Google OAuth Client ID ile ortak çalışır.
-          </div>
-          <label class="v2-set-switch">
-            <span>Takvim &amp; görev tarayıcı bildirimleri</span>
-            <input id="settingsGcalBrowserNotifCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
-          </label>
-          <div class="flex items-center gap-2">
-            <button id="settingsGcalConnectBtn" type="button" class="flex-1 min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">Bağlan / Senkronize Et</button>
-            <button id="settingsGcalDisconnectBtn" type="button" class="hidden min-h-[42px] px-4 rounded-[13px] bg-rose-500/12 text-rose-600 dark:text-rose-400 font-bold text-[12.5px] transition">Çıkış</button>
-          </div>
-          <details class="text-[11.5px] text-[var(--v2-ink-muted)] px-1 pt-0.5">
-            <summary class="cursor-pointer font-semibold select-none">Kurulum rehberi (1 dk)</summary>
-            <ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed">
-              <li>Google Cloud Console'da <strong>Google Calendar API</strong> ve <strong>Google Tasks API</strong>'yi etkinleştir.</li>
-              <li>OAuth 2.0 Web Client ID oluştur ve Authorized JavaScript origins'e bu sitenin adresini ekle.</li>
-              <li>Client ID'yi yukarıdaki <strong>Yedekleme &amp; Geri Yükleme</strong> kutusuna yapıştırıp <strong>Bağlan</strong>'a dokun.</li>
-            </ol>
-          </details>
-        </section>
+        </details>
 
         <!-- 6b. Library → Google Drive & Gemini Notebook (NotebookLM) -->
-        <section id="settingsLibrarySyncSection" class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsLibrarySyncSection" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Library → Drive &amp; NotebookLM</div>
-              <div id="librarySyncStatusBadge" class="v2-set-sub">Kategori bazlı Markdown (.md)</div>
+              <div id="librarySyncStatusBadge" class="v2-set-sub truncate">Kategori bazlı Markdown (.md)</div>
+            </div>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <div>
+              <label for="settingsLibExportCategory" class="v2-set-label">Kategori Seç</label>
+              <select id="settingsLibExportCategory" class="v2-set-input">
+                <option value="all">Tümü (6 kategori • NOVMA_*.md)</option>
+                <option value="words">Kelimeler (NOVMA_Kelimeler.md)</option>
+                <option value="tips">Gramer İpuçları (NOVMA_Gramer_Ipuclari.md)</option>
+                <option value="savedNews">Haberler (NOVMA_Haberler.md)</option>
+                <option value="podcasts">Podcastler (NOVMA_Podcastler.md)</option>
+                <option value="videos">Videolar (NOVMA_Videolar.md)</option>
+                <option value="writings">Writing (NOVMA_Writing.md)</option>
+              </select>
+            </div>
+            <button id="libExportDriveBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">☁️ Drive'a Gönder / Güncelle (NOVMA Library/)</button>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="libCopyMdBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11.5px] transition">.md Kopyala</button>
+              <button id="libDownloadMdBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11.5px] transition">.md İndir</button>
+              <button id="libOpenNotebookBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-amber-500/14 text-amber-800 dark:text-amber-300 font-bold text-[11.5px] transition">Notebook Aç</button>
+            </div>
+            <div class="pt-2 border-t border-[var(--v2-line)] space-y-2">
+              <div class="text-[11px] font-bold text-[var(--v2-ink-muted)]">Gemini Notebook API (Public Preview)</div>
+              <input id="settingsNotebookIdInput" type="text" placeholder="Notebook ID (boşsa otomatik oluşturur)" class="v2-set-input">
+              <select id="settingsNotebookModeSelect" class="v2-set-input">
+                <option value="single">Tek Notebook'ta topla (kaynak isimleriyle)</option>
+                <option value="per_category">Her kategori için ayrı Notebook oluştur (NOVMA - Kategori)</option>
+              </select>
+              <input id="settingsNotebookProjectIdInput" type="text" placeholder="Google Cloud Project ID (isteğe bağlı)" class="v2-set-input">
+              <button id="libSendNotebookBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-violet-600 hover:bg-violet-700 text-white font-bold text-[12.5px] transition">📘 Notebook'a Kaynak Gönder</button>
+            </div>
+            <label class="v2-set-switch">
+              <span>24 saatte bir otomatik Drive + Notebook güncelle</span>
+              <input id="settingsAutoDailyLibSyncCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <div id="librarySyncStatusInfo" class="text-[10.5px] leading-relaxed text-[var(--v2-ink-muted)] px-1">
+              Drive'daki mevcut dosyalar aynı ID ile güncellenir. Notebook API için kişisel Google hesabı ve OAuth projesinde <code>notebook.googleapis.com</code> açık olmalıdır.
             </div>
           </div>
-
-          <div>
-            <label for="settingsLibExportCategory" class="v2-set-label">Kategori Seç</label>
-            <select id="settingsLibExportCategory" class="v2-set-input">
-              <option value="all">Tümü (6 kategori • NOVMA_*.md)</option>
-              <option value="words">Kelimeler (NOVMA_Kelimeler.md)</option>
-              <option value="tips">Gramer İpuçları (NOVMA_Gramer_Ipuclari.md)</option>
-              <option value="savedNews">Haberler (NOVMA_Haberler.md)</option>
-              <option value="podcasts">Podcastler (NOVMA_Podcastler.md)</option>
-              <option value="videos">Videolar (NOVMA_Videolar.md)</option>
-              <option value="writings">Writing (NOVMA_Writing.md)</option>
-            </select>
-          </div>
-
-          <button id="libExportDriveBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] transition">☁️ Drive'a Gönder / Güncelle (NOVMA Library/)</button>
-
-          <div class="grid grid-cols-3 gap-2">
-            <button id="libCopyMdBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11.5px] transition">.md Kopyala</button>
-            <button id="libDownloadMdBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[11.5px] transition">.md İndir</button>
-            <button id="libOpenNotebookBtn" type="button" class="min-h-[38px] px-2 rounded-[12px] bg-amber-500/14 text-amber-800 dark:text-amber-300 font-bold text-[11.5px] transition">Notebook Aç</button>
-          </div>
-
-          <div class="pt-2 border-t border-[var(--v2-line)] space-y-2">
-            <div class="text-[11px] font-bold text-[var(--v2-ink-muted)]">Gemini Notebook API (Public Preview)</div>
-            <input id="settingsNotebookIdInput" type="text" placeholder="Notebook ID (boşsa otomatik oluşturur)" class="v2-set-input">
-            <select id="settingsNotebookModeSelect" class="v2-set-input">
-              <option value="single">Tek Notebook'ta topla (kaynak isimleriyle)</option>
-              <option value="per_category">Her kategori için ayrı Notebook oluştur (NOVMA - Kategori)</option>
-            </select>
-            <input id="settingsNotebookProjectIdInput" type="text" placeholder="Google Cloud Project ID (isteğe bağlı)" class="v2-set-input">
-            <button id="libSendNotebookBtn" type="button" class="w-full min-h-[42px] px-3 rounded-[13px] bg-violet-600 hover:bg-violet-700 text-white font-bold text-[12.5px] transition">📘 Notebook'a Kaynak Gönder</button>
-          </div>
-
-          <label class="v2-set-switch">
-            <span>24 saatte bir otomatik Drive + Notebook güncelle</span>
-            <input id="settingsAutoDailyLibSyncCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
-          </label>
-          <div id="librarySyncStatusInfo" class="text-[10.5px] leading-relaxed text-[var(--v2-ink-muted)] px-1">
-            Drive'daki mevcut dosyalar aynı ID ile güncellenir. Notebook API için kişisel Google hesabı ve OAuth projesinde <code>notebook.googleapis.com</code> açık olmalıdır.
-          </div>
-        </section>
+        </details>
 
         <!-- 7. Check (Günlük Sistem, Model, API, Güvenlik & Kullanım Kontrolü) -->
-        <section id="settingsCheckSection" class="v2-set-group">
-          <div class="v2-set-head">
+        <details id="settingsCheckSection" class="v2-set-group v2-set-details">
+          <summary class="v2-set-head">
             <span class="v2-set-ico is-emerald" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <div class="min-w-0 flex-1">
               <div class="v2-set-title">Check • Sistem &amp; Güvenlik</div>
-              <div id="settingsCheckMeta" class="v2-set-sub">24 saatte bir otomatik kontrol</div>
+              <div id="settingsCheckMeta" class="v2-set-sub truncate">24 saatte bir otomatik kontrol</div>
             </div>
-            <button id="runSettingsCheckBtn" type="button" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11px] font-extrabold whitespace-nowrap">Şimdi Kontrol Et</button>
+            <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="v2-set-details-body">
+            <button id="runSettingsCheckBtn" type="button" class="w-full min-h-[40px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[12px] font-extrabold">Şimdi Kontrol Et</button>
+            <div id="settingsCheckSummaryBox" class="v2-check-summary">Henüz günlük kontrol çalıştırılmadı.</div>
+            <div id="settingsCheckResultsList" class="v2-check-list"></div>
           </div>
-          <div id="settingsCheckSummaryBox" class="v2-check-summary">Henüz günlük kontrol çalıştırılmadı.</div>
-          <div id="settingsCheckResultsList" class="v2-check-list"></div>
-        </section>
+        </details>
 
         <!-- 8. Collapsible GitHub Pages Yayın Paketi -->
-        <details class="v2-set-group v2-set-details">
+        <details id="settingsBundleAccordion" class="v2-set-group v2-set-details">
           <summary class="v2-set-head">
             <span class="v2-set-ico" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -6650,8 +6800,10 @@
             </div>
             <svg class="v2-set-chevron w-4 h-4 text-[var(--v2-ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
-          <p class="text-[11.5px] text-[var(--v2-ink-muted)] leading-snug pt-2"><code>index2.html</code>, <code>sw.js</code>, <code>manifest.json</code> ve <code>models.json</code> dosyalarını cihazına indirip yayınlayabilirsin.</p>
-          <button id="downloadGithubBundleBtn" type="button" class="w-full min-h-[40px] mt-2 px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition">📦 4 Dosyayı Birden İndir</button>
+          <div class="v2-set-details-body">
+            <p class="text-[11.5px] text-[var(--v2-ink-muted)] leading-snug"><code>index2.html</code>, <code>sw.js</code>, <code>manifest.json</code> ve <code>models.json</code> dosyalarını cihazına indirip yayınlayabilirsin.</p>
+            <button id="downloadGithubBundleBtn" type="button" class="w-full min-h-[40px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition">📦 4 Dosyayı Birden İndir</button>
+          </div>
         </details>
       </div>
 
@@ -7229,6 +7381,7 @@
       LIBRARY_SYNC: 'novma_v2_library_sync_v1',
       CALENDAR_DATA: 'novma_v2_calendar_v1',
       CALENDAR_NOTIFIED: 'novma_v2_cal_notified_v1',
+      PUSH_CONFIG: 'novma_v2_push_config_v1',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
     };
@@ -13081,10 +13234,10 @@ Return ONLY the 3 complete English paragraphs.`;
       if (btn) {
         if (state.chatSfxMuted) {
           btn.textContent = '🔇 Sessizde';
-          btn.className = 'px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold';
+          btn.className = 'px-3 py-1.5 rounded-full bg-[var(--v2-surface-soft)] text-[var(--v2-ink-muted)] text-[11px] font-extrabold whitespace-nowrap flex-shrink-0';
         } else {
           btn.textContent = '🔊 Sesler Açık';
-          btn.className = 'px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold';
+          btn.className = 'px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11px] font-extrabold whitespace-nowrap flex-shrink-0';
         }
       }
       const wBtn = document.getElementById('writingSoundToggleBtn');
@@ -22432,6 +22585,331 @@ LIVE PHONE CALL STYLE RULES:
       if (typeof updateDailyBadge === 'function') updateDailyBadge();
       if (typeof buildTickerItems === 'function') buildTickerItems();
       if (typeof renderV2Stories === 'function') renderV2Stories();
+      if (typeof scheduleNovmaPushSync === 'function') scheduleNovmaPushSync();
+    }
+
+    // =========================================================================
+    // NOVMA WEB PUSH (Google Cloud Run + Firestore + 1-min Cloud Scheduler)
+    // =========================================================================
+    const DEFAULT_NOVMA_PUSH_URL = 'https://novma-push-server-474083983894.europe-west1.run.app';
+
+    function defaultPushConfig() {
+      return {
+        serverUrl: DEFAULT_NOVMA_PUSH_URL,
+        deviceToken: '',
+        subscribed: false,
+        lastSyncTs: 0,
+        prefs: {
+          calendarEvents: true,
+          tasks: true,
+          dailyFeed: true,
+          dailyFeedTime: '09:00',
+          dailyWords: true,
+          dailyWordsTime: '09:30',
+          dailyGoals: true,
+          dailyGoalsTime: '20:00',
+          systemCheck: true,
+          dailyProactive: state.notifPrefs?.dailyProactive !== false,
+          pushSound: true,
+          timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul')
+        }
+      };
+    }
+
+    function initNovmaPushConfig() {
+      const base = defaultPushConfig();
+      const loaded = loadJSON(STORAGE_KEYS.PUSH_CONFIG, null);
+      if (loaded && typeof loaded === 'object') {
+        if (typeof loaded.serverUrl === 'string' && loaded.serverUrl.trim()) base.serverUrl = loaded.serverUrl.trim().replace(/\/+$/, '');
+        if (typeof loaded.deviceToken === 'string') base.deviceToken = loaded.deviceToken;
+        base.subscribed = Boolean(loaded.subscribed);
+        base.lastSyncTs = Number(loaded.lastSyncTs || 0);
+        if (loaded.prefs && typeof loaded.prefs === 'object') {
+          base.prefs = { ...base.prefs, ...loaded.prefs };
+        }
+      }
+      base.prefs.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || base.prefs.timezone || 'Europe/Istanbul';
+      return base;
+    }
+
+    state.pushConfig = initNovmaPushConfig();
+    state._pushSyncTimer = null;
+
+    function saveNovmaPushConfig() {
+      saveJSON(STORAGE_KEYS.PUSH_CONFIG, state.pushConfig);
+    }
+
+    function getNovmaPushBaseUrl() {
+      return String(state.pushConfig?.serverUrl || DEFAULT_NOVMA_PUSH_URL).trim().replace(/\/+$/, '');
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    async function getNovmaPushAuthHeaders(interactive = false) {
+      const headers = { 'Content-Type': 'application/json' };
+      const hasGoogleScope = GCAL_SCOPES.every(s => cachedDriveScopes.has(s));
+      if (cachedDriveAccessToken && hasGoogleScope && Date.now() < cachedDriveTokenExp - 30000) {
+        headers.Authorization = `Bearer ${cachedDriveAccessToken}`;
+        return headers;
+      }
+      if (state.pushConfig?.deviceToken) {
+        headers['X-Device-Token'] = state.pushConfig.deviceToken;
+        return headers;
+      }
+      if ((state.driveBackup?.clientId || '').trim()) {
+        const token = await requestGoogleWorkspaceToken(!interactive, false);
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+          return headers;
+        }
+      }
+      throw new Error('Önce Ayarlar → Google Calendar & Tasks bölümünden Google hesabınla bağlan.');
+    }
+
+    function buildNovmaPushSyncPayload() {
+      const nowMs = Date.now();
+      const horizonMs = nowMs + 30 * 86400000;
+      const todayKey = gcalTodayKey();
+      const hidden = state.gcal?.hiddenCalIds || {};
+
+      const events = (state.gcal?.events || [])
+        .filter(ev => !hidden[ev.calendarId])
+        .filter(ev => {
+          if (ev.allDay) return ev.startDate && ev.startDate >= todayKey;
+          const sMs = ev.startDateTime ? new Date(ev.startDateTime).getTime() : 0;
+          return sMs >= nowMs - 15 * 60000 && sMs <= horizonMs;
+        })
+        .slice(0, 120)
+        .map(ev => ({
+          id: ev.id,
+          title: ev.title || '(Başlıksız)',
+          location: ev.location || '',
+          allDay: Boolean(ev.allDay),
+          startDate: ev.startDate || '',
+          startMs: ev.startDateTime ? new Date(ev.startDateTime).getTime() : 0,
+          reminderMinutes: ev.reminderMinutes === null || ev.reminderMinutes === 'none' ? null : (Number.isFinite(Number(ev.reminderMinutes)) ? Number(ev.reminderMinutes) : 10)
+        }));
+
+      const tasks = (state.gcal?.tasks || [])
+        .filter(t => t.status !== 'completed' && t.dueDate)
+        .slice(0, 120)
+        .map(t => ({
+          id: t.id,
+          title: t.title || '(Başlıksız)',
+          dueDate: t.dueDate,
+          remTime: state.gcal?.taskReminderTimes?.[t.id] || '',
+          listTitle: getTaskListTitle(t.listId)
+        }));
+
+      const feedObj = state.dailyFeed || loadJSON(STORAGE_KEYS.DAILY_FEED, null);
+      const words = Array.isArray(feedObj?.words) ? feedObj.words.slice(0, 2) : [];
+      const wordsSummary = words.length
+        ? words.map(w => `${w.word}${w.meaning ? ' — ' + w.meaning : ''}`).join(' • ')
+        : '';
+
+      const newsArr = Array.isArray(state.newsFeed?.items) ? state.newsFeed.items : (Array.isArray(state.dailyNews) ? state.dailyNews : []);
+      const topNews = newsArr.slice(0, 2).map(n => n?.title || n?.headline || '').filter(Boolean);
+      const feedSummary = topNews.length
+        ? `${newsArr.length} yeni içerik: ${topNews[0]}`
+        : (feedObj?.dateKey === todayKey ? 'Bugünün yeni Feed içerikleri hazır — keşfetmek için dokun!' : '');
+
+      let goalsSummary = '';
+      try {
+        const missing = typeof getMissingDailyGoals === 'function' ? getMissingDailyGoals() : [];
+        if (missing.length) {
+          goalsSummary = `Bugün ${missing.length} hedef bekliyor: ${missing.slice(0, 2).map(g => g.title).join(', ')}`;
+        }
+      } catch {}
+
+      const sc = state.systemCheck || {};
+      const prefs = {
+        ...state.pushConfig.prefs,
+        dailyProactive: state.notifPrefs?.dailyProactive !== false,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || state.pushConfig.prefs.timezone || 'Europe/Istanbul'
+      };
+
+      return {
+        prefs,
+        events,
+        tasks,
+        dailyDigest: {
+          dateKey: todayKey,
+          feedSummary,
+          wordsSummary,
+          goalsSummary,
+          systemCheckLevel: sc.overall || '',
+          systemCheckSummary: sc.summary || ''
+        },
+        issueDeviceToken: !state.pushConfig.deviceToken
+      };
+    }
+
+    async function syncNovmaPushStateToServer(silent = true) {
+      const baseUrl = getNovmaPushBaseUrl();
+      if (!baseUrl || (!state.pushConfig?.subscribed && !state.pushConfig?.deviceToken)) return false;
+      try {
+        const headers = await getNovmaPushAuthHeaders(false);
+        const payload = buildNovmaPushSyncPayload();
+        const res = await fetch(`${baseUrl}/api/sync`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 401) {
+          state.pushConfig.deviceToken = '';
+          saveNovmaPushConfig();
+          return false;
+        }
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          if (!silent) showToast(errData?.error || `Push senkronizasyon hatası (${res.status})`, 'error');
+          return false;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (data.deviceToken) {
+          state.pushConfig.deviceToken = data.deviceToken;
+        }
+        state.pushConfig.lastSyncTs = Date.now();
+        saveNovmaPushConfig();
+        return true;
+      } catch (err) {
+        if (!silent) showToast(err?.message || 'Push sunucusuna ulaşılamadı', 'error');
+        return false;
+      }
+    }
+
+    function scheduleNovmaPushSync(delayMs = 1500) {
+      if (!state.pushConfig?.subscribed && !state.pushConfig?.deviceToken) return;
+      clearTimeout(state._pushSyncTimer);
+      state._pushSyncTimer = setTimeout(() => { syncNovmaPushStateToServer(true); }, delayMs);
+    }
+
+    async function subscribeNovmaWebPush() {
+      const baseUrl = getNovmaPushBaseUrl();
+      if (!baseUrl) {
+        showToast('Önce Push Sunucu Adresi gir.', 'error');
+        return false;
+      }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('Bu tarayıcı Web Push bildirimlerini desteklemiyor. iPhone\'da uygulamayı Ana Ekrana ekleyip oradan açmalısın.', 'info');
+        return false;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        showToast('Bildirim izni verilmedi. Tarayıcı/iOS ayarlarından izin verebilirsin.', 'info');
+        updateSettingsPushUI();
+        return false;
+      }
+      try {
+        const cfgRes = await fetch(`${baseUrl}/api/config`);
+        const cfg = await cfgRes.json().catch(() => ({}));
+        if (!cfgRes.ok || !cfg.vapidPublicKey) {
+          throw new Error(cfg?.error || 'Sunucudan VAPID anahtarı alınamadı.');
+        }
+        const reg = await navigator.serviceWorker.ready;
+        if (!reg.pushManager) {
+          throw new Error('Bu ortamda PushManager kullanılamıyor. iPhone\'da Ana Ekrana ekli Novma uygulamasını aç.');
+        }
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
+          });
+        }
+        const headers = await getNovmaPushAuthHeaders(true);
+        const subRes = await fetch(`${baseUrl}/api/subscribe`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ subscription: sub.toJSON(), issueDeviceToken: true })
+        });
+        const subData = await subRes.json().catch(() => ({}));
+        if (!subRes.ok) throw new Error(subData?.error || 'Push aboneliği kaydedilemedi.');
+        if (subData.deviceToken) state.pushConfig.deviceToken = subData.deviceToken;
+        state.pushConfig.subscribed = true;
+        state.gcal.browserNotifEnabled = true;
+        saveGcalState();
+        saveNovmaPushConfig();
+        await syncNovmaPushStateToServer(true);
+        updateSettingsPushUI();
+        if (typeof updateSettingsGcalStatusUI === 'function') updateSettingsGcalStatusUI();
+        showToast('Arka plan push bildirimleri aktif! Şimdi Test butonuna basabilirsin.', 'success');
+        return true;
+      } catch (err) {
+        showToast(err?.message || 'Push aboneliği başarısız', 'error');
+        updateSettingsPushUI();
+        return false;
+      }
+    }
+
+    async function sendNovmaTestPush() {
+      const baseUrl = getNovmaPushBaseUrl();
+      if (!state.pushConfig?.subscribed) {
+        const ok = await subscribeNovmaWebPush();
+        if (!ok) return;
+      }
+      try {
+        await syncNovmaPushStateToServer(true);
+        const headers = await getNovmaPushAuthHeaders(true);
+        const res = await fetch(`${baseUrl}/api/test`, { method: 'POST', headers, body: '{}' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || 'Test bildirimi gönderilemedi.');
+        if (data.sent > 0) {
+          showToast(`Test bildirimi gönderildi! (${data.sent} cihaz)`, 'success');
+        } else {
+          showToast('Kayıtlı aktif push aboneliği bulunamadı. "Bildirimleri Aç" butonuna tekrar dokun.', 'info');
+        }
+      } catch (err) {
+        showToast(err?.message || 'Test bildirimi başarısız', 'error');
+      }
+    }
+
+    function updateSettingsPushUI() {
+      const p = state.pushConfig?.prefs || defaultPushConfig().prefs;
+      const setCb = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      setVal('settingsPushServerUrlInput', getNovmaPushBaseUrl());
+      setCb('settingsPushSoundCb', p.pushSound !== false);
+      setCb('settingsPushCalendarCb', p.calendarEvents !== false);
+      setCb('settingsPushTasksCb', p.tasks !== false);
+      setCb('settingsPushDailyFeedCb', p.dailyFeed !== false);
+      setVal('settingsPushDailyFeedTime', p.dailyFeedTime || '09:00');
+      setCb('settingsPushDailyWordsCb', p.dailyWords !== false);
+      setVal('settingsPushDailyWordsTime', p.dailyWordsTime || '09:30');
+      setCb('settingsPushDailyGoalsCb', p.dailyGoals !== false);
+      setVal('settingsPushDailyGoalsTime', p.dailyGoalsTime || '20:00');
+      setCb('settingsPushSystemCheckCb', p.systemCheck !== false);
+      setCb('settingsDailyProactiveCb', state.notifPrefs?.dailyProactive !== false);
+
+      const permGranted = typeof Notification === 'function' && Notification.permission === 'granted';
+      const active = Boolean(permGranted && state.pushConfig?.subscribed);
+      const dot = document.getElementById('settingsPushStatusDot');
+      const sub = document.getElementById('settingsPushStatusSub');
+      const pill = document.getElementById('settingsPushStatePill');
+      const btn = document.getElementById('requestNotifPermBtn');
+      if (dot) {
+        dot.classList.toggle('is-connected', active);
+        dot.classList.toggle('is-syncing', false);
+      }
+      if (pill) {
+        pill.textContent = active ? 'Aktif' : (permGranted ? 'Abone Ol' : 'Kapalı');
+        pill.className = `v2-cal-pill ${active ? 'is-ok' : (permGranted ? 'is-brand' : '')}`;
+      }
+      if (sub) {
+        sub.textContent = active
+          ? 'Arka plan push aktif • Ses & kategoriler'
+          : 'Kapalıyken push, ses ve tüm bildirimler';
+      }
+      if (btn) {
+        btn.textContent = active ? 'Aboneliği Yenile' : 'Bildirimleri Aç';
+      }
     }
 
     function getEventStartDateKey(ev) {
@@ -26290,6 +26768,7 @@ self.addEventListener('fetch', event => {
         renderSystemCheckUI();
         updateDriveBackupStatusUI();
         if (typeof updateSettingsGcalStatusUI === 'function') updateSettingsGcalStatusUI();
+        if (typeof updateSettingsPushUI === 'function') updateSettingsPushUI();
         populateLibraryExportCategorySelect();
         const nbIdEl = document.getElementById('settingsNotebookIdInput');
         if (nbIdEl) nbIdEl.value = state.librarySync?.notebookId || '';
@@ -26306,7 +26785,11 @@ self.addEventListener('fetch', event => {
         if (state._openSettingsToCheck) {
           state._openSettingsToCheck = false;
           setTimeout(() => {
-            document.getElementById('settingsCheckSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const checkSec = document.getElementById('settingsCheckSection');
+            if (checkSec) {
+              checkSec.open = true;
+              checkSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
           }, 80);
         }
       };
@@ -26467,13 +26950,55 @@ self.addEventListener('fetch', event => {
         showToast('Ekonomik mod seçildi!', 'info');
       });
 
-      document.getElementById('requestNotifPermBtn').addEventListener('click', async () => {
-        if (!('Notification' in window)) {
-          showToast('Bu cihazda bildirim desteklenmiyor.', 'info');
-          return;
+      const readPushPrefsFromUI = () => {
+        const urlEl = document.getElementById('settingsPushServerUrlInput');
+        if (urlEl && urlEl.value.trim()) {
+          state.pushConfig.serverUrl = urlEl.value.trim().replace(/\/+$/, '');
         }
-        const perm = await Notification.requestPermission();
-        showToast(perm === 'granted' ? 'Bildirim izni verildi!' : 'Bildirim izni reddedildi.', perm === 'granted' ? 'success' : 'info');
+        state.pushConfig.prefs = {
+          ...state.pushConfig.prefs,
+          pushSound: Boolean(document.getElementById('settingsPushSoundCb')?.checked),
+          calendarEvents: Boolean(document.getElementById('settingsPushCalendarCb')?.checked),
+          tasks: Boolean(document.getElementById('settingsPushTasksCb')?.checked),
+          dailyFeed: Boolean(document.getElementById('settingsPushDailyFeedCb')?.checked),
+          dailyFeedTime: document.getElementById('settingsPushDailyFeedTime')?.value || '09:00',
+          dailyWords: Boolean(document.getElementById('settingsPushDailyWordsCb')?.checked),
+          dailyWordsTime: document.getElementById('settingsPushDailyWordsTime')?.value || '09:30',
+          dailyGoals: Boolean(document.getElementById('settingsPushDailyGoalsCb')?.checked),
+          dailyGoalsTime: document.getElementById('settingsPushDailyGoalsTime')?.value || '20:00',
+          systemCheck: Boolean(document.getElementById('settingsPushSystemCheckCb')?.checked),
+          dailyProactive: Boolean(document.getElementById('settingsDailyProactiveCb')?.checked),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul'
+        };
+        state.notifPrefs.dailyProactive = state.pushConfig.prefs.dailyProactive;
+        saveJSON(STORAGE_KEYS.NOTIF_PREFS, state.notifPrefs);
+        saveNovmaPushConfig();
+        scheduleNovmaPushSync(600);
+      };
+
+      document.getElementById('requestNotifPermBtn').addEventListener('click', async () => {
+        readPushPrefsFromUI();
+        await subscribeNovmaWebPush();
+      });
+      document.getElementById('testPushServerBtn')?.addEventListener('click', async () => {
+        readPushPrefsFromUI();
+        await sendNovmaTestPush();
+      });
+      [
+        'settingsPushServerUrlInput',
+        'settingsPushSoundCb',
+        'settingsPushCalendarCb',
+        'settingsPushTasksCb',
+        'settingsPushDailyFeedCb',
+        'settingsPushDailyFeedTime',
+        'settingsPushDailyWordsCb',
+        'settingsPushDailyWordsTime',
+        'settingsPushDailyGoalsCb',
+        'settingsPushDailyGoalsTime',
+        'settingsPushSystemCheckCb',
+        'settingsDailyProactiveCb'
+      ].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', readPushPrefsFromUI);
       });
       document.getElementById('testProactiveNowBtn').addEventListener('click', async () => {
         document.getElementById('settingsModal').classList.add('hidden');
@@ -26681,6 +27206,7 @@ self.addEventListener('fetch', event => {
         state.appearance.chatFontSize = Math.min(22, Math.max(13, Number(document.getElementById('settingsChatFontRange')?.value) || 15.5));
         state.appearance.appFontScale = Math.min(1.3, Math.max(0.9, (Number(document.getElementById('settingsAppFontRange')?.value) || 100) / 100));
         state.notifPrefs.dailyProactive = document.getElementById('settingsDailyProactiveCb').checked;
+        if (typeof readPushPrefsFromUI === 'function') readPushPrefsFromUI();
         state.usage.budgetUsd = Math.max(0.5, Number(document.getElementById('settingsBudgetInput').value) || 5);
 
         await persistApiKeyForever(state.apiKey);
@@ -27224,13 +27750,34 @@ self.addEventListener('fetch', event => {
         });
       }
 
+      const routeNovmaNotifTarget = (kind, eventId = '') => {
+        if (kind === 'calendar') {
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('calendar', eventId || '');
+        } else if (kind === 'task' || kind === 'tasks') {
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('tasks');
+        } else if (kind === 'feed') {
+          if (typeof switchSidebarNav === 'function') switchSidebarNav('feed');
+          if (typeof openDailyFeedPage === 'function') openDailyFeedPage('feed');
+        } else if (kind === 'daily') {
+          if (typeof openDailyFeedPage === 'function') openDailyFeedPage('daily');
+        } else if (kind === 'check') {
+          state._openSettingsToCheck = true;
+          document.getElementById('openSettingsBtn')?.click();
+        } else if (kind === 'chats') {
+          if (typeof switchSidebarNav === 'function') switchSidebarNav('chats');
+        }
+      };
+
       // Service Worker (cache busting, offline shell & notification click routing)
       if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         navigator.serviceWorker.addEventListener('message', ev => {
           const msg = ev?.data;
-          if (msg && msg.type === 'NOVMA_OPEN_CAL' && typeof openV2CalendarModal === 'function') {
-            openV2CalendarModal(msg.tab === 'tasks' ? 'tasks' : 'calendar', msg.eventId || '');
+          if (!msg) return;
+          if (msg.type === 'NOVMA_OPEN_TARGET') {
+            routeNovmaNotifTarget(msg.kind, msg.eventId || '');
+          } else if (msg.type === 'NOVMA_OPEN_CAL') {
+            routeNovmaNotifTarget(msg.tab === 'tasks' ? 'tasks' : 'calendar', msg.eventId || '');
           }
         });
       }
@@ -27245,15 +27792,13 @@ self.addEventListener('fetch', event => {
       pruneExpiredFeedAndNews({ skipRender: true });
       buildTickerItems();
 
-      // Open Calendar/Tasks directly when launched from a notification
+      // Open target screen directly when launched from a Web Push notification
       try {
         const params = new URLSearchParams(location.search);
         const openParam = params.get('open');
-        if (openParam === 'calendar' || openParam === 'tasks') {
+        if (openParam) {
           const eventIdParam = params.get('eventId') || '';
-          setTimeout(() => {
-            if (typeof openV2CalendarModal === 'function') openV2CalendarModal(openParam, eventIdParam);
-          }, 250);
+          setTimeout(() => routeNovmaNotifTarget(openParam, eventIdParam), 300);
           history.replaceState(null, '', location.pathname + location.hash);
         }
       } catch {}
@@ -27275,12 +27820,13 @@ self.addEventListener('fetch', event => {
       setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
       setTimeout(() => maybeRunDailyLibrarySync('boot'), 7500);
-      // Silently sign in & sync Google Calendar/Tasks on app open (without waiting for Calendar tap)
+      // Silently sign in & sync Google Calendar/Tasks + Web Push state on app open
       setTimeout(() => {
         if (typeof checkV2CalendarAndTaskReminders === 'function') checkV2CalendarAndTaskReminders();
         if (shouldAutoGoogleSync()) {
           syncGoogleCalendarAndTasks({ silent: true });
         }
+        if (typeof scheduleNovmaPushSync === 'function') scheduleNovmaPushSync(2500);
       }, 1200);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
@@ -27289,6 +27835,7 @@ self.addEventListener('fetch', event => {
         if (stale && shouldAutoGoogleSync()) {
           syncGoogleCalendarAndTasks({ silent: true });
         }
+        if (typeof scheduleNovmaPushSync === 'function') scheduleNovmaPushSync(1500);
       });
       setInterval(() => {
         if (!document.hidden && typeof checkV2CalendarAndTaskReminders === 'function') {

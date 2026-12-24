@@ -1,0 +1,17 @@
+{
+  "name": "novma-push-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight Web Push & reminder scheduler backend for NOVMA",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^7.11.0",
+    "web-push": "^3.6.7"
+  }
+}
