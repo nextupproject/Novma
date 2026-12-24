@@ -6223,10 +6223,10 @@
         <div id="sidebarNewsTicker" class="px-2.5 sm:px-3 pb-3 flex-shrink-0">
           <div id="v2TickerCard" class="v2-ticker-card">
             <button id="tickerLinkEl" type="button" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-              <span id="tickerEmoji" class="v2-ticker-badge flex-shrink-0">📰</span>
+              <span id="tickerEmoji" class="v2-ticker-badge flex-shrink-0">✨</span>
               <div class="min-w-0 flex-1">
-                <div id="tickerText" class="v2-ticker-title">Günlük haber ve hedefler yükleniyor...</div>
-                <div id="tickerSub" class="v2-ticker-sub truncate">Okumak veya açmak için dokun</div>
+                <div id="tickerText" class="v2-ticker-title">Takvim, görevler ve özet yükleniyor...</div>
+                <div id="tickerSub" class="v2-ticker-sub truncate">İlgili bölümü açmak için dokun</div>
               </div>
             </button>
             <button id="nextTickerBtn" type="button" title="Sonraki bildirim" class="v2-ticker-next flex-shrink-0" aria-label="Sonraki bildirim">
@@ -10347,16 +10347,33 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       const s = state.stats;
       const items = [];
 
+      // 1. Sistem bildirimleri & günlük kontrol
       const sc = state.systemCheck;
       if (sc && sc.lastRunTs && sc.summary) {
         items.push({
           kind: 'check',
           emoji: sc.overall === 'ok' ? '🛡️' : (sc.overall === 'error' ? '🚨' : '⚠️'),
           text: sc.summary,
-          sub: `Günlük kontrol • ${formatCheckTimeTr(sc.lastRunTs)} • Detay için dokun`
+          sub: `Sistem kontrolü • ${formatCheckTimeTr(sc.lastRunTs)} • Detay için dokun`
         });
       }
 
+      // Depolama uyarısı (%60+)
+      if (typeof getLocalStorageReport === 'function') {
+        try {
+          const stRep = getLocalStorageReport();
+          if (stRep && stRep.pct >= 60) {
+            items.push({
+              kind: 'storage',
+              emoji: stRep.pct >= 80 ? '🚨' : '💾',
+              text: `Depolama %${stRep.pct} dolu (${formatStorageBytesTr(stRep.totalBytes)} / ~5 MB)`,
+              sub: `Önbelleği güvenle temizlemek için dokun`
+            });
+          }
+        } catch {}
+      }
+
+      // 2. Takvim etkinlikleri & görevler
       if (typeof getV2CalendarNotifItems === 'function') {
         try {
           const calNotifs = getV2CalendarNotifItems();
@@ -10381,17 +10398,62 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
         } catch {}
       }
 
-      const cachedNews = state.newsCache?.items || [];
-      cachedNews.forEach((n, idx) => {
-        items.push({
-          kind: 'news',
-          newsIndex: idx,
-          emoji: n.emoji || '📰',
-          text: `${n.topic ? n.topic + ' • ' : ''}${decodeHtmlEntities(n.title)}`,
-          sub: `${decodeHtmlEntities(n.source || 'Haber')} • Uygulama içi okumak için dokun`
+      // 3. Yapmam gerekenler (günlük hedefler)
+      const missingGoals = typeof getMissingDailyGoals === 'function' ? getMissingDailyGoals() : [];
+      if (missingGoals.length > 0) {
+        missingGoals.forEach(g => {
+          items.push({
+            kind: 'goal',
+            goalId: g.id,
+            emoji: g.icon || '🎯',
+            text: g.title,
+            sub: `${g.btn || 'Aç'} • ${g.desc || 'Bugünkü hedefin'}`
+          });
         });
-      });
+      } else {
+        items.push({
+          kind: 'stat',
+          emoji: '🎯',
+          text: 'Bugünkü tüm günlük hedeflerini tamamladın!',
+          sub: 'Harika gidiyorsun • Uygulama özeti',
+          navTarget: 'library',
+          libSub: 'words'
+        });
+      }
 
+      // 4. Bugün yaptıklarım (özet)
+      const doneParts = [];
+      if (s.todayWords > 0) doneParts.push(`${s.todayWords} kelime`);
+      if (s.todayWritings > 0) doneParts.push(`${s.todayWritings} writing`);
+      if (s.todayNewsRead > 0) doneParts.push(`${s.todayNewsRead} okuma`);
+      if (doneParts.length > 0) {
+        items.push({
+          kind: 'stat',
+          emoji: '✨',
+          text: `Bugün yaptıkların: ${doneParts.join(', ')}`,
+          sub: 'Günlük ilerleme özeti • Library',
+          navTarget: 'library',
+          libSub: 'words'
+        });
+      }
+
+      // 5. Notlar özeti
+      const notesArr = state.v2Notes?.notes || [];
+      if (notesArr.length > 0) {
+        const pinnedCnt = notesArr.filter(n => n && n.pinned).length;
+        const remCnt = notesArr.filter(n => n && n.reminderDue).length;
+        const extras = [];
+        if (pinnedCnt > 0) extras.push(`${pinnedCnt} sabitli`);
+        if (remCnt > 0) extras.push(`${remCnt} hatırlatıcı`);
+        items.push({
+          kind: 'notes',
+          emoji: '📝',
+          text: `Notlarında ${notesArr.length} kayıt var${extras.length ? ` (${extras.join(', ')})` : ''}`,
+          sub: 'Notları açmak için dokun'
+        });
+      }
+
+      // 6. Haftalık uygulama özetleri
       items.push({
         kind: 'stat',
         emoji: '📚',
@@ -10420,6 +10482,7 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       });
 
       state.tickerItems = items;
+      if (state.tickerIndex >= items.length) state.tickerIndex = 0;
       renderTickerBar();
     }
 
@@ -28947,7 +29010,7 @@ LIVE PHONE CALL STYLE RULES:
         btn.disabled = true;
       }
 
-      const swCode = `const CACHE_NAME = 'novma-pwa-v14';
+      const swCode = `const CACHE_NAME = 'novma-pwa-v15';
 const APP_SHELL = [
   './',
   './index2.html',
@@ -29175,15 +29238,25 @@ self.addEventListener('fetch', event => {
         const items = state.tickerItems || [];
         if (!items.length) return;
         const item = items[state.tickerIndex % items.length];
-        if (item.kind === 'news') {
-          openNewsFullPage(item.newsIndex || 0);
-        } else if (item.kind === 'check') {
+        if (item.kind === 'check' || item.kind === 'storage') {
           state._openSettingsToCheck = true;
           document.getElementById('openSettingsBtn')?.click();
         } else if (item.kind === 'calendar') {
           if (typeof openV2CalendarModal === 'function') openV2CalendarModal('calendar', item.eventId || '');
         } else if (item.kind === 'task') {
           if (typeof openV2CalendarModal === 'function') openV2CalendarModal('tasks');
+        } else if (item.kind === 'notes') {
+          if (typeof openV2NotesModal === 'function') openV2NotesModal('notes');
+        } else if (item.kind === 'goal') {
+          if (item.goalId === 'news') {
+            state.v2FeedTab = 'stream';
+            if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
+            document.getElementById('dailyFeedFullPage')?.classList.remove('hidden');
+            if (typeof renderDailyFeedPage === 'function') renderDailyFeedPage();
+          } else {
+            state.activeLibSub = item.goalId === 'writing' ? 'writing' : 'words';
+            switchSidebarNav('library');
+          }
         } else {
           state.activeLibSub = item.libSub || 'words';
           switchSidebarNav(item.navTarget || 'library');
