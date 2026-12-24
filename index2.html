@@ -6194,7 +6194,7 @@
             </div>
             <div class="flex items-center gap-2 min-w-0">
               <h1 class="v2-wordmark text-[24px] font-extrabold tracking-[-0.03em] leading-none">NOVMA</h1>
-              <a href="./index.html" title="Orijinal v1 sürümüne dön" class="v2-version-pill">v2</a>
+              <span class="v2-version-pill">v2</span>
             </div>
           </div>
 
@@ -7887,6 +7887,24 @@
             <button id="runSettingsCheckBtn" type="button" class="w-full min-h-[40px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[12px] font-extrabold">Şimdi Kontrol Et</button>
             <div id="settingsCheckSummaryBox" class="v2-check-summary">Henüz günlük kontrol çalıştırılmadı.</div>
             <div id="settingsCheckResultsList" class="v2-check-list"></div>
+            <div id="settingsStorageMonitorCard" class="mt-2.5 p-3 rounded-[15px] bg-[var(--v2-surface-soft)] border border-[var(--v2-line)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[12px] font-extrabold text-[var(--v2-ink)]">Depolama Kullanımı</div>
+                  <div id="settingsStorageMeta" class="text-[10.5px] leading-snug text-[var(--v2-ink-muted)]">Ölçülüyor...</div>
+                </div>
+                <span id="settingsStoragePctBadge" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] flex-shrink-0">—</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--v2-line)] overflow-hidden" role="progressbar" aria-label="localStorage doluluk oranı" aria-valuemin="0" aria-valuemax="100" id="settingsStorageBarWrap">
+                <div id="settingsStorageBarFill" class="h-full rounded-full transition-all duration-300" style="width:0%;background:var(--v2-brand-grad)"></div>
+              </div>
+              <div id="settingsStorageBreakdown" class="space-y-1 text-[11px] text-[var(--v2-ink-soft)]"></div>
+              <div class="flex items-center gap-2 pt-0.5">
+                <button id="refreshNovmaStorageBtn" type="button" class="min-h-[36px] px-3 rounded-[11px] border border-[var(--v2-line-strong)] bg-[var(--v2-surface)] text-[var(--v2-ink-soft)] text-[11.5px] font-bold flex-shrink-0">Yenile</button>
+                <button id="clearNovmaCacheBtn" type="button" class="flex-1 min-h-[36px] px-3 rounded-[11px] bg-amber-500/14 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-[11.5px] font-extrabold">Önbelleği Temizle (Güvenli)</button>
+              </div>
+              <p class="text-[10px] leading-snug text-[var(--v2-ink-muted)]">Yalnızca haber, video, Shorts ve günlük akış önbelleğini temizler. Notlar, kelimeler, takvim, sohbetler ve API anahtarına dokunulmaz.</p>
+            </div>
           </div>
         </details>
 
@@ -8894,6 +8912,8 @@
           driveBackup: state.driveBackup,
           chatSfxMuted: state.chatSfxMuted,
           library: state.library,
+          calendarData: state.gcal,
+          notesData: state.v2Notes,
           savedAt: Date.now()
         };
         const req = indexedDB.open('novma_vault_db', 1);
@@ -8968,6 +8988,8 @@
         restoreIfMissing(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, snap.friendOnlineOverrides, v => { state.friendOnlineOverrides = v; });
         restoreIfMissing(STORAGE_KEYS.DRIVE_BACKUP, snap.driveBackup, v => { state.driveBackup = v; });
         restoreIfMissing(STORAGE_KEYS.LIBRARY, snap.library, v => { state.library = v; });
+        restoreIfMissing(STORAGE_KEYS.CALENDAR_DATA, snap.calendarData, v => { state.gcal = v; });
+        restoreIfMissing(STORAGE_KEYS.NOTES_DATA, snap.notesData, v => { state.v2Notes = v; });
         if (!localStorage.getItem(STORAGE_KEYS.YT_PLAYLIST) && snap.ytPlaylistUrl) {
           localStorage.setItem(STORAGE_KEYS.YT_PLAYLIST, snap.ytPlaylistUrl);
           state.ytPlaylistUrl = snap.ytPlaylistUrl;
@@ -9004,8 +9026,18 @@
       STORAGE_KEYS.CHAT_SIGNED_OFF,
       STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES,
       STORAGE_KEYS.DRIVE_BACKUP,
-      STORAGE_KEYS.LIBRARY
+      STORAGE_KEYS.LIBRARY,
+      STORAGE_KEYS.CALENDAR_DATA,
+      STORAGE_KEYS.NOTES_DATA
     ]);
+
+    const DISPOSABLE_CACHE_KEYS = [
+      STORAGE_KEYS.FEED_SHORTS_CACHE,
+      STORAGE_KEYS.FEED_VIDEO_CACHE,
+      STORAGE_KEYS.NEWS_CACHE,
+      STORAGE_KEYS.FEED_EXPIRED_LOG,
+      STORAGE_KEYS.DAILY_FEED
+    ];
 
     let _lastQuotaWarnTs = 0;
     function saveJSON(key, val) {
@@ -9017,17 +9049,21 @@
       } catch (err) {
         const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014 || /quota/i.test(String(err.message || '')));
         if (isQuota) {
-          // Free disposable caches first and retry once before alerting user
+          // Free disposable caches largest-first and retry before alerting user
           try {
-            if (key !== STORAGE_KEYS.NEWS_CACHE) localStorage.removeItem(STORAGE_KEYS.NEWS_CACHE);
-            if (key !== STORAGE_KEYS.DAILY_FEED) localStorage.removeItem(STORAGE_KEYS.DAILY_FEED);
-            localStorage.setItem(key, serialized);
-            return true;
+            for (const cacheKey of DISPOSABLE_CACHE_KEYS) {
+              if (cacheKey === key) continue;
+              localStorage.removeItem(cacheKey);
+              try {
+                localStorage.setItem(key, serialized);
+                return true;
+              } catch {}
+            }
           } catch {}
           const now = Date.now();
           if (now - _lastQuotaWarnTs > 30000 && typeof showToast === 'function') {
             _lastQuotaWarnTs = now;
-            showToast('Tarayıcı depolama alanı doldu! Ayarlar\'dan Google Drive yedeği alıp eski sohbetleri temizlemeni öneririz.', 'error');
+            showToast('Tarayıcı depolama alanı doldu! Ayarlar > Check bölümünden önbelleği temizlemeni veya Google Drive yedeği almanı öneririz.', 'error');
           }
         }
         return false;
@@ -14056,6 +14092,168 @@ Return ONLY the 3 complete English paragraphs.`;
       }
     }
 
+    const NOVMA_LS_LABELS = {
+      [STORAGE_KEYS.FEED_SHORTS_CACHE]: 'Feed Shorts önbelleği',
+      [STORAGE_KEYS.FEED_VIDEO_CACHE]: 'Feed video önbelleği',
+      [STORAGE_KEYS.NEWS_CACHE]: 'Haber önbelleği',
+      [STORAGE_KEYS.DAILY_FEED]: 'Günlük özet önbelleği',
+      [STORAGE_KEYS.FEED_EXPIRED_LOG]: 'Eski Feed kaydı',
+      [STORAGE_KEYS.MESSAGES]: 'Sohbet geçmişleri',
+      [STORAGE_KEYS.TUTOR_HISTORY]: 'Tutor geçmişi',
+      [STORAGE_KEYS.LIBRARY]: 'Kütüphane & kelimeler',
+      [STORAGE_KEYS.NOTES_DATA]: 'Notlar',
+      [STORAGE_KEYS.CALENDAR_DATA]: 'Takvim & görevler',
+      [STORAGE_KEYS.FRIENDS]: 'Arkadaşlar',
+      [STORAGE_KEYS.GROUPS]: 'Gruplar',
+      [STORAGE_KEYS.FRIEND_MEMORIES]: 'AI hafızaları',
+      [STORAGE_KEYS.SYSTEM_CHECK]: 'Sistem kontrol kaydı',
+      [STORAGE_KEYS.WATCHED_SHORTS]: 'İzlenen Shorts',
+      [STORAGE_KEYS.WATCHED_VIDEOS]: 'İzlenen videolar',
+      novma_v2_gemini_chat_v1: 'Gemini sohbet geçmişi'
+    };
+
+    const NOVMA_LS_SAFE_BUDGET_BYTES = 5 * 1024 * 1024; // Conservative ~5 MB baseline
+
+    function formatStorageBytesTr(bytes) {
+      const b = Math.max(0, Number(bytes) || 0);
+      if (b < 1024) return `${Math.round(b)} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(b >= 100 * 1024 ? 0 : 1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getLocalStorageReport() {
+      const rows = [];
+      let totalBytes = 0;
+      let cacheBytes = 0;
+      const cacheSet = new Set(typeof DISPOSABLE_CACHE_KEYS !== 'undefined' ? DISPOSABLE_CACHE_KEYS : []);
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          const v = localStorage.getItem(k) || '';
+          // localStorage stores strings in UTF-16 code units (~2 bytes/char)
+          const bytes = (k.length + v.length) * 2;
+          totalBytes += bytes;
+          const isCache = cacheSet.has(k);
+          if (isCache) cacheBytes += bytes;
+          rows.push({ key: k, label: NOVMA_LS_LABELS[k] || k, bytes, isCache });
+        }
+      } catch {}
+      rows.sort((a, b) => b.bytes - a.bytes);
+      const pct = Math.min(100, Math.round((totalBytes / NOVMA_LS_SAFE_BUDGET_BYTES) * 100));
+      return { totalBytes, cacheBytes, pct, count: rows.length, top: rows.slice(0, 5) };
+    }
+
+    let _storageMonitorBound = false;
+    function bindStorageMonitorOnce() {
+      if (_storageMonitorBound) return;
+      _storageMonitorBound = true;
+      document.getElementById('refreshNovmaStorageBtn')?.addEventListener('click', () => {
+        renderStorageMonitorUI();
+        if (typeof showToast === 'function') showToast('Depolama ölçümü güncellendi.', 'info');
+      });
+      document.getElementById('clearNovmaCacheBtn')?.addEventListener('click', () => {
+        clearDisposableCachesSafely();
+      });
+      document.getElementById('settingsCheckSection')?.addEventListener('toggle', e => {
+        if (e.target.open) renderStorageMonitorUI();
+      });
+    }
+
+    function renderStorageMonitorUI() {
+      bindStorageMonitorOnce();
+      const metaEl = document.getElementById('settingsStorageMeta');
+      const pctEl = document.getElementById('settingsStoragePctBadge');
+      const fillEl = document.getElementById('settingsStorageBarFill');
+      const wrapEl = document.getElementById('settingsStorageBarWrap');
+      const listEl = document.getElementById('settingsStorageBreakdown');
+      const clearBtn = document.getElementById('clearNovmaCacheBtn');
+      if (!metaEl && !listEl) return;
+
+      const rep = getLocalStorageReport();
+      const statusCls = rep.pct >= 80 ? 'error' : (rep.pct >= 60 ? 'warn' : 'ok');
+      if (metaEl) {
+        metaEl.textContent = `localStorage: ${formatStorageBytesTr(rep.totalBytes)} / ~5.00 MB • Önbellek: ${formatStorageBytesTr(rep.cacheBytes)}`;
+      }
+      if (pctEl) {
+        pctEl.textContent = `${rep.pct}%`;
+        pctEl.className = `text-[10.5px] font-extrabold px-2 py-0.5 rounded-full flex-shrink-0 ${
+          statusCls === 'error'
+            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+            : (statusCls === 'warn'
+              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+              : 'bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)]')
+        }`;
+      }
+      if (fillEl) {
+        fillEl.style.width = `${Math.max(rep.totalBytes > 0 ? 2 : 0, rep.pct)}%`;
+        fillEl.style.background = statusCls === 'error'
+          ? 'linear-gradient(90deg, #f43f5e, #e11d48)'
+          : (statusCls === 'warn'
+            ? 'linear-gradient(90deg, #f59e0b, #d97706)'
+            : 'var(--v2-brand-grad)');
+      }
+      if (wrapEl) wrapEl.setAttribute('aria-valuenow', String(rep.pct));
+      if (clearBtn) {
+        clearBtn.textContent = rep.cacheBytes > 0
+          ? `Önbelleği Temizle (${formatStorageBytesTr(rep.cacheBytes)})`
+          : 'Önbellek Zaten Temiz';
+        clearBtn.disabled = rep.cacheBytes === 0;
+        clearBtn.style.opacity = rep.cacheBytes === 0 ? '0.6' : '1';
+      }
+      if (listEl) {
+        listEl.innerHTML = rep.top.length
+          ? rep.top.map(r => `
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate min-w-0">${escapeHtml(r.label)}${r.isCache ? ' <span class="text-[9.5px] font-bold text-amber-600 dark:text-amber-400">(önbellek)</span>' : ''}</span>
+              <span class="font-bold tabular-nums flex-shrink-0 text-[var(--v2-ink)]">${formatStorageBytesTr(r.bytes)}</span>
+            </div>`).join('')
+          : '<div class="text-[var(--v2-ink-muted)]">Henüz kayıtlı yerel veri yok.</div>';
+      }
+
+      if (navigator.storage && typeof navigator.storage.estimate === 'function' && metaEl) {
+        navigator.storage.estimate().then(est => {
+          const used = Number(est?.usage) || 0;
+          const quota = Number(est?.quota) || 0;
+          if (quota > 0 && metaEl.isConnected) {
+            metaEl.textContent = `LS: ${formatStorageBytesTr(rep.totalBytes)} / ~5 MB • Önbellek: ${formatStorageBytesTr(rep.cacheBytes)} • IDB/Toplam: ${formatStorageBytesTr(used)}`;
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function clearDisposableCachesSafely() {
+      const before = getLocalStorageReport();
+      let removed = 0;
+      (typeof DISPOSABLE_CACHE_KEYS !== 'undefined' ? DISPOSABLE_CACHE_KEYS : []).forEach(k => {
+        try {
+          if (localStorage.getItem(k) !== null) {
+            localStorage.removeItem(k);
+            removed++;
+          }
+        } catch {}
+      });
+      if (state.newsCache) state.newsCache = { date: '', topicsKey: '', items: [] };
+      if (state.v2FeedVideoCache) state.v2FeedVideoCache = { key: '', items: [], ts: 0, lastWaveTs: 0 };
+      if (state.v2FeedShortsCache && state.v2FeedShortsCache.byTopic) {
+        state.v2FeedShortsCache = { version: 2, ts: 0, byTopic: {} };
+      }
+      if (state.dailyFeed) state.dailyFeed = null;
+      const after = getLocalStorageReport();
+      const freed = Math.max(0, before.totalBytes - after.totalBytes);
+      renderStorageMonitorUI();
+      if (typeof renderV2Stories === 'function') renderV2Stories();
+      if (typeof buildTickerItems === 'function') buildTickerItems();
+      if (typeof showToast === 'function') {
+        showToast(
+          removed > 0
+            ? `Önbellek temizlendi (${formatStorageBytesTr(freed)} açıldı). Notlar, kelimeler ve sohbetlerin güvende!`
+            : 'Temizlenecek önbellek bulunamadı.',
+          removed > 0 ? 'success' : 'info'
+        );
+      }
+    }
+
     function renderSystemCheckUI() {
       const sc = ensureSystemCheckState();
       const metaEl = document.getElementById('settingsCheckMeta');
@@ -14073,24 +14271,25 @@ Return ONLY the 3 complete English paragraphs.`;
       if (listEl) {
         if (!sc.checks.length) {
           listEl.innerHTML = '';
-          return;
-        }
-        listEl.innerHTML = sc.checks.map(c => {
-          const cls = c.status === 'ok' ? 'is-ok' : (c.status === 'warn' ? 'is-warn' : 'is-error');
-          const badge = c.status === 'ok' ? 'OK' : (c.status === 'warn' ? 'UYARI' : 'SORUN');
-          return `
-            <div class="v2-check-item">
-              <span class="v2-check-dot ${cls}" aria-hidden="true"></span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[12px] font-bold text-[var(--v2-ink)]">${escapeHtml(c.title)}</span>
-                  <span class="text-[10px] font-extrabold opacity-75">${badge}</span>
+        } else {
+          listEl.innerHTML = sc.checks.map(c => {
+            const cls = c.status === 'ok' ? 'is-ok' : (c.status === 'warn' ? 'is-warn' : 'is-error');
+            const badge = c.status === 'ok' ? 'OK' : (c.status === 'warn' ? 'UYARI' : 'SORUN');
+            return `
+              <div class="v2-check-item">
+                <span class="v2-check-dot ${cls}" aria-hidden="true"></span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[12px] font-bold text-[var(--v2-ink)]">${escapeHtml(c.title)}</span>
+                    <span class="text-[10px] font-extrabold opacity-75">${badge}</span>
+                  </div>
+                  <div class="text-[11px] text-[var(--v2-ink-muted)] leading-snug mt-0.5 break-words">${escapeHtml(c.detail)}</div>
                 </div>
-                <div class="text-[11px] text-[var(--v2-ink-muted)] leading-snug mt-0.5 break-words">${escapeHtml(c.detail)}</div>
-              </div>
-            </div>`;
-        }).join('');
+              </div>`;
+          }).join('');
+        }
       }
+      renderStorageMonitorUI();
     }
 
     async function runSystemHealthCheck(opts = {}) {
@@ -14392,6 +14591,17 @@ Return ONLY the 3 complete English paragraphs.`;
           title: 'Notes & Google Notebook',
           status: notesStatus,
           detail: notesDetail
+        });
+
+        // 12. Yerel Depolama & Önbellek Durumu
+        const stRep = getLocalStorageReport();
+        const stStatus = stRep.pct >= 80 ? 'error' : (stRep.pct >= 60 ? 'warn' : 'ok');
+        const stTop = stRep.top[0] ? ` • En büyük: ${stRep.top[0].label} (${formatStorageBytesTr(stRep.top[0].bytes)})` : '';
+        checks.push({
+          id: 'storage',
+          title: 'Depolama & Önbellek',
+          status: stStatus,
+          detail: `${formatStorageBytesTr(stRep.totalBytes)} / ~5 MB (%${stRep.pct}) • Temizlenebilir önbellek: ${formatStorageBytesTr(stRep.cacheBytes)}${stTop}`
         });
 
         const okCnt = checks.filter(c => c.status === 'ok').length;
@@ -28524,11 +28734,10 @@ LIVE PHONE CALL STYLE RULES:
         btn.disabled = true;
       }
 
-      const swCode = `const CACHE_NAME = 'novma-pwa-v4';
+      const swCode = `const CACHE_NAME = 'novma-pwa-v13';
 const APP_SHELL = [
   './',
   './index2.html',
-  './index.html',
   './manifest.json?v=4',
   './models.json',
   './icon-192.png?v=4',
@@ -30361,7 +30570,7 @@ self.addEventListener('fetch', event => {
         pullStartY = 0;
       }, { passive: true });
 
-      // Service Worker disabled in index2.html preview to keep original index.html PWA cache untouched
+      // Service Worker is registered below on boot for index2.html PWA caching
 
       // === NOVMA v2 Interactive Wiring ===
       // Full-Screen Games Modal (nextupproject/flashcard live GitHub Pages)
