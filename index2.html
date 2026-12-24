@@ -4857,7 +4857,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       padding: 9px 11px;
       border-radius: 14px;
       background-color: var(--v2-surface);
@@ -4867,13 +4868,15 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      min-width: 0;
-      flex: 1;
+      min-width: 160px;
+      flex: 1 1 160px;
       cursor: pointer;
     }
     .v2-notif-time {
       flex-shrink: 0;
-      width: 96px;
+      width: auto;
+      min-width: 114px;
+      margin-left: auto;
       min-height: 34px;
       padding: 4px 8px;
       border-radius: 10px;
