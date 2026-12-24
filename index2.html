@@ -22615,9 +22615,21 @@ LIVE PHONE CALL STYLE RULES:
         banner._hideTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
       }
       if (state.gcal?.browserNotifEnabled && typeof Notification === 'function' && Notification.permission === 'granted') {
-        try {
-          new Notification(kind === 'calendar' ? `📅 ${title}` : `✅ ${title}`, { body, icon: './icon-192.png?v=4' });
-        } catch {}
+        const notifTitle = kind === 'calendar' ? `📅 ${title}` : `✅ ${title}`;
+        const notifOpts = {
+          body,
+          icon: './icon-192.png?v=4',
+          badge: './icon-192.png?v=4',
+          tag: `novma-${kind}-${eventId || title.slice(0, 24)}`,
+          data: { kind, eventId: eventId || '' }
+        };
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready
+            .then(reg => reg.showNotification(notifTitle, notifOpts))
+            .catch(() => { try { new Notification(notifTitle, notifOpts); } catch {} });
+        } else {
+          try { new Notification(notifTitle, notifOpts); } catch {}
+        }
       }
     }
 
@@ -22690,20 +22702,33 @@ LIVE PHONE CALL STYLE RULES:
       if (typeof updateDailyBadge === 'function') updateDailyBadge();
     }
 
-    function requestGoogleWorkspaceToken(silent = false, forceAccountSelect = false) {
+    function waitForGoogleIdentity(timeoutMs = 8000) {
+      if (window.google?.accounts?.oauth2) return Promise.resolve(true);
+      return new Promise(resolve => {
+        const start = Date.now();
+        const check = () => {
+          if (window.google?.accounts?.oauth2) return resolve(true);
+          if (Date.now() - start >= timeoutMs) return resolve(false);
+          setTimeout(check, 200);
+        };
+        check();
+      });
+    }
+
+    async function requestGoogleWorkspaceToken(silent = false, forceAccountSelect = false) {
       const clientId = (state.driveBackup?.clientId || '').trim();
       if (!clientId) {
-        return Promise.reject(new Error('Önce Google OAuth Client ID girmelisin.'));
+        throw new Error('Önce Google OAuth Client ID girmelisin.');
       }
       const hasAllScopes = GCAL_SCOPES.every(s => cachedDriveScopes.has(s));
       if (!forceAccountSelect && cachedDriveAccessToken && hasAllScopes && Date.now() < cachedDriveTokenExp - 30000) {
-        return Promise.resolve(cachedDriveAccessToken);
+        return cachedDriveAccessToken;
+      }
+      const gsiReady = await waitForGoogleIdentity(silent ? 10000 : 5000);
+      if (!gsiReady || !window.google?.accounts?.oauth2) {
+        throw new Error('Google Identity servisi henüz yüklenmedi. İnternet bağlantını kontrol et.');
       }
       return new Promise((resolve, reject) => {
-        if (!window.google?.accounts?.oauth2) {
-          reject(new Error('Google Identity servisi henüz yüklenmedi. İnternet bağlantını kontrol et.'));
-          return;
-        }
         let settled = false;
         const done = (ok, val) => {
           if (settled) return;
@@ -22713,10 +22738,10 @@ LIVE PHONE CALL STYLE RULES:
         };
         const timer = setTimeout(() => {
           done(false, new Error(silent ? 'Arka plan izni zaman aşımına uğradı' : 'Google oturum penceresi yanıt vermedi'));
-        }, silent ? 8000 : 45000);
+        }, silent ? 9000 : 45000);
         try {
           const mergedScopes = Array.from(new Set([...cachedDriveScopes, ...GCAL_SCOPES]));
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          const clientCfg = {
             client_id: clientId,
             scope: mergedScopes.join(' '),
             callback: resp => {
@@ -22732,7 +22757,11 @@ LIVE PHONE CALL STYLE RULES:
             error_callback: err => {
               done(false, new Error(err?.message || err?.type || 'Google penceresi kapatıldı veya engellendi'));
             }
-          });
+          };
+          if (!forceAccountSelect && state.gcal?.accountEmail) {
+            clientCfg.hint = state.gcal.accountEmail;
+          }
+          const tokenClient = window.google.accounts.oauth2.initTokenClient(clientCfg);
           tokenClient.requestAccessToken({ prompt: silent ? 'none' : (forceAccountSelect ? 'select_account consent' : '') });
         } catch (e) {
           done(false, e);
@@ -22820,6 +22849,7 @@ LIVE PHONE CALL STYLE RULES:
         if (primaryCal?.id) state.gcal.accountEmail = primaryCal.id;
         state.gcal.calendars = calendars.length ? calendars : gcalDefaultState().calendars;
         state.gcal.connected = true;
+        state.gcal.manualDisconnect = false;
 
         // 2. Fetch events across ±60 days around active month cursor
         const cursorStart = new Date(state.v2CalCursorYear, state.v2CalCursorMonth - 2, 1);
@@ -22931,6 +22961,7 @@ LIVE PHONE CALL STYLE RULES:
       cachedDriveTokenExp = 0;
       GCAL_SCOPES.forEach(s => cachedDriveScopes.delete(s));
       state.gcal.connected = false;
+      state.gcal.manualDisconnect = true;
       state.gcal.accountEmail = '';
       state.gcal.lastSyncLabel = '';
       state.gcal.calendars = gcalDefaultState().calendars;
@@ -27193,9 +27224,15 @@ self.addEventListener('fetch', event => {
         });
       }
 
-      // Service Worker (cache busting & offline shell)
+      // Service Worker (cache busting, offline shell & notification click routing)
       if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        navigator.serviceWorker.addEventListener('message', ev => {
+          const msg = ev?.data;
+          if (msg && msg.type === 'NOVMA_OPEN_CAL' && typeof openV2CalendarModal === 'function') {
+            openV2CalendarModal(msg.tab === 'tasks' ? 'tasks' : 'calendar', msg.eventId || '');
+          }
+        });
       }
 
       // Boot sequence — paint interactive UI immediately, defer background network fetches
@@ -27207,6 +27244,26 @@ self.addEventListener('fetch', event => {
       }
       pruneExpiredFeedAndNews({ skipRender: true });
       buildTickerItems();
+
+      // Open Calendar/Tasks directly when launched from a notification
+      try {
+        const params = new URLSearchParams(location.search);
+        const openParam = params.get('open');
+        if (openParam === 'calendar' || openParam === 'tasks') {
+          const eventIdParam = params.get('eventId') || '';
+          setTimeout(() => {
+            if (typeof openV2CalendarModal === 'function') openV2CalendarModal(openParam, eventIdParam);
+          }, 250);
+          history.replaceState(null, '', location.pathname + location.hash);
+        }
+      } catch {}
+
+      const shouldAutoGoogleSync = () => Boolean(
+        (state.driveBackup?.clientId || '').trim() &&
+        !state.gcal?.manualDisconnect &&
+        typeof syncGoogleCalendarAndTasks === 'function'
+      );
+
       const scheduleBgInit = window.requestIdleCallback
         ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
         : (fn) => setTimeout(fn, 700);
@@ -27218,19 +27275,28 @@ self.addEventListener('fetch', event => {
       setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
       setTimeout(() => maybeRunDailyLibrarySync('boot'), 7500);
+      // Silently sign in & sync Google Calendar/Tasks on app open (without waiting for Calendar tap)
       setTimeout(() => {
         if (typeof checkV2CalendarAndTaskReminders === 'function') checkV2CalendarAndTaskReminders();
-        if (state.gcal?.connected && (state.driveBackup?.clientId || '').trim() && typeof syncGoogleCalendarAndTasks === 'function') {
+        if (shouldAutoGoogleSync()) {
           syncGoogleCalendarAndTasks({ silent: true });
         }
-      }, 4000);
+      }, 1200);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        if (typeof checkV2CalendarAndTaskReminders === 'function') checkV2CalendarAndTaskReminders();
+        const stale = (Date.now() - (state.gcal?.lastSyncTs || 0)) > 2 * 60 * 1000;
+        if (stale && shouldAutoGoogleSync()) {
+          syncGoogleCalendarAndTasks({ silent: true });
+        }
+      });
       setInterval(() => {
         if (!document.hidden && typeof checkV2CalendarAndTaskReminders === 'function') {
           checkV2CalendarAndTaskReminders();
         }
       }, 30 * 1000);
       setInterval(() => {
-        if (!document.hidden && state.gcal?.connected && (state.driveBackup?.clientId || '').trim() && typeof syncGoogleCalendarAndTasks === 'function') {
+        if (!document.hidden && shouldAutoGoogleSync()) {
           syncGoogleCalendarAndTasks({ silent: true });
         }
       }, 15 * 60 * 1000);

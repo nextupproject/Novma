@@ -1,4 +1,4 @@
-const CACHE_NAME = 'novma-pwa-v5';
+const CACHE_NAME = 'novma-pwa-v6';
 const APP_SHELL = [
   './',
   './index2.html',
@@ -24,6 +24,26 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const data = event.notification?.data || {};
+  const kind = data.kind === 'task' ? 'tasks' : 'calendar';
+  const eventId = data.eventId || '';
+  const targetUrl = `./index2.html?open=${encodeURIComponent(kind)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ''}`;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.postMessage({ type: 'NOVMA_OPEN_CAL', tab: kind, eventId });
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
   );
 });
 
