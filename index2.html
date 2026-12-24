@@ -892,6 +892,12 @@
     .v2-story-ring.is-games {
       background: var(--v2-line-strong);
     }
+    .v2-story-ring.is-calendar {
+      background: var(--v2-line-strong);
+    }
+    .v2-story-ring.is-calendar.has-updates {
+      background: var(--v2-line-strong);
+    }
     .v2-story-ring.is-add {
       background: transparent;
       border: 1.5px dashed var(--v2-line-strong);
@@ -920,6 +926,36 @@
     html.dark .v2-story-games-fill {
       background: var(--v2-surface);
       color: var(--v2-ink-soft);
+    }
+    .v2-story-calendar-fill {
+      background: var(--v2-surface);
+      color: var(--v2-ink-soft);
+    }
+    .v2-cal-ring-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1.9px solid currentColor;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      line-height: 1;
+    }
+    .v2-cal-ring-top {
+      height: 8px;
+      background: var(--v2-brand-grad);
+      display: block;
+    }
+    .v2-cal-ring-day {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--v2-font);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--v2-ink);
     }
     .v2-story-badge {
       position: absolute;
@@ -1869,6 +1905,38 @@
       border: 1px solid var(--v2-line);
       background-color: var(--v2-surface-soft);
       position: relative;
+    }
+    .v2-post-embed {
+      margin-top: 10px;
+      margin-left: 0;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--v2-line);
+      background-color: #000;
+      position: relative;
+    }
+    .v2-post-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .v2-post-embed:fullscreen,
+    .v2-post-embed:-webkit-full-screen,
+    .v2-post-embed iframe:fullscreen,
+    .v2-post-embed iframe:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      margin: 0;
+      aspect-ratio: auto;
+      background-color: #000;
     }
     .v2-feed-video-modal-sheet {
       width: 100%;
@@ -3838,6 +3906,524 @@
       font-size: 16px;
     }
 
+    /* === Full-Screen Calendar & Tasks (Novma-native design system) === */
+    .v2-cal-page {
+      background-color: var(--v2-canvas);
+      color: var(--v2-ink);
+    }
+    .v2-cal-header {
+      background-color: var(--v2-surface);
+      border-bottom: 1px solid var(--v2-line);
+      padding-top: max(12px, env(safe-area-inset-top, 0px));
+    }
+    .v2-cal-add-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--v2-brand-grad);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--v2-shadow-brand);
+      cursor: pointer;
+      transition: transform 0.16s var(--v2-ease), opacity 0.16s ease;
+    }
+    .v2-cal-add-btn:active { transform: scale(0.95); }
+    .v2-cal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--v2-surface);
+      border-bottom: 1px solid var(--v2-line);
+    }
+    .v2-cal-tab {
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--v2-ink-muted);
+      background: transparent;
+      border: none;
+      position: relative;
+      cursor: pointer;
+      transition: color 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .v2-cal-tab[aria-selected="true"] {
+      color: var(--v2-ink);
+    }
+    .v2-cal-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 22% 0;
+      border-block-end: 3px solid var(--v2-brand);
+      border-radius: 9999px;
+    }
+    .v2-cal-tab-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: var(--v2-brand-soft);
+      color: var(--v2-brand-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .v2-cal-panels-stack {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .v2-cal-panels-stack > [role="tabpanel"] {
+      grid-area: 1 / 1;
+      min-height: 0;
+      overflow-y: auto;
+      width: 100%;
+    }
+    .v2-cal-panels-stack > [role="tabpanel"][hidden="until-found"] {
+      pointer-events: none;
+      overflow: hidden;
+      height: 0;
+    }
+    .v2-cal-panel-inner {
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 48px;
+    }
+    .v2-quick-task-date {
+      flex-shrink: 0;
+      min-width: 136px;
+      max-width: 148px;
+      padding: 4px 6px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--v2-ink-soft);
+      outline: none;
+    }
+    .v2-quick-task-date:focus {
+      border-color: var(--v2-brand);
+    }
+    @media (max-width: 440px) {
+      #v2QuickTaskForm {
+        flex-wrap: wrap;
+        border-radius: 20px;
+        padding: 10px 12px;
+      }
+      .v2-quick-task-date {
+        min-width: 0;
+        flex: 1;
+        max-width: none;
+      }
+    }
+    .v2-cal-connect-card {
+      padding: 14px 15px;
+      border-radius: 20px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      margin-bottom: 12px;
+    }
+    .v2-cal-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 16px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--v2-ink-soft);
+    }
+    .v2-cal-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      background: var(--v2-ink-subtle);
+    }
+    .v2-cal-status-dot.is-connected { background: var(--v2-online); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
+    .v2-cal-status-dot.is-syncing { background: var(--v2-brand); }
+    .v2-cal-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .v2-cal-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9999px;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+    }
+    .v2-cal-seg-btn {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--v2-ink-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .v2-cal-seg-btn.is-active {
+      background-color: var(--v2-surface);
+      color: var(--v2-ink);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    .v2-cal-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .v2-cal-grid-card {
+      padding: 14px 12px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      margin-bottom: 14px;
+    }
+    .v2-cal-month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px 10px;
+    }
+    .v2-cal-month-title {
+      font-family: var(--v2-font);
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--v2-ink);
+      text-transform: capitalize;
+    }
+    .v2-cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--v2-ink-muted);
+      padding-bottom: 6px;
+    }
+    .v2-cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .v2-cal-day {
+      position: relative;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--v2-ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.14s var(--v2-ease);
+    }
+    .v2-cal-day:hover { background-color: var(--v2-surface-soft); }
+    .v2-cal-day.is-outside { color: var(--v2-ink-subtle); font-weight: 500; }
+    .v2-cal-day.is-today {
+      border-color: var(--v2-brand);
+      color: var(--v2-brand-ink);
+      font-weight: 800;
+    }
+    .v2-cal-day.is-selected {
+      background: var(--v2-brand-grad);
+      color: #fff !important;
+      border-color: transparent;
+      box-shadow: var(--v2-shadow-brand);
+    }
+    .v2-cal-day-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 6px;
+    }
+    .v2-cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+    }
+    .v2-cal-day.is-selected .v2-cal-dot {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+    }
+    .v2-cal-week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .v2-cal-week-pill {
+      padding: 8px 2px;
+      border-radius: 16px;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--v2-ink);
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .v2-cal-week-pill .wk-lbl { font-size: 10.5px; font-weight: 600; color: var(--v2-ink-muted); }
+    .v2-cal-week-pill .wk-num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .v2-cal-week-pill.is-today { border-color: var(--v2-brand); }
+    .v2-cal-week-pill.is-selected {
+      background: var(--v2-brand-grad);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: var(--v2-shadow-brand);
+    }
+    .v2-cal-week-pill.is-selected .wk-lbl { color: rgba(255, 255, 255, 0.85); }
+    .v2-cal-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 2px 8px;
+    }
+    .v2-cal-sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--v2-ink-muted);
+    }
+    .v2-cal-sec-title.is-danger { color: var(--v2-danger); }
+    .v2-cal-event-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: stretch;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 18px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: transform 0.14s var(--v2-ease), border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .v2-cal-event-card:hover { border-color: var(--v2-line-strong); transform: translateY(-1px); }
+    .v2-cal-event-accent {
+      width: 4px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      background-color: var(--v2-brand);
+    }
+    .v2-cal-event-time {
+      min-width: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--v2-ink);
+      flex-shrink: 0;
+    }
+    .v2-cal-event-time span.sub { font-size: 11px; font-weight: 500; color: var(--v2-ink-muted); }
+    .v2-cal-event-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--v2-ink);
+      line-height: 1.3;
+    }
+    .v2-cal-event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--v2-ink-muted);
+    }
+    .v2-cal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+    }
+    .v2-cal-pill.is-brand { background-color: var(--v2-brand-soft); color: var(--v2-brand-ink); }
+    .v2-cal-pill.is-danger { background-color: rgba(225, 29, 72, 0.12); color: var(--v2-danger); }
+    .v2-cal-pill.is-ok { background-color: rgba(22, 163, 74, 0.12); color: var(--v2-online); }
+
+    /* Tasks cards */
+    .v2-task-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 18px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      margin-bottom: 8px;
+      transition: border-color 0.14s ease, opacity 0.16s ease;
+    }
+    .v2-task-card.is-done { opacity: 0.62; }
+    .v2-task-check {
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border-radius: 9999px;
+      border: 2px solid var(--v2-line-strong);
+      background: transparent;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .v2-task-check:hover { border-color: var(--v2-brand); }
+    .v2-task-check.is-checked {
+      background: var(--v2-brand-grad);
+      border-color: transparent;
+    }
+    .v2-task-body {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .v2-task-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--v2-ink);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .v2-task-card.is-done .v2-task-title { text-decoration: line-through; color: var(--v2-ink-muted); }
+    .v2-task-notes {
+      font-size: 12.5px;
+      color: var(--v2-ink-muted);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .v2-cal-empty {
+      padding: 28px 18px;
+      border-radius: 20px;
+      background-color: var(--v2-surface-soft);
+      border: 1px dashed var(--v2-line-strong);
+      text-align: center;
+      color: var(--v2-ink-muted);
+      font-size: 13px;
+    }
+    /* Native <dialog> for Calendar Event & Task forms (top-layer safe scroll containment) */
+    dialog.v2-cal-dialog {
+      width: min(94vw, 480px);
+      max-height: min(90dvh, 760px);
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--v2-line-strong);
+      border-radius: 24px;
+      background-color: var(--v2-surface);
+      color: var(--v2-ink);
+      box-shadow: var(--v2-shadow-popover);
+      overflow: hidden;
+    }
+    dialog.v2-cal-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.v2-cal-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.v2-cal-dialog::backdrop {
+      background: rgba(15, 14, 24, 0.56);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .v2-cal-dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--v2-line);
+      flex-shrink: 0;
+    }
+    .v2-cal-dialog-body {
+      padding: 14px 16px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .v2-cal-dialog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--v2-line);
+      background-color: var(--v2-surface);
+      flex-shrink: 0;
+    }
+    .v2-cal-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .v2-cal-swatch.is-active {
+      border-color: var(--v2-ink);
+      transform: scale(1.12);
+    }
+    /* Notification Calendar & Tasks card inside Feed -> Kelimeler & Hedef */
+    .v2-notif-agenda-card {
+      margin: 0 14px 8px;
+      padding: 11px 13px;
+      border-radius: 18px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
     /* === Compact Chat Long-Press / Action Popup (#deleteActionModal) === */
     .v2-action-popup {
       background-color: var(--v2-surface) !important;
@@ -5291,6 +5877,176 @@
     </div>
   </div>
 
+  <!-- MODAL: FULL-SCREEN CALENDAR & TASKS (Google Calendar & Google Tasks in Novma design) -->
+  <div id="v2CalendarModal" class="hidden fixed inset-0 z-[60] v2-cal-page flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2CalendarModalTitle">
+    <header class="v2-cal-header flex items-center gap-2.5 px-4 pb-3 flex-shrink-0">
+      <button id="closeV2CalendarModalBtn" type="button" class="v2-icon-btn" aria-label="Geri">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="min-w-0 flex-1">
+        <h2 id="v2CalendarModalTitle" class="v2-feed-heading truncate">Calendar</h2>
+        <p id="v2CalendarModalSub" class="v2-feed-subheading truncate">Google Takvim &amp; Görevler</p>
+      </div>
+      <button id="v2CalRefreshBtn" type="button" class="v2-pill-action flex-shrink-0" title="Google ile senkronize et">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>Yenile</span>
+      </button>
+      <button id="v2CalQuickCreateBtn" type="button" class="v2-cal-add-btn flex-shrink-0" title="Yeni ekle" aria-label="Yeni etkinlik veya görev ekle">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+    </header>
+    <div id="v2CalTabsWrap" class="v2-cal-tabs flex-shrink-0" role="tablist" aria-label="Calendar ve Tasks sekmeleri">
+      <button type="button" id="v2CalTabCalendar" role="tab" aria-selected="true" data-v2-cal-tab="calendar" class="v2-cal-tab">
+        <span>Calendar</span>
+        <span id="v2CalTabEvCount" class="v2-cal-tab-count hidden">0</span>
+      </button>
+      <button type="button" id="v2CalTabTasks" role="tab" aria-selected="false" tabindex="-1" data-v2-cal-tab="tasks" class="v2-cal-tab">
+        <span>Tasks</span>
+        <span id="v2CalTabTaskCount" class="v2-cal-tab-count hidden">0</span>
+      </button>
+    </div>
+    <div class="v2-cal-panels-stack">
+      <div id="v2CalPanelCalendar" role="tabpanel" aria-labelledby="v2CalTabCalendar" class="chat-scroll">
+        <div id="v2CalMainBody" class="v2-cal-panel-inner"></div>
+      </div>
+      <div id="v2CalPanelTasks" role="tabpanel" aria-labelledby="v2CalTabTasks" hidden="until-found" class="chat-scroll">
+        <div id="v2TasksMainBody" class="v2-cal-panel-inner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NATIVE DIALOG: CREATE / EDIT CALENDAR EVENT -->
+  <dialog id="v2CalEventDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2CalEventDialogTitle">
+    <form id="v2CalEventForm" method="dialog" class="flex flex-col min-h-0 flex-1">
+      <div class="v2-cal-dialog-head">
+        <h1 id="v2CalEventDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Etkinlik</h1>
+        <button type="button" id="v2CalEventCloseBtn" class="v2-icon-btn" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="v2-cal-dialog-body">
+        <input id="v2CalEvId" type="hidden">
+        <div>
+          <label for="v2CalEvTitle" class="v2-set-label">Başlık</label>
+          <input id="v2CalEvTitle" type="text" required autofocus placeholder="Örn: Ekip toplantısı" class="v2-set-input mt-1">
+        </div>
+        <label class="v2-set-switch">
+          <span>Tüm gün</span>
+          <input id="v2CalEvAllDay" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="v2CalEvStartDate" class="v2-set-label">Başlangıç tarihi</label>
+            <input id="v2CalEvStartDate" type="date" required class="v2-set-input mt-1">
+          </div>
+          <div id="v2CalEvStartTimeWrap">
+            <label for="v2CalEvStartTime" class="v2-set-label">Başlangıç saati</label>
+            <input id="v2CalEvStartTime" type="time" class="v2-set-input mt-1">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="v2CalEvEndDate" class="v2-set-label">Bitiş tarihi</label>
+            <input id="v2CalEvEndDate" type="date" required class="v2-set-input mt-1">
+          </div>
+          <div id="v2CalEvEndTimeWrap">
+            <label for="v2CalEvEndTime" class="v2-set-label">Bitiş saati</label>
+            <input id="v2CalEvEndTime" type="time" class="v2-set-input mt-1">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="v2CalEvCalendar" class="v2-set-label">Takvim</label>
+            <select id="v2CalEvCalendar" class="v2-set-select mt-1"></select>
+          </div>
+          <div>
+            <label for="v2CalEvReminder" class="v2-set-label">Hatırlatma</label>
+            <select id="v2CalEvReminder" class="v2-set-select mt-1">
+              <option value="none">Hatırlatma yok</option>
+              <option value="0">Etkinlik anında</option>
+              <option value="5">5 dk önce</option>
+              <option value="10" selected>10 dk önce</option>
+              <option value="15">15 dk önce</option>
+              <option value="30">30 dk önce</option>
+              <option value="60">1 saat önce</option>
+              <option value="1440">1 gün önce</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="v2CalEvLocation" class="v2-set-label">Konum</label>
+          <input id="v2CalEvLocation" type="text" placeholder="Konum veya adres ekle..." class="v2-set-input mt-1">
+        </div>
+        <div>
+          <span class="v2-set-label">Renk</span>
+          <div id="v2CalEvColors" class="flex items-center gap-2 mt-1.5 flex-wrap"></div>
+        </div>
+        <div>
+          <label for="v2CalEvDesc" class="v2-set-label">Açıklama / Not</label>
+          <textarea id="v2CalEvDesc" rows="3" placeholder="Etkinlik detayları..." class="v2-set-input mt-1" style="height:auto;padding-top:9px;padding-bottom:9px"></textarea>
+        </div>
+        <div id="v2CalEvExtLinks" class="hidden flex flex-wrap gap-2 pt-1"></div>
+      </div>
+      <div class="v2-cal-dialog-foot">
+        <button type="button" id="v2CalEvDeleteBtn" class="hidden mr-auto px-3.5 min-h-[40px] rounded-full text-[13px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition">Sil</button>
+        <button type="button" id="v2CalEvCancelBtn" class="px-4 min-h-[40px] rounded-full text-[13px] font-semibold bg-[var(--v2-surface-soft)] text-[var(--v2-ink-soft)]">Vazgeç</button>
+        <button type="submit" id="v2CalEvSaveBtn" class="px-5 min-h-[40px] rounded-full text-[13px] font-bold text-white" style="background:var(--v2-brand-grad);box-shadow:var(--v2-shadow-brand)">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- NATIVE DIALOG: CREATE / EDIT TASK -->
+  <dialog id="v2CalTaskDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2CalTaskDialogTitle">
+    <form id="v2CalTaskForm" method="dialog" class="flex flex-col min-h-0 flex-1">
+      <div class="v2-cal-dialog-head">
+        <h1 id="v2CalTaskDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Görev</h1>
+        <button type="button" id="v2CalTaskCloseBtn" class="v2-icon-btn" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="v2-cal-dialog-body">
+        <input id="v2CalTaskId" type="hidden">
+        <input id="v2CalTaskOrigListId" type="hidden">
+        <div>
+          <label for="v2CalTaskTitle" class="v2-set-label">Görev başlığı</label>
+          <input id="v2CalTaskTitle" type="text" required autofocus placeholder="Örn: Fatura öde" class="v2-set-input mt-1">
+        </div>
+        <div>
+          <label for="v2CalTaskList" class="v2-set-label">Liste</label>
+          <select id="v2CalTaskList" class="v2-set-select mt-1"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="v2CalTaskDue" class="v2-set-label">Son tarih</label>
+            <input id="v2CalTaskDue" type="date" class="v2-set-input mt-1">
+          </div>
+          <div>
+            <label for="v2CalTaskRemTime" class="v2-set-label">Bildirim saati (uygulama)</label>
+            <input id="v2CalTaskRemTime" type="time" class="v2-set-input mt-1">
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="v2CalTaskTodayBtn" class="v2-cal-pill is-brand" style="cursor:pointer;border:none;padding:5px 10px">Bugün</button>
+          <button type="button" id="v2CalTaskTomorrowBtn" class="v2-cal-pill" style="cursor:pointer;border:none;padding:5px 10px">Yarın</button>
+          <button type="button" id="v2CalTaskClearDateBtn" class="v2-cal-pill" style="cursor:pointer;border:none;padding:5px 10px">Tarihi temizle</button>
+        </div>
+        <div>
+          <label for="v2CalTaskNotes" class="v2-set-label">Notlar</label>
+          <textarea id="v2CalTaskNotes" rows="3" placeholder="Detay veya alt not ekle..." class="v2-set-input mt-1" style="height:auto;padding-top:9px;padding-bottom:9px"></textarea>
+        </div>
+        <label id="v2CalTaskDoneWrap" class="hidden v2-set-switch">
+          <span>Tamamlandı olarak işaretle</span>
+          <input id="v2CalTaskDoneCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+        </label>
+      </div>
+      <div class="v2-cal-dialog-foot">
+        <button type="button" id="v2CalTaskDeleteBtn" class="hidden mr-auto px-3.5 min-h-[40px] rounded-full text-[13px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition">Sil</button>
+        <button type="button" id="v2CalTaskCancelBtn" class="px-4 min-h-[40px] rounded-full text-[13px] font-semibold bg-[var(--v2-surface-soft)] text-[var(--v2-ink-soft)]">Vazgeç</button>
+        <button type="submit" id="v2CalTaskSaveBtn" class="px-5 min-h-[40px] rounded-full text-[13px] font-bold text-white" style="background:var(--v2-brand-grad);box-shadow:var(--v2-shadow-brand)">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- MODAL: FEED POPUP VIDEO PLAYER -->
   <div id="v2FeedVideoModal" class="hidden fixed inset-0 z-[65] bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="v2FeedVideoModalTitle">
     <div class="v2-feed-video-modal-sheet">
@@ -6250,6 +7006,8 @@
       FRIEND_ONLINE_OVERRIDES: 'novma_friend_online_ov_v1',
       DRIVE_BACKUP: 'novma_drive_backup_v9',
       LIBRARY_SYNC: 'novma_v2_library_sync_v1',
+      CALENDAR_DATA: 'novma_v2_calendar_v1',
+      CALENDAR_NOTIFIED: 'novma_v2_cal_notified_v1',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
     };
@@ -7885,6 +8643,30 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
           text: sc.summary,
           sub: `Günlük kontrol • ${formatCheckTimeTr(sc.lastRunTs)} • Detay için dokun`
         });
+      }
+
+      if (typeof getV2CalendarNotifItems === 'function') {
+        try {
+          const calNotifs = getV2CalendarNotifItems();
+          calNotifs.events.slice(0, 4).forEach(ev => {
+            items.push({
+              kind: 'calendar',
+              eventId: ev.id,
+              emoji: '📅',
+              text: ev.title || 'Etkinlik',
+              sub: `${ev._timeLabel || 'Bugün'}${ev.location ? ' • ' + ev.location : ''} • Takvimde aç`
+            });
+          });
+          calNotifs.tasks.slice(0, 4).forEach(t => {
+            items.push({
+              kind: 'task',
+              taskId: t.id,
+              emoji: t._isOverdue ? '⏰' : '✅',
+              text: t.title || 'Görev',
+              sub: `${t._isOverdue ? 'Gecikti' : 'Bugün'}${t._listTitle ? ' • ' + t._listTitle : ''} • Tasks'ta aç`
+            });
+          });
+        } catch {}
       }
 
       const cachedNews = state.newsCache?.items || [];
@@ -13161,6 +13943,8 @@ Return ONLY the 3 complete English paragraphs.`;
         document.getElementById('waNotifAvatar').innerHTML = avatarHtml;
         document.getElementById('waNotifSender').textContent = senderTitle;
         document.getElementById('waNotifBody').textContent = bodyText;
+        banner.dataset.targetKind = 'chat';
+        banner.dataset.targetEventId = '';
         banner.dataset.targetChat = chatId;
         banner.classList.remove('hidden', 'wa-banner-in');
         void banner.offsetWidth;
@@ -14822,7 +15606,8 @@ Return ONLY a JSON array (no markdown):
       const goalsLeft = typeof getMissingDailyGoals === 'function' ? getMissingDailyGoals().length : 0;
       const unseenDailyWords = (feed && !feed.seen) ? (feed.words?.length ? 1 : 1) : 0;
       const checkAlert = (state.systemCheck && (state.systemCheck.overall === 'warn' || state.systemCheck.overall === 'error')) ? 1 : 0;
-      const count = Math.min(99, goalsLeft + unseenDailyWords + checkAlert);
+      const calCount = typeof getV2CalendarNotifCount === 'function' ? getV2CalendarNotifCount() : 0;
+      const count = Math.min(99, goalsLeft + unseenDailyWords + checkAlert + calCount);
       if (count <= 0) {
         badge.classList.add('hidden');
         return;
@@ -14849,51 +15634,57 @@ Return ONLY a JSON array (no markdown):
     state.v2FeedTab = state.v2FeedTab || 'stream';
     state.v2FeedTopicFilter = state.v2FeedTopicFilter || 'all';
 
+    function exitAnyVideoFullscreen() {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (typeof ex === 'function') {
+            const p = ex.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        }
+      } catch {}
+    }
+
+    function requestFeedVideoFullscreen(targetEl) {
+      if (!targetEl) return;
+      try {
+        const req = targetEl.requestFullscreen
+          || targetEl.webkitRequestFullscreen
+          || targetEl.webkitEnterFullscreen
+          || targetEl.mozRequestFullScreen
+          || targetEl.msRequestFullscreen;
+        if (typeof req === 'function') {
+          const p = req.call(targetEl);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch {}
+    }
+
+    function buildFeedInlineYtEmbedHtml(video) {
+      const cleanTitle = escapeHtml(decodeHtmlEntities(video?.title || 'YouTube Video'));
+      const originParam = /^https?:$/i.test(location.protocol) ? `&origin=${encodeURIComponent(location.origin)}` : '';
+      const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(video.videoId)}?autoplay=1&rel=0&playsinline=0&fs=1&enablejsapi=1${originParam}`;
+      return `<div class="v2-post-embed"><iframe src="${embedSrc}" title="${cleanTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" allowfullscreen loading="eager"></iframe></div>`;
+    }
+
     function closeFeedVideoPopup() {
       const modal = document.getElementById('v2FeedVideoModal');
       const wrap = document.getElementById('v2FeedVideoFrameWrap');
       if (wrap) wrap.innerHTML = '';
       if (modal) modal.classList.add('hidden');
+      exitAnyVideoFullscreen();
       state.v2PlayingInlineVideoId = null;
     }
 
     function openFeedVideoPopup(video) {
+      // Popup playback intentionally disabled: play inline inside Feed with automatic fullscreen
       if (!video || !video.videoId) return;
-      const modal = document.getElementById('v2FeedVideoModal');
-      const wrap = document.getElementById('v2FeedVideoFrameWrap');
-      const titleEl = document.getElementById('v2FeedVideoModalTitle');
-      const subEl = document.getElementById('v2FeedVideoModalSub');
-      const extLink = document.getElementById('v2FeedVideoExternalLink');
-      if (!modal || !wrap) return;
-
-      // Pause any active podcast audio so video & podcast never overlap
-      if (state.v2Podcast?.playing) {
-        const podEl = document.getElementById('novmaPodcastAudio');
-        try { podEl?.pause(); } catch {}
+      const card = document.querySelector(`[data-feed-vid-card="${CSS.escape ? CSS.escape(video.videoId) : video.videoId}"]`);
+      const playBtn = card?.querySelector('[data-feed-play-video]');
+      if (playBtn) {
+        playBtn.click();
       }
-
-      if (!modal.dataset.v2Bound) {
-        modal.dataset.v2Bound = '1';
-        document.getElementById('closeV2FeedVideoModalBtn')?.addEventListener('click', closeFeedVideoPopup);
-        modal.addEventListener('click', e => {
-          if (e.target.id === 'v2FeedVideoModal') closeFeedVideoPopup();
-        });
-        document.addEventListener('keydown', e => {
-          if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeFeedVideoPopup();
-        });
-      }
-
-      const cleanTitle = decodeHtmlEntities(video.title || 'YouTube Video');
-      const subParts = [decodeHtmlEntities(video.author || 'YouTube')];
-      if (video.durationText) subParts.push(video.durationText);
-      if (titleEl) titleEl.textContent = cleanTitle;
-      if (subEl) subEl.textContent = subParts.join(' • ');
-      if (extLink) extLink.href = safeExternalUrl(video.url || `https://www.youtube.com/watch?v=${video.videoId}`);
-
-      const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(video.videoId)}?autoplay=1&rel=0&playsinline=1`;
-      wrap.innerHTML = `<iframe src="${embedSrc}" title="${escapeHtml(cleanTitle)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="eager"></iframe>`;
-      state.v2PlayingInlineVideoId = video.videoId;
-      modal.classList.remove('hidden');
     }
 
     function renderDailyFeedPage(opts = {}) {
@@ -14942,7 +15733,9 @@ Return ONLY a JSON array (no markdown):
           state.stats?.todayWritings ? 1 : 0,
           state.stats?.todayNewsRead ? 1 : 0,
           (state.library?.podcasts || []).length,
-          state.systemCheck?.lastRunTs || 0
+          state.systemCheck?.lastRunTs || 0,
+          state.gcal?.lastSyncTs || 0,
+          typeof getV2CalendarNotifCount === 'function' ? getV2CalendarNotifCount() : 0
         ].join('|');
       };
       const feedSig = computeFeedSig();
@@ -15033,13 +15826,14 @@ Return ONLY a JSON array (no markdown):
           const isPodPlaying = isPodCurrent && Boolean(state.v2Podcast?.playing);
           const isPodLoading = isPodCurrent && Boolean(state.v2Podcast?.loading);
           const isPodSaved = isPodcastSaved(v.videoId);
+          const isInlinePlaying = !isPodcast && state.v2PlayingInlineVideoId === v.videoId;
           const vPubDate = formatNewsPublishDate(v.pubDate || '', false);
           const vThumb = escapeHtml(v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`);
           const actionLabel = isPodcast
             ? (isPodLoading ? 'Hazırlanıyor...' : (isPodPlaying ? 'Duraklat' : (isPodCurrent ? 'Devam et' : 'Sadece Dinle')))
-            : 'İzle';
+            : (isInlinePlaying ? 'Oynatıcıyı kapat' : 'İzle');
           return `
-            <article class="v2-post-row v2-post-video" data-feed-vid-card="${escapeHtml(v.videoId)}" data-feed-vid-idx="${idxNum}">
+            <article class="v2-post-row v2-post-video ${isInlinePlaying ? 'is-embed-open' : ''}" data-feed-vid-card="${escapeHtml(v.videoId)}" data-feed-vid-idx="${idxNum}">
               <div class="v2-post-rail">
                 <div class="v2-post-avatar ${isPodcast ? 'v2-post-avatar-pod' : 'v2-post-avatar-vid'}">
                   ${isPodcast
@@ -15058,6 +15852,7 @@ Return ONLY a JSON array (no markdown):
                 </div>
                 <h3 class="v2-post-title" style="cursor:pointer" data-feed-play-video="${idxNum}">${escapeHtml(decodeHtmlEntities(v.title || 'YouTube Video'))}</h3>
                 <div class="v2-post-media-slot">
+                  ${isInlinePlaying ? buildFeedInlineYtEmbedHtml(v) : `
                   <button type="button" data-feed-play-video="${idxNum}" class="v2-post-content text-left w-full block">
                     <div class="v2-post-media relative">
                       <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(v.title || ''))}" loading="lazy" decoding="async" />
@@ -15071,7 +15866,7 @@ Return ONLY a JSON array (no markdown):
                         </span>
                       </div>
                     </div>
-                  </button>
+                  </button>`}
                 </div>
                 ${isPodCurrent ? `
                   <div class="v2-pod-inline-state">
@@ -15084,6 +15879,11 @@ Return ONLY a JSON array (no markdown):
                       : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`}
                     <span data-feed-vid-label="${escapeHtml(v.videoId)}">${actionLabel}</span>
                   </button>
+                  ${!isPodcast ? `
+                    <button type="button" data-feed-fs-video="${idxNum}" class="v2-post-action-btn ${isInlinePlaying ? '' : 'hidden'}" title="Tam ekran aç" aria-label="Tam ekran aç">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                      <span>Tam ekran</span>
+                    </button>` : ''}
                   ${isPodcast ? `
                     <button type="button" data-feed-save-podcast="${idxNum}" class="v2-post-action-btn ${isPodSaved ? 'is-saved' : ''}">
                       <svg viewBox="0 0 24 24" fill="${isPodSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
@@ -15186,6 +15986,10 @@ Return ONLY a JSON array (no markdown):
           }
         }
       } else {
+        // Calendar events & Google Tasks reminders (in-app notification screen)
+        if (typeof renderV2NotifCalendarSectionHtml === 'function') {
+          html += renderV2NotifCalendarSectionHtml();
+        }
         // Daily System Check Summary Banner (from once-per-24h automatic check)
         const scDaily = state.systemCheck;
         if (scDaily && scDaily.lastRunTs && scDaily.summary) {
@@ -15375,6 +16179,42 @@ Return ONLY a JSON array (no markdown):
           openInAppArticleReader(item);
         });
       });
+      const buildThumbBtnHtml = (vObj, idxNum) => {
+        const vThumb = escapeHtml(vObj.thumb || `https://i.ytimg.com/vi/${vObj.videoId}/hqdefault.jpg`);
+        return `<button type="button" data-feed-play-video="${idxNum}" class="v2-post-content text-left w-full block">
+          <div class="v2-post-media relative">
+            <img src="${vThumb}" alt="${escapeHtml(decodeHtmlEntities(vObj.title || ''))}" loading="lazy" decoding="async" />
+            <div class="v2-vid-play-overlay">
+              <span class="v2-vid-play-btn">
+                <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+            </div>
+          </div>
+        </button>`;
+      };
+      const bindThumbClickInside = (slotEl) => {
+        slotEl?.querySelectorAll('[data-feed-play-video]').forEach(el => {
+          el.addEventListener('click', onFeedPlayVideoClick);
+        });
+      };
+      const closeAnyInlineEmbedInPlace = () => {
+        container.querySelectorAll('[data-feed-vid-card].is-embed-open').forEach(card => {
+          const idxNum = Number(card.dataset.feedVidIdx);
+          const prevVid = feedVideos[idxNum];
+          const slot = card.querySelector('.v2-post-media-slot');
+          card.classList.remove('is-embed-open');
+          if (slot && prevVid) {
+            slot.innerHTML = buildThumbBtnHtml(prevVid, idxNum);
+            bindThumbClickInside(slot);
+          }
+          if (prevVid) {
+            const lbl = card.querySelector(`[data-feed-vid-label="${CSS.escape ? CSS.escape(prevVid.videoId) : prevVid.videoId}"]`);
+            if (lbl) lbl.textContent = 'İzle';
+          }
+          const fsBtn = card.querySelector('[data-feed-fs-video]');
+          if (fsBtn) fsBtn.classList.add('hidden');
+        });
+      };
       const onFeedPlayVideoClick = (e) => {
         const btn = e.currentTarget;
         const idxNum = Number(btn.dataset.feedPlayVideo);
@@ -15384,10 +16224,60 @@ Return ONLY a JSON array (no markdown):
           togglePodcastAudioOnly(v);
           return;
         }
-        openFeedVideoPopup(v);
+        const safeVid = CSS.escape ? CSS.escape(v.videoId) : v.videoId;
+        const card = container.querySelector(`[data-feed-vid-card="${safeVid}"]`);
+        const slot = card?.querySelector('.v2-post-media-slot');
+        const lbl = card?.querySelector(`[data-feed-vid-label="${safeVid}"]`);
+        const fsBtn = card?.querySelector(`[data-feed-fs-video="${idxNum}"]`);
+        if (!card || !slot) return;
+
+        // If already playing inline and user taps Close, restore thumbnail
+        if (state.v2PlayingInlineVideoId === v.videoId && card.classList.contains('is-embed-open')) {
+          exitAnyVideoFullscreen();
+          state.v2PlayingInlineVideoId = null;
+          card.classList.remove('is-embed-open');
+          slot.innerHTML = buildThumbBtnHtml(v, idxNum);
+          bindThumbClickInside(slot);
+          if (lbl) lbl.textContent = 'İzle';
+          if (fsBtn) fsBtn.classList.add('hidden');
+          state._v2FeedRenderedSig = computeFeedSig();
+          return;
+        }
+
+        // Pause active podcast audio so video & podcast never overlap
+        if (state.v2Podcast?.playing) {
+          const podEl = document.getElementById('novmaPodcastAudio');
+          try { podEl?.pause(); } catch {}
+        }
+        closeAnyInlineEmbedInPlace();
+        state.v2PlayingInlineVideoId = v.videoId;
+        card.classList.add('is-embed-open');
+        slot.innerHTML = buildFeedInlineYtEmbedHtml(v);
+        if (lbl) lbl.textContent = 'Oynatıcıyı kapat';
+        if (fsBtn) fsBtn.classList.remove('hidden');
+        state._v2FeedRenderedSig = computeFeedSig();
+
+        // Automatically open player fullscreen synchronously within the user's click gesture
+        const iframeEl = slot.querySelector('iframe');
+        const embedEl = slot.querySelector('.v2-post-embed');
+        requestFeedVideoFullscreen(iframeEl || embedEl);
       };
       container.querySelectorAll('[data-feed-play-video]').forEach(btn => {
         btn.addEventListener('click', onFeedPlayVideoClick);
+      });
+      container.querySelectorAll('[data-feed-fs-video]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idxNum = Number(btn.dataset.feedFsVideo);
+          const v = feedVideos[idxNum];
+          if (!v) return;
+          const safeVid = CSS.escape ? CSS.escape(v.videoId) : v.videoId;
+          const card = container.querySelector(`[data-feed-vid-card="${safeVid}"]`);
+          const iframeEl = card?.querySelector('.v2-post-embed iframe');
+          const embedEl = card?.querySelector('.v2-post-embed');
+          if (iframeEl || embedEl) {
+            requestFeedVideoFullscreen(iframeEl || embedEl);
+          }
+        });
       });
       container.querySelectorAll('[data-feed-save-podcast]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -15443,6 +16333,31 @@ Return ONLY a JSON array (no markdown):
         document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
         state._openSettingsToCheck = true;
         document.getElementById('openSettingsBtn')?.click();
+      });
+      container.querySelectorAll('[data-notif-open-cal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+          const tab = btn.dataset.notifOpenCal || 'calendar';
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal(tab);
+        });
+      });
+      container.querySelectorAll('[data-notif-open-event]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const evId = btn.dataset.notifOpenEvent;
+          document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('calendar', evId);
+        });
+      });
+      container.querySelectorAll('[data-notif-toggle-task]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const tId = btn.dataset.notifToggleTask;
+          const listId = btn.dataset.notifTaskList || '';
+          if (typeof toggleV2TaskCompleted === 'function') {
+            await toggleV2TaskCompleted(tId, listId);
+            renderDailyFeedPage({ force: true });
+          }
+        });
       });
 
       container.querySelectorAll('[data-goal-act]').forEach(btn => {
@@ -15611,6 +16526,21 @@ Return ONLY a JSON array (no markdown):
           </div>
           <span class="v2-story-label">Games</span>
         </button>`;
+      const calRingCount = typeof getV2CalendarNotifCount === 'function' ? getV2CalendarNotifCount() : 0;
+      const calTodayDay = new Date().getDate();
+      const calendarBtn = `
+        <button type="button" data-v2-story="calendar" class="v2-story-item" aria-label="Calendar ve Tasks${calRingCount ? ` (${calRingCount} hatırlatma)` : ''}">
+          <div class="v2-story-ring is-calendar ${calRingCount > 0 ? 'has-updates' : ''}">
+            <div class="v2-story-inner v2-story-calendar-fill" aria-hidden="true">
+              <span class="v2-cal-ring-icon">
+                <span class="v2-cal-ring-top"></span>
+                <span class="v2-cal-ring-day">${calTodayDay}</span>
+              </span>
+            </div>
+            ${calRingCount > 0 ? `<span class="v2-story-badge">${calRingCount > 9 ? '9+' : calRingCount}</span>` : ''}
+          </div>
+          <span class="v2-story-label">Calendar</span>
+        </button>`;
       // Dynamically sort friends strictly matching renderChatsList (pinned -> latest msg ts DESC)
       const sortedFriends = [...state.friends].sort((a, b) => {
         const pinA = state.pinned?.[a.id] ? 1 : 0;
@@ -15642,7 +16572,7 @@ Return ONLY a JSON array (no markdown):
           </div>
           <span class="v2-story-label">Ekle</span>
         </button>`;
-      track.innerHTML = dailyBtn + gamesBtn + friendItems + addBtn;
+      track.innerHTML = dailyBtn + gamesBtn + calendarBtn + friendItems + addBtn;
 
       track.querySelector('[data-v2-story="daily"]')?.addEventListener('click', async () => {
         state.v2FeedTab = 'stream';
@@ -15660,6 +16590,11 @@ Return ONLY a JSON array (no markdown):
           openV2GamesModal();
         } else {
           window.open('https://nextupproject.github.io/flashcard/', '_blank', 'noopener,noreferrer');
+        }
+      });
+      track.querySelector('[data-v2-story="calendar"]')?.addEventListener('click', () => {
+        if (typeof openV2CalendarModal === 'function') {
+          openV2CalendarModal('calendar');
         }
       });
       track.querySelector('[data-v2-story="add"]')?.addEventListener('click', () => {
@@ -21159,6 +22094,1572 @@ LIVE PHONE CALL STYLE RULES:
       });
     }
 
+    // =========================================================================
+    // NOVMA v2 CALENDAR & TASKS (Google Calendar API v3 + Google Tasks API v1)
+    // =========================================================================
+    const GCAL_SCOPES = [
+      'https://www.googleapis.com/auth/calendar',
+      'https://www.googleapis.com/auth/tasks'
+    ];
+    const GCAL_COLORS = [
+      { id: '', hex: '#5b4ef5', name: 'Novma' },
+      { id: '9', hex: '#3f51b5', name: 'Lacivert' },
+      { id: '7', hex: '#039be5', name: 'Mavi' },
+      { id: '2', hex: '#33b679', name: 'Yeşil' },
+      { id: '10', hex: '#0b8043', name: 'Koyu Yeşil' },
+      { id: '5', hex: '#f6bf26', name: 'Sarı' },
+      { id: '6', hex: '#f4511e', name: 'Turuncu' },
+      { id: '11', hex: '#d50000', name: 'Kırmızı' },
+      { id: '4', hex: '#e67c73', name: 'Mercan' },
+      { id: '3', hex: '#8e24aa', name: 'Mor' },
+      { id: '8', hex: '#616161', name: 'Gri' }
+    ];
+    const GCAL_WEEKDAYS_TR = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pa'];
+    const GCAL_MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+    function gcalPad2(n) { return String(n).padStart(2, '0'); }
+    function gcalDateKey(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      return `${dt.getFullYear()}-${gcalPad2(dt.getMonth() + 1)}-${gcalPad2(dt.getDate())}`;
+    }
+    function gcalAddDays(dateKey, delta) {
+      const [y, m, d] = String(dateKey).split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + delta);
+      return gcalDateKey(dt);
+    }
+    function gcalTodayKey() { return gcalDateKey(new Date()); }
+    function gcalTimeStr(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      return `${gcalPad2(dt.getHours())}:${gcalPad2(dt.getMinutes())}`;
+    }
+    function gcalFormatDayHeading(dateKey) {
+      const today = gcalTodayKey();
+      const tomorrow = gcalAddDays(today, 1);
+      const yesterday = gcalAddDays(today, -1);
+      const [y, m, d] = String(dateKey).split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      const pretty = dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+      if (dateKey === today) return `Bugün • ${pretty}`;
+      if (dateKey === tomorrow) return `Yarın • ${pretty}`;
+      if (dateKey === yesterday) return `Dün • ${pretty}`;
+      return pretty;
+    }
+    function gcalColorHex(colorId, fallbackHex = '#5b4ef5') {
+      if (colorId) {
+        const hit = GCAL_COLORS.find(c => c.id === String(colorId));
+        if (hit) return hit.hex;
+      }
+      return fallbackHex || '#5b4ef5';
+    }
+    function gcalExtractMeetUrl(ev) {
+      if (ev?.hangoutLink) return safeExternalUrl(ev.hangoutLink);
+      const eps = ev?.conferenceData?.entryPoints || [];
+      const videoEp = eps.find(e => e.entryPointType === 'video' && e.uri);
+      return videoEp ? safeExternalUrl(videoEp.uri) : '';
+    }
+    function gcalDefaultState() {
+      return {
+        connected: false,
+        accountEmail: '',
+        calendars: [{ id: 'local', summary: 'Yerel Takvim', backgroundColor: '#5b4ef5', primary: true, accessRole: 'owner' }],
+        events: [],
+        taskLists: [{ id: 'local-tasks', title: 'Görevlerim' }],
+        tasks: [],
+        taskReminderTimes: {},
+        hiddenCalIds: {},
+        lastSyncTs: 0,
+        lastSyncLabel: '',
+        browserNotifEnabled: false
+      };
+    }
+
+    function initGcalState() {
+      const loaded = loadJSON(STORAGE_KEYS.CALENDAR_DATA, null);
+      const base = gcalDefaultState();
+      if (loaded && typeof loaded === 'object') {
+        Object.assign(base, loaded);
+        if (!Array.isArray(base.calendars) || !base.calendars.length) base.calendars = gcalDefaultState().calendars;
+        if (!Array.isArray(base.events)) base.events = [];
+        if (!Array.isArray(base.taskLists) || !base.taskLists.length) base.taskLists = gcalDefaultState().taskLists;
+        if (!Array.isArray(base.tasks)) base.tasks = [];
+        if (!base.taskReminderTimes || typeof base.taskReminderTimes !== 'object') base.taskReminderTimes = {};
+        if (!base.hiddenCalIds || typeof base.hiddenCalIds !== 'object') base.hiddenCalIds = {};
+      }
+      return base;
+    }
+
+    state.gcal = initGcalState();
+    state.v2CalTab = 'calendar';
+    state.v2CalView = 'month'; // 'month' | 'week' | 'agenda'
+    state.v2CalSelectedDate = gcalTodayKey();
+    state.v2CalCursorYear = new Date().getFullYear();
+    state.v2CalCursorMonth = new Date().getMonth();
+    state.v2CalSearch = '';
+    state.v2TasksListFilter = 'all';
+    state.v2TasksShowDone = false;
+    state._v2CalSyncing = false;
+    state._v2CalPickedColor = '';
+    state._v2CalNotifiedMap = loadJSON(STORAGE_KEYS.CALENDAR_NOTIFIED, {}) || {};
+
+    function saveGcalState() {
+      saveJSON(STORAGE_KEYS.CALENDAR_DATA, state.gcal);
+    }
+
+    function notifyGcalChanged() {
+      saveGcalState();
+      updateV2CalTabBadges();
+      if (typeof updateDailyBadge === 'function') updateDailyBadge();
+      if (typeof buildTickerItems === 'function') buildTickerItems();
+      if (typeof renderV2Stories === 'function') renderV2Stories();
+    }
+
+    function getEventStartDateKey(ev) {
+      if (!ev) return '';
+      if (ev.allDay && ev.startDate) return ev.startDate;
+      if (ev.startDateTime) return gcalDateKey(new Date(ev.startDateTime));
+      if (ev.startDate) return ev.startDate;
+      return '';
+    }
+    function getEventEndDateKeyInclusive(ev) {
+      if (!ev) return '';
+      if (ev.allDay && ev.endDate) return gcalAddDays(ev.endDate, -1);
+      if (ev.endDateTime) return gcalDateKey(new Date(ev.endDateTime));
+      return getEventStartDateKey(ev);
+    }
+    function eventOccursOnDate(ev, dateKey) {
+      const s = getEventStartDateKey(ev);
+      const e = getEventEndDateKeyInclusive(ev) || s;
+      if (!s) return false;
+      return dateKey >= s && dateKey <= e;
+    }
+    function getEventTimeLabel(ev) {
+      if (ev.allDay) return 'Tüm gün';
+      if (!ev.startDateTime) return '';
+      const s = gcalTimeStr(new Date(ev.startDateTime));
+      const e = ev.endDateTime ? gcalTimeStr(new Date(ev.endDateTime)) : '';
+      return e && e !== s ? `${s} – ${e}` : s;
+    }
+    function getEventColor(ev) {
+      const cal = (state.gcal?.calendars || []).find(c => c.id === ev.calendarId);
+      return gcalColorHex(ev.colorId, cal?.backgroundColor || '#5b4ef5');
+    }
+
+    function getTaskListTitle(listId) {
+      return (state.gcal?.taskLists || []).find(l => l.id === listId)?.title || 'Görevlerim';
+    }
+
+    function getVisibleEvents() {
+      const hidden = state.gcal?.hiddenCalIds || {};
+      const q = (state.v2CalSearch || '').trim().toLowerCase();
+      return (state.gcal?.events || []).filter(ev => {
+        if (hidden[ev.calendarId]) return false;
+        if (q) {
+          const hay = `${ev.title || ''} ${ev.location || ''} ${ev.description || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const ka = a.allDay ? `${a.startDate}T00:00` : (a.startDateTime || '');
+        const kb = b.allDay ? `${b.startDate}T00:00` : (b.startDateTime || '');
+        return ka.localeCompare(kb);
+      });
+    }
+
+    function getV2CalendarNotifItems() {
+      const todayKey = gcalTodayKey();
+      const nowMs = Date.now();
+      const in24hMs = nowMs + 24 * 60 * 60 * 1000;
+      const hidden = state.gcal?.hiddenCalIds || {};
+
+      const events = (state.gcal?.events || [])
+        .filter(ev => !hidden[ev.calendarId])
+        .map(ev => {
+          if (ev.allDay) {
+            if (!eventOccursOnDate(ev, todayKey)) return null;
+            return { ...ev, _sortMs: new Date(`${todayKey}T00:00:00`).getTime(), _timeLabel: 'Bugün • Tüm gün', _isNow: false };
+          }
+          const startMs = ev.startDateTime ? new Date(ev.startDateTime).getTime() : 0;
+          const endMs = ev.endDateTime ? new Date(ev.endDateTime).getTime() : startMs + 3600000;
+          if (!startMs || endMs < nowMs || startMs > in24hMs) return null;
+          const diffMin = Math.round((startMs - nowMs) / 60000);
+          const rel = diffMin <= 0 ? 'Şimdi' : (diffMin < 60 ? `${diffMin} dk sonra` : (getEventStartDateKey(ev) === todayKey ? `Bugün ${gcalTimeStr(new Date(startMs))}` : `Yarın ${gcalTimeStr(new Date(startMs))}`));
+          return { ...ev, _sortMs: startMs, _timeLabel: rel, _isNow: diffMin <= 0 };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a._sortMs - b._sortMs);
+
+      const tasks = (state.gcal?.tasks || [])
+        .filter(t => t.status !== 'completed')
+        .map(t => {
+          if (!t.dueDate) return null;
+          if (t.dueDate > todayKey) return null;
+          const remTime = state.gcal?.taskReminderTimes?.[t.id] || '';
+          return {
+            ...t,
+            _isOverdue: t.dueDate < todayKey,
+            _remTime: remTime,
+            _listTitle: getTaskListTitle(t.listId)
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+      return { events, tasks };
+    }
+
+    function getV2CalendarNotifCount() {
+      try {
+        const { events, tasks } = getV2CalendarNotifItems();
+        return events.length + tasks.length;
+      } catch {
+        return 0;
+      }
+    }
+
+    function updateV2CalTabBadges() {
+      const evBadge = document.getElementById('v2CalTabEvCount');
+      const taskBadge = document.getElementById('v2CalTabTaskCount');
+      const todayKey = gcalTodayKey();
+      const hidden = state.gcal?.hiddenCalIds || {};
+      const todayEvCount = (state.gcal?.events || []).filter(ev => !hidden[ev.calendarId] && eventOccursOnDate(ev, todayKey)).length;
+      const pendingTaskCount = (state.gcal?.tasks || []).filter(t => t.status !== 'completed').length;
+      if (evBadge) {
+        evBadge.textContent = todayEvCount > 99 ? '99+' : String(todayEvCount);
+        evBadge.classList.toggle('hidden', todayEvCount <= 0);
+      }
+      if (taskBadge) {
+        taskBadge.textContent = pendingTaskCount > 99 ? '99+' : String(pendingTaskCount);
+        taskBadge.classList.toggle('hidden', pendingTaskCount <= 0);
+      }
+    }
+
+    function renderV2NotifCalendarSectionHtml() {
+      const { events, tasks } = getV2CalendarNotifItems();
+      const total = events.length + tasks.length;
+      if (!total) {
+        return `<div class="v2-feed-sec-label flex items-center justify-between">
+          <span>Takvim &amp; Görevler</span>
+          <button type="button" data-notif-open-cal="calendar" class="text-[11.5px] font-semibold" style="color:var(--v2-brand-ink);text-transform:none;letter-spacing:0">Calendar aç →</button>
+        </div>
+        <div class="v2-notif-agenda-card" style="cursor:pointer" data-notif-open-cal="calendar">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--v2-brand-soft);color:var(--v2-brand-ink);font-size:16px">📅</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13.5px] font-bold text-[var(--v2-ink)]">Bugün için hatırlatma yok</div>
+            <div class="text-[11.5px] text-[var(--v2-ink-muted)]">${state.gcal?.connected ? 'Google Takvim & Tasks senkronize' : 'Google Calendar ve Tasks bağlamak için dokun'}</div>
+          </div>
+        </div>`;
+      }
+      let out = `<div class="v2-feed-sec-label flex items-center justify-between">
+        <span>Takvim &amp; Görev Hatırlatmaları (${total})</span>
+        <button type="button" data-notif-open-cal="${events.length ? 'calendar' : 'tasks'}" class="text-[11.5px] font-semibold" style="color:var(--v2-brand-ink);text-transform:none;letter-spacing:0">Tümünü gör →</button>
+      </div>`;
+      events.slice(0, 5).forEach(ev => {
+        const col = getEventColor(ev);
+        out += `<button type="button" data-notif-open-event="${escapeHtml(ev.id)}" class="v2-notif-agenda-card w-[calc(100%-28px)] text-left">
+          <span class="w-1.5 self-stretch rounded-full flex-shrink-0" style="background:${escapeHtml(col)}"></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13.5px] font-bold text-[var(--v2-ink)] truncate">${escapeHtml(ev.title || 'Etkinlik')}</div>
+            <div class="text-[11.5px] text-[var(--v2-ink-muted)] truncate mt-0.5">${escapeHtml(ev._timeLabel)}${ev.location ? ' • ' + escapeHtml(ev.location) : ''}</div>
+          </div>
+          <span class="v2-cal-pill ${ev._isNow ? 'is-danger' : 'is-brand'} flex-shrink-0">${ev._isNow ? 'Şimdi' : 'Takvim'}</span>
+        </button>`;
+      });
+      tasks.slice(0, 5).forEach(t => {
+        out += `<div class="v2-notif-agenda-card">
+          <button type="button" data-notif-toggle-task="${escapeHtml(t.id)}" data-notif-task-list="${escapeHtml(t.listId)}" class="v2-task-check" aria-label="Tamamlandı olarak işaretle"></button>
+          <button type="button" data-notif-open-cal="tasks" class="min-w-0 flex-1 text-left">
+            <div class="text-[13.5px] font-bold text-[var(--v2-ink)] truncate">${escapeHtml(t.title || 'Görev')}</div>
+            <div class="text-[11.5px] text-[var(--v2-ink-muted)] truncate mt-0.5">${t._isOverdue ? 'Gecikti (' + escapeHtml(t.dueDate) + ')' : 'Bugün'}${t._remTime ? ' • ' + escapeHtml(t._remTime) : ''} • ${escapeHtml(t._listTitle)}</div>
+          </button>
+          <span class="v2-cal-pill ${t._isOverdue ? 'is-danger' : 'is-ok'} flex-shrink-0">Task</span>
+        </div>`;
+      });
+      return out;
+    }
+
+    function showCalendarNotifBanner(kind, title, body, eventId = '') {
+      try { playMinimalChatSound('receive'); } catch {}
+      const banner = document.getElementById('waNotifBanner');
+      if (banner) {
+        document.getElementById('waNotifAvatar').innerHTML = `<div class="w-full h-full rounded-full flex items-center justify-center text-lg" style="background:var(--v2-brand-soft);color:var(--v2-brand-ink)">${kind === 'calendar' ? '📅' : '✅'}</div>`;
+        document.getElementById('waNotifSender').textContent = kind === 'calendar' ? `Takvim • ${title}` : `Task • ${title}`;
+        document.getElementById('waNotifBody').textContent = body;
+        banner.dataset.targetKind = kind;
+        banner.dataset.targetEventId = eventId || '';
+        banner.dataset.targetChat = '';
+        banner.classList.remove('hidden', 'wa-banner-in');
+        void banner.offsetWidth;
+        banner.classList.add('wa-banner-in');
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(() => banner.classList.add('hidden'), 6500);
+      }
+      if (state.gcal?.browserNotifEnabled && typeof Notification === 'function' && Notification.permission === 'granted') {
+        try {
+          new Notification(kind === 'calendar' ? `📅 ${title}` : `✅ ${title}`, { body, icon: './icon-192.png?v=4' });
+        } catch {}
+      }
+    }
+
+    function checkV2CalendarAndTaskReminders() {
+      const now = new Date();
+      const nowMs = now.getTime();
+      const todayKey = gcalTodayKey();
+      const nowHHMM = gcalTimeStr(now);
+      const notified = state._v2CalNotifiedMap || {};
+      let dirty = false;
+
+      // Clean entries older than 7 days to keep storage tiny
+      const cutoff = nowMs - 7 * 86400000;
+      Object.keys(notified).forEach(k => {
+        if (Number(notified[k]) < cutoff) { delete notified[k]; dirty = true; }
+      });
+
+      const hidden = state.gcal?.hiddenCalIds || {};
+      (state.gcal?.events || []).forEach(ev => {
+        if (hidden[ev.calendarId]) return;
+        if (ev.allDay) {
+          if (eventOccursOnDate(ev, todayKey) && ev.reminderMinutes !== null) {
+            const key = `ev:${ev.id}:${todayKey}`;
+            if (!notified[key]) {
+              notified[key] = nowMs;
+              dirty = true;
+              showCalendarNotifBanner('calendar', ev.title || 'Etkinlik', 'Bugün • Tüm gün etkinlik', ev.id);
+            }
+          }
+          return;
+        }
+        const startMs = ev.startDateTime ? new Date(ev.startDateTime).getTime() : 0;
+        if (!startMs) return;
+        if (ev.reminderMinutes === null || ev.reminderMinutes === 'none') return;
+        const remMin = Number.isFinite(Number(ev.reminderMinutes)) ? Number(ev.reminderMinutes) : 10;
+        const fireMs = startMs - remMin * 60000;
+        if (nowMs >= fireMs && nowMs <= startMs + 5 * 60000) {
+          const key = `ev:${ev.id}:${startMs}:${remMin}`;
+          if (!notified[key]) {
+            notified[key] = nowMs;
+            dirty = true;
+            const label = remMin === 0 ? 'Şimdi başlıyor' : `${gcalTimeStr(new Date(startMs))} • ${remMin} dk kaldı`;
+            showCalendarNotifBanner('calendar', ev.title || 'Etkinlik', `${label}${ev.location ? ' • ' + ev.location : ''}`, ev.id);
+          }
+        }
+      });
+
+      (state.gcal?.tasks || []).forEach(t => {
+        if (t.status === 'completed') return;
+        if (!t.dueDate || t.dueDate > todayKey) return;
+        const remTime = state.gcal?.taskReminderTimes?.[t.id] || '';
+        const shouldFire = remTime ? (nowHHMM >= remTime) : true;
+        if (!shouldFire) return;
+        const key = `task:${t.id}:${todayKey}:${remTime || 'day'}`;
+        if (!notified[key]) {
+          notified[key] = nowMs;
+          dirty = true;
+          const desc = t.dueDate < todayKey
+            ? `Gecikmiş görev (${t.dueDate}) • ${getTaskListTitle(t.listId)}`
+            : `Bugün son gün${remTime ? ' (' + remTime + ')' : ''} • ${getTaskListTitle(t.listId)}`;
+          showCalendarNotifBanner('task', t.title || 'Görev', desc);
+        }
+      });
+
+      if (dirty) {
+        state._v2CalNotifiedMap = notified;
+        saveJSON(STORAGE_KEYS.CALENDAR_NOTIFIED, notified);
+      }
+      updateV2CalTabBadges();
+      if (typeof updateDailyBadge === 'function') updateDailyBadge();
+    }
+
+    function requestGoogleWorkspaceToken(silent = false, forceAccountSelect = false) {
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      if (!clientId) {
+        return Promise.reject(new Error('Önce Google OAuth Client ID girmelisin.'));
+      }
+      const hasAllScopes = GCAL_SCOPES.every(s => cachedDriveScopes.has(s));
+      if (!forceAccountSelect && cachedDriveAccessToken && hasAllScopes && Date.now() < cachedDriveTokenExp - 30000) {
+        return Promise.resolve(cachedDriveAccessToken);
+      }
+      return new Promise((resolve, reject) => {
+        if (!window.google?.accounts?.oauth2) {
+          reject(new Error('Google Identity servisi henüz yüklenmedi. İnternet bağlantını kontrol et.'));
+          return;
+        }
+        let settled = false;
+        const done = (ok, val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          ok ? resolve(val) : reject(val);
+        };
+        const timer = setTimeout(() => {
+          done(false, new Error(silent ? 'Arka plan izni zaman aşımına uğradı' : 'Google oturum penceresi yanıt vermedi'));
+        }, silent ? 8000 : 45000);
+        try {
+          const mergedScopes = Array.from(new Set([...cachedDriveScopes, ...GCAL_SCOPES]));
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: mergedScopes.join(' '),
+            callback: resp => {
+              if (resp && resp.access_token) {
+                cachedDriveAccessToken = resp.access_token;
+                cachedDriveTokenExp = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+                cachedDriveScopes = new Set(mergedScopes);
+                done(true, resp.access_token);
+              } else {
+                done(false, new Error(resp?.error || 'Google yetkilendirme iptal edildi'));
+              }
+            },
+            error_callback: err => {
+              done(false, new Error(err?.message || err?.type || 'Google penceresi kapatıldı veya engellendi'));
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: silent ? 'none' : (forceAccountSelect ? 'select_account consent' : '') });
+        } catch (e) {
+          done(false, e);
+        }
+      });
+    }
+
+    async function gcalFetch(url, options = {}, silent = false) {
+      const token = await requestGoogleWorkspaceToken(silent);
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        cachedDriveAccessToken = '';
+        cachedDriveTokenExp = 0;
+        throw new Error('Google oturum süresi doldu. Yenile butonuna basarak tekrar bağlan.');
+      }
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data?.error?.message || `Google API hatası (HTTP ${res.status})`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function normalizeGoogleEvent(raw, calendarId) {
+      const isAllDay = Boolean(raw.start?.date && !raw.start?.dateTime);
+      const remOv = raw.reminders?.overrides;
+      let reminderMinutes = 10;
+      if (raw.reminders) {
+        if (raw.reminders.useDefault === false) {
+          reminderMinutes = (Array.isArray(remOv) && remOv.length) ? Number(remOv[0].minutes) : null;
+        } else {
+          reminderMinutes = 10;
+        }
+      }
+      return {
+        id: raw.id,
+        calendarId: calendarId || 'primary',
+        title: raw.summary || '(Başlıksız)',
+        description: raw.description || '',
+        location: raw.location || '',
+        allDay: isAllDay,
+        startDate: raw.start?.date || '',
+        endDate: raw.end?.date || '',
+        startDateTime: raw.start?.dateTime || '',
+        endDateTime: raw.end?.dateTime || '',
+        colorId: raw.colorId || '',
+        htmlLink: raw.htmlLink || '',
+        meetUrl: gcalExtractMeetUrl(raw),
+        reminderMinutes,
+        source: 'google'
+      };
+    }
+
+    async function syncGoogleCalendarAndTasks(opts = {}) {
+      const silent = Boolean(opts.silent);
+      const interactive = Boolean(opts.interactive);
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      if (!clientId) {
+        if (!silent) showToast('Google senkronizasyonu için Client ID girmelisin.', 'info');
+        return false;
+      }
+      if (state._v2CalSyncing) return false;
+      state._v2CalSyncing = true;
+      renderV2CalendarModal();
+      try {
+        await requestGoogleWorkspaceToken(silent && !interactive, Boolean(opts.forceAccountSelect));
+        // 1. Fetch calendars
+        const calListData = await gcalFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=50', {}, true);
+        const calendars = (calListData?.items || []).map(c => ({
+          id: c.id,
+          summary: c.summaryOverride || c.summary || 'Takvim',
+          backgroundColor: c.backgroundColor || '#5b4ef5',
+          primary: Boolean(c.primary),
+          accessRole: c.accessRole || 'reader'
+        }));
+        const primaryCal = calendars.find(c => c.primary) || calendars[0];
+        if (primaryCal?.id) state.gcal.accountEmail = primaryCal.id;
+        state.gcal.calendars = calendars.length ? calendars : gcalDefaultState().calendars;
+        state.gcal.connected = true;
+
+        // 2. Fetch events across ±60 days around active month cursor
+        const cursorStart = new Date(state.v2CalCursorYear, state.v2CalCursorMonth - 2, 1);
+        const cursorEnd = new Date(state.v2CalCursorYear, state.v2CalCursorMonth + 3, 0, 23, 59, 59);
+        const timeMin = encodeURIComponent(cursorStart.toISOString());
+        const timeMax = encodeURIComponent(cursorEnd.toISOString());
+        const evResults = await Promise.allSettled(
+          state.gcal.calendars.map(cal =>
+            gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=250`, {}, true)
+              .then(d => (d?.items || []).filter(it => it.status !== 'cancelled').map(it => normalizeGoogleEvent(it, cal.id)))
+          )
+        );
+        const allEvents = [];
+        evResults.forEach(r => { if (r.status === 'fulfilled') allEvents.push(...r.value); });
+        state.gcal.events = allEvents;
+
+        // 3. Fetch Google Task lists & tasks
+        let tasksWarning = '';
+        try {
+          const tlData = await gcalFetch('https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=50', {}, true);
+          const taskLists = (tlData?.items || []).map(l => ({ id: l.id, title: l.title || 'Liste' }));
+          state.gcal.taskLists = taskLists.length ? taskLists : [{ id: '@default', title: 'Görevlerim' }];
+          const tResults = await Promise.allSettled(
+            state.gcal.taskLists.map(list =>
+              gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(list.id)}/tasks?showCompleted=true&showHidden=false&maxResults=100`, {}, true)
+                .then(d => (d?.items || []).filter(it => !it.deleted && it.title).map(it => ({
+                  id: it.id,
+                  listId: list.id,
+                  title: it.title || '',
+                  notes: it.notes || '',
+                  dueDate: it.due ? String(it.due).slice(0, 10) : '',
+                  status: it.status === 'completed' ? 'completed' : 'needsAction',
+                  completedAt: it.completed || '',
+                  source: 'google'
+                })))
+            )
+          );
+          const allTasks = [];
+          tResults.forEach(r => { if (r.status === 'fulfilled') allTasks.push(...r.value); });
+          state.gcal.tasks = allTasks;
+        } catch (taskErr) {
+          tasksWarning = taskErr?.message || 'Google Tasks API yanıt vermedi';
+        }
+
+        state.gcal.lastSyncTs = Date.now();
+        state.gcal.lastSyncLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        state._v2CalSyncing = false;
+        notifyGcalChanged();
+        checkV2CalendarAndTaskReminders();
+        renderV2CalendarModal();
+        if (!silent) {
+          showToast(tasksWarning ? `Takvim senkronize edildi (Tasks uyarısı: ${tasksWarning})` : 'Google Calendar & Tasks senkronize edildi!', tasksWarning ? 'info' : 'success');
+        }
+        return true;
+      } catch (err) {
+        state._v2CalSyncing = false;
+        renderV2CalendarModal();
+        if (!silent) showToast(err?.message || 'Google bağlantısı başarısız', 'error');
+        return false;
+      }
+    }
+
+    function disconnectGoogleWorkspace() {
+      cachedDriveAccessToken = '';
+      cachedDriveTokenExp = 0;
+      GCAL_SCOPES.forEach(s => cachedDriveScopes.delete(s));
+      state.gcal.connected = false;
+      state.gcal.accountEmail = '';
+      state.gcal.lastSyncLabel = '';
+      state.gcal.calendars = gcalDefaultState().calendars;
+      state.gcal.events = (state.gcal.events || []).filter(e => e.source === 'local');
+      state.gcal.taskLists = gcalDefaultState().taskLists;
+      state.gcal.tasks = (state.gcal.tasks || []).filter(t => t.source === 'local');
+      notifyGcalChanged();
+      renderV2CalendarModal();
+      showToast('Google bağlantısı kesildi (Yerel moda geçildi)', 'info');
+    }
+
+    function toGoogleEventPayload(formVals) {
+      const payload = {
+        summary: formVals.title,
+        description: formVals.description || '',
+        location: formVals.location || ''
+      };
+      if (formVals.colorId) payload.colorId = String(formVals.colorId);
+      if (formVals.allDay) {
+        payload.start = { date: formVals.startDate, dateTime: null };
+        payload.end = { date: gcalAddDays(formVals.endDate || formVals.startDate, 1), dateTime: null };
+      } else {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        const sLocal = new Date(`${formVals.startDate}T${formVals.startTime || '09:00'}:00`);
+        let eLocal = new Date(`${formVals.endDate || formVals.startDate}T${formVals.endTime || '10:00'}:00`);
+        if (eLocal.getTime() <= sLocal.getTime()) {
+          eLocal = new Date(sLocal.getTime() + 3600000);
+        }
+        payload.start = { dateTime: sLocal.toISOString(), timeZone: tz, date: null };
+        payload.end = { dateTime: eLocal.toISOString(), timeZone: tz, date: null };
+      }
+      if (formVals.reminderMinutes === null) {
+        payload.reminders = { useDefault: false, overrides: [] };
+      } else {
+        payload.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: Number(formVals.reminderMinutes) }] };
+      }
+      return payload;
+    }
+
+    async function saveV2CalendarEvent(formVals) {
+      const existingId = formVals.id || '';
+      const targetCalId = formVals.calendarId || (state.gcal.calendars[0]?.id || 'local');
+      const existing = existingId ? (state.gcal.events || []).find(e => e.id === existingId) : null;
+
+      if (state.gcal?.connected && targetCalId !== 'local') {
+        const payload = toGoogleEventPayload(formVals);
+        let savedRaw;
+        if (existing && existing.source === 'google') {
+          if (existing.calendarId !== targetCalId) {
+            // Move event to new calendar by inserting into target then deleting from old
+            savedRaw = await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCalId)}/events`, {
+              method: 'POST', body: JSON.stringify(payload)
+            });
+            await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(existing.calendarId)}/events/${encodeURIComponent(existing.id)}`, {
+              method: 'DELETE'
+            }).catch(() => {});
+            state.gcal.events = state.gcal.events.filter(e => e.id !== existing.id);
+          } else {
+            savedRaw = await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCalId)}/events/${encodeURIComponent(existing.id)}`, {
+              method: 'PATCH', body: JSON.stringify(payload)
+            });
+          }
+        } else {
+          savedRaw = await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(targetCalId)}/events`, {
+            method: 'POST', body: JSON.stringify(payload)
+          });
+        }
+        const norm = normalizeGoogleEvent(savedRaw, targetCalId);
+        state.gcal.events = state.gcal.events.filter(e => e.id !== norm.id && e.id !== existingId);
+        state.gcal.events.push(norm);
+        showToast(existing ? 'Etkinlik Google Takvim\'de güncellendi!' : 'Etkinlik Google Takvim\'e eklendi!', 'success');
+      } else {
+        const localObj = {
+          id: existingId || `loc_ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          calendarId: targetCalId,
+          title: formVals.title,
+          description: formVals.description || '',
+          location: formVals.location || '',
+          allDay: formVals.allDay,
+          startDate: formVals.allDay ? formVals.startDate : '',
+          endDate: formVals.allDay ? gcalAddDays(formVals.endDate || formVals.startDate, 1) : '',
+          startDateTime: formVals.allDay ? '' : new Date(`${formVals.startDate}T${formVals.startTime || '09:00'}:00`).toISOString(),
+          endDateTime: formVals.allDay ? '' : new Date(`${formVals.endDate || formVals.startDate}T${formVals.endTime || '10:00'}:00`).toISOString(),
+          colorId: formVals.colorId || '',
+          htmlLink: '',
+          meetUrl: '',
+          reminderMinutes: formVals.reminderMinutes,
+          source: 'local'
+        };
+        state.gcal.events = state.gcal.events.filter(e => e.id !== localObj.id);
+        state.gcal.events.push(localObj);
+        showToast(existing ? 'Etkinlik güncellendi (yerel)' : 'Etkinlik eklendi (yerel)', 'success');
+      }
+      notifyGcalChanged();
+      checkV2CalendarAndTaskReminders();
+      renderV2CalendarModal();
+    }
+
+    async function deleteV2CalendarEvent(evId) {
+      const ev = (state.gcal?.events || []).find(e => e.id === evId);
+      if (!ev) return;
+      if (state.gcal?.connected && ev.source === 'google') {
+        await gcalFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(ev.calendarId)}/events/${encodeURIComponent(ev.id)}`, {
+          method: 'DELETE'
+        });
+      }
+      state.gcal.events = state.gcal.events.filter(e => e.id !== evId);
+      notifyGcalChanged();
+      renderV2CalendarModal();
+      showToast('Etkinlik silindi', 'info');
+    }
+
+    async function createV2TaskList(title) {
+      const clean = String(title || '').trim();
+      if (!clean) return;
+      if (state.gcal?.connected) {
+        const created = await gcalFetch('https://tasks.googleapis.com/tasks/v1/users/@me/lists', {
+          method: 'POST', body: JSON.stringify({ title: clean })
+        });
+        state.gcal.taskLists.push({ id: created.id, title: created.title || clean });
+        state.v2TasksListFilter = created.id;
+        showToast(`"${clean}" listesi Google Tasks'a eklendi!`, 'success');
+      } else {
+        const id = `loc_list_${Date.now()}`;
+        state.gcal.taskLists.push({ id, title: clean });
+        state.v2TasksListFilter = id;
+        showToast(`"${clean}" listesi oluşturuldu (yerel)`, 'success');
+      }
+      notifyGcalChanged();
+      renderV2CalendarModal();
+    }
+
+    async function saveV2Task(formVals) {
+      const existingId = formVals.id || '';
+      const origListId = formVals.origListId || formVals.listId;
+      const targetListId = formVals.listId || (state.gcal.taskLists[0]?.id || 'local-tasks');
+      const existing = existingId ? (state.gcal.tasks || []).find(t => t.id === existingId) : null;
+      const dueRfc = formVals.dueDate ? `${formVals.dueDate}T00:00:00.000Z` : undefined;
+      const newStatus = formVals.done ? 'completed' : 'needsAction';
+
+      let savedId = existingId;
+      if (state.gcal?.connected && targetListId !== 'local-tasks') {
+        const body = { title: formVals.title, notes: formVals.notes || '', status: newStatus };
+        body.due = dueRfc || null;
+        let saved;
+        if (existing && existing.source === 'google') {
+          if (origListId !== targetListId) {
+            saved = await gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(targetListId)}/tasks`, {
+              method: 'POST', body: JSON.stringify(body)
+            });
+            await gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(origListId)}/tasks/${encodeURIComponent(existing.id)}`, {
+              method: 'DELETE'
+            }).catch(() => {});
+            state.gcal.tasks = state.gcal.tasks.filter(t => t.id !== existing.id);
+          } else {
+            saved = await gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(targetListId)}/tasks/${encodeURIComponent(existing.id)}`, {
+              method: 'PATCH', body: JSON.stringify(body)
+            });
+          }
+        } else {
+          saved = await gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(targetListId)}/tasks`, {
+            method: 'POST', body: JSON.stringify(body)
+          });
+        }
+        savedId = saved.id;
+        state.gcal.tasks = state.gcal.tasks.filter(t => t.id !== savedId && t.id !== existingId);
+        state.gcal.tasks.push({
+          id: savedId,
+          listId: targetListId,
+          title: saved.title || formVals.title,
+          notes: saved.notes || '',
+          dueDate: saved.due ? String(saved.due).slice(0, 10) : '',
+          status: saved.status === 'completed' ? 'completed' : 'needsAction',
+          completedAt: saved.completed || '',
+          source: 'google'
+        });
+        showToast(existing ? 'Görev Google Tasks\'ta güncellendi!' : 'Görev Google Tasks\'a eklendi!', 'success');
+      } else {
+        savedId = existingId || `loc_task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        state.gcal.tasks = state.gcal.tasks.filter(t => t.id !== savedId);
+        state.gcal.tasks.push({
+          id: savedId,
+          listId: targetListId,
+          title: formVals.title,
+          notes: formVals.notes || '',
+          dueDate: formVals.dueDate || '',
+          status: newStatus,
+          completedAt: newStatus === 'completed' ? new Date().toISOString() : '',
+          source: 'local'
+        });
+        showToast(existing ? 'Görev güncellendi (yerel)' : 'Görev eklendi (yerel)', 'success');
+      }
+      if (formVals.remTime) {
+        state.gcal.taskReminderTimes[savedId] = formVals.remTime;
+      } else if (savedId && state.gcal.taskReminderTimes[savedId]) {
+        delete state.gcal.taskReminderTimes[savedId];
+      }
+      notifyGcalChanged();
+      checkV2CalendarAndTaskReminders();
+      renderV2CalendarModal();
+    }
+
+    async function toggleV2TaskCompleted(taskId, listId) {
+      const task = (state.gcal?.tasks || []).find(t => t.id === taskId);
+      if (!task) return;
+      const prevStatus = task.status;
+      const nextStatus = prevStatus === 'completed' ? 'needsAction' : 'completed';
+      task.status = nextStatus;
+      notifyGcalChanged();
+      renderV2CalendarModal();
+      if (state.gcal?.connected && task.source === 'google') {
+        try {
+          await gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(listId || task.listId)}/tasks/${encodeURIComponent(task.id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: nextStatus, completed: nextStatus === 'completed' ? new Date().toISOString() : null })
+          });
+        } catch (err) {
+          task.status = prevStatus;
+          notifyGcalChanged();
+          renderV2CalendarModal();
+          showToast(err?.message || 'Görev güncellenemedi', 'error');
+        }
+      }
+    }
+
+    async function deleteV2Task(taskId) {
+      const task = (state.gcal?.tasks || []).find(t => t.id === taskId);
+      if (!task) return;
+      if (state.gcal?.connected && task.source === 'google') {
+        await gcalFetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(task.listId)}/tasks/${encodeURIComponent(task.id)}`, {
+          method: 'DELETE'
+        });
+      }
+      state.gcal.tasks = state.gcal.tasks.filter(t => t.id !== taskId);
+      if (state.gcal.taskReminderTimes[taskId]) delete state.gcal.taskReminderTimes[taskId];
+      notifyGcalChanged();
+      renderV2CalendarModal();
+      showToast('Görev silindi', 'info');
+    }
+
+    function openV2CalEventDialog(evOrOpts = {}) {
+      const dlg = document.getElementById('v2CalEventDialog');
+      if (!dlg) return;
+      const isEdit = Boolean(evOrOpts && evOrOpts.id);
+      const ev = isEdit ? evOrOpts : null;
+      document.getElementById('v2CalEventDialogTitle').textContent = isEdit ? 'Etkinliği Düzenle' : 'Yeni Etkinlik';
+      document.getElementById('v2CalEvId').value = ev?.id || '';
+      document.getElementById('v2CalEvTitle').value = ev?.title || '';
+      const allDay = Boolean(ev?.allDay);
+      const allDayCb = document.getElementById('v2CalEvAllDay');
+      allDayCb.checked = allDay;
+      document.getElementById('v2CalEvStartTimeWrap').classList.toggle('hidden', allDay);
+      document.getElementById('v2CalEvEndTimeWrap').classList.toggle('hidden', allDay);
+
+      const defaultDate = evOrOpts?.defaultDate || state.v2CalSelectedDate || gcalTodayKey();
+      const sDt = ev?.startDateTime ? new Date(ev.startDateTime) : null;
+      const eDt = ev?.endDateTime ? new Date(ev.endDateTime) : null;
+      document.getElementById('v2CalEvStartDate').value = ev ? (allDay ? ev.startDate : gcalDateKey(sDt)) : defaultDate;
+      document.getElementById('v2CalEvEndDate').value = ev ? (allDay ? gcalAddDays(ev.endDate, -1) : gcalDateKey(eDt || sDt)) : defaultDate;
+      const nextHour = (new Date().getHours() + 1) % 24;
+      document.getElementById('v2CalEvStartTime').value = sDt ? gcalTimeStr(sDt) : `${gcalPad2(nextHour)}:00`;
+      document.getElementById('v2CalEvEndTime').value = eDt ? gcalTimeStr(eDt) : `${gcalPad2((nextHour + 1) % 24)}:00`;
+
+      const calSel = document.getElementById('v2CalEvCalendar');
+      const writableCals = (state.gcal.calendars || []).filter(c => !c.accessRole || c.accessRole === 'owner' || c.accessRole === 'writer');
+      const calOpts = writableCals.length ? writableCals : state.gcal.calendars;
+      calSel.innerHTML = calOpts.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.summary)}</option>`).join('');
+      if (ev?.calendarId) calSel.value = ev.calendarId;
+
+      const remSel = document.getElementById('v2CalEvReminder');
+      remSel.value = ev ? (ev.reminderMinutes === null ? 'none' : String(ev.reminderMinutes)) : '10';
+      document.getElementById('v2CalEvLocation').value = ev?.location || '';
+      document.getElementById('v2CalEvDesc').value = ev?.description || '';
+
+      state._v2CalPickedColor = ev?.colorId || '';
+      const colorWrap = document.getElementById('v2CalEvColors');
+      colorWrap.innerHTML = GCAL_COLORS.map(c => `
+        <button type="button" data-cal-color="${escapeHtml(c.id)}" title="${escapeHtml(c.name)}" aria-label="${escapeHtml(c.name)}" class="v2-cal-swatch ${state._v2CalPickedColor === c.id ? 'is-active' : ''}" style="background:${c.hex}"></button>
+      `).join('');
+      colorWrap.querySelectorAll('[data-cal-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state._v2CalPickedColor = btn.dataset.calColor || '';
+          colorWrap.querySelectorAll('[data-cal-color]').forEach(x => x.classList.toggle('is-active', x === btn));
+        });
+      });
+
+      const extWrap = document.getElementById('v2CalEvExtLinks');
+      const extHtml = [];
+      if (ev?.meetUrl) {
+        extHtml.push(`<a href="${escapeHtml(ev.meetUrl)}" target="_blank" rel="noopener noreferrer" class="v2-cal-pill is-ok" style="padding:6px 11px;text-decoration:none">🎥 Google Meet'e katıl</a>`);
+      }
+      if (ev?.location) {
+        extHtml.push(`<a href="https://maps.google.com/?q=${encodeURIComponent(ev.location)}" target="_blank" rel="noopener noreferrer" class="v2-cal-pill" style="padding:6px 11px;text-decoration:none">📍 Haritada aç</a>`);
+      }
+      if (ev?.htmlLink) {
+        extHtml.push(`<a href="${escapeHtml(safeExternalUrl(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" class="v2-cal-pill is-brand" style="padding:6px 11px;text-decoration:none">↗ Google Takvim'de aç</a>`);
+      }
+      extWrap.innerHTML = extHtml.join('');
+      extWrap.classList.toggle('hidden', !extHtml.length);
+
+      document.getElementById('v2CalEvDeleteBtn').classList.toggle('hidden', !isEdit);
+      if (!dlg.open) dlg.showModal();
+    }
+
+    function openV2CalTaskDialog(taskOrOpts = {}) {
+      const dlg = document.getElementById('v2CalTaskDialog');
+      if (!dlg) return;
+      const isEdit = Boolean(taskOrOpts && taskOrOpts.id);
+      const t = isEdit ? taskOrOpts : null;
+      document.getElementById('v2CalTaskDialogTitle').textContent = isEdit ? 'Görevi Düzenle' : 'Yeni Görev';
+      document.getElementById('v2CalTaskId').value = t?.id || '';
+      document.getElementById('v2CalTaskOrigListId').value = t?.listId || '';
+      document.getElementById('v2CalTaskTitle').value = t?.title || '';
+      document.getElementById('v2CalTaskNotes').value = t?.notes || '';
+      document.getElementById('v2CalTaskDue').value = t?.dueDate || (taskOrOpts?.defaultDate || '');
+      document.getElementById('v2CalTaskRemTime').value = t ? (state.gcal.taskReminderTimes[t.id] || '') : '';
+      const listSel = document.getElementById('v2CalTaskList');
+      listSel.innerHTML = (state.gcal.taskLists || []).map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+      if (t?.listId) listSel.value = t.listId;
+      else if (state.v2TasksListFilter !== 'all') listSel.value = state.v2TasksListFilter;
+      document.getElementById('v2CalTaskDoneWrap').classList.toggle('hidden', !isEdit);
+      document.getElementById('v2CalTaskDoneCb').checked = t?.status === 'completed';
+      document.getElementById('v2CalTaskDeleteBtn').classList.toggle('hidden', !isEdit);
+      if (!dlg.open) dlg.showModal();
+    }
+
+    function renderV2GoogleStatusBannerHtml() {
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      const connected = Boolean(state.gcal?.connected);
+      if (connected) {
+        return `<div class="v2-cal-status-bar">
+          <span class="v2-cal-status-dot ${state._v2CalSyncing ? 'is-syncing' : 'is-connected'}"></span>
+          <div class="min-w-0 flex-1 truncate">
+            <strong>${state._v2CalSyncing ? 'Senkronize ediliyor...' : 'Google Bağlı'}</strong>
+            ${state.gcal.accountEmail ? ` • ${escapeHtml(state.gcal.accountEmail)}` : ''}
+            ${state.gcal.lastSyncLabel ? ` • ${escapeHtml(state.gcal.lastSyncLabel)}` : ''}
+          </div>
+          <button type="button" data-cal-action="toggle-bnotif" class="v2-cal-pill ${state.gcal.browserNotifEnabled ? 'is-brand' : ''}" style="border:none;cursor:pointer" title="Tarayıcı bildirimleri">${state.gcal.browserNotifEnabled ? '🔔 Açık' : '🔕 Bildirim'}</button>
+          <button type="button" data-cal-action="disconnect" class="v2-cal-pill" style="border:none;cursor:pointer">Çıkış</button>
+        </div>`;
+      }
+      return `<div class="v2-cal-connect-card">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="v2-cal-status-dot"></span>
+            <div class="text-[13.5px] font-bold text-[var(--v2-ink)] truncate">Google Calendar &amp; Tasks Bağla</div>
+          </div>
+          <span class="v2-cal-pill">Yerel mod</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" data-cal-clientid-input value="${escapeHtml(clientId)}" placeholder="Google OAuth Client ID (Ayarlar ile ortak)" class="v2-set-input flex-1 min-w-0">
+          <button type="button" data-cal-action="connect" class="v2-feed-follow-btn flex-shrink-0" style="min-height:40px">${state._v2CalSyncing ? '...' : 'Bağlan'}</button>
+        </div>
+        <details class="mt-2.5 text-[11.5px] text-[var(--v2-ink-muted)]">
+          <summary class="cursor-pointer font-semibold select-none">Kurulum rehberi (1 dk)</summary>
+          <ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed">
+            <li>Google Cloud Console'da <strong>Google Calendar API</strong> ve <strong>Google Tasks API</strong>'yi etkinleştir.</li>
+            <li>OAuth 2.0 Web Client ID oluştur ve Authorized JavaScript origins'e <code class="px-1 rounded bg-[var(--v2-surface-soft)]">${escapeHtml(location.origin || 'https://...')}</code> ekle.</li>
+            <li>Client ID'yi yukarıya yapıştırıp <strong>Bağlan</strong>'a dokun (Ayarlar → Drive yedeğiyle aynı Client ID'yi paylaşır).</li>
+          </ol>
+        </details>
+      </div>`;
+    }
+
+    function renderV2CalEventCardHtml(ev, showDate = false) {
+      const col = getEventColor(ev);
+      const timeLabel = ev.allDay ? 'Tüm gün' : (ev.startDateTime ? gcalTimeStr(new Date(ev.startDateTime)) : '');
+      const endLabel = (!ev.allDay && ev.endDateTime) ? gcalTimeStr(new Date(ev.endDateTime)) : '';
+      const calName = (state.gcal.calendars || []).find(c => c.id === ev.calendarId)?.summary || '';
+      return `<button type="button" data-cal-open-event="${escapeHtml(ev.id)}" class="v2-cal-event-card">
+        <span class="v2-cal-event-accent" style="background:${escapeHtml(col)}"></span>
+        <div class="v2-cal-event-time">
+          <span>${escapeHtml(timeLabel)}</span>
+          ${endLabel && endLabel !== timeLabel ? `<span class="sub">${escapeHtml(endLabel)}</span>` : (showDate ? `<span class="sub">${escapeHtml(getEventStartDateKey(ev).slice(5))}</span>` : '')}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="v2-cal-event-title truncate">${escapeHtml(ev.title || '(Başlıksız)')}</div>
+          <div class="v2-cal-event-meta">
+            ${calName ? `<span class="v2-cal-pill">${escapeHtml(calName)}</span>` : ''}
+            ${ev.location ? `<span class="truncate">📍 ${escapeHtml(ev.location)}</span>` : ''}
+            ${ev.meetUrl ? `<span class="v2-cal-pill is-ok">🎥 Meet</span>` : ''}
+            ${ev.reminderMinutes !== null && ev.reminderMinutes !== undefined ? `<span>🔔 ${ev.reminderMinutes === 0 ? 'Anında' : ev.reminderMinutes + ' dk'}</span>` : ''}
+          </div>
+        </div>
+      </button>`;
+    }
+
+    function renderV2CalendarTabBody() {
+      const body = document.getElementById('v2CalMainBody');
+      if (!body) return;
+      const events = getVisibleEvents();
+      const todayKey = gcalTodayKey();
+      const selDate = state.v2CalSelectedDate || todayKey;
+
+      let html = renderV2GoogleStatusBannerHtml();
+
+      // View mode segmented switcher + search
+      html += `<div class="v2-cal-toolbar">
+        <div class="v2-cal-seg">
+          <button type="button" data-cal-view="month" class="v2-cal-seg-btn ${state.v2CalView === 'month' ? 'is-active' : ''}">Ay</button>
+          <button type="button" data-cal-view="week" class="v2-cal-seg-btn ${state.v2CalView === 'week' ? 'is-active' : ''}">Hafta</button>
+          <button type="button" data-cal-view="agenda" class="v2-cal-seg-btn ${state.v2CalView === 'agenda' ? 'is-active' : ''}">Ajanda</button>
+        </div>
+        <button type="button" data-cal-action="today" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:6px 12px">Bugün</button>
+        <div class="v2-search-field flex-1 min-w-[140px]" style="height:36px;padding:0 12px">
+          <svg class="w-3.5 h-3.5 opacity-60 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" data-cal-search value="${escapeHtml(state.v2CalSearch || '')}" placeholder="Etkinlik ara..." class="w-full min-w-0 bg-transparent border-0 outline-none text-[13px]">
+        </div>
+      </div>`;
+
+      // Calendar filter chips (when > 1 calendar)
+      if ((state.gcal.calendars || []).length > 1) {
+        html += `<div class="v2-feed-chips" style="padding:2px 0 10px;border-bottom:none">`;
+        state.gcal.calendars.forEach(cal => {
+          const isHidden = Boolean(state.gcal.hiddenCalIds?.[cal.id]);
+          html += `<button type="button" data-cal-toggle-vis="${escapeHtml(cal.id)}" class="v2-feed-chip ${isHidden ? 'opacity-50' : 'is-active'}" style="padding:0 11px;gap:6px;display:inline-flex;align-items:center">
+            <span class="v2-cal-chip-dot" style="background:${escapeHtml(cal.backgroundColor || '#5b4ef5')}"></span>
+            <span>${escapeHtml(cal.summary)}</span>
+          </button>`;
+        });
+        html += `</div>`;
+      }
+
+      if (state.v2CalView === 'month') {
+        const y = state.v2CalCursorYear;
+        const m = state.v2CalCursorMonth;
+        const firstDay = new Date(y, m, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const prevMonthDays = new Date(y, m, 0).getDate();
+        html += `<div class="v2-cal-grid-card">
+          <div class="v2-cal-month-head">
+            <button type="button" data-cal-month-nav="-1" class="v2-icon-btn" aria-label="Önceki ay">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="v2-cal-month-title">${GCAL_MONTHS_TR[m]} ${y}</div>
+            <button type="button" data-cal-month-nav="1" class="v2-icon-btn" aria-label="Sonraki ay">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="v2-cal-weekdays">${GCAL_WEEKDAYS_TR.map(w => `<span>${w}</span>`).join('')}</div>
+          <div class="v2-cal-days">`;
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+        for (let i = 0; i < totalCells; i++) {
+          let cellDate;
+          let outside = false;
+          if (i < startOffset) {
+            cellDate = new Date(y, m - 1, prevMonthDays - startOffset + i + 1);
+            outside = true;
+          } else if (i >= startOffset + daysInMonth) {
+            cellDate = new Date(y, m + 1, i - (startOffset + daysInMonth) + 1);
+            outside = true;
+          } else {
+            cellDate = new Date(y, m, i - startOffset + 1);
+          }
+          const dk = gcalDateKey(cellDate);
+          const dayEvs = events.filter(ev => eventOccursOnDate(ev, dk));
+          const dotsHtml = dayEvs.slice(0, 3).map(ev => `<span class="v2-cal-dot" style="background:${escapeHtml(getEventColor(ev))}"></span>`).join('');
+          html += `<button type="button" data-cal-pick-day="${dk}" class="v2-cal-day ${outside ? 'is-outside' : ''} ${dk === todayKey ? 'is-today' : ''} ${dk === selDate ? 'is-selected' : ''}">
+            <span>${cellDate.getDate()}</span>
+            <span class="v2-cal-day-dots">${dotsHtml}</span>
+          </button>`;
+        }
+        html += `</div></div>`;
+
+        const dayEvents = events.filter(ev => eventOccursOnDate(ev, selDate));
+        html += `<div class="v2-cal-sec-head">
+          <span class="v2-cal-sec-title">${escapeHtml(gcalFormatDayHeading(selDate))}</span>
+          <button type="button" data-cal-add-for-day="${selDate}" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:4px 10px">+ Ekle</button>
+        </div>`;
+        html += dayEvents.length
+          ? dayEvents.map(ev => renderV2CalEventCardHtml(ev)).join('')
+          : `<div class="v2-cal-empty">Bu gün için etkinlik yok. Yeni bir etkinlik eklemek için <strong>+ Ekle</strong>'ye dokun.</div>`;
+      } else if (state.v2CalView === 'week') {
+        const [sy, sm, sd] = selDate.split('-').map(Number);
+        const selDt = new Date(sy, sm - 1, sd);
+        const mondayOffset = (selDt.getDay() + 6) % 7;
+        const monday = new Date(sy, sm - 1, sd - mondayOffset);
+        html += `<div class="v2-cal-grid-card">
+          <div class="v2-cal-month-head">
+            <button type="button" data-cal-week-nav="-7" class="v2-icon-btn" aria-label="Önceki hafta">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="v2-cal-month-title">${GCAL_MONTHS_TR[monday.getMonth()]} ${monday.getFullYear()}</div>
+            <button type="button" data-cal-week-nav="7" class="v2-icon-btn" aria-label="Sonraki hafta">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="v2-cal-week-strip">`;
+        const weekKeys = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+          const dk = gcalDateKey(d);
+          weekKeys.push(dk);
+          const cnt = events.filter(ev => eventOccursOnDate(ev, dk)).length;
+          html += `<button type="button" data-cal-pick-day="${dk}" class="v2-cal-week-pill ${dk === todayKey ? 'is-today' : ''} ${dk === selDate ? 'is-selected' : ''}">
+            <span class="wk-lbl">${GCAL_WEEKDAYS_TR[i]}</span>
+            <span class="wk-num">${d.getDate()}</span>
+            <span class="v2-cal-day-dots">${cnt ? `<span class="v2-cal-dot" style="background:var(--v2-brand)"></span>` : ''}</span>
+          </button>`;
+        }
+        html += `</div></div>`;
+        const weekEvents = weekKeys.map(dk => ({ dk, evs: events.filter(ev => eventOccursOnDate(ev, dk)) })).filter(g => g.evs.length || g.dk === selDate);
+        weekEvents.forEach(g => {
+          html += `<div class="v2-cal-sec-head">
+            <span class="v2-cal-sec-title">${escapeHtml(gcalFormatDayHeading(g.dk))}</span>
+            <button type="button" data-cal-add-for-day="${g.dk}" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:4px 10px">+ Ekle</button>
+          </div>`;
+          html += g.evs.length
+            ? g.evs.map(ev => renderV2CalEventCardHtml(ev)).join('')
+            : `<div class="v2-cal-empty mb-2">Bu gün boş.</div>`;
+        });
+      } else {
+        // Agenda view: upcoming 60 days grouped by day
+        const upcoming = events.filter(ev => (getEventEndDateKeyInclusive(ev) || getEventStartDateKey(ev)) >= todayKey);
+        if (!upcoming.length) {
+          html += `<div class="v2-cal-empty">Yaklaşan etkinlik bulunamadı. Sağ üstteki <strong>+</strong> butonuyla etkinlik ekleyebilirsin.</div>`;
+        } else {
+          const groups = new Map();
+          upcoming.forEach(ev => {
+            const dk = getEventStartDateKey(ev) < todayKey ? todayKey : getEventStartDateKey(ev);
+            if (!groups.has(dk)) groups.set(dk, []);
+            groups.get(dk).push(ev);
+          });
+          Array.from(groups.keys()).sort().forEach(dk => {
+            html += `<div class="v2-cal-sec-head"><span class="v2-cal-sec-title">${escapeHtml(gcalFormatDayHeading(dk))}</span></div>`;
+            html += groups.get(dk).map(ev => renderV2CalEventCardHtml(ev)).join('');
+          });
+        }
+      }
+
+      body.innerHTML = html;
+      bindV2CalSharedActions(body);
+      body.querySelectorAll('[data-cal-view]').forEach(btn => {
+        btn.addEventListener('click', () => { state.v2CalView = btn.dataset.calView; renderV2CalendarTabBody(); });
+      });
+      body.querySelectorAll('[data-cal-toggle-vis]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.calToggleVis;
+          state.gcal.hiddenCalIds = state.gcal.hiddenCalIds || {};
+          if (state.gcal.hiddenCalIds[cid]) delete state.gcal.hiddenCalIds[cid];
+          else state.gcal.hiddenCalIds[cid] = true;
+          notifyGcalChanged();
+          renderV2CalendarTabBody();
+        });
+      });
+      body.querySelectorAll('[data-cal-month-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = new Date(state.v2CalCursorYear, state.v2CalCursorMonth + Number(btn.dataset.calMonthNav), 1);
+          state.v2CalCursorYear = d.getFullYear();
+          state.v2CalCursorMonth = d.getMonth();
+          renderV2CalendarTabBody();
+          if (state.gcal.connected) syncGoogleCalendarAndTasks({ silent: true });
+        });
+      });
+      body.querySelectorAll('[data-cal-week-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextDk = gcalAddDays(state.v2CalSelectedDate, Number(btn.dataset.calWeekNav));
+          state.v2CalSelectedDate = nextDk;
+          const [ny, nm] = nextDk.split('-').map(Number);
+          state.v2CalCursorYear = ny;
+          state.v2CalCursorMonth = nm - 1;
+          renderV2CalendarTabBody();
+        });
+      });
+      body.querySelectorAll('[data-cal-pick-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.v2CalSelectedDate = btn.dataset.calPickDay;
+          const [ny, nm] = state.v2CalSelectedDate.split('-').map(Number);
+          state.v2CalCursorYear = ny;
+          state.v2CalCursorMonth = nm - 1;
+          renderV2CalendarTabBody();
+        });
+      });
+      body.querySelectorAll('[data-cal-add-for-day]').forEach(btn => {
+        btn.addEventListener('click', () => openV2CalEventDialog({ defaultDate: btn.dataset.calAddForDay }));
+      });
+      body.querySelectorAll('[data-cal-open-event]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ev = (state.gcal.events || []).find(e => e.id === btn.dataset.calOpenEvent);
+          if (ev) openV2CalEventDialog(ev);
+        });
+      });
+      const searchEl = body.querySelector('[data-cal-search]');
+      if (searchEl) {
+        searchEl.addEventListener('input', e => {
+          state.v2CalSearch = e.target.value || '';
+          const pos = e.target.selectionStart || state.v2CalSearch.length;
+          renderV2CalendarTabBody();
+          const ref = body.querySelector('[data-cal-search]');
+          if (ref) { ref.focus(); try { ref.setSelectionRange(pos, pos); } catch {} }
+        });
+      }
+    }
+
+    function renderV2TaskRowHtml(t) {
+      const todayKey = gcalTodayKey();
+      const done = t.status === 'completed';
+      const overdue = !done && t.dueDate && t.dueDate < todayKey;
+      const isToday = t.dueDate && t.dueDate === todayKey;
+      const remTime = state.gcal?.taskReminderTimes?.[t.id] || '';
+      const dueLabel = t.dueDate ? (t.dueDate === todayKey ? 'Bugün' : (t.dueDate === gcalAddDays(todayKey, 1) ? 'Yarın' : t.dueDate)) : '';
+      return `<div class="v2-task-card ${done ? 'is-done' : ''}">
+        <button type="button" data-task-toggle="${escapeHtml(t.id)}" data-task-list="${escapeHtml(t.listId)}" class="v2-task-check ${done ? 'is-checked' : ''}" aria-label="${done ? 'Tamamlanmadı olarak işaretle' : 'Tamamlandı olarak işaretle'}">
+          ${done ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+        </button>
+        <button type="button" data-task-edit="${escapeHtml(t.id)}" class="v2-task-body">
+          <div class="v2-task-title">${escapeHtml(t.title || '(Başlıksız)')}</div>
+          ${t.notes ? `<div class="v2-task-notes">${escapeHtml(t.notes)}</div>` : ''}
+          <div class="v2-cal-event-meta">
+            ${dueLabel ? `<span class="v2-cal-pill ${overdue ? 'is-danger' : (isToday ? 'is-brand' : '')}">📅 ${escapeHtml(dueLabel)}${remTime ? ' • ' + escapeHtml(remTime) : ''}</span>` : (remTime ? `<span class="v2-cal-pill">🔔 ${escapeHtml(remTime)}</span>` : '')}
+            <span class="v2-cal-pill">${escapeHtml(getTaskListTitle(t.listId))}</span>
+          </div>
+        </button>
+      </div>`;
+    }
+
+    function renderV2TasksTabBody() {
+      const body = document.getElementById('v2TasksMainBody');
+      if (!body) return;
+      const todayKey = gcalTodayKey();
+      const filterId = state.v2TasksListFilter || 'all';
+      const allTasks = (state.gcal?.tasks || []).filter(t => filterId === 'all' || t.listId === filterId);
+
+      const overdue = allTasks.filter(t => t.status !== 'completed' && t.dueDate && t.dueDate < todayKey);
+      const dueToday = allTasks.filter(t => t.status !== 'completed' && t.dueDate && t.dueDate === todayKey);
+      const upcoming = allTasks.filter(t => t.status !== 'completed' && t.dueDate && t.dueDate > todayKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      const noDue = allTasks.filter(t => t.status !== 'completed' && !t.dueDate);
+      const completed = allTasks.filter(t => t.status === 'completed');
+
+      let html = renderV2GoogleStatusBannerHtml();
+
+      // Quick Add Task composer (exact Feed composer design!)
+      html += `<form id="v2QuickTaskForm" class="v2-feed-composer" style="margin:0 0 10px">
+        <div class="v2-feed-composer-icon">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </div>
+        <input id="v2QuickTaskInput" type="text" placeholder="Yeni görev ekle..." class="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" />
+        <input id="v2QuickTaskDate" type="date" aria-label="Son tarih" class="v2-quick-task-date" />
+        <button type="submit" class="v2-feed-follow-btn">Ekle</button>
+      </form>`;
+
+      // Task list filter chips
+      html += `<div class="v2-feed-chips" style="padding:2px 0 12px;border-bottom:none">
+        <button type="button" data-task-list-filter="all" class="v2-feed-chip ${filterId === 'all' ? 'is-active' : ''}" style="padding:0 12px">Tümü</button>
+        ${(state.gcal.taskLists || []).map(l => `
+          <button type="button" data-task-list-filter="${escapeHtml(l.id)}" class="v2-feed-chip ${filterId === l.id ? 'is-active' : ''}" style="padding:0 12px">${escapeHtml(l.title)}</button>
+        `).join('')}
+        <button type="button" data-task-new-list="1" class="v2-feed-chip" style="padding:0 12px;border-style:dashed">+ Liste</button>
+      </div>`;
+
+      if (!overdue.length && !dueToday.length && !upcoming.length && !noDue.length) {
+        html += `<div class="v2-cal-empty">Harika! Bu listede bekleyen görev yok. Yukarıdan hemen yeni görev ekleyebilirsin.</div>`;
+      } else {
+        if (overdue.length) {
+          html += `<div class="v2-cal-sec-head"><span class="v2-cal-sec-title is-danger">Gecikenler (${overdue.length})</span></div>`;
+          html += overdue.map(renderV2TaskRowHtml).join('');
+        }
+        if (dueToday.length) {
+          html += `<div class="v2-cal-sec-head"><span class="v2-cal-sec-title">Bugün (${dueToday.length})</span></div>`;
+          html += dueToday.map(renderV2TaskRowHtml).join('');
+        }
+        if (upcoming.length) {
+          html += `<div class="v2-cal-sec-head"><span class="v2-cal-sec-title">Yaklaşan (${upcoming.length})</span></div>`;
+          html += upcoming.map(renderV2TaskRowHtml).join('');
+        }
+        if (noDue.length) {
+          html += `<div class="v2-cal-sec-head"><span class="v2-cal-sec-title">Tarihsiz (${noDue.length})</span></div>`;
+          html += noDue.map(renderV2TaskRowHtml).join('');
+        }
+      }
+
+      if (completed.length) {
+        html += `<div class="v2-cal-sec-head" style="margin-top:8px">
+          <button type="button" data-task-toggle-done-sec="1" class="v2-cal-sec-title flex items-center gap-1.5" style="background:none;border:none;cursor:pointer;padding:0">
+            <span>Tamamlananlar (${completed.length})</span>
+            <span>${state.v2TasksShowDone ? '▾' : '▸'}</span>
+          </button>
+        </div>`;
+        if (state.v2TasksShowDone) {
+          html += completed.map(renderV2TaskRowHtml).join('');
+        }
+      }
+
+      body.innerHTML = html;
+      bindV2CalSharedActions(body);
+      body.querySelector('#v2QuickTaskForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const title = (body.querySelector('#v2QuickTaskInput')?.value || '').trim();
+        const dueDate = (body.querySelector('#v2QuickTaskDate')?.value || '').trim();
+        if (!title) return;
+        const targetListId = filterId !== 'all' ? filterId : (state.gcal.taskLists[0]?.id || 'local-tasks');
+        try {
+          await saveV2Task({ title, dueDate, listId: targetListId, notes: '', done: false });
+        } catch (err) {
+          showToast(err?.message || 'Görev eklenemedi', 'error');
+        }
+      });
+      body.querySelectorAll('[data-task-list-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.v2TasksListFilter = btn.dataset.taskListFilter;
+          renderV2TasksTabBody();
+        });
+      });
+      body.querySelector('[data-task-new-list]')?.addEventListener('click', async () => {
+        const name = prompt('Yeni Google Tasks liste adı:');
+        if (!name || !name.trim()) return;
+        try {
+          await createV2TaskList(name.trim());
+        } catch (err) {
+          showToast(err?.message || 'Liste oluşturulamadı', 'error');
+        }
+      });
+      body.querySelectorAll('[data-task-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => toggleV2TaskCompleted(btn.dataset.taskToggle, btn.dataset.taskList));
+      });
+      body.querySelectorAll('[data-task-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = (state.gcal.tasks || []).find(x => x.id === btn.dataset.taskEdit);
+          if (t) openV2CalTaskDialog(t);
+        });
+      });
+      body.querySelector('[data-task-toggle-done-sec]')?.addEventListener('click', () => {
+        state.v2TasksShowDone = !state.v2TasksShowDone;
+        renderV2TasksTabBody();
+      });
+    }
+
+    function bindV2CalSharedActions(rootEl) {
+      rootEl.querySelector('[data-cal-action="connect"]')?.addEventListener('click', async () => {
+        const inp = rootEl.querySelector('[data-cal-clientid-input]');
+        const cid = (inp?.value || state.driveBackup?.clientId || '').trim();
+        if (!cid) {
+          showToast('Lütfen Google OAuth Client ID gir.', 'info');
+          inp?.focus();
+          return;
+        }
+        state.driveBackup.clientId = cid;
+        saveJSON(STORAGE_KEYS.DRIVE_BACKUP, state.driveBackup);
+        const setInp = document.getElementById('settingsGoogleClientIdInput');
+        if (setInp) setInp.value = cid;
+        await syncGoogleCalendarAndTasks({ silent: false, interactive: true });
+      });
+      rootEl.querySelector('[data-cal-action="disconnect"]')?.addEventListener('click', () => {
+        if (confirm('Google Calendar & Tasks bağlantısını kesmek istiyor musun?')) {
+          disconnectGoogleWorkspace();
+        }
+      });
+      rootEl.querySelector('[data-cal-action="today"]')?.addEventListener('click', () => {
+        const today = new Date();
+        state.v2CalSelectedDate = gcalDateKey(today);
+        state.v2CalCursorYear = today.getFullYear();
+        state.v2CalCursorMonth = today.getMonth();
+        renderV2CalendarTabBody();
+      });
+      rootEl.querySelector('[data-cal-action="toggle-bnotif"]')?.addEventListener('click', async () => {
+        if (typeof Notification !== 'function') {
+          showToast('Bu tarayıcı bildirim iznini desteklemiyor. Uygulama içi bildirimler aktif!', 'info');
+          return;
+        }
+        if (state.gcal.browserNotifEnabled) {
+          state.gcal.browserNotifEnabled = false;
+          saveGcalState();
+          renderV2CalendarModal();
+          showToast('Tarayıcı bildirimleri kapatıldı', 'info');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          state.gcal.browserNotifEnabled = true;
+          saveGcalState();
+          renderV2CalendarModal();
+          showToast('Tarayıcı + uygulama içi hatırlatmalar aktif!', 'success');
+        } else {
+          showToast('Bildirim izni verilmedi; uygulama içi bildirimler çalışmaya devam eder.', 'info');
+        }
+      });
+    }
+
+    function setV2CalActiveTab(tab) {
+      const next = tab === 'tasks' ? 'tasks' : 'calendar';
+      state.v2CalTab = next;
+      const tabCal = document.getElementById('v2CalTabCalendar');
+      const tabTasks = document.getElementById('v2CalTabTasks');
+      const panelCal = document.getElementById('v2CalPanelCalendar');
+      const panelTasks = document.getElementById('v2CalPanelTasks');
+      const heading = document.getElementById('v2CalendarModalTitle');
+      const sub = document.getElementById('v2CalendarModalSub');
+
+      if (tabCal && tabTasks) {
+        const isCal = next === 'calendar';
+        tabCal.setAttribute('aria-selected', String(isCal));
+        tabCal.tabIndex = isCal ? 0 : -1;
+        tabTasks.setAttribute('aria-selected', String(!isCal));
+        tabTasks.tabIndex = isCal ? -1 : 0;
+      }
+      if (panelCal && panelTasks) {
+        if (next === 'calendar') {
+          panelCal.removeAttribute('hidden');
+          panelTasks.setAttribute('hidden', 'until-found');
+        } else {
+          panelTasks.removeAttribute('hidden');
+          panelCal.setAttribute('hidden', 'until-found');
+        }
+      }
+      if (heading && sub) {
+        if (next === 'tasks') {
+          heading.textContent = 'Tasks';
+          sub.textContent = state.gcal?.connected ? 'Google Görevler ve listelerin' : 'Görevlerin ve hatırlatmaların';
+        } else {
+          heading.textContent = 'Calendar';
+          sub.textContent = state.gcal?.connected ? 'Google Takvim etkinliklerin' : 'Takvim ve etkinliklerin';
+        }
+      }
+      renderV2CalendarModal();
+    }
+
+    function renderV2CalendarModal() {
+      updateV2CalTabBadges();
+      if (state.v2CalTab === 'tasks') {
+        renderV2TasksTabBody();
+      } else {
+        renderV2CalendarTabBody();
+      }
+    }
+
+    function bindV2CalendarModalOnce() {
+      const modal = document.getElementById('v2CalendarModal');
+      if (!modal || modal.dataset.v2Bound) return;
+      modal.dataset.v2Bound = '1';
+
+      document.getElementById('closeV2CalendarModalBtn')?.addEventListener('click', () => {
+        modal.classList.add('hidden');
+      });
+      document.getElementById('v2CalRefreshBtn')?.addEventListener('click', async () => {
+        if ((state.driveBackup?.clientId || '').trim()) {
+          await syncGoogleCalendarAndTasks({ silent: false, interactive: true });
+        } else {
+          renderV2CalendarModal();
+          showToast('Google senkronizasyonu için Client ID girip Bağlan\'a dokun.', 'info');
+        }
+      });
+      document.getElementById('v2CalQuickCreateBtn')?.addEventListener('click', () => {
+        if (state.v2CalTab === 'tasks') openV2CalTaskDialog({});
+        else openV2CalEventDialog({ defaultDate: state.v2CalSelectedDate });
+      });
+
+      const tabBtns = Array.from(modal.querySelectorAll('[data-v2-cal-tab]'));
+      tabBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => setV2CalActiveTab(btn.dataset.v2CalTab));
+        btn.addEventListener('keydown', e => {
+          let targetIdx = -1;
+          if (e.key === 'ArrowRight') targetIdx = (idx + 1) % tabBtns.length;
+          else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+          else if (e.key === 'Home') targetIdx = 0;
+          else if (e.key === 'End') targetIdx = tabBtns.length - 1;
+          if (targetIdx >= 0) {
+            e.preventDefault();
+            const target = tabBtns[targetIdx];
+            setV2CalActiveTab(target.dataset.v2CalTab);
+            target.focus();
+          }
+        });
+      });
+
+      // Keep hidden="until-found" synced when browser find-in-page reveals a tab panel
+      document.getElementById('v2CalPanelCalendar')?.addEventListener('beforematch', () => setV2CalActiveTab('calendar'));
+      document.getElementById('v2CalPanelTasks')?.addEventListener('beforematch', () => setV2CalActiveTab('tasks'));
+
+      // Native <dialog> wiring + Safari light-dismiss fallback for closedby="any"
+      const evDlg = document.getElementById('v2CalEventDialog');
+      const taskDlg = document.getElementById('v2CalTaskDialog');
+      [evDlg, taskDlg].forEach(dlg => {
+        if (!dlg) return;
+        dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          const isOutside = (e) => {
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          dlg.addEventListener('pointerdown', e => { pressedOutside = isOutside(e); });
+          dlg.addEventListener('pointerup', e => { if (pressedOutside && isOutside(e)) dlg.close(); });
+        }
+      });
+
+      document.getElementById('v2CalEvAllDay')?.addEventListener('change', e => {
+        const isAll = e.target.checked;
+        document.getElementById('v2CalEvStartTimeWrap').classList.toggle('hidden', isAll);
+        document.getElementById('v2CalEvEndTimeWrap').classList.toggle('hidden', isAll);
+      });
+      document.getElementById('v2CalEventCloseBtn')?.addEventListener('click', () => evDlg?.close());
+      document.getElementById('v2CalEvCancelBtn')?.addEventListener('click', () => evDlg?.close());
+      document.getElementById('v2CalEventForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const title = document.getElementById('v2CalEvTitle').value.trim();
+        if (!title) return;
+        const remRaw = document.getElementById('v2CalEvReminder').value;
+        try {
+          await saveV2CalendarEvent({
+            id: document.getElementById('v2CalEvId').value,
+            title,
+            allDay: document.getElementById('v2CalEvAllDay').checked,
+            startDate: document.getElementById('v2CalEvStartDate').value,
+            startTime: document.getElementById('v2CalEvStartTime').value,
+            endDate: document.getElementById('v2CalEvEndDate').value,
+            endTime: document.getElementById('v2CalEvEndTime').value,
+            calendarId: document.getElementById('v2CalEvCalendar').value,
+            reminderMinutes: remRaw === 'none' ? null : Number(remRaw),
+            location: document.getElementById('v2CalEvLocation').value.trim(),
+            description: document.getElementById('v2CalEvDesc').value.trim(),
+            colorId: state._v2CalPickedColor || ''
+          });
+          evDlg?.close();
+        } catch (err) {
+          showToast(err?.message || 'Etkinlik kaydedilemedi', 'error');
+        }
+      });
+      document.getElementById('v2CalEvDeleteBtn')?.addEventListener('click', async () => {
+        const id = document.getElementById('v2CalEvId').value;
+        if (!id || !confirm('Bu etkinliği silmek istiyor musun?')) return;
+        try {
+          await deleteV2CalendarEvent(id);
+          evDlg?.close();
+        } catch (err) {
+          showToast(err?.message || 'Etkinlik silinemedi', 'error');
+        }
+      });
+
+      document.getElementById('v2CalTaskCloseBtn')?.addEventListener('click', () => taskDlg?.close());
+      document.getElementById('v2CalTaskCancelBtn')?.addEventListener('click', () => taskDlg?.close());
+      document.getElementById('v2CalTaskTodayBtn')?.addEventListener('click', () => {
+        document.getElementById('v2CalTaskDue').value = gcalTodayKey();
+      });
+      document.getElementById('v2CalTaskTomorrowBtn')?.addEventListener('click', () => {
+        document.getElementById('v2CalTaskDue').value = gcalAddDays(gcalTodayKey(), 1);
+      });
+      document.getElementById('v2CalTaskClearDateBtn')?.addEventListener('click', () => {
+        document.getElementById('v2CalTaskDue').value = '';
+        document.getElementById('v2CalTaskRemTime').value = '';
+      });
+      document.getElementById('v2CalTaskForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const title = document.getElementById('v2CalTaskTitle').value.trim();
+        if (!title) return;
+        try {
+          await saveV2Task({
+            id: document.getElementById('v2CalTaskId').value,
+            origListId: document.getElementById('v2CalTaskOrigListId').value,
+            title,
+            listId: document.getElementById('v2CalTaskList').value,
+            dueDate: document.getElementById('v2CalTaskDue').value,
+            remTime: document.getElementById('v2CalTaskRemTime').value,
+            notes: document.getElementById('v2CalTaskNotes').value.trim(),
+            done: document.getElementById('v2CalTaskDoneCb').checked
+          });
+          taskDlg?.close();
+        } catch (err) {
+          showToast(err?.message || 'Görev kaydedilemedi', 'error');
+        }
+      });
+      document.getElementById('v2CalTaskDeleteBtn')?.addEventListener('click', async () => {
+        const id = document.getElementById('v2CalTaskId').value;
+        if (!id || !confirm('Bu görevi silmek istiyor musun?')) return;
+        try {
+          await deleteV2Task(id);
+          taskDlg?.close();
+        } catch (err) {
+          showToast(err?.message || 'Görev silinemedi', 'error');
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden') && !evDlg?.open && !taskDlg?.open) {
+          modal.classList.add('hidden');
+        }
+      });
+    }
+
+    window.openV2CalendarModal = function(tab = 'calendar', openEventId = '') {
+      const modal = document.getElementById('v2CalendarModal');
+      if (!modal) return;
+      bindV2CalendarModalOnce();
+      modal.classList.remove('hidden');
+      setV2CalActiveTab(tab === 'tasks' ? 'tasks' : 'calendar');
+      if (openEventId) {
+        const ev = (state.gcal.events || []).find(e => e.id === openEventId);
+        if (ev) openV2CalEventDialog(ev);
+      }
+      if (state.gcal.connected && (state.driveBackup?.clientId || '').trim() && (Date.now() - (state.gcal.lastSyncTs || 0) > 5 * 60 * 1000)) {
+        syncGoogleCalendarAndTasks({ silent: true });
+      }
+    };
+
     async function ensureNovmaDriveFolder(accessToken) {
       const q = encodeURIComponent("name='NOVMA Backup' and mimeType='application/vnd.google-apps.folder' and trashed=false");
       const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
@@ -22186,12 +24687,12 @@ self.addEventListener('fetch', event => {
       }, null, 2);
 
       const clonedDoc = document.documentElement.cloneNode(true);
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'v2FeedVideoModal', 'v2ShortsViewerModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'v2CalendarModal', 'v2FeedVideoModal', 'v2ShortsViewerModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
       // Strip live personal chat messages, dynamic lists, notifications & input values before exporting for public GitHub Pages
-      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'videoPlayerPinnedSlot', 'videoContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars', 'v2FeedVideoFrameWrap', 'v2ShortsFrameWrap'].forEach(id => {
+      ['messagesContainer', 'chatsListContainer', 'friendsListContainer', 'libraryContentContainer', 'videoPlayerPinnedSlot', 'videoContentContainer', 'tutorThreadContainer', 'dailyFeedContent', 'newsFullContent', 'liveCallGroupAvatars', 'v2FeedVideoFrameWrap', 'v2ShortsFrameWrap', 'v2CalMainBody', 'v2TasksMainBody'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.innerHTML = '';
       });
@@ -22261,7 +24762,7 @@ self.addEventListener('fetch', event => {
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Ensure every modal & full-page overlay starts cleanly hidden on initial load
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'v2GamesModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'v2GamesModal', 'v2CalendarModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -22339,6 +24840,10 @@ self.addEventListener('fetch', event => {
         } else if (item.kind === 'check') {
           state._openSettingsToCheck = true;
           document.getElementById('openSettingsBtn')?.click();
+        } else if (item.kind === 'calendar') {
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('calendar', item.eventId || '');
+        } else if (item.kind === 'task') {
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('tasks');
         } else {
           state.activeLibSub = item.libSub || 'words';
           switchSidebarNav(item.navTarget || 'library');
@@ -22464,6 +24969,11 @@ self.addEventListener('fetch', event => {
         renderDailyFeedPage();
       });
       document.getElementById('closeDailyFeedPageBtn').addEventListener('click', () => {
+        if (state.v2PlayingInlineVideoId) {
+          if (typeof exitAnyVideoFullscreen === 'function') exitAnyVideoFullscreen();
+          state.v2PlayingInlineVideoId = null;
+          state._v2FeedRenderedSig = '';
+        }
         document.getElementById('dailyFeedFullPage').classList.add('hidden');
       });
 
@@ -23797,15 +26307,25 @@ self.addEventListener('fetch', event => {
         showToast('Ayarlar kalıcı olarak kaydedildi!', 'success');
       });
 
-      // WhatsApp Banner tap -> open chat
+      // WhatsApp / Reminder Banner tap -> open chat or Calendar/Tasks
       document.getElementById('waNotifBanner').addEventListener('click', () => {
         document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
         document.getElementById('tutorFullPage')?.classList.add('hidden');
         document.getElementById('newsFullPage')?.classList.add('hidden');
-        switchSidebarNav('chats');
         const banner = document.getElementById('waNotifBanner');
+        const targetKind = banner.dataset.targetKind || 'chat';
+        const targetEventId = banner.dataset.targetEventId || '';
         const target = banner.dataset.targetChat;
         banner.classList.add('hidden');
+        if (targetKind === 'calendar') {
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('calendar', targetEventId);
+          return;
+        }
+        if (targetKind === 'task') {
+          if (typeof openV2CalendarModal === 'function') openV2CalendarModal('tasks');
+          return;
+        }
+        switchSidebarNav('chats');
         if (target) openChat(target);
       });
 
@@ -24324,6 +26844,22 @@ self.addEventListener('fetch', event => {
       setTimeout(() => triggerDailyProactiveMessage(false), 4500);
       setTimeout(() => maybeRunWeeklyDriveBackup(), 5000);
       setTimeout(() => maybeRunDailyLibrarySync('boot'), 7500);
+      setTimeout(() => {
+        if (typeof checkV2CalendarAndTaskReminders === 'function') checkV2CalendarAndTaskReminders();
+        if (state.gcal?.connected && (state.driveBackup?.clientId || '').trim() && typeof syncGoogleCalendarAndTasks === 'function') {
+          syncGoogleCalendarAndTasks({ silent: true });
+        }
+      }, 4000);
+      setInterval(() => {
+        if (!document.hidden && typeof checkV2CalendarAndTaskReminders === 'function') {
+          checkV2CalendarAndTaskReminders();
+        }
+      }, 30 * 1000);
+      setInterval(() => {
+        if (!document.hidden && state.gcal?.connected && (state.driveBackup?.clientId || '').trim() && typeof syncGoogleCalendarAndTasks === 'function') {
+          syncGoogleCalendarAndTasks({ silent: true });
+        }
+      }, 15 * 60 * 1000);
       setInterval(() => {
         if (!document.hidden) maybeRunDailyLibrarySync('interval');
       }, 30 * 60 * 1000);
