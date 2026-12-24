@@ -957,6 +957,45 @@
       letter-spacing: -0.04em;
       color: var(--v2-ink);
     }
+    .v2-story-notes-fill {
+      background: var(--v2-surface);
+      color: var(--v2-ink-soft);
+    }
+    .v2-notes-ring-icon {
+      width: 29px;
+      height: 31px;
+      border-radius: 8px;
+      border: 1.9px solid currentColor;
+      display: flex;
+      overflow: hidden;
+      background: var(--v2-surface);
+      position: relative;
+    }
+    .v2-notes-ring-spine {
+      width: 7px;
+      height: 100%;
+      background: var(--v2-brand-grad);
+      flex-shrink: 0;
+    }
+    .v2-notes-ring-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 4.5px;
+    }
+    .v2-notes-ring-lines span {
+      display: block;
+      height: 2px;
+      border-radius: 9999px;
+      background: var(--v2-ink);
+      opacity: 0.78;
+    }
+    .v2-notes-ring-lines span:last-child {
+      width: 68%;
+      opacity: 0.52;
+    }
     .v2-story-badge {
       position: absolute;
       top: -3px;
@@ -4610,6 +4649,154 @@
       gap: 11px;
     }
 
+    /* === Notes & Google Notebook Hub === */
+    #v2QuickNoteForm {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 12px;
+      border-radius: 22px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line-strong);
+      box-shadow: var(--v2-shadow-xs);
+    }
+    #v2QuickNoteForm:focus-within {
+      border-color: var(--v2-brand);
+      box-shadow: 0 0 0 3px var(--v2-brand-soft);
+    }
+    .v2-quick-note-title {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--v2-ink);
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      outline: none;
+      padding: 2px 0;
+    }
+    .v2-quick-note-title::placeholder { color: var(--v2-ink-subtle); font-weight: 600; }
+    .v2-quick-note-body {
+      width: 100%;
+      field-sizing: content;
+      height: auto;
+      min-block-size: 2.1lh;
+      max-block-size: 9lh;
+      border: 0;
+      background: transparent;
+      color: var(--v2-ink);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.48;
+      resize: none;
+      outline: none;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+    }
+    .v2-quick-note-body::placeholder { color: var(--v2-ink-subtle); }
+    .v2-quick-note-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid var(--v2-line);
+    }
+    .v2-quick-note-foot .v2-quick-task-submit {
+      margin-left: auto;
+    }
+    .v2-quick-note-cat {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--v2-line);
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      max-width: 150px;
+    }
+    .v2-note-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 13px 14px;
+      border-radius: 20px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: transform 0.14s var(--v2-ease), border-color 0.14s ease;
+    }
+    .v2-note-card:hover { border-color: var(--v2-line-strong); transform: translateY(-1px); }
+    .v2-note-card.is-pinned { border-color: var(--v2-brand); }
+    .v2-note-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .v2-note-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--v2-ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .v2-note-card-body {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--v2-ink-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .v2-note-summary-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--v2-brand-soft);
+      border: 1px solid rgba(91, 78, 245, 0.22);
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--v2-ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .v2-nb-card {
+      padding: 13px 14px;
+      border-radius: 20px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      box-shadow: var(--v2-shadow-xs);
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .v2-nb-card.is-active {
+      border-color: var(--v2-brand);
+      box-shadow: 0 0 0 2px var(--v2-brand-soft);
+    }
+    .v2-nb-source-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background-color: var(--v2-surface);
+      border: 1px solid var(--v2-line);
+      margin-bottom: 7px;
+    }
+
     /* === Compact Chat Long-Press / Action Popup (#deleteActionModal) === */
     .v2-action-popup {
       background-color: var(--v2-surface) !important;
@@ -6296,6 +6483,94 @@
     </form>
   </dialog>
 
+  <!-- MODAL: FULL-SCREEN NOTES & GOOGLE NOTEBOOK HUB (Novma-native design) -->
+  <div id="v2NotesModal" class="hidden fixed inset-0 z-[60] v2-cal-page flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2NotesModalTitle">
+    <header class="v2-cal-header flex items-center gap-2.5 px-4 pb-3 flex-shrink-0">
+      <button id="closeV2NotesModalBtn" type="button" class="v2-icon-btn" aria-label="Geri">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="min-w-0 flex-1">
+        <h2 id="v2NotesModalTitle" class="v2-feed-heading truncate">Notes</h2>
+        <p id="v2NotesModalSub" class="v2-feed-subheading truncate">Notların ve Google Notebook</p>
+      </div>
+      <button id="v2NotesRefreshBtn" type="button" class="v2-pill-action flex-shrink-0" title="Google Notebook ile senkronize et">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>Yenile</span>
+      </button>
+      <button id="v2NotesQuickCreateBtn" type="button" class="v2-cal-add-btn flex-shrink-0" title="Yeni not" aria-label="Yeni not ekle">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+    </header>
+    <div id="v2NotesTabsWrap" class="v2-cal-tabs flex-shrink-0" role="tablist" aria-label="Notes ve Notebook sekmeleri">
+      <button type="button" id="v2NotesTabNotes" role="tab" aria-selected="true" data-v2-notes-tab="notes" class="v2-cal-tab">
+        <span>Notlar</span>
+        <span id="v2NotesTabCount" class="v2-cal-tab-count hidden">0</span>
+      </button>
+      <button type="button" id="v2NotesTabNotebook" role="tab" aria-selected="false" tabindex="-1" data-v2-notes-tab="notebook" class="v2-cal-tab">
+        <span>Notebook</span>
+        <span id="v2NotebookTabCount" class="v2-cal-tab-count hidden">0</span>
+      </button>
+    </div>
+    <div class="v2-cal-panels-stack">
+      <div id="v2NotesPanelNotes" role="tabpanel" aria-labelledby="v2NotesTabNotes" class="chat-scroll">
+        <div id="v2NotesMainBody" class="v2-cal-panel-inner"></div>
+      </div>
+      <div id="v2NotesPanelNotebook" role="tabpanel" aria-labelledby="v2NotesTabNotebook" hidden="until-found" class="chat-scroll">
+        <div id="v2NotebookMainBody" class="v2-cal-panel-inner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NATIVE DIALOG: CREATE / EDIT / SUMMARIZE NOTE -->
+  <dialog id="v2NoteDialog" class="v2-cal-dialog" closedby="any" aria-labelledby="v2NoteDialogTitle">
+    <form id="v2NoteForm" method="dialog" class="flex flex-col min-h-0 flex-1">
+      <div class="v2-cal-dialog-head">
+        <h2 id="v2NoteDialogTitle" class="font-extrabold text-[16px] tracking-tight truncate">Yeni Not</h2>
+        <button type="button" id="v2NoteCloseBtn" class="v2-icon-btn" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="v2-cal-dialog-body">
+        <div id="v2NoteError" class="v2-cal-dialog-error hidden" role="alert"></div>
+        <input id="v2NoteId" type="hidden">
+        <div>
+          <label for="v2NoteTitleInput" class="v2-set-label">Başlık</label>
+          <textarea id="v2NoteTitleInput" rows="1" placeholder="Örn: Proje fikirleri" class="v2-set-input v2-cal-title-input mt-1"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="v2NoteCategorySelect" class="v2-set-label">Kategori</label>
+            <select id="v2NoteCategorySelect" class="v2-set-select mt-1"></select>
+          </div>
+          <div class="flex items-end">
+            <label class="v2-set-switch w-full min-h-[42px]" style="padding:8px 10px">
+              <span>Sabitle</span>
+              <input id="v2NotePinnedCb" type="checkbox" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+          </div>
+        </div>
+        <div>
+          <label for="v2NoteBodyInput" class="v2-set-label">Not içeriği</label>
+          <textarea id="v2NoteBodyInput" rows="5" placeholder="Notunu yaz..." class="v2-set-input mt-1" style="min-block-size:5lh;max-block-size:14lh"></textarea>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="v2NoteSummarizeBtn" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:7px 12px">✨ AI Özet Çıkar</button>
+          <button type="button" id="v2NotePushNbBtn" class="v2-cal-pill is-ok" style="border:none;cursor:pointer;padding:7px 12px">☁️ Notebook'a Gönder</button>
+          <span id="v2NoteSyncedBadge" class="hidden v2-cal-pill">Notebook'ta kayıtlı</span>
+        </div>
+        <div id="v2NoteSummaryWrap" class="hidden">
+          <label for="v2NoteSummaryInput" class="v2-set-label">Özet</label>
+          <textarea id="v2NoteSummaryInput" rows="3" placeholder="AI özeti burada görünür..." class="v2-set-input mt-1" style="background:var(--v2-brand-soft);border-color:rgba(91,78,245,0.28)"></textarea>
+        </div>
+      </div>
+      <div class="v2-cal-dialog-foot">
+        <button type="button" id="v2NoteDeleteBtn" class="hidden mr-auto px-3.5 min-h-[40px] rounded-full text-[13px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition">Sil</button>
+        <button type="button" id="v2NoteCancelBtn" class="px-4 min-h-[40px] rounded-full text-[13px] font-semibold bg-[var(--v2-surface-soft)] text-[var(--v2-ink-soft)]">Vazgeç</button>
+        <button type="submit" id="v2NoteSaveBtn" class="px-5 min-h-[40px] rounded-full text-[13px] font-bold text-white" style="background:var(--v2-brand-grad);box-shadow:var(--v2-shadow-brand)">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- MODAL: FEED POPUP VIDEO PLAYER -->
   <div id="v2FeedVideoModal" class="hidden fixed inset-0 z-[65] bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="v2FeedVideoModalTitle">
     <div class="v2-feed-video-modal-sheet">
@@ -7385,6 +7660,7 @@
       CALENDAR_DATA: 'novma_v2_calendar_v1',
       CALENDAR_NOTIFIED: 'novma_v2_cal_notified_v1',
       PUSH_CONFIG: 'novma_v2_push_config_v1',
+      NOTES_DATA: 'novma_v2_notes_v1',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
     };
@@ -13196,6 +13472,102 @@ Return ONLY the 3 complete English paragraphs.`;
           detail: bgNotes.join(' • ')
         });
 
+        // 9. Google Calendar & Tasks
+        const calClientId = (state.driveBackup?.clientId || '').trim();
+        const calConnected = Boolean(state.gcal?.connected);
+        const calEvCount = (state.gcal?.events || []).length;
+        const calTaskPending = (state.gcal?.tasks || []).filter(t => t.status !== 'completed').length;
+        const calLastTs = Number(state.gcal?.lastSyncTs || 0);
+        const calAgeMin = calLastTs ? Math.round((now - calLastTs) / 60000) : null;
+        let calStatus = 'warn';
+        let calDetail = '';
+        if (!calClientId) {
+          calStatus = 'warn';
+          calDetail = `Google OAuth Client ID girilmemiş • Yerel: ${calEvCount} etkinlik, ${calTaskPending} bekleyen görev.`;
+        } else if (calConnected) {
+          calStatus = (calAgeMin !== null && calAgeMin > 24 * 60) ? 'warn' : 'ok';
+          calDetail = `Bağlı${state.gcal.accountEmail ? ' (' + state.gcal.accountEmail + ')' : ''} • ${calEvCount} etkinlik, ${calTaskPending} görev • Son senk: ${calAgeMin !== null ? (calAgeMin < 60 ? calAgeMin + ' dk önce' : Math.round(calAgeMin / 60) + ' sa önce') : 'yok'}.`;
+        } else if (state.gcal?.manualDisconnect) {
+          calStatus = 'warn';
+          calDetail = `Kullanıcı çıkışı yapıldı (yerel mod) • ${calEvCount} etkinlik, ${calTaskPending} görev.`;
+        } else {
+          calStatus = 'warn';
+          calDetail = `Client ID tanımlı ama aktif oturum yenilenmemiş. Yenile veya Ayarlar'dan bağlan.`;
+        }
+        checks.push({
+          id: 'calendar_tasks',
+          title: 'Google Calendar & Tasks',
+          status: calStatus,
+          detail: calDetail
+        });
+
+        // 10. Arka Plan Web Push (Cloud Run + VAPID + İzin + Abonelik)
+        const pushUrl = typeof getNovmaPushBaseUrl === 'function' ? getNovmaPushBaseUrl() : '';
+        const pushPerm = typeof Notification === 'function' ? Notification.permission : 'unsupported';
+        const pushSubbed = Boolean(state.pushConfig?.subscribed);
+        const pp = state.pushConfig?.prefs || {};
+        const enabledCats = [pp.calendarEvents, pp.tasks, pp.dailyFeed, pp.dailyWords, pp.dailyGoals, pp.systemCheck, state.notifPrefs?.dailyProactive].filter(Boolean).length;
+        let pushStatus = 'warn';
+        let pushDetail = '';
+        if (!pushUrl) {
+          pushStatus = 'warn';
+          pushDetail = 'Push sunucu adresi tanımlı değil.';
+        } else {
+          try {
+            const tp0 = performance.now();
+            const [hRes, cRes] = await Promise.all([
+              fetchWithTimeout(`${pushUrl}/health`, {}, 5000),
+              fetchWithTimeout(`${pushUrl}/api/config`, {}, 5000)
+            ]);
+            const pMs = Math.round(performance.now() - tp0);
+            const cData = cRes.ok ? await cRes.json().catch(() => ({})) : {};
+            if (hRes.ok && cRes.ok && cData.configured) {
+              if (pushPerm === 'granted' && pushSubbed) {
+                pushStatus = 'ok';
+                pushDetail = `Cloud Run aktif (${pMs} ms) • VAPID hazır • Abone • ${enabledCats}/7 kategori açık • Ses: ${pp.pushSound !== false ? 'açık' : 'sessiz'}.`;
+              } else {
+                pushStatus = 'warn';
+                pushDetail = `Sunucu aktif (${pMs} ms, VAPID OK) • Bu cihaz: izin=${pushPerm}, abonelik=${pushSubbed ? 'var' : 'yok'}. Ayarlar → Bildirimler'den aç.`;
+              }
+            } else {
+              pushStatus = 'error';
+              pushDetail = `Push sunucu hatası: health=${hRes.status}, config=${cRes.status}, vapid=${Boolean(cData.configured)}.`;
+            }
+          } catch {
+            pushStatus = 'error';
+            pushDetail = 'Cloud Run Push sunucusuna ulaşılamadı (ağ/zaman aşımı).';
+          }
+        }
+        checks.push({
+          id: 'web_push',
+          title: 'Web Push & Arka Plan Bildirimleri',
+          status: pushStatus,
+          detail: pushDetail
+        });
+
+        // 11. Notes & Google Notebook
+        const notesState = state.v2Notes || { notes: [], categories: [], notebooks: [] };
+        const noteCnt = (notesState.notes || []).length;
+        const nbCnt = (notesState.notebooks || []).length;
+        const nbLastErr = notesState.lastError || '';
+        let notesStatus = 'ok';
+        let notesDetail = `${noteCnt} not • ${nbCnt} bağlı Notebook`;
+        if (!calClientId) {
+          notesStatus = 'warn';
+          notesDetail = `${noteCnt} yerel not • Google Notebook senkronizasyonu için Client ID gerekli.`;
+        } else if (nbLastErr) {
+          notesStatus = 'warn';
+          notesDetail = `${noteCnt} not • Son Notebook uyarısı: ${nbLastErr.slice(0, 85)}`;
+        } else {
+          notesDetail = `${noteCnt} not • ${nbCnt} Notebook${notesState.lastSyncLabel ? ' • Son senk: ' + notesState.lastSyncLabel : ' • Bağlantı hazır'}.`;
+        }
+        checks.push({
+          id: 'notes_notebook',
+          title: 'Notes & Google Notebook',
+          status: notesStatus,
+          detail: notesDetail
+        });
+
         const okCnt = checks.filter(c => c.status === 'ok').length;
         const warnCnt = checks.filter(c => c.status === 'warn').length;
         const errCnt = checks.filter(c => c.status === 'error').length;
@@ -16918,6 +17290,24 @@ Return ONLY a JSON array (no markdown):
           </div>
           <span class="v2-story-label">Calendar</span>
         </button>`;
+      const notesRingCount = (state.v2Notes?.notes || []).length;
+      const notesBtn = `
+        <button type="button" data-v2-story="notes" class="v2-story-item" aria-label="Notes ve Google Notebook${notesRingCount ? ` (${notesRingCount} not)` : ''}">
+          <div class="v2-story-ring is-calendar ${notesRingCount > 0 ? 'has-updates' : ''}">
+            <div class="v2-story-inner v2-story-notes-fill" aria-hidden="true">
+              <span class="v2-notes-ring-icon">
+                <span class="v2-notes-ring-spine"></span>
+                <span class="v2-notes-ring-lines">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+              </span>
+            </div>
+            ${notesRingCount > 0 ? `<span class="v2-story-badge">${notesRingCount > 99 ? '99+' : notesRingCount}</span>` : ''}
+          </div>
+          <span class="v2-story-label">Notes</span>
+        </button>`;
       // Dynamically sort friends strictly matching renderChatsList (pinned -> latest msg ts DESC)
       const sortedFriends = [...state.friends].sort((a, b) => {
         const pinA = state.pinned?.[a.id] ? 1 : 0;
@@ -16949,7 +17339,7 @@ Return ONLY a JSON array (no markdown):
           </div>
           <span class="v2-story-label">Ekle</span>
         </button>`;
-      track.innerHTML = dailyBtn + gamesBtn + calendarBtn + friendItems + addBtn;
+      track.innerHTML = dailyBtn + gamesBtn + calendarBtn + notesBtn + friendItems + addBtn;
 
       track.querySelector('[data-v2-story="daily"]')?.addEventListener('click', async () => {
         state.v2FeedTab = 'stream';
@@ -16972,6 +17362,11 @@ Return ONLY a JSON array (no markdown):
       track.querySelector('[data-v2-story="calendar"]')?.addEventListener('click', () => {
         if (typeof openV2CalendarModal === 'function') {
           openV2CalendarModal('calendar');
+        }
+      });
+      track.querySelector('[data-v2-story="notes"]')?.addEventListener('click', () => {
+        if (typeof openV2NotesModal === 'function') {
+          openV2NotesModal('notes');
         }
       });
       track.querySelector('[data-v2-story="add"]')?.addEventListener('click', () => {
@@ -24496,6 +24891,810 @@ LIVE PHONE CALL STYLE RULES:
       }
       if (state.gcal.connected && (state.driveBackup?.clientId || '').trim() && (Date.now() - (state.gcal.lastSyncTs || 0) > 5 * 60 * 1000)) {
         syncGoogleCalendarAndTasks({ silent: true });
+      }
+    };
+
+    // =========================================================================
+    // NOVMA v2 NOTES & GOOGLE NOTEBOOK HUB (Local-first + notebook.googleapis.com)
+    // =========================================================================
+    const V2_NOTES_DEFAULT_CATS = ['Genel', 'İş', 'Kişisel', 'Fikir', 'Öğrenme'];
+
+    function defaultV2NotesState() {
+      return {
+        categories: [...V2_NOTES_DEFAULT_CATS],
+        notes: [],
+        notebooks: [],
+        activeNotebookId: '',
+        sources: [],
+        lastSyncTs: 0,
+        lastSyncLabel: '',
+        lastError: ''
+      };
+    }
+
+    function initV2NotesState() {
+      const base = defaultV2NotesState();
+      const loaded = loadJSON(STORAGE_KEYS.NOTES_DATA, null);
+      if (loaded && typeof loaded === 'object') {
+        if (Array.isArray(loaded.categories) && loaded.categories.length) base.categories = loaded.categories;
+        if (Array.isArray(loaded.notes)) base.notes = loaded.notes;
+        if (Array.isArray(loaded.notebooks)) base.notebooks = loaded.notebooks;
+        if (typeof loaded.activeNotebookId === 'string') base.activeNotebookId = loaded.activeNotebookId;
+        if (Array.isArray(loaded.sources)) base.sources = loaded.sources;
+        base.lastSyncTs = Number(loaded.lastSyncTs || 0);
+        base.lastSyncLabel = loaded.lastSyncLabel || '';
+        base.lastError = loaded.lastError || '';
+      }
+      return base;
+    }
+
+    state.v2Notes = initV2NotesState();
+    state.v2NotesTab = 'notes';
+    state.v2NotesCatFilter = 'all';
+    state.v2NotesSearch = '';
+    state._v2NotesSyncing = false;
+
+    function saveV2NotesState() {
+      saveJSON(STORAGE_KEYS.NOTES_DATA, state.v2Notes);
+      updateV2NotesTabBadges();
+      if (typeof renderV2Stories === 'function') renderV2Stories();
+    }
+
+    function updateV2NotesTabBadges() {
+      const nBadge = document.getElementById('v2NotesTabCount');
+      const nbBadge = document.getElementById('v2NotebookTabCount');
+      const nCnt = (state.v2Notes?.notes || []).length;
+      const nbCnt = (state.v2Notes?.notebooks || []).length;
+      if (nBadge) {
+        nBadge.textContent = nCnt > 99 ? '99+' : String(nCnt);
+        nBadge.classList.toggle('hidden', nCnt <= 0);
+      }
+      if (nbBadge) {
+        nbBadge.textContent = nbCnt > 99 ? '99+' : String(nbCnt);
+        nbBadge.classList.toggle('hidden', nbCnt <= 0);
+      }
+    }
+
+    function getActiveNotebookId() {
+      return normalizeNotebookId(state.v2Notes?.activeNotebookId || state.librarySync?.notebookId || '');
+    }
+
+    function formatNoteDateTr(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    function buildNoteMarkdown(note) {
+      const lines = [
+        `# ${note.title || 'Novma Not'}`,
+        '',
+        `- **Kategori:** ${note.category || 'Genel'}`,
+        `- **Tarih:** ${formatNoteDateTr(note.updatedAt || note.createdAt || Date.now())}`
+      ];
+      if (note.summary) {
+        lines.push('', '## Özet', '', note.summary.trim());
+      }
+      lines.push('', '## Not', '', (note.body || '').trim());
+      return lines.join('\n');
+    }
+
+    async function getNotebookApiToken(interactive = true) {
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      if (!clientId) {
+        throw new Error('Google Notebook bağlantısı için önce Ayarlar → Yedekleme & Geri Yükleme bölümünden Google OAuth Client ID gir.');
+      }
+      return requestGoogleDriveToken(clientId, !interactive, [GEMINI_NOTEBOOK_SCOPE]);
+    }
+
+    async function syncGoogleNotebooksAndSources(opts = {}) {
+      const silent = Boolean(opts.silent);
+      const interactive = Boolean(opts.interactive);
+      if (state._v2NotesSyncing) return false;
+      state._v2NotesSyncing = true;
+      renderV2NotesModal();
+      try {
+        const token = await getNotebookApiToken(interactive || !silent);
+        const projectId = (state.librarySync?.notebookProjectId || '').trim();
+        const headers = buildGeminiNotebookHeaders(token, projectId);
+        const listRes = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/notebooks?pageSize=50`, { headers });
+        if (!listRes.ok) {
+          const errTxt = await listRes.text().catch(() => '');
+          throw new Error(`Notebook API hatası (HTTP ${listRes.status})${errTxt ? ': ' + errTxt.slice(0, 120) : ''}`);
+        }
+        const listData = await listRes.json().catch(() => ({}));
+        const notebooks = (listData.notebooks || []).map(nb => ({
+          name: nb.name || '',
+          id: normalizeNotebookId(nb.name || ''),
+          displayName: nb.displayName || nb.display_name || 'Notebook',
+          createTime: nb.createTime || nb.create_time || ''
+        })).filter(n => n.id);
+        state.v2Notes.notebooks = notebooks;
+
+        let activeId = getActiveNotebookId();
+        if (!activeId && notebooks.length) {
+          activeId = notebooks[0].id;
+        }
+        if (activeId) {
+          state.v2Notes.activeNotebookId = activeId;
+          state.librarySync.notebookId = activeId;
+          saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+          const srcRes = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/notebooks/${encodeURIComponent(activeId)}/sources?pageSize=100`, { headers });
+          if (srcRes.ok) {
+            const srcData = await srcRes.json().catch(() => ({}));
+            state.v2Notes.sources = (srcData.sources || []).map(s => ({
+              name: s.name || '',
+              displayName: s.displayName || s.display_name || 'Kaynak',
+              mimeType: s.mimeType || s.mime_type || '',
+              createTime: s.createTime || s.create_time || ''
+            }));
+          } else {
+            state.v2Notes.sources = [];
+          }
+        } else {
+          state.v2Notes.sources = [];
+        }
+
+        state.v2Notes.lastSyncTs = Date.now();
+        state.v2Notes.lastSyncLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        state.v2Notes.lastError = '';
+        state._v2NotesSyncing = false;
+        saveV2NotesState();
+        renderV2NotesModal();
+        if (!silent) showToast(`Google Notebook senkronize edildi (${notebooks.length} notebook)`, 'success');
+        return true;
+      } catch (err) {
+        state._v2NotesSyncing = false;
+        state.v2Notes.lastError = err?.message || 'Notebook senkronizasyonu başarısız';
+        saveV2NotesState();
+        renderV2NotesModal();
+        if (!silent) showToast(state.v2Notes.lastError, 'error');
+        return false;
+      }
+    }
+
+    async function createGoogleNotebookFromNotes(title) {
+      const clean = String(title || '').trim();
+      if (!clean) return null;
+      const token = await getNotebookApiToken(true);
+      const projectId = (state.librarySync?.notebookProjectId || '').trim();
+      const headers = buildGeminiNotebookHeaders(token, projectId);
+      const res = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/notebooks`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ display_name: clean })
+      });
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`Notebook oluşturulamadı (HTTP ${res.status})${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+      }
+      const created = await res.json();
+      const nbId = normalizeNotebookId(created.name);
+      state.v2Notes.activeNotebookId = nbId;
+      state.librarySync.notebookId = nbId;
+      saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+      await syncGoogleNotebooksAndSources({ silent: true, interactive: true });
+      showToast(`"${clean}" Notebook oluşturuldu!`, 'success');
+      return nbId;
+    }
+
+    async function deleteGoogleNotebookSource(sourceName) {
+      if (!sourceName) return;
+      const token = await getNotebookApiToken(true);
+      const projectId = (state.librarySync?.notebookProjectId || '').trim();
+      const headers = buildGeminiNotebookHeaders(token, projectId);
+      const res = await fetch(`${GEMINI_NOTEBOOK_API_ROOT}/${sourceName.replace(/^\/+/, '')}`, {
+        method: 'DELETE',
+        headers
+      });
+      if (!res.ok && res.status !== 404) {
+        const errBody = await res.text().catch(() => '');
+        throw new Error(`Kaynak silinemedi (HTTP ${res.status})${errBody ? ': ' + errBody.slice(0, 120) : ''}`);
+      }
+      state.v2Notes.sources = (state.v2Notes.sources || []).filter(s => s.name !== sourceName);
+      saveV2NotesState();
+      renderV2NotesModal();
+    }
+
+    async function pushSingleNoteToNotebook(note, silent = false) {
+      if (!note) return null;
+      const token = await getNotebookApiToken(!silent);
+      const projectId = (state.librarySync?.notebookProjectId || '').trim();
+      let nbId = getActiveNotebookId();
+      if (!nbId) {
+        nbId = await ensureGeminiNotebook(token, 'NOVMA Notes', '', projectId);
+        state.v2Notes.activeNotebookId = nbId;
+        state.librarySync.notebookId = nbId;
+        saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+      }
+      const displayName = `${(note.title || 'Novma Not').slice(0, 70)} [${note.category || 'Genel'}].md`;
+      const created = await addMarkdownSourceToNotebook(token, nbId, displayName, buildNoteMarkdown(note), projectId);
+      note.notebookId = nbId;
+      note.notebookSourceName = created?.name || '';
+      note.notebookSyncedAt = Date.now();
+      state.v2Notes.lastError = '';
+      saveV2NotesState();
+      if (!silent) showToast('Not Google Notebook\'a gönderildi!', 'success');
+      return created;
+    }
+
+    async function pushCategoryNotesToNotebook(catKey = 'all') {
+      const notes = (state.v2Notes?.notes || []).filter(n => catKey === 'all' || catKey === 'pinned' ? (catKey === 'pinned' ? n.pinned : true) : n.category === catKey);
+      if (!notes.length) {
+        showToast('Bu kategoride gönderilecek not yok.', 'info');
+        return;
+      }
+      const token = await getNotebookApiToken(true);
+      const projectId = (state.librarySync?.notebookProjectId || '').trim();
+      let nbId = getActiveNotebookId();
+      if (!nbId) {
+        nbId = await ensureGeminiNotebook(token, 'NOVMA Notes', '', projectId);
+        state.v2Notes.activeNotebookId = nbId;
+        state.librarySync.notebookId = nbId;
+        saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+      }
+      const label = catKey === 'all' ? 'Tüm Notlar' : (catKey === 'pinned' ? 'Sabitlenenler' : catKey);
+      const dateTag = new Date().toLocaleDateString('tr-TR');
+      const md = `# NOVMA Notlar — ${label}\n\n_${notes.length} not • ${dateTag}_\n\n` + notes.map(n => `---\n\n${buildNoteMarkdown(n)}`).join('\n\n');
+      await addMarkdownSourceToNotebook(token, nbId, `NOVMA_${label}_${dateTag}.md`, md, projectId);
+      state.v2Notes.lastSyncTs = Date.now();
+      state.v2Notes.lastSyncLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      saveV2NotesState();
+      showToast(`${notes.length} not Google Notebook'a gönderildi!`, 'success');
+      syncGoogleNotebooksAndSources({ silent: true, interactive: false }).catch(() => {});
+    }
+
+    async function summarizeTextWithGemini(promptText) {
+      if (!getActiveApiKey()) {
+        throw new Error('AI özet için Ayarlar → Gemini API anahtarı gerekli.');
+      }
+      const out = await callGeminiAPI(
+        { contents: [{ role: 'user', parts: [{ text: promptText }] }] },
+        { task: 'tutor', usageAction: 'summary', enableSearch: false, fastMode: true, returnMeta: true, returnError: true, suppressErrorToast: true }
+      );
+      if (!out || !out.text) {
+        throw new Error(out?.error || 'AI özet oluşturulamadı.');
+      }
+      return String(out.text).trim();
+    }
+
+    async function summarizeV2NotesCategory(catKey = 'all') {
+      const notes = (state.v2Notes?.notes || []).filter(n => catKey === 'all' ? true : (catKey === 'pinned' ? n.pinned : n.category === catKey));
+      if (!notes.length) {
+        showToast('Özetlenecek not bulunamadı.', 'info');
+        return;
+      }
+      const label = catKey === 'all' ? 'Tüm Notlar' : (catKey === 'pinned' ? 'Sabitlenenler' : catKey);
+      const joined = notes.slice(0, 25).map((n, i) => `### ${i + 1}. ${n.title || 'Başlıksız'} [${n.category}]\n${n.body || ''}`).join('\n\n').slice(0, 14000);
+      showToast('AI özet hazırlanıyor...', 'info');
+      try {
+        const summary = await summarizeTextWithGemini(
+          `Aşağıdaki "${label}" kategorisindeki kişisel notları Türkçe olarak kısa, net ve düzenli madde işaretleriyle özetle. En önemli fikirleri ve yapılacak aksiyonları ayrı göster.\n\n${joined}`
+        );
+        const now = Date.now();
+        const newNote = {
+          id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          title: `✨ ${label} Özeti (${new Date(now).toLocaleDateString('tr-TR')})`,
+          body: summary,
+          summary: '',
+          category: V2_NOTES_DEFAULT_CATS.includes(catKey) ? catKey : ((state.v2Notes.categories || [])[0] || 'Genel'),
+          pinned: true,
+          createdAt: now,
+          updatedAt: now,
+          notebookId: '',
+          notebookSourceName: ''
+        };
+        state.v2Notes.notes.unshift(newNote);
+        saveV2NotesState();
+        renderV2NotesModal();
+        openV2NoteDialog(newNote);
+        showToast('Kategori özeti yeni sabit not olarak kaydedildi!', 'success');
+      } catch (err) {
+        showToast(err?.message || 'Özet çıkarılamadı', 'error');
+      }
+    }
+
+    function openV2NoteDialog(noteOrOpts = {}) {
+      const dlg = document.getElementById('v2NoteDialog');
+      if (!dlg) return;
+      setV2CalDialogError('v2NoteError', '');
+      const isEdit = Boolean(noteOrOpts && noteOrOpts.id);
+      const n = isEdit ? noteOrOpts : null;
+      document.getElementById('v2NoteDialogTitle').textContent = isEdit ? 'Notu Düzenle' : 'Yeni Not';
+      document.getElementById('v2NoteId').value = n?.id || '';
+      const titleEl = document.getElementById('v2NoteTitleInput');
+      const bodyEl = document.getElementById('v2NoteBodyInput');
+      const sumEl = document.getElementById('v2NoteSummaryInput');
+      const sumWrap = document.getElementById('v2NoteSummaryWrap');
+      titleEl.value = n?.title || '';
+      bodyEl.value = n?.body || '';
+      sumEl.value = n?.summary || '';
+      sumWrap.classList.toggle('hidden', !n?.summary);
+
+      const catSel = document.getElementById('v2NoteCategorySelect');
+      const cats = state.v2Notes?.categories || V2_NOTES_DEFAULT_CATS;
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (n?.category && cats.includes(n.category)) catSel.value = n.category;
+      else if (state.v2NotesCatFilter !== 'all' && state.v2NotesCatFilter !== 'pinned' && cats.includes(state.v2NotesCatFilter)) {
+        catSel.value = state.v2NotesCatFilter;
+      }
+
+      document.getElementById('v2NotePinnedCb').checked = Boolean(n?.pinned);
+      document.getElementById('v2NoteSyncedBadge').classList.toggle('hidden', !n?.notebookSourceName);
+      document.getElementById('v2NoteDeleteBtn').classList.toggle('hidden', !isEdit);
+      if (!dlg.open) dlg.showModal();
+      syncAutoGrowTextarea(titleEl);
+      syncAutoGrowTextarea(bodyEl);
+      syncAutoGrowTextarea(sumEl);
+    }
+
+    function renderV2NotesTabBody() {
+      const body = document.getElementById('v2NotesMainBody');
+      if (!body) return;
+      const cats = state.v2Notes?.categories || V2_NOTES_DEFAULT_CATS;
+      const activeCat = state.v2NotesCatFilter || 'all';
+      const q = (state.v2NotesSearch || '').trim().toLowerCase();
+
+      const prevTitle = body.querySelector('#v2QuickNoteTitle')?.value || '';
+      const prevBody = body.querySelector('#v2QuickNoteBody')?.value || '';
+      const prevCat = body.querySelector('#v2QuickNoteCat')?.value || ((activeCat !== 'all' && activeCat !== 'pinned') ? activeCat : cats[0]);
+
+      let html = `<form id="v2QuickNoteForm" novalidate>
+        <input id="v2QuickNoteTitle" type="text" placeholder="Başlık (isteğe bağlı)" class="v2-quick-note-title" />
+        <textarea id="v2QuickNoteBody" rows="2" placeholder="Hızlı not al..." class="v2-quick-note-body"></textarea>
+        <div class="v2-quick-note-foot">
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="v2QuickNoteCat" aria-label="Not kategorisi" class="v2-quick-note-cat">
+              ${cats.map(c => `<option value="${escapeHtml(c)}" ${c === prevCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--v2-ink-muted)] cursor-pointer select-none">
+              <input id="v2QuickNotePushNb" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600" />
+              <span>Notebook'a ekle</span>
+            </label>
+          </div>
+          <button type="submit" class="v2-quick-task-submit">Kaydet</button>
+        </div>
+      </form>`;
+
+      // Search & AI category summary bar
+      html += `<div class="flex items-center gap-2 mb-2">
+        <div class="v2-search-field flex-1 min-w-0" style="height:38px;padding:0 12px">
+          <svg class="w-3.5 h-3.5 opacity-60 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" data-notes-search value="${escapeHtml(state.v2NotesSearch || '')}" placeholder="Notlarda ara..." class="w-full min-w-0 bg-transparent border-0 outline-none text-[14px]">
+        </div>
+        <button type="button" data-notes-action="cat-summary" class="v2-pill-action flex-shrink-0" style="min-height:38px;padding:0 12px">✨ Özet</button>
+      </div>`;
+
+      // Category filter chips
+      html += `<div class="v2-feed-chips" style="padding:2px 0 12px;border-bottom:none">
+        <button type="button" data-notes-cat-filter="all" class="v2-feed-chip ${activeCat === 'all' ? 'is-active' : ''}" style="padding:0 12px">Tümü</button>
+        <button type="button" data-notes-cat-filter="pinned" class="v2-feed-chip ${activeCat === 'pinned' ? 'is-active' : ''}" style="padding:0 12px">📌 Sabit</button>
+        ${cats.map(c => `<button type="button" data-notes-cat-filter="${escapeHtml(c)}" class="v2-feed-chip ${activeCat === c ? 'is-active' : ''}" style="padding:0 12px">${escapeHtml(c)}</button>`).join('')}
+        <button type="button" data-notes-action="new-cat" class="v2-feed-chip" style="padding:0 12px;border-style:dashed">+ Kategori</button>
+      </div>`;
+
+      const filtered = (state.v2Notes?.notes || [])
+        .filter(n => {
+          if (activeCat === 'pinned' && !n.pinned) return false;
+          if (activeCat !== 'all' && activeCat !== 'pinned' && n.category !== activeCat) return false;
+          if (q) {
+            const hay = `${n.title || ''} ${n.body || ''} ${n.summary || ''} ${n.category || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))) || ((b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)));
+
+      if (!filtered.length) {
+        html += `<div class="v2-cal-empty">Bu kategoride henüz not yok. Yukarıdan hemen not ekleyebilir veya <strong>+</strong> butonunu kullanabilirsin.</div>`;
+      } else {
+        html += `<div class="v2-cal-sec-head">
+          <span class="v2-cal-sec-title">${activeCat === 'all' ? 'Tüm Notlar' : escapeHtml(activeCat)} (${filtered.length})</span>
+          <button type="button" data-notes-action="push-cat" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:4px 10px">☁️ Notebook'a Gönder</button>
+        </div>`;
+        filtered.forEach(n => {
+          html += `<button type="button" data-note-open="${escapeHtml(n.id)}" class="v2-note-card ${n.pinned ? 'is-pinned' : ''}">
+            <div class="v2-note-card-head">
+              <div class="v2-note-card-title">${n.pinned ? '📌 ' : ''}${escapeHtml(n.title || 'Başlıksız Not')}</div>
+              <span class="v2-cal-pill flex-shrink-0">${escapeHtml(n.category || 'Genel')}</span>
+            </div>
+            ${n.body ? `<div class="v2-note-card-body">${escapeHtml(n.body)}</div>` : ''}
+            ${n.summary ? `<div class="v2-note-summary-box"><strong>✨ Özet:</strong> ${escapeHtml(n.summary)}</div>` : ''}
+            <div class="v2-cal-event-meta">
+              <span>${escapeHtml(formatNoteDateTr(n.updatedAt || n.createdAt))}</span>
+              ${n.notebookSourceName ? `<span class="v2-cal-pill is-ok">📘 Notebook</span>` : ''}
+            </div>
+          </button>`;
+        });
+      }
+
+      body.innerHTML = html;
+      const qTitle = body.querySelector('#v2QuickNoteTitle');
+      const qBody = body.querySelector('#v2QuickNoteBody');
+      if (qTitle && prevTitle) qTitle.value = prevTitle;
+      if (qBody && prevBody) { qBody.value = prevBody; syncAutoGrowTextarea(qBody); }
+      qBody?.addEventListener('input', () => syncAutoGrowTextarea(qBody));
+
+      body.querySelector('#v2QuickNoteForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const title = (qTitle?.value || '').trim();
+        const nBody = (qBody?.value || '').trim();
+        const cat = body.querySelector('#v2QuickNoteCat')?.value || 'Genel';
+        const pushToNb = Boolean(body.querySelector('#v2QuickNotePushNb')?.checked);
+        if (!title && !nBody) { qBody?.focus(); return; }
+        const now = Date.now();
+        const newNote = {
+          id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+          title: title || nBody.split('\n')[0].slice(0, 48),
+          body: nBody || title,
+          summary: '',
+          category: cat,
+          pinned: false,
+          createdAt: now,
+          updatedAt: now,
+          notebookId: '',
+          notebookSourceName: ''
+        };
+        state.v2Notes.notes.unshift(newNote);
+        if (qTitle) qTitle.value = '';
+        if (qBody) qBody.value = '';
+        saveV2NotesState();
+        renderV2NotesTabBody();
+        if (pushToNb) {
+          try {
+            await pushSingleNoteToNotebook(newNote, false);
+            renderV2NotesTabBody();
+          } catch (err) {
+            showToast(err?.message || 'Not kaydedildi ama Notebook\'a gönderilemedi', 'info');
+          }
+        } else {
+          showToast('Not kaydedildi!', 'success');
+        }
+      });
+
+      const searchEl = body.querySelector('[data-notes-search]');
+      searchEl?.addEventListener('input', e => {
+        state.v2NotesSearch = e.target.value || '';
+        const pos = e.target.selectionStart || state.v2NotesSearch.length;
+        renderV2NotesTabBody();
+        const ref = body.querySelector('[data-notes-search]');
+        if (ref) { ref.focus(); try { ref.setSelectionRange(pos, pos); } catch {} }
+      });
+
+      body.querySelectorAll('[data-notes-cat-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.v2NotesCatFilter = btn.dataset.notesCatFilter;
+          renderV2NotesTabBody();
+        });
+      });
+      body.querySelector('[data-notes-action="new-cat"]')?.addEventListener('click', () => {
+        const name = prompt('Yeni not kategorisi:');
+        if (!name || !name.trim()) return;
+        const clean = name.trim();
+        if (!state.v2Notes.categories.includes(clean)) {
+          state.v2Notes.categories.push(clean);
+          saveV2NotesState();
+        }
+        state.v2NotesCatFilter = clean;
+        renderV2NotesTabBody();
+      });
+      body.querySelector('[data-notes-action="cat-summary"]')?.addEventListener('click', () => {
+        summarizeV2NotesCategory(state.v2NotesCatFilter || 'all');
+      });
+      body.querySelector('[data-notes-action="push-cat"]')?.addEventListener('click', async () => {
+        try {
+          await pushCategoryNotesToNotebook(state.v2NotesCatFilter || 'all');
+        } catch (err) {
+          showToast(err?.message || 'Notebook\'a gönderilemedi', 'error');
+        }
+      });
+      body.querySelectorAll('[data-note-open]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = (state.v2Notes.notes || []).find(n => n.id === btn.dataset.noteOpen);
+          if (found) openV2NoteDialog(found);
+        });
+      });
+    }
+
+    function renderV2NotebookTabBody() {
+      const body = document.getElementById('v2NotebookMainBody');
+      if (!body) return;
+      const clientId = (state.driveBackup?.clientId || '').trim();
+      const activeId = getActiveNotebookId();
+      const notebooks = state.v2Notes?.notebooks || [];
+      const sources = state.v2Notes?.sources || [];
+      const lastErr = state.v2Notes?.lastError || '';
+
+      let html = `<div class="v2-cal-connect-card">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="min-w-0">
+            <div class="text-[14px] font-bold text-[var(--v2-ink)] truncate">Google Notebook (NotebookLM)</div>
+            <div class="text-[11.5px] text-[var(--v2-ink-muted)]">${state._v2NotesSyncing ? 'Senkronize ediliyor...' : (state.v2Notes?.lastSyncLabel ? 'Son senk: ' + escapeHtml(state.v2Notes.lastSyncLabel) : (clientId ? 'Bağlanmaya hazır' : 'Ayarlar → Client ID gerekli'))}</div>
+          </div>
+          <a href="https://notebook.google.com" target="_blank" rel="noopener noreferrer" class="v2-cal-pill is-brand flex-shrink-0" style="padding:6px 11px;text-decoration:none">↗ Aç</a>
+        </div>
+        ${lastErr ? `<div class="v2-cal-dialog-error mb-2">${escapeHtml(lastErr)}</div>` : ''}
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-nb-action="sync" class="min-h-[40px] px-3 rounded-[13px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12px] transition">${state._v2NotesSyncing ? 'Yükleniyor...' : 'Bağlan / Listele'}</button>
+          <button type="button" data-nb-action="create" class="min-h-[40px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12px] transition">+ Yeni Notebook</button>
+        </div>
+      </div>`;
+
+      html += `<div class="v2-cal-sec-head"><span class="v2-cal-sec-title">Notebook'lar (${notebooks.length})</span></div>`;
+      if (!notebooks.length) {
+        html += `<div class="v2-cal-empty mb-3">Henüz Notebook listelenmedi. <strong>Bağlan / Listele</strong>'ye dokunarak Google Notebook'larını getir veya yeni bir Notebook oluştur.</div>`;
+      } else {
+        notebooks.forEach(nb => {
+          const isAct = nb.id === activeId;
+          html += `<div class="v2-nb-card ${isAct ? 'is-active' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[14.5px] font-bold text-[var(--v2-ink)] truncate">📘 ${escapeHtml(nb.displayName)}</div>
+                <div class="text-[11px] font-mono text-[var(--v2-ink-muted)] truncate">${escapeHtml(nb.id)}</div>
+              </div>
+              <button type="button" data-nb-select="${escapeHtml(nb.id)}" class="v2-cal-pill ${isAct ? 'is-ok' : 'is-brand'}" style="border:none;cursor:pointer;padding:6px 11px">${isAct ? 'Aktif ✓' : 'Seç'}</button>
+            </div>
+          </div>`;
+        });
+      }
+
+      if (activeId) {
+        html += `<div class="v2-cal-sec-head">
+          <span class="v2-cal-sec-title">Aktif Notebook Kaynakları (${sources.length})</span>
+          <button type="button" data-nb-action="push-all" class="v2-cal-pill is-brand" style="border:none;cursor:pointer;padding:4px 10px;white-space:nowrap;flex-shrink:0">+ Tüm Notları Ekle</button>
+        </div>`;
+        if (!sources.length) {
+          html += `<div class="v2-cal-empty">Bu Notebook'ta henüz kaynak yok. Notlar sekmesinden istediğin notu <strong>Notebook'a Gönder</strong> ile ekleyebilirsin.</div>`;
+        } else {
+          sources.forEach(s => {
+            html += `<div class="v2-nb-source-row">
+              <div class="min-w-0 flex-1">
+                <div class="text-[13.5px] font-semibold text-[var(--v2-ink)] truncate">📄 ${escapeHtml(s.displayName)}</div>
+                ${s.createTime ? `<div class="text-[11px] text-[var(--v2-ink-muted)]">${escapeHtml(formatNoteDateTr(s.createTime))}</div>` : ''}
+              </div>
+              <button type="button" data-nb-del-source="${escapeHtml(s.name)}" class="v2-cal-pill is-danger" style="border:none;cursor:pointer;padding:5px 10px">Sil</button>
+            </div>`;
+          });
+        }
+      }
+
+      body.innerHTML = html;
+      body.querySelector('[data-nb-action="sync"]')?.addEventListener('click', () => syncGoogleNotebooksAndSources({ silent: false, interactive: true }));
+      body.querySelector('[data-nb-action="create"]')?.addEventListener('click', async () => {
+        const name = prompt('Yeni Google Notebook adı:');
+        if (!name || !name.trim()) return;
+        try {
+          await createGoogleNotebookFromNotes(name.trim());
+        } catch (err) {
+          showToast(err?.message || 'Notebook oluşturulamadı', 'error');
+        }
+      });
+      body.querySelector('[data-nb-action="push-all"]')?.addEventListener('click', async () => {
+        try {
+          await pushCategoryNotesToNotebook('all');
+        } catch (err) {
+          showToast(err?.message || 'Notlar gönderilemedi', 'error');
+        }
+      });
+      body.querySelectorAll('[data-nb-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.v2Notes.activeNotebookId = btn.dataset.nbSelect;
+          state.librarySync.notebookId = btn.dataset.nbSelect;
+          saveJSON(STORAGE_KEYS.LIBRARY_SYNC, state.librarySync);
+          saveV2NotesState();
+          syncGoogleNotebooksAndSources({ silent: true, interactive: true });
+        });
+      });
+      body.querySelectorAll('[data-nb-del-source]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Bu kaynağı Google Notebook\'tan silmek istiyor musun?')) return;
+          try {
+            await deleteGoogleNotebookSource(btn.dataset.nbDelSource);
+            showToast('Kaynak silindi', 'info');
+          } catch (err) {
+            showToast(err?.message || 'Kaynak silinemedi', 'error');
+          }
+        });
+      });
+    }
+
+    function setV2NotesActiveTab(tab) {
+      const next = tab === 'notebook' ? 'notebook' : 'notes';
+      state.v2NotesTab = next;
+      const tN = document.getElementById('v2NotesTabNotes');
+      const tNb = document.getElementById('v2NotesTabNotebook');
+      const pN = document.getElementById('v2NotesPanelNotes');
+      const pNb = document.getElementById('v2NotesPanelNotebook');
+      if (tN && tNb) {
+        const isN = next === 'notes';
+        tN.setAttribute('aria-selected', String(isN));
+        tN.tabIndex = isN ? 0 : -1;
+        tNb.setAttribute('aria-selected', String(!isN));
+        tNb.tabIndex = isN ? -1 : 0;
+      }
+      if (pN && pNb) {
+        if (next === 'notes') { pN.removeAttribute('hidden'); pNb.setAttribute('hidden', 'until-found'); }
+        else { pNb.removeAttribute('hidden'); pN.setAttribute('hidden', 'until-found'); }
+      }
+      renderV2NotesModal();
+    }
+
+    function renderV2NotesModal() {
+      updateV2NotesTabBadges();
+      if (state.v2NotesTab === 'notebook') renderV2NotebookTabBody();
+      else renderV2NotesTabBody();
+    }
+
+    function bindV2NotesModalOnce() {
+      const modal = document.getElementById('v2NotesModal');
+      if (!modal || modal.dataset.v2Bound) return;
+      modal.dataset.v2Bound = '1';
+
+      document.getElementById('closeV2NotesModalBtn')?.addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('v2NotesRefreshBtn')?.addEventListener('click', () => {
+        syncGoogleNotebooksAndSources({ silent: false, interactive: true });
+      });
+      document.getElementById('v2NotesQuickCreateBtn')?.addEventListener('click', () => openV2NoteDialog({}));
+      modal.querySelectorAll('[data-v2-notes-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setV2NotesActiveTab(btn.dataset.v2NotesTab));
+      });
+
+      const dlg = document.getElementById('v2NoteDialog');
+      if (dlg) {
+        dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          const isBackdrop = (e) => {
+            if (e.target !== dlg) return false;
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOut = false;
+          dlg.addEventListener('pointerdown', e => { pressedOut = isBackdrop(e); });
+          dlg.addEventListener('pointerup', e => { if (pressedOut && isBackdrop(e)) dlg.close(); pressedOut = false; });
+        }
+      }
+
+      ['v2NoteTitleInput', 'v2NoteBodyInput', 'v2NoteSummaryInput'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', () => syncAutoGrowTextarea(el));
+      });
+
+      document.getElementById('v2NoteCloseBtn')?.addEventListener('click', () => dlg?.close());
+      document.getElementById('v2NoteCancelBtn')?.addEventListener('click', () => dlg?.close());
+
+      document.getElementById('v2NoteSummarizeBtn')?.addEventListener('click', async () => {
+        setV2CalDialogError('v2NoteError', '');
+        const title = document.getElementById('v2NoteTitleInput').value.trim();
+        const bodyTxt = document.getElementById('v2NoteBodyInput').value.trim();
+        if (!bodyTxt && !title) {
+          setV2CalDialogError('v2NoteError', 'Özet çıkarmak için önce not içeriği yaz.');
+          return;
+        }
+        const btn = document.getElementById('v2NoteSummarizeBtn');
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Özetleniyor...';
+        try {
+          const summary = await summarizeTextWithGemini(`Bu notu Türkçe olarak 2-5 net madde halinde özetle:\n\nBaşlık: ${title}\n\n${bodyTxt}`);
+          const sumEl = document.getElementById('v2NoteSummaryInput');
+          sumEl.value = summary;
+          document.getElementById('v2NoteSummaryWrap').classList.remove('hidden');
+          syncAutoGrowTextarea(sumEl);
+          showToast('AI özeti oluşturuldu!', 'success');
+        } catch (err) {
+          setV2CalDialogError('v2NoteError', err?.message || 'Özet çıkarılamadı');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = prev;
+        }
+      });
+
+      document.getElementById('v2NotePushNbBtn')?.addEventListener('click', async () => {
+        setV2CalDialogError('v2NoteError', '');
+        const id = document.getElementById('v2NoteId').value;
+        const title = document.getElementById('v2NoteTitleInput').value.trim();
+        const bodyTxt = document.getElementById('v2NoteBodyInput').value.trim();
+        const cat = document.getElementById('v2NoteCategorySelect').value || 'Genel';
+        const summary = document.getElementById('v2NoteSummaryInput').value.trim();
+        const pinned = document.getElementById('v2NotePinnedCb').checked;
+        if (!title && !bodyTxt) {
+          setV2CalDialogError('v2NoteError', 'Göndermeden önce not içeriği yaz.');
+          return;
+        }
+        const btn = document.getElementById('v2NotePushNbBtn');
+        btn.disabled = true;
+        btn.textContent = 'Gönderiliyor...';
+        try {
+          const now = Date.now();
+          let note = id ? (state.v2Notes.notes || []).find(n => n.id === id) : null;
+          if (!note) {
+            note = { id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`, createdAt: now };
+            state.v2Notes.notes.unshift(note);
+            document.getElementById('v2NoteId').value = note.id;
+          }
+          Object.assign(note, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, summary, category: cat, pinned, updatedAt: now });
+          await pushSingleNoteToNotebook(note, false);
+          document.getElementById('v2NoteSyncedBadge').classList.remove('hidden');
+          renderV2NotesModal();
+        } catch (err) {
+          setV2CalDialogError('v2NoteError', err?.message || 'Notebook\'a gönderilemedi');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '☁️ Notebook\'a Gönder';
+        }
+      });
+
+      document.getElementById('v2NoteForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        setV2CalDialogError('v2NoteError', '');
+        const id = document.getElementById('v2NoteId').value;
+        const title = document.getElementById('v2NoteTitleInput').value.trim();
+        const bodyTxt = document.getElementById('v2NoteBodyInput').value.trim();
+        const cat = document.getElementById('v2NoteCategorySelect').value || 'Genel';
+        const summary = document.getElementById('v2NoteSummaryInput').value.trim();
+        const pinned = document.getElementById('v2NotePinnedCb').checked;
+        if (!title && !bodyTxt) {
+          setV2CalDialogError('v2NoteError', 'Lütfen başlık veya not içeriği gir.');
+          return;
+        }
+        const now = Date.now();
+        if (id) {
+          const existing = (state.v2Notes.notes || []).find(n => n.id === id);
+          if (existing) {
+            Object.assign(existing, { title: title || bodyTxt.slice(0, 48), body: bodyTxt, summary, category: cat, pinned, updatedAt: now });
+          }
+        } else {
+          state.v2Notes.notes.unshift({
+            id: `note_${now}_${Math.random().toString(36).slice(2, 6)}`,
+            title: title || bodyTxt.slice(0, 48),
+            body: bodyTxt,
+            summary,
+            category: cat,
+            pinned,
+            createdAt: now,
+            updatedAt: now,
+            notebookId: '',
+            notebookSourceName: ''
+          });
+        }
+        saveV2NotesState();
+        renderV2NotesModal();
+        dlg?.close();
+        showToast(id ? 'Not güncellendi!' : 'Not kaydedildi!', 'success');
+      });
+
+      document.getElementById('v2NoteDeleteBtn')?.addEventListener('click', async () => {
+        const id = document.getElementById('v2NoteId').value;
+        if (!id || !confirm('Bu notu silmek istiyor musun?')) return;
+        const found = (state.v2Notes.notes || []).find(n => n.id === id);
+        if (found?.notebookSourceName && (state.driveBackup?.clientId || '').trim()) {
+          await deleteGoogleNotebookSource(found.notebookSourceName).catch(() => {});
+        }
+        state.v2Notes.notes = (state.v2Notes.notes || []).filter(n => n.id !== id);
+        saveV2NotesState();
+        renderV2NotesModal();
+        dlg?.close();
+        showToast('Not silindi', 'info');
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden') && !dlg?.open) {
+          modal.classList.add('hidden');
+        }
+      });
+    }
+
+    window.openV2NotesModal = function(tab = 'notes') {
+      const modal = document.getElementById('v2NotesModal');
+      if (!modal) return;
+      bindV2NotesModalOnce();
+      modal.classList.remove('hidden');
+      setV2NotesActiveTab(tab === 'notebook' ? 'notebook' : 'notes');
+      if ((state.driveBackup?.clientId || '').trim() && (Date.now() - (state.v2Notes?.lastSyncTs || 0) > 10 * 60 * 1000)) {
+        syncGoogleNotebooksAndSources({ silent: true, interactive: false }).catch(() => {});
       }
     };
 
