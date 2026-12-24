@@ -9038,11 +9038,210 @@
       STORAGE_KEYS.FEED_EXPIRED_LOG,
       STORAGE_KEYS.DAILY_FEED
     ];
+    const DISPOSABLE_CACHE_KEY_SET = new Set(DISPOSABLE_CACHE_KEYS);
+    const NOVMA_CACHE_DB_NAME = 'novma_cache_db';
+    const NOVMA_CACHE_STORE = 'caches';
+    let _novmaCacheDbDisabled = false;
+    let _idbCacheSizes = {};
+    let _memExpiredFeedLog = null;
+
+    function openNovmaCacheDb() {
+      return new Promise(resolve => {
+        if (_novmaCacheDbDisabled || typeof indexedDB === 'undefined') return resolve(null);
+        try {
+          const req = indexedDB.open(NOVMA_CACHE_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(NOVMA_CACHE_STORE)) {
+              req.result.createObjectStore(NOVMA_CACHE_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => {
+            _novmaCacheDbDisabled = true;
+            resolve(null);
+          };
+          req.onblocked = () => resolve(null);
+        } catch {
+          _novmaCacheDbDisabled = true;
+          resolve(null);
+        }
+      });
+    }
+
+    function idbCachePut(key, val, approxBytes) {
+      if (typeof approxBytes === 'number' && approxBytes >= 0) {
+        _idbCacheSizes[key] = approxBytes;
+      }
+      return openNovmaCacheDb().then(db => {
+        if (!db) return false;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(NOVMA_CACHE_STORE, 'readwrite');
+            tx.objectStore(NOVMA_CACHE_STORE).put({ val, bytes: approxBytes || 0, savedAt: Date.now() }, key);
+            tx.oncomplete = () => {
+              try { db.close(); } catch {}
+              // Remove old localStorage copy ONLY after IndexedDB write commits cleanly
+              try { localStorage.removeItem(key); } catch {}
+              resolve(true);
+            };
+            tx.onerror = () => {
+              try { db.close(); } catch {}
+              resolve(false);
+            };
+          } catch {
+            try { db.close(); } catch {}
+            resolve(false);
+          }
+        });
+      });
+    }
+
+    function idbCacheGetAll() {
+      return openNovmaCacheDb().then(db => {
+        if (!db) return null;
+        return new Promise(resolve => {
+          try {
+            const out = {};
+            const tx = db.transaction(NOVMA_CACHE_STORE, 'readonly');
+            const store = tx.objectStore(NOVMA_CACHE_STORE);
+            const curReq = store.openCursor();
+            curReq.onsuccess = e => {
+              const cursor = e.target.result;
+              if (cursor) {
+                out[cursor.key] = cursor.value;
+                cursor.continue();
+              }
+            };
+            tx.oncomplete = () => { try { db.close(); } catch {} resolve(out); };
+            tx.onerror = () => { try { db.close(); } catch {} resolve(null); };
+          } catch {
+            try { db.close(); } catch {}
+            resolve(null);
+          }
+        });
+      });
+    }
+
+    function idbCacheClearAll() {
+      _idbCacheSizes = {};
+      _memExpiredFeedLog = { news: {}, media: {} };
+      return openNovmaCacheDb().then(db => {
+        if (!db) return false;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(NOVMA_CACHE_STORE, 'readwrite');
+            tx.objectStore(NOVMA_CACHE_STORE).clear();
+            tx.oncomplete = () => { try { db.close(); } catch {} resolve(true); };
+            tx.onerror = () => { try { db.close(); } catch {} resolve(false); };
+          } catch {
+            try { db.close(); } catch {}
+            resolve(false);
+          }
+        });
+      });
+    }
+
+    async function hydrateDisposableCachesFromIdb() {
+      const records = await idbCacheGetAll();
+      if (!records) return false;
+      let changed = false;
+      const newSizes = {};
+
+      for (const key of DISPOSABLE_CACHE_KEYS) {
+        const rec = records[key];
+        let lsRaw = null;
+        let lsVal = null;
+        try {
+          lsRaw = localStorage.getItem(key);
+          if (lsRaw) lsVal = JSON.parse(lsRaw);
+        } catch {}
+
+        if (rec && rec.val !== undefined) {
+          const b = Number(rec.bytes) || ((key.length + (JSON.stringify(rec.val) || '').length) * 2);
+          newSizes[key] = b;
+          const v = rec.val;
+          if (key === STORAGE_KEYS.NEWS_CACHE) {
+            const curTs = Number(state.newsCache?.lastWaveTs) || 0;
+            const idbTs = Number(v?.lastWaveTs) || 0;
+            const curLen = Array.isArray(state.newsCache?.items) ? state.newsCache.items.length : 0;
+            const idbLen = Array.isArray(v?.items) ? v.items.length : 0;
+            if (idbLen && (!curLen || idbTs >= curTs)) {
+              state.newsCache = v;
+              changed = true;
+            }
+          } else if (key === STORAGE_KEYS.FEED_VIDEO_CACHE) {
+            const curTs = Number(state.v2FeedVideoCache?.lastWaveTs || state.v2FeedVideoCache?.ts) || 0;
+            const idbTs = Number(v?.lastWaveTs || v?.ts) || 0;
+            const curLen = Array.isArray(state.v2FeedVideoCache?.items) ? state.v2FeedVideoCache.items.length : 0;
+            const idbLen = Array.isArray(v?.items) ? v.items.length : 0;
+            if (idbLen && (!curLen || idbTs >= curTs)) {
+              state.v2FeedVideoCache = v;
+              changed = true;
+            }
+          } else if (key === STORAGE_KEYS.FEED_SHORTS_CACHE) {
+            const normalized = typeof normalizeShortsCache === 'function' ? normalizeShortsCache(v) : v;
+            const curTs = Number(state.v2FeedShortsCache?.ts) || 0;
+            const idbTs = Number(normalized?.ts) || 0;
+            const curTopics = Object.keys(state.v2FeedShortsCache?.byTopic || {}).length;
+            const idbTopics = Object.keys(normalized?.byTopic || {}).length;
+            if (idbTopics && (!curTopics || idbTs >= curTs)) {
+              state.v2FeedShortsCache = normalized;
+              changed = true;
+            }
+          } else if (key === STORAGE_KEYS.DAILY_FEED) {
+            if (v && (!state.dailyFeed || String(v.date || '') >= String(state.dailyFeed.date || ''))) {
+              state.dailyFeed = v;
+              changed = true;
+            }
+          } else if (key === STORAGE_KEYS.FEED_EXPIRED_LOG) {
+            if (v && typeof v === 'object') {
+              _memExpiredFeedLog = v;
+            }
+          }
+          // Clean up any leftover localStorage copy once IDB already holds this key
+          if (lsRaw !== null) {
+            try { localStorage.removeItem(key); } catch {}
+          }
+        } else if (lsRaw && lsVal !== null) {
+          // One-time safe migration: move existing localStorage cache into IndexedDB
+          const bytes = (key.length + lsRaw.length) * 2;
+          newSizes[key] = bytes;
+          if (key === STORAGE_KEYS.FEED_EXPIRED_LOG) _memExpiredFeedLog = lsVal;
+          await idbCachePut(key, lsVal, bytes);
+        }
+      }
+
+      _idbCacheSizes = newSizes;
+      if (changed) {
+        if (typeof buildTickerItems === 'function') buildTickerItems();
+        if (typeof renderV2Stories === 'function') renderV2Stories();
+        if (typeof updateDailyBadge === 'function') updateDailyBadge();
+        const feedOpen = !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden');
+        if (feedOpen && !state.v2PlayingInlineVideoId && typeof renderDailyFeedPage === 'function') {
+          renderDailyFeedPage();
+        }
+      }
+      if (typeof renderStorageMonitorUI === 'function') renderStorageMonitorUI();
+      return changed;
+    }
 
     let _lastQuotaWarnTs = 0;
     function saveJSON(key, val) {
       const serialized = JSON.stringify(val);
       if (CRITICAL_VAULT_KEYS.has(key)) scheduleCriticalStateVaultSave();
+      // Route disposable Feed caches directly into IndexedDB to keep localStorage lean
+      if (DISPOSABLE_CACHE_KEY_SET.has(key)) {
+        if (key === STORAGE_KEYS.FEED_EXPIRED_LOG) _memExpiredFeedLog = val || { news: {}, media: {} };
+        if (!_novmaCacheDbDisabled && typeof indexedDB !== 'undefined') {
+          const approxBytes = (key.length + (serialized ? serialized.length : 0)) * 2;
+          idbCachePut(key, val, approxBytes).then(ok => {
+            if (!ok) {
+              try { localStorage.setItem(key, serialized); } catch {}
+            }
+          });
+          return true;
+        }
+      }
       try {
         localStorage.setItem(key, serialized);
         return true;
@@ -10723,7 +10922,7 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
     }
 
     function loadExpiredFeedLog(now = Date.now()) {
-      const raw = loadJSON(STORAGE_KEYS.FEED_EXPIRED_LOG, { news: {}, media: {} }) || {};
+      const raw = _memExpiredFeedLog || loadJSON(STORAGE_KEYS.FEED_EXPIRED_LOG, { news: {}, media: {} }) || {};
       const news = {};
       const media = {};
       if (raw.news && typeof raw.news === 'object') {
@@ -14124,7 +14323,8 @@ Return ONLY the 3 complete English paragraphs.`;
     function getLocalStorageReport() {
       const rows = [];
       let totalBytes = 0;
-      let cacheBytes = 0;
+      let lsCacheBytes = 0;
+      let idbCacheBytes = 0;
       const cacheSet = new Set(typeof DISPOSABLE_CACHE_KEYS !== 'undefined' ? DISPOSABLE_CACHE_KEYS : []);
       try {
         for (let i = 0; i < localStorage.length; i++) {
@@ -14135,13 +14335,24 @@ Return ONLY the 3 complete English paragraphs.`;
           const bytes = (k.length + v.length) * 2;
           totalBytes += bytes;
           const isCache = cacheSet.has(k);
-          if (isCache) cacheBytes += bytes;
-          rows.push({ key: k, label: NOVMA_LS_LABELS[k] || k, bytes, isCache });
+          if (isCache) lsCacheBytes += bytes;
+          rows.push({ key: k, label: NOVMA_LS_LABELS[k] || k, bytes, isCache, storage: 'ls' });
         }
       } catch {}
+      try {
+        const idbMap = typeof _idbCacheSizes === 'object' && _idbCacheSizes ? _idbCacheSizes : {};
+        Object.entries(idbMap).forEach(([k, sz]) => {
+          const bytes = Math.max(0, Number(sz) || 0);
+          if (bytes > 0) {
+            idbCacheBytes += bytes;
+            rows.push({ key: `idb:${k}`, label: NOVMA_LS_LABELS[k] || k, bytes, isCache: true, storage: 'idb' });
+          }
+        });
+      } catch {}
       rows.sort((a, b) => b.bytes - a.bytes);
+      const cacheBytes = lsCacheBytes + idbCacheBytes;
       const pct = Math.min(100, Math.round((totalBytes / NOVMA_LS_SAFE_BUDGET_BYTES) * 100));
-      return { totalBytes, cacheBytes, pct, count: rows.length, top: rows.slice(0, 5) };
+      return { totalBytes, lsCacheBytes, idbCacheBytes, cacheBytes, pct, count: rows.length, top: rows.slice(0, 6) };
     }
 
     let _storageMonitorBound = false;
@@ -14173,7 +14384,7 @@ Return ONLY the 3 complete English paragraphs.`;
       const rep = getLocalStorageReport();
       const statusCls = rep.pct >= 80 ? 'error' : (rep.pct >= 60 ? 'warn' : 'ok');
       if (metaEl) {
-        metaEl.textContent = `localStorage: ${formatStorageBytesTr(rep.totalBytes)} / ~5.00 MB • Önbellek: ${formatStorageBytesTr(rep.cacheBytes)}`;
+        metaEl.textContent = `LS: ${formatStorageBytesTr(rep.totalBytes)} / ~5 MB • IDB önbellek: ${formatStorageBytesTr(rep.idbCacheBytes)}`;
       }
       if (pctEl) {
         pctEl.textContent = `${rep.pct}%`;
@@ -14205,7 +14416,7 @@ Return ONLY the 3 complete English paragraphs.`;
         listEl.innerHTML = rep.top.length
           ? rep.top.map(r => `
             <div class="flex items-center justify-between gap-2">
-              <span class="truncate min-w-0">${escapeHtml(r.label)}${r.isCache ? ' <span class="text-[9.5px] font-bold text-amber-600 dark:text-amber-400">(önbellek)</span>' : ''}</span>
+              <span class="truncate min-w-0">${escapeHtml(r.label)}${r.isCache ? ` <span class="text-[9.5px] font-bold ${r.storage === 'idb' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">(${r.storage === 'idb' ? 'IDB' : 'LS'} önbellek)</span>` : ''}</span>
               <span class="font-bold tabular-nums flex-shrink-0 text-[var(--v2-ink)]">${formatStorageBytesTr(r.bytes)}</span>
             </div>`).join('')
           : '<div class="text-[var(--v2-ink-muted)]">Henüz kayıtlı yerel veri yok.</div>';
@@ -14216,15 +14427,15 @@ Return ONLY the 3 complete English paragraphs.`;
           const used = Number(est?.usage) || 0;
           const quota = Number(est?.quota) || 0;
           if (quota > 0 && metaEl.isConnected) {
-            metaEl.textContent = `LS: ${formatStorageBytesTr(rep.totalBytes)} / ~5 MB • Önbellek: ${formatStorageBytesTr(rep.cacheBytes)} • IDB/Toplam: ${formatStorageBytesTr(used)}`;
+            metaEl.textContent = `LS: ${formatStorageBytesTr(rep.totalBytes)} / ~5 MB • IDB önbellek: ${formatStorageBytesTr(rep.idbCacheBytes)} • Toplam: ${formatStorageBytesTr(used)}`;
           }
         }).catch(() => {});
       }
     }
 
-    function clearDisposableCachesSafely() {
+    async function clearDisposableCachesSafely() {
       const before = getLocalStorageReport();
-      let removed = 0;
+      let removed = before.idbCacheBytes > 0 ? 1 : 0;
       (typeof DISPOSABLE_CACHE_KEYS !== 'undefined' ? DISPOSABLE_CACHE_KEYS : []).forEach(k => {
         try {
           if (localStorage.getItem(k) !== null) {
@@ -14233,14 +14444,16 @@ Return ONLY the 3 complete English paragraphs.`;
           }
         } catch {}
       });
+      if (typeof idbCacheClearAll === 'function') {
+        await idbCacheClearAll();
+      }
       if (state.newsCache) state.newsCache = { date: '', topicsKey: '', items: [] };
       if (state.v2FeedVideoCache) state.v2FeedVideoCache = { key: '', items: [], ts: 0, lastWaveTs: 0 };
       if (state.v2FeedShortsCache && state.v2FeedShortsCache.byTopic) {
         state.v2FeedShortsCache = { version: 2, ts: 0, byTopic: {} };
       }
       if (state.dailyFeed) state.dailyFeed = null;
-      const after = getLocalStorageReport();
-      const freed = Math.max(0, before.totalBytes - after.totalBytes);
+      const freed = Math.max(0, before.cacheBytes);
       renderStorageMonitorUI();
       if (typeof renderV2Stories === 'function') renderV2Stories();
       if (typeof buildTickerItems === 'function') buildTickerItems();
@@ -14601,7 +14814,7 @@ Return ONLY the 3 complete English paragraphs.`;
           id: 'storage',
           title: 'Depolama & Önbellek',
           status: stStatus,
-          detail: `${formatStorageBytesTr(stRep.totalBytes)} / ~5 MB (%${stRep.pct}) • Temizlenebilir önbellek: ${formatStorageBytesTr(stRep.cacheBytes)}${stTop}`
+          detail: `LS: ${formatStorageBytesTr(stRep.totalBytes)} / ~5 MB (%${stRep.pct}) • IDB önbellek: ${formatStorageBytesTr(stRep.idbCacheBytes)}${stTop}`
         });
 
         const okCnt = checks.filter(c => c.status === 'ok').length;
@@ -28734,7 +28947,7 @@ LIVE PHONE CALL STYLE RULES:
         btn.disabled = true;
       }
 
-      const swCode = `const CACHE_NAME = 'novma-pwa-v13';
+      const swCode = `const CACHE_NAME = 'novma-pwa-v14';
 const APP_SHELL = [
   './',
   './index2.html',
@@ -28904,6 +29117,7 @@ self.addEventListener('fetch', event => {
       // Restore API key + critical settings/groups/friends/rules from multi-layer vault
       await restorePersistedApiKey();
       await restoreCriticalStateVault();
+      await hydrateDisposableCachesFromIdb();
       state.groups = (state.groups || []).map(normalizeGroupRecord);
 
       window.addEventListener('pagehide', () => persistCriticalStateVaultNow());
