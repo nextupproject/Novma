@@ -6247,6 +6247,95 @@
     .v2-daily-check-banner.is-ok { border-color: rgba(16, 185, 129, 0.28); background: rgba(16, 185, 129, 0.06); }
     .v2-daily-check-banner.is-warn { border-color: rgba(245, 158, 11, 0.34); background: rgba(245, 158, 11, 0.08); }
     .v2-daily-check-banner.is-error { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.08); }
+    .v2-check-diagnose-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .v2-check-diagnose-btn:active { transform: scale(0.96); }
+    .v2-check-diagnose-btn.is-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.34);
+      color: #b45309;
+    }
+    html.dark .v2-check-diagnose-btn.is-warn { color: #fcd34d; }
+    .v2-check-diagnose-btn.is-error {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #be123c;
+    }
+    html.dark .v2-check-diagnose-btn.is-error { color: #fda4af; }
+    .v2-check-diag-dialog:modal {
+      overscroll-behavior: contain;
+      max-width: min(520px, calc(100vw - 24px));
+      width: 100%;
+    }
+    .v2-check-diag-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+    }
+    .v2-check-diag-card {
+      border-radius: 14px;
+      padding: 11px 12px;
+      border: 1px solid var(--v2-line);
+      background: var(--v2-surface-soft);
+    }
+    .v2-check-diag-card.is-ok { border-color: rgba(16, 185, 129, 0.34); background: rgba(16, 185, 129, 0.09); }
+    .v2-check-diag-card.is-warn { border-color: rgba(245, 158, 11, 0.34); background: rgba(245, 158, 11, 0.10); }
+    .v2-check-diag-card.is-error { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.09); }
+    .v2-check-diag-pre {
+      margin: 0;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .v2-diag-copy-wrap { position: relative; display: inline-flex; align-items: center; flex: 1; min-width: 0; }
+    .v2-diag-copy-tip {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-end: calc(100% + 6px);
+      transform: translateX(-50%);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--v2-ink);
+      color: var(--v2-surface);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .v2-diag-copy-btn[data-copied] + .v2-diag-copy-tip,
+    .v2-diag-copy-btn[data-failed] + .v2-diag-copy-tip { opacity: 1; }
+    .v2-diag-copy-btn .v2-ico-check { display: none; }
+    .v2-diag-copy-btn[data-copied] .v2-ico-copy { display: none; }
+    .v2-diag-copy-btn[data-copied] .v2-ico-check { display: inline-block; }
+    @media (prefers-reduced-motion: reduce) {
+      .v2-check-diagnose-btn, .v2-diag-copy-tip { transition: none; }
+    }
 
     /* Keyframes */
     @keyframes v2MsgIn {
@@ -8591,6 +8680,48 @@
         <button type="submit" id="v2NoteSaveBtn" class="px-5 min-h-[40px] rounded-full text-[13px] font-bold text-white" style="background:var(--v2-brand-grad);box-shadow:var(--v2-shadow-brand)">Kaydet</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- MODAL: SYSTEM CHECK DIAGNOSE & ANTIGRAVITY REPORT -->
+  <dialog id="v2CheckDiagDialog" class="v2-cal-dialog v2-check-diag-dialog" closedby="any" aria-labelledby="v2CheckDiagTitle">
+    <div class="v2-cal-dialog-head">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <h2 id="v2CheckDiagTitle" class="text-[15px] font-extrabold text-[var(--v2-ink)] truncate">Sistem Teşhisi</h2>
+          <span id="v2CheckDiagBadge" class="v2-cal-pill">KONTROL</span>
+        </div>
+        <p id="v2CheckDiagSub" class="text-[11.5px] text-[var(--v2-ink-muted)] mt-0.5 truncate">Otomatik kontrol &amp; Antigravity özeti</p>
+      </div>
+      <button type="button" id="v2CheckDiagCloseBtn" class="w-8 h-8 rounded-full bg-[var(--v2-surface-soft)] text-[var(--v2-ink-muted)] flex items-center justify-center flex-shrink-0" aria-label="Kapat">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="v2-cal-dialog-body space-y-3">
+      <div id="v2CheckDiagStatusCard" class="v2-check-diag-card">
+        <div id="v2CheckDiagVerdict" class="text-[12.5px] font-extrabold text-[var(--v2-ink)]">Kontrol ediliyor...</div>
+        <p id="v2CheckDiagExplain" class="text-[11.5px] text-[var(--v2-ink-muted)] leading-relaxed mt-1"></p>
+        <div id="v2CheckDiagFixActions" class="flex flex-wrap gap-2 mt-2.5 empty:hidden"></div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--v2-ink-muted)]">Hata Kodu &amp; Antigravity Raporu</span>
+          <code id="v2CheckDiagCodePill" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)]">—</code>
+        </div>
+        <pre id="v2CheckDiagCodeBlock" class="v2-check-diag-pre" tabindex="0">Hazırlanıyor...</pre>
+        <p class="text-[10.5px] leading-snug text-[var(--v2-ink-muted)]">Otomatik çözülemeyen durumlarda raporu kopyalayıp doğrudan Antigravity sohbetine yapıştır; hata kodu, kaynak ve özet tek seferde anlaşılır.</p>
+      </div>
+    </div>
+    <div class="v2-cal-dialog-foot">
+      <button type="button" id="v2CheckDiagRerunBtn" class="px-3.5 min-h-[40px] rounded-full text-[12.5px] font-bold bg-[var(--v2-surface-soft)] text-[var(--v2-ink-soft)] flex-shrink-0">Tekrar Dene</button>
+      <span class="v2-diag-copy-wrap">
+        <button type="button" id="v2CheckDiagCopyBtn" class="v2-diag-copy-btn w-full min-h-[40px] px-4 rounded-full text-[12.5px] font-bold text-white flex items-center justify-center gap-1.5" style="background:var(--v2-brand-grad);box-shadow:var(--v2-shadow-brand)">
+          <svg class="v2-ico-copy w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg class="v2-ico-check w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Antigravity için Kopyala</span>
+        </button>
+        <span id="v2CheckDiagCopyTip" class="v2-diag-copy-tip" role="status"></span>
+      </span>
+    </div>
   </dialog>
 
   <!-- MODAL: FEED POPUP VIDEO PLAYER -->
@@ -12167,7 +12298,7 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
       return [];
     }
 
-    async function fetchGeminiWebAndBlogNews(topicInfos, neededMap = {}, excludeTitles = []) {
+    async function fetchGeminiWebAndBlogNews(topicInfos, neededMap = {}, excludeTitles = [], usageOrigin = 'foreground') {
       if (!getActiveApiKey() || !topicInfos.length) return [];
       const targetSpecs = topicInfos.map(t => {
         const need = Math.max(1, neededMap[t.display] || 3);
@@ -12200,7 +12331,7 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
       const metaRes = await callGeminiAPI({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.45, maxOutputTokens: 4096 }
-      }, { task: 'word', usageAction: 'news', enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
+      }, { task: 'word', usageAction: 'news', usageOrigin, enableSearch: true, fastMode: true, returnMeta: true, suppressErrorToast: true });
 
       const rawText = typeof metaRes === 'string' ? metaRes : (metaRes?.text || '');
       if (!rawText) return [];
@@ -12704,7 +12835,7 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
         }
         if (aiTargets.length) {
           const excludeTitles = prevItems.slice(0, 24).map(a => a.title).filter(Boolean);
-          const aiArticles = await fetchGeminiWebAndBlogNews(aiTargets, neededMap, excludeTitles);
+          const aiArticles = await fetchGeminiWebAndBlogNews(aiTargets, neededMap, excludeTitles, opts.isAutoCycle ? 'auto_feed' : 'foreground');
           for (const a of aiArticles) {
             if (existingTitleKeys.has(dedupeKey(a.title))) continue;
             if (!perTopicBuckets[a.topic]) perTopicBuckets[a.topic] = [];
@@ -15589,7 +15720,16 @@ Return ONLY the 3 complete English paragraphs.`;
       news: 'Haber / Blog Arama',
       tts: 'Seslendirme (TTS)',
       daily_feed: 'Günlük Kelimeler',
+      summary: 'Not / AI Özet',
       test: 'API Testi'
+    };
+
+    const SAFE_BG_USAGE_ORIGINS = new Set(['auto_feed', 'proactive', 'quest']);
+    const USAGE_ORIGIN_LABELS = {
+      foreground: 'Ön plan kullanım',
+      auto_feed: 'Oto-akış yenileme',
+      proactive: 'AI arkadaş proaktif mesaj',
+      quest: 'Görev takibi'
     };
 
     function ensureUsageState() {
@@ -15608,7 +15748,7 @@ Return ONLY the 3 complete English paragraphs.`;
       return 'chat';
     }
 
-    function recordApiUsage(modelName, usageMeta, actionKey = 'chat', estFallback = null) {
+    function recordApiUsage(modelName, usageMeta, actionKey = 'chat', estFallback = null, origin = 'foreground') {
       const u = ensureUsageState();
       const pricing = MODEL_PRICING[modelName] || MODEL_PRICING['gemini-3.5-flash-lite'];
       let inTok = Number(usageMeta?.promptTokenCount) || 0;
@@ -15623,6 +15763,7 @@ Return ONLY the 3 complete English paragraphs.`;
       if (inTok === 0 && outTok === 0) return;
       const cost = (inTok / 1e6) * pricing.inPerM + (outTok / 1e6) * pricing.outPerM;
       const act = USAGE_ACTION_LABELS[actionKey] ? actionKey : 'chat';
+      const safeOrigin = USAGE_ORIGIN_LABELS[origin] ? origin : 'foreground';
 
       u.spentUsd = (Number(u.spentUsd) || 0) + cost;
       u.totalTokens = (Number(u.totalTokens) || 0) + inTok + outTok;
@@ -15638,6 +15779,7 @@ Return ONLY the 3 complete English paragraphs.`;
       u.recentEvents.push({
         ts: Date.now(),
         action: act,
+        origin: safeOrigin,
         model: modelName || 'unknown',
         inTok,
         outTok,
@@ -15707,14 +15849,19 @@ Return ONLY the 3 complete English paragraphs.`;
       return state.systemCheck;
     }
 
-    function recordSystemError(kind, msg) {
+    function recordSystemError(kind, msg, meta = null) {
       try {
         const sc = ensureSystemCheckState();
         const cleanMsg = String(msg || 'Bilinmeyen hata').replace(/\s+/g, ' ').trim().slice(0, 180);
+        const src = meta && (meta.source || meta.lineno)
+          ? `${String(meta.source || '').split('/').pop().slice(0, 48)}${meta.lineno ? ':' + meta.lineno : ''}${meta.colno ? ':' + meta.colno : ''}`
+          : '';
         const now = Date.now();
         const last = sc.errorLog[sc.errorLog.length - 1];
         if (last && last.msg === cleanMsg && now - last.ts < 5000) return;
-        sc.errorLog.push({ ts: now, kind: String(kind || 'error'), msg: cleanMsg });
+        const entry = { ts: now, kind: String(kind || 'error'), msg: cleanMsg };
+        if (src) entry.source = src;
+        sc.errorLog.push(entry);
         if (sc.errorLog.length > 30) sc.errorLog = sc.errorLog.slice(-30);
         saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
       } catch {}
@@ -15734,12 +15881,13 @@ Return ONLY the 3 complete English paragraphs.`;
       window._novmaErrorWatchersInstalled = true;
       window.addEventListener('error', (ev) => {
         if (ev?.target && ev.target !== window && (ev.target.tagName === 'IMG' || ev.target.tagName === 'SCRIPT')) return;
-        recordSystemError('error', ev?.message || 'JS Çalışma Hatası');
+        recordSystemError('error', ev?.message || 'JS Çalışma Hatası', { source: ev?.filename || '', lineno: ev?.lineno || 0, colno: ev?.colno || 0 });
       });
       window.addEventListener('unhandledrejection', (ev) => {
         const reason = ev?.reason?.message || String(ev?.reason || 'Promise hatası');
         if (/AbortError|Failed to fetch/i.test(reason)) return;
-        recordSystemError('rejection', reason);
+        const stackLine = String(ev?.reason?.stack || '').split('\n').find(l => l.includes('index2.html') || l.includes('.js')) || '';
+        recordSystemError('rejection', reason, stackLine ? { source: stackLine.trim().slice(0, 80) } : null);
       });
     }
 
@@ -15941,7 +16089,515 @@ Return ONLY the 3 complete English paragraphs.`;
       }
     }
 
+    let _checkDiagBound = false;
+    let _lastDiagCopyMsg = '';
+    let _diagCopyTimer = null;
+    let _activeDiagCheckId = '';
+    let _activeDiagReportText = '';
+
+    const NOVMA_BUILD_PATCHES = {
+      faviconParentNullFix: true,
+      safeBgUsageOrigins: true,
+      localQuestZeroApi: true
+    };
+
+    function formatActionBreakdown(events) {
+      const counts = {};
+      for (const e of events || []) {
+        const k = USAGE_ACTION_LABELS[e?.action] || e?.action || 'diğer';
+        counts[k] = (counts[k] || 0) + 1;
+      }
+      return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(', ');
+    }
+
+    function analyzeUsageAnomalies(dayAgo) {
+      const u = ensureUsageState();
+      const ev24 = (u.recentEvents || []).filter(e => e && e.ts >= dayAgo);
+      const spend24 = ev24.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      const budget = Math.max(0.5, Number(u.budgetUsd) || 5);
+      const remPct = Math.round((Math.max(0, budget - (Number(u.spentUsd) || 0)) / budget) * 100);
+
+      const safeBg24 = ev24.filter(e => SAFE_BG_USAGE_ORIGINS.has(e.origin));
+      const nonSafe24 = ev24.filter(e => !SAFE_BG_USAGE_ORIGINS.has(e.origin));
+      const nightAll = ev24.filter(e => {
+        const hr = new Date(e.ts).getHours();
+        return hr >= 2 && hr < 5;
+      });
+      const nightSafe = nightAll.filter(e => SAFE_BG_USAGE_ORIGINS.has(e.origin));
+      const nightNonSafe = nightAll.filter(e => !SAFE_BG_USAGE_ORIGINS.has(e.origin));
+
+      // Sliding 10-minute spike detector (non-safe background only)
+      const sortedTs = nonSafe24.map(e => Number(e.ts) || 0).sort((a, b) => a - b);
+      let maxBurst10m = 0;
+      let left = 0;
+      for (let right = 0; right < sortedTs.length; right++) {
+        while (sortedTs[right] - sortedTs[left] > 10 * 60 * 1000) left++;
+        const win = right - left + 1;
+        if (win > maxBurst10m) maxBurst10m = win;
+      }
+
+      const sc = ensureSystemCheckState();
+      const net24 = (sc.netEvents || []).filter(e => e && e.ts >= dayAgo);
+      const spam429 = net24.filter(e => e.status === 429).length;
+      const authErrs = net24.filter(e => e.status === 401 || e.status === 403).length;
+
+      return {
+        ev24,
+        safeBg24,
+        nonSafe24,
+        nightAll,
+        nightSafe,
+        nightNonSafe,
+        maxBurst10m,
+        spend24,
+        budget,
+        remPct,
+        spam429,
+        authErrs,
+        nightBreakdown: formatActionBreakdown(nightAll),
+        allBreakdown: formatActionBreakdown(ev24)
+      };
+    }
+
+    function deriveCheckErrorCode(checkId, checkObj, extra = {}) {
+      const msg = String(checkObj?.detail || extra?.lastMsg || '');
+      if (checkId === 'bugs') {
+        if (/parentElement\.textContent/i.test(msg)) return 'NOVMA-BUG-FAVICON-NULL';
+        if (/TypeError/i.test(msg)) return 'NOVMA-BUG-TYPEERROR';
+        if (/ReferenceError/i.test(msg)) return 'NOVMA-BUG-REFERROR';
+        return 'NOVMA-BUG-JS';
+      }
+      if (checkId === 'anomaly') {
+        if (extra?.remPct !== undefined && extra.remPct < 15) return 'NOVMA-USAGE-BUDGET-LOW';
+        if (extra?.maxBurst10m >= 25) return 'NOVMA-USAGE-RAPID-SPIKE';
+        if (/gece/i.test(msg)) return 'NOVMA-USAGE-NIGHT-BURST';
+        return 'NOVMA-USAGE-ANOMALY';
+      }
+      if (checkId === 'apis') {
+        const m = msg.match(/HTTP\s*(\d{3})/);
+        return m ? `NOVMA-API-HTTP-${m[1]}` : 'NOVMA-API-CONN';
+      }
+      if (checkId === 'models') return 'NOVMA-MODELS-OUTDATED';
+      if (checkId === 'github') return 'NOVMA-PWA-FILE-MISSING';
+      if (checkId === 'security') return /401|403/.test(msg) ? 'NOVMA-SEC-AUTH' : (/429/.test(msg) ? 'NOVMA-SEC-429' : 'NOVMA-SEC-WARN');
+      if (checkId === 'top_consumers') return 'NOVMA-USAGE-TOP-CONSUMER';
+      if (checkId === 'background' || checkId === 'storage') return 'NOVMA-STORAGE-HIGH';
+      if (checkId === 'calendar_tasks') return 'NOVMA-GCAL-SYNC';
+      if (checkId === 'web_push') return /sunucu|ulaşılamadı/i.test(msg) ? 'NOVMA-PUSH-SERVER' : 'NOVMA-PUSH-DEVICE';
+      if (checkId === 'notes_notebook') return 'NOVMA-NOTEBOOK-SYNC';
+      return `NOVMA-CHECK-${String(checkId || 'UNKNOWN').toUpperCase()}`;
+    }
+
+    function legacyCopyDiagText(text) {
+      const previousFocus = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: text });
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand('copy');
+      } finally {
+        field.remove();
+        previousFocus?.focus?.({ preventScroll: true });
+      }
+    }
+
+    function reportDiagCopyState(btn, tip, ok) {
+      if (!btn || !tip) return;
+      clearTimeout(_diagCopyTimer);
+      btn.removeAttribute('data-copied');
+      btn.removeAttribute('data-failed');
+      let message = ok ? 'Kopyalandı' : 'Kopyalanamadı';
+      if (message === _lastDiagCopyMsg) message += '\u00A0';
+      _lastDiagCopyMsg = message;
+      tip.textContent = '';
+      void btn.offsetWidth;
+      btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(() => { tip.textContent = message; });
+      _diagCopyTimer = setTimeout(() => {
+        btn.removeAttribute('data-copied');
+        btn.removeAttribute('data-failed');
+        tip.textContent = '';
+      }, 2200);
+    }
+
+    function buildAntigravityDiagnosticReport({ code, checkId, title, status, autoResult, summary, details = [] }) {
+      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'; } catch { return 'unknown'; } })();
+      const ua = String(navigator.userAgent || '').slice(0, 90);
+      const lines = [
+        `[NOVMA_DIAGNOSTIC]`,
+        `CODE: ${code}`,
+        `CHECK: ${checkId} (${title})`,
+        `STATUS: ${status}`,
+        `AUTO_FIX: ${autoResult}`,
+        `TIME: ${new Date().toISOString()} (${tz})`,
+        `ORIGIN: ${location.origin}${location.pathname}`,
+        `PATCHES: faviconNullFix=${NOVMA_BUILD_PATCHES.faviconParentNullFix}, safeBgOrigins=${NOVMA_BUILD_PATCHES.safeBgUsageOrigins}, questLocalOnly=${NOVMA_BUILD_PATCHES.localQuestZeroApi}`,
+        `SUMMARY: ${summary}`,
+        ...details.map(d => `DETAIL: ${d}`),
+        `UA: ${ua}`,
+        `[/NOVMA_DIAGNOSTIC]`
+      ];
+      return lines.join('\n');
+    }
+
+    function bindSystemCheckDiagOnce() {
+      if (_checkDiagBound) return;
+      _checkDiagBound = true;
+
+      document.getElementById('settingsCheckResultsList')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-check-diagnose]');
+        if (!btn) return;
+        e.preventDefault();
+        openSystemCheckDiagnose(btn.dataset.checkDiagnose);
+      });
+
+      const dlg = document.getElementById('v2CheckDiagDialog');
+      if (dlg) {
+        dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+        // Light-dismiss fallback for Safari (<dialog closedby="any">)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          let pressedOutside = false;
+          const isOutside = e => {
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          dlg.addEventListener('pointerdown', e => { pressedOutside = isOutside(e); });
+          dlg.addEventListener('pointerup', e => { if (pressedOutside && isOutside(e)) dlg.close(); });
+        }
+      }
+
+      document.getElementById('v2CheckDiagCloseBtn')?.addEventListener('click', () => {
+        document.getElementById('v2CheckDiagDialog')?.close();
+      });
+
+      document.getElementById('v2CheckDiagRerunBtn')?.addEventListener('click', () => {
+        if (_activeDiagCheckId) openSystemCheckDiagnose(_activeDiagCheckId);
+      });
+
+      document.getElementById('v2CheckDiagCopyBtn')?.addEventListener('click', async e => {
+        const btn = e.currentTarget;
+        const tip = document.getElementById('v2CheckDiagCopyTip');
+        const text = _activeDiagReportText || document.getElementById('v2CheckDiagCodeBlock')?.innerText?.trim() || '';
+        if (!text) return;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopyDiagText(text)) {
+            throw new Error('Copy failed');
+          }
+          reportDiagCopyState(btn, tip, true);
+        } catch {
+          const ok = legacyCopyDiagText(text);
+          reportDiagCopyState(btn, tip, ok);
+        }
+      });
+    }
+
+    function setDiagDialogActions(actions = []) {
+      const wrap = document.getElementById('v2CheckDiagFixActions');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      for (const act of actions) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = act.primary
+          ? 'min-h-[34px] px-3 rounded-full text-[11.5px] font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 transition'
+          : 'min-h-[34px] px-3 rounded-full text-[11.5px] font-bold bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-ink)]';
+        b.textContent = act.label;
+        b.addEventListener('click', act.onClick);
+        wrap.appendChild(b);
+      }
+    }
+
+    async function openSystemCheckDiagnose(checkId) {
+      bindSystemCheckDiagOnce();
+      const dlg = document.getElementById('v2CheckDiagDialog');
+      const titleEl = document.getElementById('v2CheckDiagTitle');
+      const badgeEl = document.getElementById('v2CheckDiagBadge');
+      const subEl = document.getElementById('v2CheckDiagSub');
+      const cardEl = document.getElementById('v2CheckDiagStatusCard');
+      const verdictEl = document.getElementById('v2CheckDiagVerdict');
+      const explainEl = document.getElementById('v2CheckDiagExplain');
+      const codePillEl = document.getElementById('v2CheckDiagCodePill');
+      const preEl = document.getElementById('v2CheckDiagCodeBlock');
+      if (!dlg) return;
+
+      _activeDiagCheckId = checkId;
+      const sc = ensureSystemCheckState();
+      const chk = (sc.checks || []).find(c => c.id === checkId) || { id: checkId, title: checkId, status: 'warn', detail: '' };
+
+      if (titleEl) titleEl.textContent = chk.title || 'Sistem Teşhisi';
+      if (subEl) subEl.textContent = 'Canlı kontrol ve güvenli düzeltme deneniyor...';
+      if (badgeEl) {
+        badgeEl.className = `v2-cal-pill ${chk.status === 'error' ? '' : 'is-brand'}`;
+        badgeEl.textContent = chk.status === 'error' ? 'SORUN' : (chk.status === 'warn' ? 'UYARI' : 'OK');
+      }
+      if (cardEl) cardEl.className = `v2-check-diag-card ${chk.status === 'error' ? 'is-error' : (chk.status === 'warn' ? 'is-warn' : 'is-ok')}`;
+      if (verdictEl) verdictEl.textContent = 'Otomatik teşhis çalışıyor...';
+      if (explainEl) explainEl.textContent = chk.detail || '';
+      if (codePillEl) codePillEl.textContent = deriveCheckErrorCode(checkId, chk);
+      if (preEl) preEl.textContent = 'Veriler toplanıyor...';
+      setDiagDialogActions([]);
+
+      if (!dlg.open) dlg.showModal();
+
+      const now = Date.now();
+      const dayAgo = now - 24 * 60 * 60 * 1000;
+      let code = deriveCheckErrorCode(checkId, chk);
+      let statusLabel = chk.status === 'error' ? 'SORUN' : (chk.status === 'warn' ? 'UYARI' : 'OK');
+      let autoResult = 'MANUAL_OR_ANTIGRAVITY_NEEDED';
+      let cardCls = chk.status === 'error' ? 'is-error' : (chk.status === 'warn' ? 'is-warn' : 'is-ok');
+      let verdict = 'Ek inceleme gerekiyor';
+      let explain = 'Bu uyarı otomatik olarak tamamen çözülemedi. Aşağıdaki özeti kopyalayıp Antigravity sohbetine yapıştırabilirsin.';
+      let details = [];
+      let actions = [];
+
+      if (checkId === 'bugs') {
+        const recent = (sc.errorLog || []).filter(e => e && e.ts >= dayAgo);
+        const last = recent[recent.length - 1] || (sc.errorLog || []).slice(-1)[0];
+        const isOldFaviconBug = recent.length > 0 && recent.every(e => /parentElement\.textContent/i.test(e.msg || ''));
+        code = deriveCheckErrorCode('bugs', chk, { lastMsg: last?.msg || '' });
+        const uniqueCounts = {};
+        for (const e of recent) {
+          const k = `${e.msg}${e.source ? ` @ ${e.source}` : ''}`;
+          uniqueCounts[k] = (uniqueCounts[k] || 0) + 1;
+        }
+        details = [
+          `recent_24h_count=${recent.length}`,
+          ...Object.entries(uniqueCounts).slice(0, 5).map(([k, v]) => `error(${v}x): ${k}`)
+        ];
+        if (isOldFaviconBug && NOVMA_BUILD_PATCHES.faviconParentNullFix) {
+          autoResult = 'PATCHED_IN_BUILD';
+          cardCls = 'is-ok';
+          statusLabel = 'DÜZELTİLDİ';
+          verdict = 'Bu favicon hatası yeni sürümde zaten düzeltildi';
+          explain = 'Eski kayıtlardaki "this.parentElement.textContent" hatası Feed ikon fallback kodundan geliyordu ve bu sürümde yamandı. Eski hata kaydını temizleyip tekrar kontrol edebilirsin.';
+          actions.push({
+            label: 'Eski Hata Kaydını Temizle',
+            primary: true,
+            onClick: async () => {
+              sc.errorLog = [];
+              saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
+              showToast('Eski hata kaydı temizlendi, yeniden kontrol ediliyor...', 'success');
+              dlg.close();
+              await runSystemHealthCheck({ manual: true, reason: 'diag_clear_bugs' });
+            }
+          });
+        } else if (recent.length === 0) {
+          autoResult = 'CLEAN';
+          cardCls = 'is-ok';
+          statusLabel = 'OK';
+          verdict = 'Son 24 saatte aktif JS hatası yok';
+          explain = 'Kayıt temiz görünüyor.';
+        } else {
+          verdict = `${recent.length} hata kaydedildi — kod düzeltmesi gerekebilir`;
+          explain = `Son hata: "${last?.msg || 'Bilinmiyor'}". Aşağıdaki raporu kopyalayıp Antigravity sohbetine yapıştırırsan satır ve kaynakla birlikte hemen düzeltilir.`;
+          actions.push({
+            label: 'Kayıtları Temizle (Yeniden İzle)',
+            primary: false,
+            onClick: async () => {
+              sc.errorLog = [];
+              saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
+              dlg.close();
+              await runSystemHealthCheck({ manual: true, reason: 'diag_reset_bugs' });
+            }
+          });
+        }
+      } else if (checkId === 'anomaly' || checkId === 'top_consumers') {
+        const a = analyzeUsageAnomalies(dayAgo);
+        code = deriveCheckErrorCode(checkId, chk, a);
+        const topAct = Object.entries(ensureUsageState().byAction || {})
+          .map(([k, v]) => ({ k, label: v.label || USAGE_ACTION_LABELS[k] || k, cost: Number(v.cost) || 0, req: Number(v.requests) || 0 }))
+          .filter(x => x.cost > 0 || x.req > 0)
+          .sort((x, y) => y.cost - x.cost)
+          .slice(0, 4);
+
+        details = [
+          `ev24=${a.ev24.length}, nonSafe24=${a.nonSafe24.length}, safeBg24=${a.safeBg24.length}`,
+          `night_02_05_total=${a.nightAll.length}, nightNonSafe=${a.nightNonSafe.length}, nightSafeBg=${a.nightSafe.length}`,
+          `night_breakdown=${a.nightBreakdown || 'yok'}`,
+          `all_24h_breakdown=${a.allBreakdown || 'yok'}`,
+          `max_burst_10m=${a.maxBurst10m}, spend24=$${a.spend24.toFixed(4)}, remBudget=${a.remPct}%, 401/403=${a.authErrs}, 429=${a.spam429}`,
+          `quest_tracker_api_calls=0 (yerel localStorage sayacı, güvenli)`,
+          ...topAct.map(x => `action: ${x.label} = $${x.cost.toFixed(4)} (${x.req}x)`)
+        ];
+
+        const looksSafe = a.spam429 === 0 && a.authErrs === 0 && a.spend24 <= a.budget * 0.25 && a.remPct >= 15 && a.maxBurst10m < 25;
+        if (checkId === 'anomaly' && looksSafe) {
+          autoResult = 'SAFE_ACTIVITY_CONFIRMED';
+          cardCls = 'is-ok';
+          statusLabel = 'GÜVENLİ';
+          verdict = 'Spam/saldırı yok — görev takibi 0 API isteği yapar';
+          explain = `Yeni görev takibi (v2Quests) tamamen yerel çalışır (0 Gemini API isteği). Gece 02:00–05:00 arası ${a.nightAll.length} istek (${a.nightBreakdown || 'detay yok'}) • 24s harcama: $${a.spend24.toFixed(4)} • 401/403: ${a.authErrs} • 429: ${a.spam429}.`;
+        } else if (checkId === 'anomaly') {
+          verdict = 'Yüksek yoğunluk veya bütçe/limit uyarısı';
+          explain = `24s içinde ${a.ev24.length} istek ($${a.spend24.toFixed(4)}), en yoğun 10 dk: ${a.maxBurst10m} istek, 429: ${a.spam429}. Antigravity ile incelemek için raporu kopyala.`;
+        } else {
+          verdict = 'API tüketim dağılımı özeti';
+          explain = topAct.map(x => `${x.label}: $${x.cost.toFixed(4)} (${x.req}x)`).join(' • ') || 'Kayıt yok.';
+        }
+      } else if (checkId === 'web_push') {
+        const pushUrl = typeof getNovmaPushBaseUrl === 'function' ? getNovmaPushBaseUrl() : '';
+        const perm = typeof Notification === 'function' ? Notification.permission : 'unsupported';
+        const subbed = Boolean(state.pushConfig?.subscribed);
+        let hStatus = 'yok', cStatus = 'yok', vapidOk = false;
+        if (pushUrl) {
+          try {
+            const [hr, cr] = await Promise.all([
+              fetchWithTimeout(`${pushUrl}/health`, {}, 5000),
+              fetchWithTimeout(`${pushUrl}/api/config`, {}, 5000)
+            ]);
+            hStatus = String(hr.status);
+            cStatus = String(cr.status);
+            const cd = cr.ok ? await cr.json().catch(() => ({})) : {};
+            vapidOk = Boolean(cd.configured);
+          } catch (err) {
+            hStatus = `ERR:${err?.message || 'timeout'}`;
+          }
+        }
+        details = [`pushUrl=${pushUrl || 'empty'}`, `health=${hStatus}`, `config=${cStatus}`, `vapid=${vapidOk}`, `permission=${perm}`, `subscribed=${subbed}`];
+        if (hStatus === '200' && cStatus === '200' && vapidOk) {
+          if (perm !== 'granted' || !subbed) {
+            verdict = 'Sunucu sağlıklı — bu cihazda bildirim aboneliği kapalı';
+            explain = `Cloud Run push sunucusu çalışıyor. Bu cihazda izin=${perm}, abonelik=${subbed ? 'var' : 'yok'}. Ayarlar → Bildirimler bölümünden açabilirsin.`;
+          } else {
+            autoResult = 'RECOVERED';
+            cardCls = 'is-ok';
+            statusLabel = 'OK';
+            verdict = 'Push sunucusu ve bu cihaz aboneliği sağlıklı';
+            explain = 'Anlık testte sorun görünmedi.';
+          }
+        } else {
+          verdict = 'Push sunucusu yanıt vermiyor veya yapılandırma eksik';
+          explain = `health=${hStatus}, config=${cStatus}, vapid=${vapidOk}. Raporu kopyalayıp Antigravity'ye gönder.`;
+        }
+      } else if (checkId === 'storage' || checkId === 'background') {
+        const rep = getLocalStorageReport();
+        details = [
+          `localStorage=${formatStorageBytesTr(rep.totalBytes)} (${rep.pct}%)`,
+          `idb_cache=${formatStorageBytesTr(rep.idbCacheBytes)}`,
+          `disposable_cache=${formatStorageBytesTr(rep.cacheBytes)}`,
+          ...rep.top.slice(0, 3).map(r => `top: ${r.label} = ${formatStorageBytesTr(r.bytes)}`)
+        ];
+        verdict = `Depolama: LS %${rep.pct} • Temizlenebilir önbellek: ${formatStorageBytesTr(rep.cacheBytes)}`;
+        explain = 'Notlar, kelimeler, takvim ve sohbetlere dokunmadan önbelleği güvenle temizleyebilirsin.';
+        if (rep.cacheBytes > 0) {
+          actions.push({
+            label: `Önbelleği Temizle (${formatStorageBytesTr(rep.cacheBytes)})`,
+            primary: true,
+            onClick: async () => {
+              await clearDisposableCachesSafely();
+              dlg.close();
+              await runSystemHealthCheck({ manual: true, reason: 'diag_clear_cache' });
+            }
+          });
+        }
+      } else if (checkId === 'apis' || checkId === 'models') {
+        const apiKey = getActiveApiKey();
+        if (!apiKey) {
+          verdict = 'Gemini API anahtarı tanımlı değil';
+          explain = 'Ayarlar → API Anahtarı bölümünden anahtarını girmen gerekiyor.';
+          details = ['apiKey=missing'];
+        } else {
+          try {
+            const t0 = performance.now();
+            const r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`, {}, 6500);
+            const ms = Math.round(performance.now() - t0);
+            details = [`gemini_http=${r.status}`, `latency_ms=${ms}`, `configured_models=${JSON.stringify(state.models || {})}`];
+            if (r.ok) {
+              const d = await r.json().catch(() => ({}));
+              const ids = new Set((d?.models || []).map(m => String(m.name || '').replace(/^models\//, '')));
+              const missing = ['chat', 'word', 'tutor'].filter(k => state.models?.[k] && !ids.has(state.models[k])).map(k => `${k}:${state.models[k]}`);
+              details.push(`listed_models=${ids.size}`, `missing=${missing.join(',') || 'none'}`);
+              if (!missing.length) {
+                autoResult = 'RECOVERED';
+                cardCls = 'is-ok';
+                statusLabel = 'OK';
+                verdict = `Gemini API ve modeller sağlıklı (${ms} ms)`;
+                explain = `${ids.size} model doğrulandı; aktif seçimler güncel.`;
+              } else {
+                verdict = `Eksik/eski model tespit edildi: ${missing.join(', ')}`;
+                explain = 'Ayarlar → Model bölümünden güncel bir model seçebilir veya raporu Antigravity ile paylaşabilirsin.';
+              }
+            } else {
+              verdict = `Gemini API HTTP ${r.status} döndürdü`;
+              explain = 'API anahtarı, kota veya bölge hatası olabilir. Raporu kopyalayıp Antigravity sohbetine yapıştır.';
+            }
+          } catch (err) {
+            details = [`error=${err?.message || 'network'}`];
+            verdict = 'Gemini API bağlantısı zaman aşımına uğradı';
+            explain = 'İnternet bağlantını kontrol et veya biraz sonra tekrar dene.';
+          }
+        }
+      } else if (checkId === 'github') {
+        const targets = ['./models.json', './manifest.json', './sw.js', './icon-192.png'];
+        const results = [];
+        for (const p of targets) {
+          try {
+            const r = await fetchWithTimeout(p, { cache: 'no-store' }, 4500);
+            results.push(`${p}=${r.status}`);
+          } catch {
+            results.push(`${p}=ERR`);
+          }
+        }
+        details = results;
+        const bad = results.filter(x => !x.endsWith('=200'));
+        if (!bad.length) {
+          autoResult = 'RECOVERED';
+          cardCls = 'is-ok';
+          statusLabel = 'OK';
+          verdict = 'Tüm PWA yayın dosyaları erişilebilir';
+          explain = results.join(' • ');
+        } else {
+          verdict = `Erişilemeyen dosya: ${bad.join(', ')}`;
+          explain = 'GitHub Pages yayını veya önbellek sorunu olabilir. Raporu Antigravity sohbetine yapıştır.';
+        }
+      } else {
+        // security, calendar_tasks, notes_notebook, app
+        details = [
+          `detail=${chk.detail || ''}`,
+          checkId === 'notes_notebook' ? `nbLastError=${state.v2Notes?.lastError || 'none'}, activeNb=${getActiveNotebookId() || 'none'}` : '',
+          checkId === 'calendar_tasks' ? `gcalConnected=${Boolean(state.gcal?.connected)}, manualDisconnect=${Boolean(state.gcal?.manualDisconnect)}, clientIdSet=${Boolean((state.driveBackup?.clientId || '').trim())}` : '',
+          checkId === 'security' ? `netEvents24=${(sc.netEvents || []).filter(e => e && e.ts >= dayAgo).map(e => `${e.kind}:${e.status}`).slice(-8).join(',') || 'none'}` : ''
+        ].filter(Boolean);
+        verdict = chk.detail || 'Detaylar aşağıda hazırlandı.';
+        explain = 'Otomatik düzeltilemediyse aşağıdaki raporu kopyalayıp Antigravity sohbetine yapıştır.';
+      }
+
+      const report = buildAntigravityDiagnosticReport({
+        code,
+        checkId,
+        title: chk.title || checkId,
+        status: statusLabel,
+        autoResult,
+        summary: verdict,
+        details
+      });
+      _activeDiagReportText = report;
+
+      if (subEl) subEl.textContent = autoResult === 'PATCHED_IN_BUILD' || autoResult === 'RECOVERED' || autoResult === 'SAFE_ACTIVITY_CONFIRMED' || autoResult === 'CLEAN'
+        ? 'Otomatik doğrulama tamamlandı'
+        : 'Antigravity için hazır hata özeti';
+      if (badgeEl) {
+        badgeEl.className = `v2-cal-pill ${cardCls === 'is-ok' ? 'is-ok' : (cardCls === 'is-warn' ? 'is-brand' : '')}`;
+        badgeEl.textContent = statusLabel;
+      }
+      if (cardEl) cardEl.className = `v2-check-diag-card ${cardCls}`;
+      if (verdictEl) verdictEl.textContent = verdict;
+      if (explainEl) explainEl.textContent = explain;
+      if (codePillEl) codePillEl.textContent = code;
+      if (preEl) preEl.textContent = report;
+      setDiagDialogActions(actions);
+    }
+
     function renderSystemCheckUI() {
+      bindSystemCheckDiagOnce();
       const sc = ensureSystemCheckState();
       const metaEl = document.getElementById('settingsCheckMeta');
       const sumEl = document.getElementById('settingsCheckSummaryBox');
@@ -15962,15 +16618,19 @@ Return ONLY the 3 complete English paragraphs.`;
           listEl.innerHTML = sc.checks.map(c => {
             const cls = c.status === 'ok' ? 'is-ok' : (c.status === 'warn' ? 'is-warn' : 'is-error');
             const badge = c.status === 'ok' ? 'OK' : (c.status === 'warn' ? 'UYARI' : 'SORUN');
+            const diagBtn = c.status !== 'ok'
+              ? `<button type="button" class="v2-check-diagnose-btn ${cls}" data-check-diagnose="${escapeHtml(c.id)}">Kontrol Et</button>`
+              : '';
             return `
               <div class="v2-check-item">
                 <span class="v2-check-dot ${cls}" aria-hidden="true"></span>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[12px] font-bold text-[var(--v2-ink)]">${escapeHtml(c.title)}</span>
-                    <span class="text-[10px] font-extrabold opacity-75">${badge}</span>
+                    <span class="text-[10px] font-extrabold opacity-75 flex-shrink-0">${badge}</span>
                   </div>
                   <div class="text-[11px] text-[var(--v2-ink-muted)] leading-snug mt-0.5 break-words">${escapeHtml(c.detail)}</div>
+                  ${diagBtn ? `<div class="mt-2 flex items-center justify-end">${diagBtn}</div>` : ''}
                 </div>
               </div>`;
           }).join('');
@@ -16118,28 +16778,27 @@ Return ONLY the 3 complete English paragraphs.`;
             : `Temiz • 0 güvensiz bağlantı • 401/403: ${authErrs}, 429: ${spam429} • PIN kilidi aktif.`
         });
 
-        // 6. Olağan dışı kullanım aktivitesi
+        // 6. Olağan dışı kullanım aktivitesi (güvenli arka plan & görev takibi ayrımı ile)
         const u = ensureUsageState();
-        const ev24 = (u.recentEvents || []).filter(e => e && e.ts >= dayAgo);
-        const spend24 = ev24.reduce((a, b) => a + (Number(b.cost) || 0), 0);
-        const budget = Math.max(0.5, Number(u.budgetUsd) || 5);
-        const remPct = Math.round((Math.max(0, budget - (Number(u.spentUsd) || 0)) / budget) * 100);
-        const nightBurst = ev24.filter(e => {
-          const hr = new Date(e.ts).getHours();
-          return hr >= 2 && hr < 5;
-        }).length;
+        const ua = analyzeUsageAnomalies(dayAgo);
         const anomalies = [];
-        if (ev24.length >= 120) anomalies.push(`yüksek yoğunluk (${ev24.length} istek/24s)`);
-        if (spend24 > budget * 0.25) anomalies.push(`24s içinde bütçenin %${Math.round((spend24 / budget) * 100)}'i harcandı`);
-        if (remPct < 15) anomalies.push(`kalan bütçe kritik (%${remPct})`);
-        if (nightBurst >= 35) anomalies.push(`gece yoğun kullanımı (${nightBurst} istek)`);
+        if (ua.nonSafe24.length >= 120) anomalies.push(`yüksek yoğunluk (${ua.nonSafe24.length} istek/24s)`);
+        if (ua.maxBurst10m >= 25) anomalies.push(`ani yoğunluk (${ua.maxBurst10m} istek/10dk)`);
+        if (ua.spend24 > ua.budget * 0.25) anomalies.push(`24s içinde bütçenin %${Math.round((ua.spend24 / ua.budget) * 100)}'i harcandı`);
+        if (ua.remPct < 15) anomalies.push(`kalan bütçe kritik (%${ua.remPct})`);
+        if (ua.nightNonSafe.length >= 35) {
+          anomalies.push(`gece yoğun kullanımı (${ua.nightNonSafe.length} istek${ua.nightBreakdown ? ': ' + ua.nightBreakdown : ''})`);
+        }
+        const safeNote = ua.safeBg24.length
+          ? ` • Güvenli oto-arka plan: ${ua.safeBg24.length}`
+          : '';
         checks.push({
           id: 'anomaly',
           title: 'Olağan Dışı Kullanım (24s)',
-          status: anomalies.length === 0 ? 'ok' : (remPct < 10 ? 'error' : 'warn'),
+          status: anomalies.length === 0 ? 'ok' : (ua.remPct < 10 ? 'error' : 'warn'),
           detail: anomalies.length === 0
-            ? `Normal • Son 24s: ${ev24.length} istek, $${spend24.toFixed(4)} • Kalan bütçe: %${remPct}.`
-            : `Dikkat: ${anomalies.join(' • ')}.`
+            ? `Normal • Son 24s: ${ua.ev24.length} istek, $${ua.spend24.toFixed(4)} • Kalan bütçe: %${ua.remPct}${safeNote} • Görev takibi: yerel (0 API).`
+            : `Dikkat: ${anomalies.join(' • ')}${safeNote} • Görev takibi: yerel (0 API).`
         });
 
         // 7. Aşırı API tüketen aksiyonlar
@@ -17204,7 +17863,7 @@ Return ONLY the 3 complete English paragraphs.`;
               const actKey = resolveUsageActionKey(task, options);
               const estIn = Math.ceil((JSON.stringify(body.contents || []).length + JSON.stringify(body.systemInstruction || '').length) / 4);
               const estOut = Math.ceil((text || '').length / 4);
-              recordApiUsage(model, data.usageMetadata, actKey, { inTok: estIn, outTok: estOut });
+              recordApiUsage(model, data.usageMetadata, actKey, { inTok: estIn, outTok: estOut }, options.usageOrigin || 'foreground');
               if (text) {
                 if (options.liveFast) {
                   state._cachedWorkingLiveModel = model;
@@ -17591,7 +18250,7 @@ RULES:
           text = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             generationConfig: { temperature: 0.92, maxOutputTokens: 110 }
-          }, { task: 'chat', enableSearch: false, fastMode: true, suppressErrorToast: !forceNow });
+          }, { task: 'chat', usageOrigin: forceNow ? 'foreground' : 'proactive', enableSearch: false, fastMode: true, suppressErrorToast: !forceNow });
         }
       } finally {
         state.spontaneousInFlight = false;
@@ -19439,7 +20098,7 @@ Return ONLY a JSON array (no markdown):
                 <div class="v2-post-rail">
                   <div class="v2-post-avatar">
                     ${faviconUrl
-                      ? `<img src="${escapeHtml(faviconUrl)}" alt="" class="w-5 h-5 rounded-sm object-contain" onerror="this.remove();this.parentElement.textContent='${escapeHtml(initial)}'" />`
+                      ? `<img src="${escapeHtml(faviconUrl)}" alt="" class="w-5 h-5 rounded-sm object-contain" data-fallback-initial="${escapeHtml(initial)}" onerror="var p=this.parentElement,i=this.dataset.fallbackInitial||'N';if(p)p.textContent=i;else this.remove();" />`
                       : escapeHtml(initial)}
                   </div>
                   <div class="v2-post-thread-line"></div>
@@ -19457,7 +20116,7 @@ Return ONLY a JSON array (no markdown):
                     ${summary ? `<p class="v2-post-excerpt">${escapeHtml(summary)}</p>` : ''}
                     ${safeCover ? `
                       <div class="v2-post-media">
-                        <img src="${escapeHtml(safeCover)}" alt="${escapeHtml(decodeHtmlEntities(n.title || ''))}" loading="lazy" decoding="async" onerror="this.parentElement.remove()" />
+                        <img src="${escapeHtml(safeCover)}" alt="${escapeHtml(decodeHtmlEntities(n.title || ''))}" loading="lazy" decoding="async" onerror="this.parentElement?.remove()" />
                       </div>` : ''}
                   </button>
                   <div class="v2-post-actions">
@@ -34964,7 +35623,7 @@ self.addEventListener('fetch', event => {
                     const u = typeof im === 'string' ? im : im.url;
                     const cap = typeof im === 'string' ? 'Gemini görsel' : (im.caption || 'Gemini görsel');
                     return `<div class="v2-gemini-resp-img-wrap">
-                      <img src="${escapeHtml(u)}" alt="${escapeHtml(cap)}" data-gemini-preview-img="${escapeHtml(u)}" data-gemini-preview-cap="${escapeHtml(cap)}" class="v2-gemini-resp-img" loading="lazy" onerror="this.parentElement.remove()" />
+                      <img src="${escapeHtml(u)}" alt="${escapeHtml(cap)}" data-gemini-preview-img="${escapeHtml(u)}" data-gemini-preview-cap="${escapeHtml(cap)}" class="v2-gemini-resp-img" loading="lazy" onerror="this.parentElement?.remove()" />
                     </div>`;
                   }).join('')}
                 </div>` : ''}
