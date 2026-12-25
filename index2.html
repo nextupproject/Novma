@@ -5546,6 +5546,120 @@
     }
     .v2-action-cancel:hover { background-color: var(--v2-surface-pill); color: var(--v2-ink); }
 
+    /* === Chat Swipe-to-Reply, Inline Translation & Multi-Word Phrase Tray === */
+    .msg-swipe-host {
+      position: relative;
+      touch-action: pan-y;
+    }
+    .msg-swipe-row {
+      position: relative;
+      z-index: 1;
+      will-change: transform;
+    }
+    .msg-swipe-row.is-settling {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .msg-swipe-reply-badge {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      color: var(--v2-ink-muted);
+      box-shadow: var(--v2-shadow-xs);
+      opacity: 0;
+      transform: translateY(-50%) scale(0.55);
+      pointer-events: none;
+      z-index: 0;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .msg-swipe-reply-badge.is-ready {
+      background-color: var(--v2-brand);
+      border-color: var(--v2-brand);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(91, 78, 245, 0.55);
+    }
+    .msg-inline-translation {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .msg-inline-translation.is-user {
+      border-top-color: rgba(255, 255, 255, 0.26);
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .msg-inline-translation.is-peer {
+      color: #334155;
+    }
+    html.dark .msg-inline-translation.is-peer {
+      border-top-color: rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+    }
+    .msg-inline-tr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      opacity: 0.78;
+    }
+    .msg-inline-tr-close {
+      padding: 1px 5px;
+      border-radius: 6px;
+      line-height: 1.2;
+      opacity: 0.8;
+    }
+    .msg-inline-tr-close:hover { opacity: 1; background: rgba(148, 163, 184, 0.18); }
+    #messagesContainer.chat-multi-word-active .word-token {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      text-decoration: underline dotted rgba(99, 102, 241, 0.45);
+      text-underline-offset: 3px;
+    }
+    #messagesContainer.chat-multi-word-active .word-token.is-v2-picked {
+      text-decoration: none;
+    }
+    .chat-phrase-tray {
+      margin: 0 12px 8px;
+      padding: 10px 12px;
+      border-radius: 20px;
+      background-color: var(--v2-surface);
+      border: 1px solid rgba(91, 78, 245, 0.35);
+      box-shadow: var(--v2-shadow-popover);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      animation: v2SheetUp 0.16s var(--v2-ease);
+    }
+    .chat-phrase-tray-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--v2-ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.38;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .msg-swipe-row.is-settling { transition-duration: 0.01ms !important; }
+      .chat-phrase-tray { animation: none !important; }
+    }
+
     /* === Modern Digital Library (#tabLibrary) === */
     .v2-lib-hero {
       background:
@@ -6749,6 +6863,22 @@
               <button type="button" data-gif-cat="sad crying sorry" class="gif-cat-chip px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold whitespace-nowrap flex-shrink-0">😭 Üzgün</button>
             </div>
             <div id="gifResultsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-56 sm:max-h-64 overflow-y-auto chat-scroll"></div>
+          </div>
+        </div>
+
+        <!-- Floating Multi-Word Phrase Selection Tray (long-press any word in chat) -->
+        <div id="chatPhraseTray" class="hidden chat-phrase-tray" role="region" aria-label="Çoklu kelime seçimi">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-0.5">Çoklu Kelime Seçimi • Bitiş kelimesine dokun</div>
+              <div id="chatPhraseTrayText" class="chat-phrase-tray-text"></div>
+            </div>
+            <button type="button" id="chatPhraseCloseBtn" aria-label="Seçimi kapat" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✕</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="chatPhraseTranslateBtn" class="v2-btn-primary flex-1" style="min-height:38px;font-size:13px">Cümleyi Çevir</button>
+            <button type="button" id="chatPhraseSpeakBtn" class="v2-reader-pill" style="min-height:38px">🔊 Dinle</button>
+            <button type="button" id="chatPhraseCopyBtn" class="v2-reader-pill" style="min-height:38px" title="Kopyala" aria-label="Seçimi kopyala">📋</button>
           </div>
         </div>
 
@@ -8399,6 +8529,47 @@
         <p class="text-[11px] text-slate-400">Kulağa yaslama kilidi aktif • Açmak için çift dokun</p>
       </div>
     </div>
+
+    <!-- Offline / Unavailable Screen Overlay (prevents starting a call when target is offline) -->
+    <div id="liveCallUnavailableView" class="hidden fixed inset-0 z-[55] bg-gradient-to-b from-[#171326] via-[#100d1f] to-[#080711] text-white flex flex-col justify-between px-6 safe-top" style="padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) * 0.85));" role="dialog" aria-modal="true" aria-labelledby="liveCallUnavailName">
+      <div class="w-full max-w-md mx-auto flex items-center justify-between">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/12 text-[11.5px] font-bold tracking-wide text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span>NOVMA Call</span>
+        </span>
+        <button id="closeLiveCallUnavailTopBtn" type="button" aria-label="Kapat" class="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/12 text-slate-200 flex items-center justify-center transition">✕</button>
+      </div>
+
+      <div class="flex-1 flex flex-col items-center justify-center text-center gap-5 w-full max-w-md mx-auto py-4">
+        <div class="relative flex items-center justify-center">
+          <div id="liveCallUnavailAvatar" class="relative w-36 h-36 rounded-full overflow-hidden ring-[3.5px] ring-slate-500/50 shadow-2xl bg-slate-900 grayscale-[0.55] opacity-85"></div>
+          <span class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-slate-800 border-2 border-[#120f21] flex items-center justify-center text-slate-300 shadow-lg" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+          </span>
+        </div>
+
+        <div id="liveCallUnavailGroupStrip" class="hidden flex items-center justify-center gap-2 flex-wrap"></div>
+
+        <div class="space-y-2 max-w-xs">
+          <h3 id="liveCallUnavailName" class="text-[28px] font-extrabold tracking-tight text-white leading-tight">Alex</h3>
+          <p id="liveCallUnavailSub" class="text-[13.5px] text-slate-300/80 font-medium">London • Friend • 03:00</p>
+          <div class="pt-1">
+            <span id="liveCallUnavailBadge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-500/20 border border-slate-400/30 text-[12.5px] font-bold text-slate-200">
+              <span>Şu an müsait değil</span>
+            </span>
+          </div>
+          <p id="liveCallUnavailDesc" class="pt-2 text-[13px] text-slate-300/75 leading-relaxed">Çevrimdışı olduğu için arama başlatılmadı. Müsait olduğunda tekrar arayabilir veya mesaj bırakabilirsin.</p>
+        </div>
+      </div>
+
+      <div class="w-full max-w-md mx-auto flex flex-col gap-2.5">
+        <button id="liveCallUnavailMsgBtn" type="button" class="w-full min-h-[50px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-[14.5px] font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 transition active:scale-[0.98]">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Mesaj Bırak</span>
+        </button>
+        <button id="liveCallUnavailCloseBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-white/[0.09] hover:bg-white/[0.15] border border-white/12 text-slate-100 text-[14px] font-bold transition active:scale-[0.98]">Kapat</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: COMPACT CHAT ACTION POPUP (LONG-PRESS / PIN / CLEAR / DELETE) -->
@@ -8445,6 +8616,25 @@
       </div>
 
       <button id="cancelDeleteActionBtn" type="button" class="v2-action-cancel">Vazgeç</button>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP-STYLE SINGLE MESSAGE DELETE CONFIRMATION -->
+  <div id="deleteMsgConfirmModal" class="hidden fixed inset-0 z-50 v2-modal-scrim flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-labelledby="deleteMsgConfirmTitle">
+    <div class="v2-action-popup w-full max-w-[292px] p-4 space-y-3">
+      <div class="space-y-1">
+        <h3 id="deleteMsgConfirmTitle" class="font-extrabold text-[15px] tracking-tight text-[var(--v2-ink)]">Mesaj silinsin mi?</h3>
+        <p id="deleteMsgConfirmPreview" class="text-[12px] text-[var(--v2-ink-muted)] line-clamp-2 leading-relaxed">Bu mesaj sohbetten kalıcı olarak silinecek.</p>
+      </div>
+      <div class="space-y-2">
+        <button id="confirmDeleteSingleMsgBtn" type="button" class="v2-action-row is-danger justify-center">
+          <span class="v2-action-ico" aria-hidden="true">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </span>
+          <span class="v2-action-title">Mesajı Sil</span>
+        </button>
+        <button id="cancelDeleteSingleMsgBtn" type="button" class="v2-action-cancel">Vazgeç</button>
+      </div>
     </div>
   </div>
 
@@ -9343,6 +9533,12 @@
       friendRules: loadJSON(STORAGE_KEYS.FRIEND_RULES, {}),
       replyingToMsg: null,
       activeReactionPickerMsgId: null,
+      translatingMsgIds: {},
+      chatMultiWordMsgId: null,
+      chatMultiWordAnchorIdx: -1,
+      chatSelectedWords: [],
+      pendingDeleteMsgId: null,
+      _chatMultiWordJustOpenedTs: 0,
       dailyFeed: loadJSON(STORAGE_KEYS.DAILY_FEED, null),
       topics: loadJSON(STORAGE_KEYS.TOPICS, ['#AI', '#Design', 'theverge.com']),
       newsCache: loadJSON(STORAGE_KEYS.NEWS_CACHE, null),
@@ -19621,6 +19817,7 @@ Return ONLY valid JSON:
         saveJSON(STORAGE_KEYS.HIDDEN_CHATS, state.hiddenChats);
       }
       clearReplyToMessage();
+      clearChatMultiWordSelection();
       state.activeReactionPickerMsgId = null;
       saveJSON(STORAGE_KEYS.UNREAD, state.unread);
 
@@ -19689,6 +19886,369 @@ Return ONLY valid JSON:
           lookupWord(el.dataset.word);
         });
       });
+    }
+
+    // === Chat Multi-Word Selection (long-press a word -> select span -> translate sentence) ===
+    function getChatSelectedPhraseText(containerEl = null) {
+      const root = containerEl || document.getElementById('messagesContainer');
+      const picked = Array.isArray(state.chatSelectedWords) ? state.chatSelectedWords : [];
+      if (!picked.length) return '';
+      if (root && state.chatMultiWordMsgId) {
+        const bubble = root.querySelector(`[data-msg-id="${CSS.escape ? CSS.escape(state.chatMultiWordMsgId) : state.chatMultiWordMsgId.replace(/"/g, '\\"')}"]`);
+        if (bubble) {
+          const toks = [...bubble.querySelectorAll('.word-token')];
+          const firstEl = toks[picked[0].idx];
+          const lastEl = toks[picked[picked.length - 1].idx];
+          if (firstEl && lastEl && firstEl !== lastEl) {
+            try {
+              const range = document.createRange();
+              range.setStartBefore(firstEl);
+              range.setEndAfter(lastEl);
+              const extracted = range.toString().replace(/\s+/g, ' ').trim();
+              if (extracted) return extracted;
+            } catch {}
+          }
+        }
+      }
+      return picked.map(x => x.word).join(' ').trim();
+    }
+
+    function updateChatPhraseTray(containerEl = null) {
+      const tray = document.getElementById('chatPhraseTray');
+      const trayText = document.getElementById('chatPhraseTrayText');
+      const root = containerEl || document.getElementById('messagesContainer');
+      const active = Boolean(state.chatMultiWordMsgId && state.chatSelectedWords.length > 0);
+      if (root) root.classList.toggle('chat-multi-word-active', active);
+      if (!tray || !trayText) return;
+      if (active) {
+        trayText.textContent = getChatSelectedPhraseText(root);
+        tray.classList.remove('hidden');
+      } else {
+        trayText.textContent = '';
+        tray.classList.add('hidden');
+      }
+    }
+
+    function clearChatMultiWordSelection() {
+      state.chatMultiWordMsgId = null;
+      state.chatMultiWordAnchorIdx = -1;
+      state.chatSelectedWords = [];
+      const root = document.getElementById('messagesContainer');
+      if (root) {
+        root.classList.remove('chat-multi-word-active');
+        root.querySelectorAll('.word-token.is-v2-picked').forEach(x => x.classList.remove('is-v2-picked'));
+      }
+      updateChatPhraseTray(root);
+    }
+
+    function applyChatMultiWordHighlights(containerEl = null) {
+      const root = containerEl || document.getElementById('messagesContainer');
+      if (!root) return;
+      root.querySelectorAll('.word-token.is-v2-picked').forEach(x => x.classList.remove('is-v2-picked'));
+      if (!state.chatMultiWordMsgId || !state.chatSelectedWords.length) {
+        updateChatPhraseTray(root);
+        return;
+      }
+      const safeId = CSS.escape ? CSS.escape(state.chatMultiWordMsgId) : state.chatMultiWordMsgId.replace(/"/g, '\\"');
+      const bubble = root.querySelector(`[data-msg-id="${safeId}"]`);
+      if (!bubble) {
+        clearChatMultiWordSelection();
+        return;
+      }
+      const toks = [...bubble.querySelectorAll('.word-token')];
+      state.chatSelectedWords.forEach(item => {
+        const tk = toks[item.idx];
+        if (tk) tk.classList.add('is-v2-picked');
+      });
+      updateChatPhraseTray(root);
+    }
+
+    function startChatMultiWordSelection(msgId, tokIdx, containerEl = null) {
+      const root = containerEl || document.getElementById('messagesContainer');
+      if (!root || !msgId) return;
+      const safeId = CSS.escape ? CSS.escape(msgId) : msgId.replace(/"/g, '\\"');
+      const bubble = root.querySelector(`[data-msg-id="${safeId}"]`);
+      if (!bubble) return;
+      const toks = [...bubble.querySelectorAll('.word-token')];
+      if (!toks.length) return;
+      const idx = Math.max(0, Math.min(toks.length - 1, tokIdx));
+      try { window.getSelection()?.removeAllRanges(); } catch {}
+      state.activeReactionPickerMsgId = null;
+      state.chatMultiWordMsgId = msgId;
+      state.chatMultiWordAnchorIdx = idx;
+      state.chatSelectedWords = [{ idx, word: toks[idx].dataset.word || toks[idx].textContent.trim() }];
+      state._chatMultiWordJustOpenedTs = Date.now();
+      try { navigator.vibrate?.(14); } catch {}
+      applyChatMultiWordHighlights(root);
+    }
+
+    function bindChatWordTokens(containerEl) {
+      if (!containerEl) return;
+      containerEl.querySelectorAll('[data-msg-id]').forEach(bubble => {
+        const msgId = bubble.dataset.msgId;
+        const toks = [...bubble.querySelectorAll('.word-token')];
+        toks.forEach((el, idx) => {
+          el.dataset.chatTokIdx = String(idx);
+          el.dataset.chatMsgId = msgId;
+
+          let wordPressTimer = null;
+          let wStartX = 0;
+          let wStartY = 0;
+
+          const clearWordTimer = () => {
+            if (wordPressTimer) {
+              clearTimeout(wordPressTimer);
+              wordPressTimer = null;
+            }
+          };
+
+          el.addEventListener('touchstart', e => {
+            const t = e.touches?.[0];
+            wStartX = t ? t.clientX : 0;
+            wStartY = t ? t.clientY : 0;
+            clearWordTimer();
+            wordPressTimer = setTimeout(() => {
+              wordPressTimer = null;
+              startChatMultiWordSelection(msgId, idx, containerEl);
+            }, 430);
+          }, { passive: true });
+
+          el.addEventListener('touchmove', e => {
+            const t = e.touches?.[0];
+            if (!t) { clearWordTimer(); return; }
+            if (Math.abs(t.clientX - wStartX) > 9 || Math.abs(t.clientY - wStartY) > 9) {
+              clearWordTimer();
+            }
+          }, { passive: true });
+
+          el.addEventListener('touchend', clearWordTimer, { passive: true });
+          el.addEventListener('touchcancel', clearWordTimer, { passive: true });
+
+          el.addEventListener('contextmenu', e => {
+            const activeSel = (window.getSelection()?.toString() || '').trim();
+            if (activeSel.length >= 2) return;
+            e.preventDefault();
+            e.stopPropagation();
+            startChatMultiWordSelection(msgId, idx, containerEl);
+          });
+
+          el.addEventListener('click', e => {
+            // Swallow the synthetic click fired immediately after long-pressing a word or swiping to reply
+            if (Date.now() - (state._chatMultiWordJustOpenedTs || 0) < 420) {
+              e.stopPropagation();
+              return;
+            }
+            if (Date.now() - (state._lastSwipeTs || 0) < 300) {
+              e.stopPropagation();
+              return;
+            }
+            if (state.chatMultiWordMsgId) {
+              e.stopPropagation();
+              if (state.chatMultiWordMsgId !== msgId) {
+                startChatMultiWordSelection(msgId, idx, containerEl);
+                return;
+              }
+              const anchor = state.chatMultiWordAnchorIdx >= 0 ? state.chatMultiWordAnchorIdx : idx;
+              if (idx === anchor && state.chatSelectedWords.length === 1) {
+                clearChatMultiWordSelection();
+                return;
+              }
+              const start = Math.min(anchor, idx);
+              const end = Math.min(start + 59, Math.max(anchor, idx));
+              state.chatSelectedWords = [];
+              for (let k = start; k <= end; k++) {
+                const tk = toks[k];
+                if (tk) {
+                  state.chatSelectedWords.push({ idx: k, word: tk.dataset.word || tk.textContent.trim() });
+                }
+              }
+              applyChatMultiWordHighlights(containerEl);
+              return;
+            }
+            if (hasMultiWordSelection()) return;
+            if (Date.now() - (state._lastSelectionLookupTs || 0) < 450) return;
+            lookupWord(el.dataset.word);
+          });
+        });
+      });
+
+      if (state.chatMultiWordMsgId && state.chatSelectedWords.length > 0) {
+        applyChatMultiWordHighlights(containerEl);
+      } else {
+        updateChatPhraseTray(containerEl);
+      }
+    }
+
+    // === Inline Turkish Translation Inside Chat Bubble ===
+    async function translateChatMessageInline(msgId) {
+      const chatId = state.activeChatId;
+      const msgs = state.messages[chatId] || [];
+      const m = msgs.find(x => x.id === msgId);
+      if (!m || !m.text) return;
+
+      if (m.translationTr) {
+        m.translationVisible = m.translationVisible === false;
+        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        renderMessages({ preserveScroll: true });
+        return;
+      }
+
+      if (!getActiveApiKey()) {
+        showToast('Çeviri için Ayarlar\'dan API anahtarını gir.', 'error');
+        return;
+      }
+      if (state.translatingMsgIds[msgId]) return;
+
+      state.translatingMsgIds[msgId] = true;
+      renderMessages({ preserveScroll: true });
+
+      const cleanText = decodeHtmlEntities(m.text).trim();
+      const prompt = `Translate the following chat message into natural, conversational Turkish. Preserve tone, slang nuance, and line breaks. Return ONLY valid JSON: {"tr": "Türkçe çeviri"}
+Message:
+"""${cleanText}"""`;
+
+      try {
+        const raw = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        }, { task: 'word', enableSearch: false, fastMode: true });
+
+        const parsed = parseJsonLoose(raw);
+        const tr = (parsed?.tr || '').trim();
+        if (tr) {
+          m.translationTr = tr;
+          m.translationVisible = true;
+          saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        } else {
+          showToast('Çeviri alınamadı, tekrar dene.', 'error');
+        }
+      } catch {
+        showToast('Çeviri sırasında hata oluştu.', 'error');
+      } finally {
+        delete state.translatingMsgIds[msgId];
+        if (state.activeChatId === chatId) {
+          renderMessages({ preserveScroll: true });
+        }
+      }
+    }
+
+    // === WhatsApp-Style Single Message Delete Confirmation ===
+    function openDeleteMessageConfirm(msgId) {
+      const msgs = state.messages[state.activeChatId] || [];
+      const m = msgs.find(x => x.id === msgId);
+      if (!m) return;
+      state.pendingDeleteMsgId = msgId;
+      state.activeReactionPickerMsgId = null;
+      const previewEl = document.getElementById('deleteMsgConfirmPreview');
+      if (previewEl) {
+        const snippet = m.text
+          ? decodeHtmlEntities(m.text).replace(/\s+/g, ' ').trim()
+          : (m.isAudio ? 'Sesli mesaj' : (m.gifUrl ? 'GIF mesajı' : (m.image ? 'Fotoğraf' : 'Bu mesaj')));
+        previewEl.textContent = snippet.length > 90 ? snippet.slice(0, 90) + '…' : snippet;
+      }
+      document.getElementById('deleteMsgConfirmModal')?.classList.remove('hidden');
+      renderMessages({ preserveScroll: true });
+    }
+
+    function confirmDeletePendingMessage() {
+      const msgId = state.pendingDeleteMsgId;
+      state.pendingDeleteMsgId = null;
+      document.getElementById('deleteMsgConfirmModal')?.classList.add('hidden');
+      if (!msgId) return;
+      const chatId = state.activeChatId;
+      const msgs = state.messages[chatId] || [];
+      const idx = msgs.findIndex(x => x.id === msgId);
+      if (idx < 0) return;
+      msgs.splice(idx, 1);
+      if (state.replyingToMsg?.id === msgId) clearReplyToMessage();
+      if (state.chatMultiWordMsgId === msgId) clearChatMultiWordSelection();
+      if (state.activeReactionPickerMsgId === msgId) state.activeReactionPickerMsgId = null;
+      if (state.playingAudioMsgId === msgId) stopCurrentlyPlayingAudio();
+      saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+      renderChatsList();
+      renderMessages({ preserveScroll: true });
+      showToast('Mesaj silindi', 'success');
+    }
+
+    // === WhatsApp-Style Swipe-Right to Reply ===
+    function bindSwipeToReply(hostEl, moveEl, badgeEl, msg) {
+      if (!hostEl || !moveEl || !badgeEl || !msg) return;
+      const THRESHOLD = 52;
+      const MAX_DRAG = 78;
+      let startX = 0;
+      let startY = 0;
+      let currentDx = 0;
+      let active = false;
+      let lockedVertical = false;
+      let hapticFired = false;
+
+      hostEl.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        if (state.chatMultiWordMsgId) return;
+        const target = e.target;
+        if (target?.closest?.('button, a, input, textarea, [data-preview-img]')) return;
+        const activeSel = (window.getSelection()?.toString() || '').trim();
+        if (activeSel.length >= 2) return;
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        currentDx = 0;
+        active = false;
+        lockedVertical = false;
+        hapticFired = false;
+        moveEl.classList.remove('is-settling');
+      }, { passive: true });
+
+      hostEl.addEventListener('touchmove', e => {
+        if (lockedVertical || e.touches.length !== 1 || state.chatMultiWordMsgId) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (!active) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+            lockedVertical = true;
+            return;
+          }
+          if (dx > 12 && dx > Math.abs(dy) * 1.35) {
+            active = true;
+          } else {
+            return;
+          }
+        }
+        if (e.cancelable) e.preventDefault();
+        const clamped = Math.max(0, Math.min(MAX_DRAG, dx > THRESHOLD ? THRESHOLD + (dx - THRESHOLD) * 0.42 : dx));
+        currentDx = clamped;
+        const progress = Math.min(1, clamped / THRESHOLD);
+        moveEl.style.transform = `translate3d(${clamped}px, 0, 0)`;
+        badgeEl.style.opacity = String(Math.min(1, progress * 1.1));
+        badgeEl.style.transform = `translateY(-50%) scale(${0.55 + progress * 0.5})`;
+        const ready = clamped >= THRESHOLD;
+        badgeEl.classList.toggle('is-ready', ready);
+        if (ready && !hapticFired) {
+          hapticFired = true;
+          try { navigator.vibrate?.(12); } catch {}
+        }
+      }, { passive: false });
+
+      const finishSwipe = () => {
+        if (!active && currentDx === 0) return;
+        state._lastSwipeTs = Date.now();
+        const triggered = currentDx >= THRESHOLD;
+        moveEl.classList.add('is-settling');
+        moveEl.style.transform = 'translate3d(0, 0, 0)';
+        badgeEl.style.opacity = '0';
+        badgeEl.style.transform = 'translateY(-50%) scale(0.55)';
+        badgeEl.classList.remove('is-ready');
+        active = false;
+        currentDx = 0;
+        if (triggered) {
+          state.activeReactionPickerMsgId = null;
+          setReplyToMessage(msg.id);
+        }
+      };
+
+      hostEl.addEventListener('touchend', finishSwipe, { passive: true });
+      hostEl.addEventListener('touchcancel', finishSwipe, { passive: true });
     }
 
     function getFriendMemoryContext(friendId) {
@@ -20024,6 +20584,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           : 0;
 
         const bubble = document.createElement('div');
+        bubble.dataset.msgId = msg.id;
         bubble.className = emojiOnlyCount
           ? `relative min-w-0 max-w-full v2-msg-emoji-only msg-wrap-safe`
           : `relative min-w-0 max-w-full rounded-2xl px-3.5 py-2.5 text-[15px] leading-[1.45] shadow-sm msg-wrap-safe msg-selectable-text ${
@@ -20077,6 +20638,18 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           inner += `<div class="msg-wrap-safe msg-selectable-text">${isUser ? escapeHtml(msg.text).replace(/\n/g, '<br>') : tokenizeClickableWords(msg.text)}</div>`;
         }
 
+        const isTranslatingThis = Boolean(state.translatingMsgIds[msg.id]);
+        if (msg.text && !emojiOnlyCount && (isTranslatingThis || (msg.translationTr && msg.translationVisible !== false))) {
+          inner += `
+            <div class="msg-inline-translation ${isUser ? 'is-user' : 'is-peer'}">
+              <div class="msg-inline-tr-head">
+                <span>${isTranslatingThis ? '⏳ Çevriliyor...' : '🇹🇷 Türkçe'}</span>
+                ${!isTranslatingThis ? `<button type="button" data-hide-tr="${escapeHtml(msg.id)}" class="msg-inline-tr-close" title="Çeviriyi gizle" aria-label="Çeviriyi gizle">✕</button>` : ''}
+              </div>
+              ${isTranslatingThis ? '' : `<div class="msg-wrap-safe whitespace-pre-wrap">${escapeHtml(decodeHtmlEntities(msg.translationTr))}</div>`}
+            </div>`;
+        }
+
         inner += `
           <div class="mt-1 flex items-center justify-end gap-1 text-[10px] ${emojiOnlyCount ? 'text-slate-400' : (isUser ? 'text-white/80' : 'text-slate-400')}">
             ${msg.grounded ? '<span title="Google Search ile doğrulandı">🌐</span>' : ''}
@@ -20086,13 +20659,14 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
 
         bubble.innerHTML = inner;
 
-        // Long-press on message bubble opens WhatsApp-style action bar (Copy + React + Quote)
-        // Strictly skips if native cursor text selection began or any text is selected
+        // Long-press on message bubble opens WhatsApp-style action bar (React + Copy + Translate + Reply + Delete)
+        // Word tokens handle their own long-press to start multi-word sentence selection.
         let pressTimer = null;
         let touchStartX = 0;
         let touchStartY = 0;
         let touchStartTs = 0;
         bubble.addEventListener('touchstart', e => {
+          if (e.target?.closest?.('.word-token, button, a')) return;
           const t = e.touches?.[0];
           touchStartX = t ? t.clientX : 0;
           touchStartY = t ? t.clientY : 0;
@@ -20102,9 +20676,11 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
             if ((state._lastSelectionChangeTs || 0) >= touchStartTs) return;
             const activeSel = (window.getSelection()?.toString() || '').trim();
             if (activeSel.length >= 2) return;
+            if (state.chatMultiWordMsgId) return;
+            try { navigator.vibrate?.(12); } catch {}
             state.activeReactionPickerMsgId = state.activeReactionPickerMsgId === msg.id ? null : msg.id;
             renderMessages({ preserveScroll: true });
-          }, 640);
+          }, 520);
         }, { passive: true });
         bubble.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
         bubble.addEventListener('touchcancel', () => clearTimeout(pressTimer), { passive: true });
@@ -20116,6 +20692,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           }
         }, { passive: true });
         bubble.addEventListener('contextmenu', e => {
+          if (e.target?.closest?.('.word-token')) return;
           const activeSel = (window.getSelection()?.toString() || '').trim();
           if (activeSel.length >= 2) return;
           e.preventDefault();
@@ -20123,6 +20700,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           renderMessages({ preserveScroll: true });
         });
 
+        const hasVisibleTr = Boolean(msg.translationTr && msg.translationVisible !== false);
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'flex items-center gap-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition flex-shrink-0';
         const isCheckingThis = Boolean(state.checkingUserMsgIds[msg.id]);
@@ -20138,22 +20716,39 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           <button type="button" data-react-open="${escapeHtml(msg.id)}" title="Emoji Bırak" class="w-7 h-7 rounded-full bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center shadow-2xs">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
           </button>
-          <button type="button" data-reply-msg="${escapeHtml(msg.id)}" title="Alıntıla / Yanıtla" class="w-7 h-7 rounded-full bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-500 hover:text-indigo-600 flex items-center justify-center shadow-2xs">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-          </button>`;
+          ${msg.text && !emojiOnlyCount ? `
+            <button type="button" data-translate-msg="${escapeHtml(msg.id)}" title="${hasVisibleTr ? 'Çeviriyi Gizle' : 'Türkçeye Çevir'}" aria-label="Türkçeye çevir" class="w-7 h-7 rounded-full ${hasVisibleTr ? 'bg-indigo-100 dark:bg-indigo-950 border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-300' : 'bg-white/90 dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-500 hover:text-indigo-600'} border flex items-center justify-center shadow-2xs text-[11px] font-extrabold">
+              ${isTranslatingThis ? '⏳' : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>'}
+            </button>` : ''}`;
 
         rowWrap.appendChild(bubble);
         rowWrap.appendChild(actionsDiv);
-        wrap.appendChild(rowWrap);
+
+        // Swipe-right host + reply indicator badge (WhatsApp-style)
+        const swipeHost = document.createElement('div');
+        swipeHost.className = `msg-swipe-host w-full flex ${isUser ? 'justify-end' : 'justify-start'}`;
+        const swipeBadge = document.createElement('span');
+        swipeBadge.className = 'msg-swipe-reply-badge';
+        swipeBadge.setAttribute('aria-hidden', 'true');
+        swipeBadge.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
+        rowWrap.classList.add('msg-swipe-row');
+        swipeHost.appendChild(swipeBadge);
+        swipeHost.appendChild(rowWrap);
+        wrap.appendChild(swipeHost);
+        bindSwipeToReply(swipeHost, rowWrap, swipeBadge, msg);
 
         if (state.activeReactionPickerMsgId === msg.id) {
+          const canMultiWord = Boolean(!isUser && msg.text && !emojiOnlyCount && (!msg.isAudio || state.transcriptRevealedIds[msg.id]));
           const picker = document.createElement('div');
           picker.className = 'flex items-center flex-wrap gap-1 px-2.5 py-1.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl z-20';
           picker.innerHTML = quickEmojis.map(em => `
             <button type="button" data-pick-react="${escapeHtml(msg.id)}" data-emoji="${em}" class="text-base px-1 hover:scale-125 transition">${em}</button>
           `).join('')
           + (msg.text ? `<button type="button" data-copy-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">📋 Kopyala</button>` : '')
-          + `<button type="button" data-reply-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Alıntıla</button>`;
+          + (msg.text && !emojiOnlyCount ? `<button type="button" data-translate-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-sky-600 dark:text-sky-400">🌐 Çevir</button>` : '')
+          + `<button type="button" data-reply-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Yanıtla</button>`
+          + (canMultiWord ? `<button type="button" data-multi-word-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-violet-600 dark:text-violet-400">Kelime Seç</button>` : '')
+          + `<button type="button" data-delete-msg="${escapeHtml(msg.id)}" class="ml-1 pl-2 border-l border-slate-200 dark:border-slate-700 text-[11px] font-bold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>Sil</button>`;
           wrap.appendChild(picker);
         }
 
@@ -20232,7 +20827,7 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
         });
       });
 
-      bindWordTokens(container);
+      bindChatWordTokens(container);
 
       container.querySelectorAll('[data-toggle-transcript]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -20263,6 +20858,43 @@ Return ONLY valid JSON: {"memories": ["short note in English"]}`;
           e.stopPropagation();
           state.activeReactionPickerMsgId = null;
           setReplyToMessage(btn.dataset.replyMsg);
+        });
+      });
+
+      container.querySelectorAll('[data-translate-msg]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          state.activeReactionPickerMsgId = null;
+          translateChatMessageInline(btn.dataset.translateMsg);
+        });
+      });
+
+      container.querySelectorAll('[data-hide-tr]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const m = msgs.find(x => x.id === btn.dataset.hideTr);
+          if (m) {
+            m.translationVisible = false;
+            saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+            renderMessages({ preserveScroll: true });
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-multi-word-msg]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = btn.dataset.multiWordMsg;
+          state.activeReactionPickerMsgId = null;
+          renderMessages({ preserveScroll: true });
+          startChatMultiWordSelection(id, 0, container);
+        });
+      });
+
+      container.querySelectorAll('[data-delete-msg]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          openDeleteMessageConfirm(btn.dataset.deleteMsg);
         });
       });
 
@@ -24056,9 +24688,97 @@ LIVE PHONE CALL STYLE RULES:
       startLiveCallSpeechRecognitionFallback(sessionId);
     }
 
+    function showLiveCallUnavailableScreen({ isGroup, friend, group, members, status }) {
+      const modal = document.getElementById('liveCallModal');
+      const unavail = document.getElementById('liveCallUnavailableView');
+      const avEl = document.getElementById('liveCallUnavailAvatar');
+      const stripEl = document.getElementById('liveCallUnavailGroupStrip');
+      const nameEl = document.getElementById('liveCallUnavailName');
+      const subEl = document.getElementById('liveCallUnavailSub');
+      const badgeEl = document.getElementById('liveCallUnavailBadge');
+      const descEl = document.getElementById('liveCallUnavailDesc');
+      if (!modal || !unavail) return;
+
+      stopCurrentlyPlayingAudio();
+      stopNewsArticleAudio();
+      stopLiveCallRecognition(true);
+      stopLiveCallPlayback();
+      clearInterval(state.liveCallTimerId);
+      state.liveCallTimerId = null;
+      state.liveCallActive = false;
+      state.liveCallBusy = false;
+      setLiveCallVisualState('idle');
+
+      document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
+      document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
+
+      if (isGroup && group) {
+        if (avEl) {
+          avEl.innerHTML = group.coverImage
+            ? `<img src="${escapeHtml(group.coverImage)}" alt="${escapeHtml(group.name)}" class="w-full h-full object-cover" />`
+            : `<div class="w-full h-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-5xl">${escapeHtml(group.emoji || '🌍')}</div>`;
+        }
+        if (stripEl) {
+          const list = Array.isArray(members) ? members : [];
+          stripEl.classList.toggle('hidden', !list.length);
+          stripEl.innerHTML = list.map(m => `
+            <div class="flex flex-col items-center gap-0.5 opacity-60">
+              <img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-9 h-9 rounded-full object-cover ring-1 ring-white/20 grayscale-[0.5]" onerror="this.src='https://placehold.co/64x64/334155/ffffff?text=${encodeURIComponent(m.name[0])}'" />
+              <span class="text-[9px] font-bold text-slate-400">${escapeHtml(m.name)}</span>
+            </div>`).join('');
+        }
+        if (nameEl) nameEl.textContent = group.name;
+        if (subEl) subEl.textContent = `${(members || []).length} üye • Tümü çevrimdışı`;
+        if (badgeEl) badgeEl.textContent = 'Şu an kimse müsait değil';
+        if (descEl) descEl.textContent = 'Gruptaki tüm üyeler şu anda çevrimdışı olduğu için arama başlatılmadı. Müsait olduklarında tekrar arayabilir veya gruba mesaj bırakabilirsin.';
+      } else if (friend) {
+        if (avEl) {
+          avEl.innerHTML = `<img src="${escapeHtml(friend.avatar)}" alt="${escapeHtml(friend.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/160x160/334155/ffffff?text=${encodeURIComponent(friend.name[0])}'" />`;
+        }
+        if (stripEl) {
+          stripEl.classList.add('hidden');
+          stripEl.innerHTML = '';
+        }
+        const localTime = status?.localTime || '';
+        if (nameEl) nameEl.textContent = `${friend.name} ${friend.flag || ''}`.trim();
+        if (subEl) subEl.textContent = `${friend.city || ''} • ${friend.role || 'Friend'}${localTime ? ' • ' + localTime : ''}`;
+        if (badgeEl) badgeEl.textContent = 'Şu an müsait değil • Çevrimdışı';
+        const isNight = typeof status?.hour === 'number' && status.hour >= 1 && status.hour < 7;
+        if (descEl) {
+          descEl.textContent = isNight
+            ? `${friend.name} bölgesinde şu an gece (${localTime}). Çevrimdışı olduğu için arama başlatılmadı; uyandığında arayabilir veya mesaj bırakabilirsin.`
+            : `${friend.name} şu anda çevrimdışı olduğu için arama başlatılmadı. Müsait olduğunda tekrar arayabilir veya mesaj bırakabilirsin.`;
+        }
+      }
+
+      unavail.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    }
+
     function openLiveCallModal() {
+      const isGroup = isGroupChat(state.activeChatId);
+      if (isGroup) {
+        const g = getGroup(state.activeChatId);
+        const members = getLiveCallGroupMembers();
+        const onlineMembers = members.filter(m => getFriendOnlineStatus(m).online);
+        if (!onlineMembers.length) {
+          showLiveCallUnavailableScreen({ isGroup: true, group: g, members });
+          return;
+        }
+      } else {
+        const targetFriend = getFriend(state.activeChatId);
+        if (!targetFriend) return;
+        const st = getFriendOnlineStatus(targetFriend);
+        if (!st.online) {
+          showLiveCallUnavailableScreen({ isGroup: false, friend: targetFriend, status: st });
+          return;
+        }
+      }
+
       const f = getLiveCallSpeakerFriend(false);
       if (!f) return;
+
+      document.getElementById('liveCallUnavailableView')?.classList.add('hidden');
 
       stopCurrentlyPlayingAudio();
       stopNewsArticleAudio();
@@ -24090,7 +24810,6 @@ LIVE PHONE CALL STYLE RULES:
       // Unlock audio & AudioContext synchronously inside user tap gesture so iOS Safari never blocks streaming playback!
       unlockLiveCallAudioOnTap();
 
-      const isGroup = isGroupChat(state.activeChatId);
       document.getElementById('liveCallTopicBtn')?.classList.toggle('hidden', !isGroup);
       document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
       document.getElementById('liveCallTopicBadge')?.classList.add('hidden');
@@ -24138,6 +24857,7 @@ LIVE PHONE CALL STYLE RULES:
       setIosAudioSessionMode('playback');
       document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
       document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
+      document.getElementById('liveCallUnavailableView')?.classList.add('hidden');
 
       setLiveCallVisualState('idle');
       document.getElementById('liveCallModal').classList.add('hidden');
@@ -29089,7 +29809,7 @@ self.addEventListener('fetch', event => {
       }, null, 2);
 
       const clonedDoc = document.documentElement.cloneNode(true);
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'v2CalendarModal', 'v2FeedVideoModal', 'v2ShortsViewerModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'liveCallUnavailableView', 'deleteActionModal', 'deleteMsgConfirmModal', 'chatPhraseTray', 'contactProfileCardModal', 'wordPopoverModal', 'v2GeminiModal', 'v2GamesModal', 'v2CalendarModal', 'v2FeedVideoModal', 'v2ShortsViewerModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = clonedDoc.querySelector(`#${id}`);
         if (el) el.classList.add('hidden');
       });
@@ -29164,7 +29884,7 @@ self.addEventListener('fetch', event => {
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Ensure every modal & full-page overlay starts cleanly hidden on initial load
-      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'deleteActionModal', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'v2GamesModal', 'v2CalendarModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
+      ['settingsModal', 'profileModal', 'friendModal', 'groupModal', 'topicsModal', 'roleplayModal', 'liveCallModal', 'liveCallUnavailableView', 'deleteActionModal', 'deleteMsgConfirmModal', 'chatPhraseTray', 'contactProfileCardModal', 'wordPopoverModal', 'chatImageLightboxModal', 'v2GeminiModal', 'v2GamesModal', 'v2CalendarModal', 'tutorFullPage', 'dailyFeedFullPage', 'newsFullPage', 'waNotifBanner', 'toastBox'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -29290,7 +30010,7 @@ self.addEventListener('fetch', event => {
         const node = sel?.anchorNode;
         const el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
         if (!el) return false;
-        if (el.closest('input, textarea, select, [contenteditable="true"], #wordPopoverModal, #settingsModal, #friendModal, #groupModal, #deleteActionModal, #contactProfileCardModal, #topicsModal, #liveCallModal, #chatsListContainer, #friendsListContainer')) {
+        if (el.closest('input, textarea, select, [contenteditable="true"], #wordPopoverModal, #settingsModal, #friendModal, #groupModal, #deleteActionModal, #deleteMsgConfirmModal, #chatPhraseTray, #contactProfileCardModal, #topicsModal, #liveCallModal, #chatsListContainer, #friendsListContainer')) {
           return false;
         }
         return Boolean(el.closest('#messagesContainer, #newsPageContent, #newsFullPage, #tutorHistoryContainer, #dailyFeedBody, #libraryContentContainer, .msg-selectable-text'));
@@ -29299,7 +30019,7 @@ self.addEventListener('fetch', event => {
       const runSelectionLookupCheck = (delayMs = 280) => {
         clearTimeout(selDebounce);
         selDebounce = setTimeout(() => {
-          if (pointerIsDown) return;
+          if (pointerIsDown || state.chatMultiWordMsgId) return;
           const sel = window.getSelection();
           if (!sel || sel.isCollapsed) return;
           if (!isSelectionTranslatable(sel)) return;
@@ -29442,6 +30162,54 @@ self.addEventListener('fetch', event => {
 
       document.getElementById('headerLiveCallBtn').addEventListener('click', openLiveCallModal);
       document.getElementById('endLiveCallBtn').addEventListener('click', closeLiveCallModal);
+      document.getElementById('closeLiveCallUnavailTopBtn')?.addEventListener('click', closeLiveCallModal);
+      document.getElementById('liveCallUnavailCloseBtn')?.addEventListener('click', closeLiveCallModal);
+      document.getElementById('liveCallUnavailMsgBtn')?.addEventListener('click', () => {
+        closeLiveCallModal();
+        setTimeout(() => document.getElementById('messageInput')?.focus(), 120);
+      });
+
+      // Chat Multi-Word Phrase Tray actions
+      document.getElementById('chatPhraseTranslateBtn')?.addEventListener('click', () => {
+        const phrase = getChatSelectedPhraseText();
+        if (phrase) lookupWord(phrase);
+      });
+      document.getElementById('chatPhraseSpeakBtn')?.addEventListener('click', () => {
+        const phrase = getChatSelectedPhraseText();
+        if (phrase) speakText(phrase);
+      });
+      document.getElementById('chatPhraseCopyBtn')?.addEventListener('click', async () => {
+        const phrase = getChatSelectedPhraseText();
+        if (!phrase) return;
+        const ok = await copyTextToClipboard(phrase);
+        showToast(ok ? '📋 Seçim kopyalandı!' : 'Kopyalanamadı.', ok ? 'success' : 'error');
+      });
+      document.getElementById('chatPhraseCloseBtn')?.addEventListener('click', clearChatMultiWordSelection);
+
+      // Single Message Delete Confirm Modal actions
+      document.getElementById('confirmDeleteSingleMsgBtn')?.addEventListener('click', confirmDeletePendingMessage);
+      document.getElementById('cancelDeleteSingleMsgBtn')?.addEventListener('click', () => {
+        state.pendingDeleteMsgId = null;
+        document.getElementById('deleteMsgConfirmModal')?.classList.add('hidden');
+      });
+      document.getElementById('deleteMsgConfirmModal')?.addEventListener('click', e => {
+        if (e.target.id === 'deleteMsgConfirmModal') {
+          state.pendingDeleteMsgId = null;
+          document.getElementById('deleteMsgConfirmModal')?.classList.add('hidden');
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        const delModal = document.getElementById('deleteMsgConfirmModal');
+        if (delModal && !delModal.classList.contains('hidden')) {
+          state.pendingDeleteMsgId = null;
+          delModal.classList.add('hidden');
+          return;
+        }
+        if (state.chatMultiWordMsgId) {
+          clearChatMultiWordSelection();
+        }
+      });
       document.getElementById('liveCallSpeakerBtn').addEventListener('click', () => {
         unlockLiveCallAudioOnTap();
         state.liveCallSpeakerOn = !state.liveCallSpeakerOn;
