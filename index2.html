@@ -8857,11 +8857,11 @@
               <input id="settingsPushQuestEventsCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
             </label>
             <label class="v2-set-switch">
-              <span>📊 Haftalık özet bildirimi &amp; push</span>
+              <span>📊 Haftalık özet (Haftanın ilk OFF günü • 18:00)</span>
               <input id="settingsPushWeeklyCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
             </label>
             <label class="v2-set-switch">
-              <span>🗓️ Aylık özet bildirimi &amp; push</span>
+              <span>🗓️ Aylık özet (Ayın son hafta ilk OFF • 18:00)</span>
               <input id="settingsPushMonthlyCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
             </label>
             <label class="v2-set-switch">
@@ -20336,20 +20336,107 @@ Return ONLY a JSON array (no markdown):
       }
 
       if (sub === 'words') {
+        const todayKey = getTodayDateKey();
+        const qsWords = typeof getTodayQuestSnapshot === 'function'
+          ? getTodayQuestSnapshot().rows.find(r => r.def.id === 'words')?.info
+          : null;
+        const wDoneCnt = Number(qsWords?.raw ?? (state.stats?.todayWords || 0));
+        const wDone = Boolean(qsWords ? qsWords.done : wDoneCnt >= 2);
+
+        const suggestedList = Array.isArray(state.v2LibSuggestedWords) && state.v2LibSuggestedWords.length
+          ? state.v2LibSuggestedWords
+          : (Array.isArray(state.dailyFeed?.words) ? state.dailyFeed.words : []);
+        const isGenerating = Boolean(state._v2LibWordsGenerating);
+        const addOpen = Boolean(state._v2LibAddWordOpen);
+
         const list = wordsAll
           .map((w, realIdx) => ({ w, realIdx }))
           .filter(({ w }) => !q || `${w.word || ''} ${w.meaning || ''} ${w.exampleEn || ''}`.toLowerCase().includes(q));
-        if (!list.length) {
-          container.innerHTML = `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için kayıtlı kelime bulunamadı.` : 'Henüz kayıtlı kelimen yok. Sohbette veya haber okurken herhangi bir kelimeye dokunarak kütüphanene ekleyebilirsin.'}</div>`;
-          return;
-        }
-        container.innerHTML = list.map(({ w, realIdx }) => `
-          <div class="v2-lib-card space-y-2.5">
+
+        const toolbarHtml = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="v2q-live-pill ${wDone ? 'is-done' : ''}" title="Günlük kelime hedefi">📚 Bugün: ${Math.min(wDoneCnt, 2)}/2${wDone ? ' ✓' : ''}</span>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button type="button" id="v2LibToggleAddWordBtn" class="min-h-[34px] px-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[12px] font-extrabold inline-flex items-center gap-1 shadow-sm transition">
+                <span>${addOpen ? '×' : '+'}</span>
+                <span>${addOpen ? 'Kapat' : 'Kelime Ekle'}</span>
+              </button>
+              <button type="button" id="v2LibGenWordsBtn" ${isGenerating ? 'disabled' : ''} class="min-h-[34px] px-3 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[12px] font-extrabold inline-flex items-center gap-1 transition disabled:opacity-60" title="Yeni B2–C1 kelimeler üret">
+                <span>${isGenerating ? '⏳' : '🔄'}</span>
+                <span>${isGenerating ? 'Üretiliyor...' : 'Yenile'}</span>
+              </button>
+            </div>
+          </div>`;
+
+        const addFormHtml = addOpen ? `
+          <form id="v2LibQuickAddWordForm" class="v2-lib-card space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[13px] font-extrabold text-[var(--v2-ink)]">Yeni Kelime Kaydet</div>
+              <span class="text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400">Görevde “öğrendim” sayılır</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="v2LibNewWordInput" type="text" required placeholder="İngilizce kelime (ör. resilient)" class="v2-set-input flex-1 min-w-0 !py-2 !text-[13px]" />
+              <select id="v2LibNewWordLevel" aria-label="Seviye" class="v2-set-input !w-[74px] !py-2 !px-2 !text-[12px] font-bold">
+                <option value="B1">B1</option>
+                <option value="B2" selected>B2</option>
+                <option value="C1">C1</option>
+                <option value="C2">C2</option>
+              </select>
+            </div>
+            <input id="v2LibNewWordMeaning" type="text" placeholder="Türkçe anlam (boş bırakırsan AI doldurur)" class="v2-set-input w-full !py-2 !text-[13px]" />
+            <input id="v2LibNewWordExample" type="text" placeholder="Örnek cümle (isteğe bağlı)" class="v2-set-input w-full !py-2 !text-[13px]" />
+            <div class="flex items-center justify-end gap-2">
+              <button type="submit" id="v2LibSaveNewWordBtn" class="min-h-[36px] px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-extrabold transition">+ Kaydet &amp; Öğrendim</button>
+            </div>
+          </form>` : '';
+
+        const freshHtml = (!q && suggestedList.length) ? `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--v2-ink-muted)]">✨ Önerilen Yeni Kelimeler</span>
+              <span class="text-[10.5px] font-semibold text-[var(--v2-ink-muted)]">+ ile kaydet &amp; öğren</span>
+            </div>
+            ${suggestedList.map((sw, sIdx) => {
+              const savedAlready = wordsAll.some(x => (x.word || '').toLowerCase() === (sw.word || '').toLowerCase());
+              return `
+                <div class="v2-lib-card !p-3 space-y-1.5 border border-indigo-500/20 bg-indigo-500/[0.04]">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="v2-lib-word-head !text-[16px]">${escapeHtml(sw.word)}</span>
+                        <span class="v2-lib-level">${escapeHtml(sw.level || 'B2')}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-[11px] text-[var(--v2-ink-muted)]">
+                        ${sw.ipa ? `<span class="font-mono">${escapeHtml(sw.ipa)}</span>` : ''}
+                        ${sw.trPhonetic ? `<span>• ${escapeHtml(sw.trPhonetic)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <button type="button" data-lib-sug-speak="${sIdx}" aria-label="Dinle" class="v2-icon-btn v2-icon-btn-soft !w-8 !h-8">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                      </button>
+                      <button type="button" data-lib-sug-save="${sIdx}" ${savedAlready ? 'disabled' : ''} title="${savedAlready ? 'Kütüphanede kayıtlı' : 'Kaydet ve öğrendim olarak say'}" aria-label="${escapeHtml(sw.word)} kaydet" class="min-w-[34px] h-8 px-2.5 rounded-full text-[12px] font-extrabold inline-flex items-center justify-center gap-1 transition ${savedAlready ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 cursor-default' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}">
+                        ${savedAlready ? '✓' : '+'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="text-[13.5px] font-bold text-[var(--v2-ink)]">${escapeHtml(sw.meaning || '')}</div>
+                  ${sw.exampleEn ? `<p class="text-[12px] italic text-[var(--v2-ink-soft)] leading-snug">"${escapeHtml(sw.exampleEn)}"${sw.exampleTr ? ` <span class="not-italic text-[var(--v2-ink-muted)]">— ${escapeHtml(sw.exampleTr)}</span>` : ''}</p>` : ''}
+                </div>`;
+            }).join('')}
+          </div>` : '';
+
+        const savedCardsHtml = list.length ? list.map(({ w, realIdx }) => {
+          const isLearned = Boolean(w.learned);
+          const learnedToday = isLearned && w.learnedDate === todayKey;
+          return `
+          <div class="v2-lib-card space-y-2.5 ${isLearned ? 'ring-1 ring-emerald-500/25' : ''}">
             <div class="flex items-start justify-between gap-2.5">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="v2-lib-word-head">${escapeHtml(w.word)}</span>
                   <span class="v2-lib-level">${escapeHtml(w.level || 'B2')}</span>
+                  ${isLearned ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">✓ ${learnedToday ? 'Bugün öğrenildi' : 'Öğrenildi'}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-2 flex-wrap mt-1">
                   ${w.ipa ? `<span class="text-xs font-mono text-[var(--v2-ink-muted)]">${escapeHtml(w.ipa)}</span>` : ''}
@@ -20357,6 +20444,7 @@ Return ONLY a JSON array (no markdown):
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" data-lib-learn-word="${escapeHtml(w.id)}" title="${isLearned ? 'Öğrenildi olarak işaretli' : 'Öğrendim olarak kaydet (görevde sayılır)'}" aria-label="${escapeHtml(w.word)} öğrendim" class="v2-icon-btn !w-9 !h-9 font-black text-[15px] ${isLearned ? '!bg-emerald-500/18 !text-emerald-700 dark:!text-emerald-300' : '!bg-indigo-600/12 !text-indigo-700 dark:!text-indigo-300'}">${isLearned ? '✓' : '+'}</button>
                 <button type="button" data-lib-speak="${realIdx}" aria-label="Dinle" class="v2-icon-btn v2-icon-btn-soft !w-9 !h-9">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                 </button>
@@ -20373,8 +20461,91 @@ Return ONLY a JSON array (no markdown):
                 <button type="button" data-lib-new-example="${escapeHtml(w.id)}" class="px-3 py-1.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] text-[11.5px] font-bold hover:opacity-90 transition">Yeni örnek</button>
               </div>
             </div>
-          </div>`).join('');
+          </div>`;
+        }).join('') : `<div class="v2-lib-empty text-[13.5px] font-medium">${q ? `"${escapeHtml(q)}" için kayıtlı kelime bulunamadı.` : 'Henüz kayıtlı kelimen yok. Yukarıdan <strong>+ Kelime Ekle</strong> veya <strong>Yenile</strong> butonunu kullanabilirsin.'}</div>`;
 
+        container.innerHTML = `${toolbarHtml}${addFormHtml}${freshHtml}<div class="space-y-3">${savedCardsHtml}</div>`;
+
+        container.querySelector('#v2LibToggleAddWordBtn')?.addEventListener('click', () => {
+          state._v2LibAddWordOpen = !state._v2LibAddWordOpen;
+          renderLibrary();
+          if (state._v2LibAddWordOpen) {
+            setTimeout(() => document.getElementById('v2LibNewWordInput')?.focus(), 50);
+          }
+        });
+        container.querySelector('#v2LibGenWordsBtn')?.addEventListener('click', () => {
+          generateFreshLibraryWords();
+        });
+        container.querySelector('#v2LibQuickAddWordForm')?.addEventListener('submit', async e => {
+          e.preventDefault();
+          const wInp = document.getElementById('v2LibNewWordInput');
+          const mInp = document.getElementById('v2LibNewWordMeaning');
+          const eInp = document.getElementById('v2LibNewWordExample');
+          const lSel = document.getElementById('v2LibNewWordLevel');
+          const wordText = (wInp?.value || '').trim();
+          if (!wordText) return;
+          let entry = {
+            word: wordText,
+            level: lSel?.value || 'B2',
+            meaning: (mInp?.value || '').trim(),
+            exampleEn: (eInp?.value || '').trim(),
+            exampleTr: '',
+            ipa: '',
+            trPhonetic: '',
+            learned: true,
+            learnedDate: getTodayDateKey()
+          };
+          const saveBtn = document.getElementById('v2LibSaveNewWordBtn');
+          if (!entry.meaning && typeof getActiveApiKey === 'function' && getActiveApiKey()) {
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ AI dolduruyor...'; }
+            try {
+              const prompt = `Explain the English word/phrase "${wordText}" for a Turkish learner. Return ONLY valid JSON: {"level":"B2","ipa":"/.../","trPhonetic":"türkçe okunuş","meaning":"kısa Türkçe anlam","exampleEn":"Natural sentence.","exampleTr":"Türkçe çevirisi."}`;
+              const raw = await callGeminiAPI({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+              }, { task: 'word', enableSearch: false, suppressErrorToast: true });
+              const parsed = parseJsonLoose(raw);
+              if (parsed && parsed.meaning) {
+                entry.level = parsed.level || entry.level;
+                entry.ipa = parsed.ipa || '';
+                entry.trPhonetic = parsed.trPhonetic || '';
+                entry.meaning = parsed.meaning;
+                entry.exampleEn = entry.exampleEn || parsed.exampleEn || '';
+                entry.exampleTr = parsed.exampleTr || '';
+              }
+            } catch {}
+          }
+          if (!entry.meaning) entry.meaning = 'Kendi kaydın';
+          state._v2LibAddWordOpen = false;
+          addWordToLibrary(entry);
+        });
+        container.querySelectorAll('[data-lib-sug-speak]').forEach(b => {
+          b.addEventListener('click', () => speakText(suggestedList[Number(b.dataset.libSugSpeak)]?.word));
+        });
+        container.querySelectorAll('[data-lib-sug-save]').forEach(b => {
+          b.addEventListener('click', () => {
+            const sw = suggestedList[Number(b.dataset.libSugSave)];
+            if (!sw) return;
+            addWordToLibrary({ ...sw, learned: true, learnedDate: getTodayDateKey() });
+          });
+        });
+        container.querySelectorAll('[data-lib-learn-word]').forEach(b => {
+          b.addEventListener('click', () => {
+            const target = state.library.words.find(x => x.id === b.dataset.libLearnWord);
+            if (!target) return;
+            if (target.learned) {
+              showToast(`"${target.word}" zaten öğrenildi olarak kayıtlı.`, 'info');
+              return;
+            }
+            target.learned = true;
+            target.learnedDate = getTodayDateKey();
+            saveJSON(STORAGE_KEYS.LIBRARY, state.library);
+            bumpStat('wordsAdded', 1);
+            if (typeof playQuestSfx === 'function') playQuestSfx('tick');
+            showToast(`"${target.word}" öğrenildi! Günlük görevde sayıldı.`, 'success');
+            renderLibrary();
+          });
+        });
         container.querySelectorAll('[data-lib-speak]').forEach(b => {
           b.addEventListener('click', () => speakText(state.library.words[Number(b.dataset.libSpeak)]?.word));
         });
@@ -22991,13 +23162,80 @@ Omit [TIP] if already fine.` : ''}${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMI
         meaning: wordObj.meaning || '',
         exampleEn: wordObj.exampleEn || '',
         exampleTr: wordObj.exampleTr || '',
+        learned: wordObj.learned !== false,
+        learnedDate: wordObj.learnedDate || getTodayDateKey(),
         prevExamples: []
       });
       saveJSON(STORAGE_KEYS.LIBRARY, state.library);
       bumpStat('wordsAdded', 1);
       updateLibBadge();
       if (state.activeNav === 'library') renderLibrary();
-      showToast(`"${wordObj.word}" Library'ye eklendi!`, 'success');
+      showToast(`"${wordObj.word}" Library'ye eklendi ve görevde öğrenildi sayıldı!`, 'success');
+    }
+
+    async function generateFreshLibraryWords() {
+      if (state._v2LibWordsGenerating) return;
+      state._v2LibWordsGenerating = true;
+      if (state.activeNav === 'library' && state.activeLibSub === 'words') renderLibrary();
+
+      let words = [];
+      const savedSet = new Set((state.library?.words || []).map(w => String(w?.word || '').toLowerCase()));
+      const prevSugSet = new Set((state.v2LibSuggestedWords || []).map(w => String(w?.word || '').toLowerCase()));
+      const avoidList = Array.from(new Set([...savedSet, ...prevSugSet])).slice(-60);
+
+      if (typeof getActiveApiKey === 'function' && getActiveApiKey()) {
+        try {
+          const prompt = `Generate 2 fresh, practical B2-C1 English vocabulary words for a Turkish learner (seed: ${Date.now()}).
+Strictly avoid these already-seen words: ${avoidList.join(', ') || 'none'}.
+Return ONLY valid JSON:
+{
+  "words": [
+    {
+      "word": "word1",
+      "level": "B2",
+      "ipa": "/.../",
+      "trPhonetic": "türkçe okunuş",
+      "meaning": "kısa Türkçe anlam",
+      "exampleEn": "Natural English sentence.",
+      "exampleTr": "Türkçe çevirisi."
+    }
+  ]
+}`;
+          const raw = await callGeminiAPI({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
+          }, { task: 'word', enableSearch: false, suppressErrorToast: true });
+          const parsed = parseJsonLoose(raw);
+          if (parsed && Array.isArray(parsed.words)) {
+            words = parsed.words
+              .filter(w => w && w.word && !savedSet.has(String(w.word).toLowerCase()))
+              .slice(0, 2);
+          }
+        } catch {}
+      }
+
+      if (words.length < 2 && Array.isArray(FALLBACK_DAILY_WORDS) && FALLBACK_DAILY_WORDS.length) {
+        const candidates = FALLBACK_DAILY_WORDS.filter(w => !savedSet.has(String(w.word).toLowerCase()) && !prevSugSet.has(String(w.word).toLowerCase()));
+        const pool = candidates.length >= 2 ? candidates : FALLBACK_DAILY_WORDS.filter(w => !savedSet.has(String(w.word).toLowerCase()));
+        const source = pool.length ? pool : FALLBACK_DAILY_WORDS;
+        const offset = Math.floor(Math.random() * source.length);
+        for (let i = 0; words.length < 2 && i < source.length; i++) {
+          const pick = source[(offset + i) % source.length];
+          if (!words.some(x => x.word.toLowerCase() === pick.word.toLowerCase())) {
+            words.push({ ...pick });
+          }
+        }
+      }
+
+      state._v2LibWordsGenerating = false;
+      if (words.length) {
+        state.v2LibSuggestedWords = words;
+        if (typeof playQuestSfx === 'function') playQuestSfx('tick');
+        showToast(`✨ ${words.length} yeni kelime üretildi! + ile kaydedip öğrendim sayabilirsin.`, 'success');
+      } else {
+        showToast('Şu an yeni kelime üretilemedi, tekrar dene.', 'info');
+      }
+      if (state.activeNav === 'library' && state.activeLibSub === 'words') renderLibrary();
     }
 
     async function lookupWord(rawText) {
@@ -28922,14 +29160,124 @@ LIVE PHONE CALL STYLE RULES:
       return `${parts.slice(0, 4).join(', ')} • %${agg.ratePct} tamamlama • +${agg.xp} XP`;
     }
 
+    // ---- Google Calendar Vardiya (Shift) "OFF" Day Scheduler ----
+    const V2_QUEST_SUMMARY_TIME = '18:00';
+
+    function getShiftCalendarOffDatesSet() {
+      const dates = new Set();
+      const gcal = state.gcal;
+      if (!gcal || !Array.isArray(gcal.events) || !gcal.events.length) return dates;
+      const cals = Array.isArray(gcal.calendars) ? gcal.calendars : [];
+      const shiftCals = cals.filter(c => /vardiya|shift|çalışma|calisma|nöbet|nobet|mesai|work\s*sched/i.test(String(c?.summary || '')));
+      const shiftCalIds = new Set(shiftCals.map(c => c.id));
+      const hidden = gcal.hiddenCalIds || {};
+
+      const isOffEvent = ev => /\boff\b/i.test(String(ev?.title || ''));
+      const addEventDates = ev => {
+        if (ev.allDay && ev.startDate) {
+          const startStr = String(ev.startDate).slice(0, 10);
+          const endStr = String(ev.endDate || '').slice(0, 10);
+          const [sy, sm, sd] = startStr.split('-').map(Number);
+          if (!sy || !sm || !sd) return;
+          const startDt = new Date(sy, sm - 1, sd);
+          if (endStr && endStr > startStr) {
+            const [ey, em, ed] = endStr.split('-').map(Number);
+            const endDt = new Date(ey, em - 1, ed);
+            const cur = new Date(startDt);
+            let guard = 0;
+            // Google Calendar all-day endDate is exclusive
+            while (cur < endDt && guard < 31) {
+              dates.add(gcalDateKey(cur));
+              cur.setDate(cur.getDate() + 1);
+              guard++;
+            }
+          } else {
+            dates.add(startStr);
+          }
+        } else if (ev.startDateTime) {
+          const dt = new Date(ev.startDateTime);
+          if (!isNaN(dt.getTime())) dates.add(gcalDateKey(dt));
+        }
+      };
+
+      const offEvents = gcal.events.filter(isOffEvent);
+      if (shiftCalIds.size > 0) {
+        offEvents.filter(ev => shiftCalIds.has(ev.calendarId)).forEach(addEventDates);
+      }
+      if (!dates.size) {
+        offEvents.filter(ev => !hidden[ev.calendarId]).forEach(addEventDates);
+      }
+      if (!dates.size) {
+        offEvents.forEach(addEventDates);
+      }
+      return dates;
+    }
+
+    function getFirstOffDayInWeek(refDate = new Date()) {
+      const { start } = getQuestWeekBounds(refDate);
+      const offSet = getShiftCalendarOffDatesSet();
+      for (let i = 0; i < 7; i++) {
+        const dk = getQuestDateKeyOffset(i, start);
+        if (offSet.has(dk)) return dk;
+      }
+      return '';
+    }
+
+    function getFirstOffDayInLastWeekOfMonth(year, monthIdx) {
+      const offSet = getShiftCalendarOffDatesSet();
+      const lastDate = new Date(year, monthIdx + 1, 0);
+      const { start: lastWeekStart } = getQuestWeekBounds(lastDate);
+      // 1. Prefer days inside the month's final calendar week (Mon..lastDate)
+      const cur = new Date(lastWeekStart);
+      while (cur <= lastDate) {
+        if (cur.getMonth() === monthIdx) {
+          const dk = gcalDateKey(cur);
+          if (offSet.has(dk)) return dk;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      // 2. Fallback to the final 7 days of the month
+      for (let d = Math.max(1, lastDate.getDate() - 6); d <= lastDate.getDate(); d++) {
+        const dk = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (offSet.has(dk)) return dk;
+      }
+      return '';
+    }
+
+    function formatShortOffDateTr(dateKey) {
+      if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return '';
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' }).format(dt);
+    }
+
+    function getQuestSummarySchedule() {
+      const now = new Date();
+      const weeklyOffDate = getFirstOffDayInWeek(now);
+      const monthlyOffDate = getFirstOffDayInLastWeekOfMonth(now.getFullYear(), now.getMonth());
+      return {
+        weeklyTargetDate: weeklyOffDate,
+        weeklyTargetTime: V2_QUEST_SUMMARY_TIME,
+        weeklySource: weeklyOffDate ? 'off' : 'fallback',
+        monthlyTargetDate: monthlyOffDate,
+        monthlyTargetTime: V2_QUEST_SUMMARY_TIME,
+        monthlySource: monthlyOffDate ? 'off' : 'fallback'
+      };
+    }
+
     function getQuestPushDigestExtra() {
       const wk = getWeeklySummaryData(false);
       const mo = getMonthlySummaryData(false);
+      const sched = getQuestSummarySchedule();
       return {
         weeklyKey: wk.weekKey,
         weeklySummary: buildSummaryPushLine(wk),
+        weeklyTargetDate: sched.weeklyTargetDate,
+        weeklyTargetTime: sched.weeklyTargetTime,
         monthlyKey: mo.monthKey,
-        monthlySummary: buildSummaryPushLine(mo)
+        monthlySummary: buildSummaryPushLine(mo),
+        monthlyTargetDate: sched.monthlyTargetDate,
+        monthlyTargetTime: sched.monthlyTargetTime
       };
     }
 
@@ -29137,6 +29485,13 @@ LIVE PHONE CALL STYLE RULES:
                 <div class="v2q-hero-stats">
                   <span class="v2q-chip3d">⭐ ${showData.perfectDays} Tam Gün</span>
                   <span class="v2q-chip3d">⚡ +${showData.xp} XP</span>
+                  ${(() => {
+                    const sc = getQuestSummarySchedule();
+                    const lbl = sc.weeklyTargetDate
+                      ? `📅 ${formatShortOffDateTr(sc.weeklyTargetDate)} • ${sc.weeklyTargetTime} (OFF)`
+                      : '📅 Pzt 09:00 (OFF bulunamadı)';
+                    return `<span class="v2q-chip3d">${escapeHtml(lbl)}</span>`;
+                  })()}
                 </div>
               </div>
             </div>
@@ -29197,6 +29552,13 @@ LIVE PHONE CALL STYLE RULES:
                 <div class="v2q-hero-stats">
                   <span class="v2q-chip3d">🏆 En İyi Seri: ${state.v2Quests.bestStreak || 0}</span>
                   <span class="v2q-chip3d">⚡ +${showData.xp} XP</span>
+                  ${(() => {
+                    const sc = getQuestSummarySchedule();
+                    const lbl = sc.monthlyTargetDate
+                      ? `📅 ${formatShortOffDateTr(sc.monthlyTargetDate)} • ${sc.monthlyTargetTime} (Son hafta OFF)`
+                      : '📅 Ayın 1’i 09:00 (OFF bulunamadı)';
+                    return `<span class="v2q-chip3d">${escapeHtml(lbl)}</span>`;
+                  })()}
                 </div>
               </div>
             </div>
@@ -29278,58 +29640,119 @@ LIVE PHONE CALL STYLE RULES:
       }
     }
 
-    // ---- Once-Per-Day / Once-Per-Week / Once-Per-Month Auto Triggers ----
+    // ---- Once-Per-Day / Shift-OFF Weekly & Monthly Auto Triggers ----
+    function isPastScheduleTime(targetDateKey, hhmm = '18:00') {
+      if (!targetDateKey || !/^\d{4}-\d{2}-\d{2}$/.test(targetDateKey)) return false;
+      const todayKey = getTodayDateKey();
+      if (todayKey > targetDateKey) return true;
+      if (todayKey < targetDateKey) return false;
+      const [th, tm] = String(hhmm || '18:00').split(':').map(Number);
+      const now = new Date();
+      return (now.getHours() * 60 + now.getMinutes()) >= ((th || 18) * 60 + (tm || 0));
+    }
+
     function maybeShowScheduledQuestModals() {
       const todayKey = getTodayDateKey();
       const weekKey = getQuestIsoWeekKey();
       const monthKey = getQuestMonthKey();
       const q = state.v2Quests;
+      const sched = getQuestSummarySchedule();
 
-      // Don't interrupt an active call or open modal
-      if (state.liveCallActive) return;
+      // Don't interrupt an active call or open quest dialog
+      if (state.liveCallActive || document.getElementById('v2QuestModal')?.open) return;
 
-      // 1. Once-per-month summary check (only if previous month had activity)
-      if (q.lastMonthlyPopupKey !== monthKey) {
+      // 1A. Monthly summary on THIS month's last week's first OFF day at 18:00
+      if (
+        sched.monthlyTargetDate &&
+        q.lastMonthlyPopupKey !== monthKey &&
+        isPastScheduleTime(sched.monthlyTargetDate, sched.monthlyTargetTime)
+      ) {
+        const curMo = getMonthlySummaryData(false);
+        if (curMo.activeDays > 0) {
+          const line = buildSummaryPushLine(curMo);
+          q.lastMonthlyPopupKey = monthKey;
+          if (q.lastMonthlyPushKey !== monthKey) {
+            q.lastMonthlyPushKey = monthKey;
+            sendQuestPushNotification({
+              title: '🗓️ Aylık özetin hazır!',
+              body: `${curMo.rangeLabel}: ${line}`,
+              kind: 'monthly',
+              tab: 'monthly',
+              tag: `monthly-${monthKey}`
+            });
+          }
+          saveV2QuestState(true);
+          openV2QuestModal('monthly');
+          return;
+        }
+      }
+
+      // 1B. Fallback Monthly summary when entering a new month without an OFF day hit
+      if (!sched.monthlyTargetDate && q.lastMonthlyPopupKey !== monthKey) {
         const prevMo = getMonthlySummaryData(true);
         q.lastMonthlyPopupKey = monthKey;
         if (prevMo.activeDays > 0) {
           const line = buildSummaryPushLine(prevMo);
-          saveV2QuestState(true);
           if (q.lastMonthlyPushKey !== prevMo.monthKey) {
             q.lastMonthlyPushKey = prevMo.monthKey;
-            saveV2QuestState(true);
             sendQuestPushNotification({
               title: '🗓️ Aylık özetin hazır!',
               body: `${prevMo.rangeLabel}: ${line}`,
               kind: 'monthly',
               tab: 'monthly',
-              tag: `monthly-popup-${prevMo.monthKey}`
+              tag: `monthly-${prevMo.monthKey}`
             });
           }
+          saveV2QuestState(true);
           openV2QuestModal('monthly');
           return;
         }
         saveV2QuestState(true);
       }
 
-      // 2. Once-per-week summary check (only if previous week had activity)
-      if (q.lastWeeklyPopupKey !== weekKey) {
+      // 2A. Weekly summary on THIS week's first OFF day at 18:00
+      if (
+        sched.weeklyTargetDate &&
+        q.lastWeeklyPopupKey !== weekKey &&
+        isPastScheduleTime(sched.weeklyTargetDate, sched.weeklyTargetTime)
+      ) {
+        const curWk = getWeeklySummaryData(false);
+        if (curWk.activeDays > 0) {
+          const line = buildSummaryPushLine(curWk);
+          q.lastWeeklyPopupKey = weekKey;
+          if (q.lastWeeklyPushKey !== weekKey) {
+            q.lastWeeklyPushKey = weekKey;
+            sendQuestPushNotification({
+              title: '📊 Haftalık özetin hazır!',
+              body: `${curWk.rangeLabel}: ${line}`,
+              kind: 'weekly',
+              tab: 'weekly',
+              tag: `weekly-${weekKey}`
+            });
+          }
+          saveV2QuestState(true);
+          openV2QuestModal('weekly');
+          return;
+        }
+      }
+
+      // 2B. Fallback Weekly summary when entering a new week without an OFF day hit
+      if (!sched.weeklyTargetDate && q.lastWeeklyPopupKey !== weekKey) {
         const prevWk = getWeeklySummaryData(true);
         q.lastWeeklyPopupKey = weekKey;
         if (prevWk.activeDays > 0) {
           const line = buildSummaryPushLine(prevWk);
-          saveV2QuestState(true);
           if (q.lastWeeklyPushKey !== prevWk.weekKey) {
             q.lastWeeklyPushKey = prevWk.weekKey;
-            saveV2QuestState(true);
             sendQuestPushNotification({
               title: '📊 Haftalık özetin hazır!',
               body: `${prevWk.rangeLabel}: ${line}`,
               kind: 'weekly',
               tab: 'weekly',
-              tag: `weekly-popup-${prevWk.weekKey}`
+              tag: `weekly-${prevWk.weekKey}`
             });
           }
+          saveV2QuestState(true);
           openV2QuestModal('weekly');
           return;
         }
@@ -29430,6 +29853,11 @@ LIVE PHONE CALL STYLE RULES:
       updateV2GamesQuestPill();
       evaluateQuestCompletions({ silent: true });
       setTimeout(() => maybeShowScheduledQuestModals(), 1450);
+      if (!state._v2QuestScheduleTimerId) {
+        state._v2QuestScheduleTimerId = setInterval(() => {
+          if (!document.hidden) maybeShowScheduledQuestModals();
+        }, 60 * 1000);
+      }
     }
 
     // =========================================================================

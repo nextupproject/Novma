@@ -444,11 +444,15 @@ async function dispatchDueNotifications() {
     }
   }
 
-  // 7. Weekly summary push (Monday >= 09:00 or Sunday >= 19:00)
+  // 7. Weekly summary push (exact Google Calendar shift first OFF day at 18:00, else Sun >= 19:00 / Mon >= 09:00)
   if (prefs.weeklySummary && digest.weeklySummary) {
-    const isWeeklyWindow = (weekday === 'Sun' && nowMin >= 19 * 60) || (weekday === 'Mon' && nowMin >= 9 * 60);
+    const wkDate = String(digest.weeklyTargetDate || '').trim();
+    const wkTime = /^\d{2}:\d{2}$/.test(String(digest.weeklyTargetTime || '')) ? String(digest.weeklyTargetTime) : '18:00';
+    const isWeeklyWindow = /^\d{4}-\d{2}-\d{2}$/.test(wkDate)
+      ? (todayKey === wkDate && nowMin >= hhmmToMinutes(wkTime))
+      : ((weekday === 'Sun' && nowMin >= 19 * 60) || (weekday === 'Mon' && nowMin >= 9 * 60));
     if (isWeeklyWindow) {
-      const weekStamp = digest.weeklyKey || todayKey.slice(0, 10);
+      const weekStamp = digest.weeklyKey || wkDate || todayKey.slice(0, 10);
       const key = `weekly:${weekStamp}`;
       if (!sentMap[key]) {
         sentMap[key] = nowMs;
@@ -466,22 +470,29 @@ async function dispatchDueNotifications() {
     }
   }
 
-  // 8. Monthly summary push (1st of month >= 09:00)
-  if (prefs.monthlySummary && digest.monthlySummary && todayDay === 1 && nowMin >= 9 * 60) {
-    const mStamp = digest.monthlyKey || monthKey;
-    const key = `monthly:${mStamp}`;
-    if (!sentMap[key]) {
-      sentMap[key] = nowMs;
-      sentDirty = true;
-      queue.push({
-        title: '🏆 Aylık özetin hazır!',
-        body: String(digest.monthlySummary).slice(0, 140),
-        kind: 'monthly',
-        tab: 'monthly',
-        eventId: '',
-        tag: key,
-        silent
-      });
+  // 8. Monthly summary push (exact last week's first OFF day at 18:00, else 1st of month >= 09:00)
+  if (prefs.monthlySummary && digest.monthlySummary) {
+    const moDate = String(digest.monthlyTargetDate || '').trim();
+    const moTime = /^\d{2}:\d{2}$/.test(String(digest.monthlyTargetTime || '')) ? String(digest.monthlyTargetTime) : '18:00';
+    const isMonthlyWindow = /^\d{4}-\d{2}-\d{2}$/.test(moDate)
+      ? (todayKey === moDate && nowMin >= hhmmToMinutes(moTime))
+      : (todayDay === 1 && nowMin >= 9 * 60);
+    if (isMonthlyWindow) {
+      const mStamp = digest.monthlyKey || monthKey;
+      const key = `monthly:${mStamp}`;
+      if (!sentMap[key]) {
+        sentMap[key] = nowMs;
+        sentDirty = true;
+        queue.push({
+          title: '🏆 Aylık özetin hazır!',
+          body: String(digest.monthlySummary).slice(0, 140),
+          kind: 'monthly',
+          tab: 'monthly',
+          eventId: '',
+          tag: key,
+          silent
+        });
+      }
     }
   }
 
@@ -630,8 +641,12 @@ const server = http.createServer(async (req, res) => {
           goalsSummary: String(rawDigest.goalsSummary || '').slice(0, 220),
           weeklyKey: String(rawDigest.weeklyKey || '').slice(0, 20),
           weeklySummary: String(rawDigest.weeklySummary || '').slice(0, 240),
+          weeklyTargetDate: String(rawDigest.weeklyTargetDate || '').slice(0, 16),
+          weeklyTargetTime: String(rawDigest.weeklyTargetTime || '').slice(0, 8),
           monthlyKey: String(rawDigest.monthlyKey || '').slice(0, 20),
           monthlySummary: String(rawDigest.monthlySummary || '').slice(0, 240),
+          monthlyTargetDate: String(rawDigest.monthlyTargetDate || '').slice(0, 16),
+          monthlyTargetTime: String(rawDigest.monthlyTargetTime || '').slice(0, 8),
           systemCheckLevel: String(rawDigest.systemCheckLevel || '').slice(0, 20),
           systemCheckSummary: String(rawDigest.systemCheckSummary || '').slice(0, 220)
         };
