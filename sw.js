@@ -1,4 +1,4 @@
-const CACHE_NAME = 'novma-pwa-v21';
+const CACHE_NAME = 'novma-pwa-v22';
 const APP_SHELL = [
   './',
   './index2.html',

@@ -6276,6 +6276,25 @@
       color: #be123c;
     }
     html.dark .v2-check-diagnose-btn.is-error { color: #fda4af; }
+    .v2-check-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      border: 1px solid var(--v2-line-strong);
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .v2-check-clear-btn:active { transform: scale(0.96); }
     .v2-check-diag-dialog:modal {
       overscroll-behavior: contain;
       max-width: min(520px, calc(100vw - 24px));
@@ -8703,9 +8722,9 @@
         <div id="v2CheckDiagFixActions" class="flex flex-wrap gap-2 mt-2.5 empty:hidden"></div>
       </div>
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--v2-ink-muted)]">Hata Kodu &amp; Antigravity Raporu</span>
-          <code id="v2CheckDiagCodePill" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)]">—</code>
+          <code id="v2CheckDiagCodePill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] whitespace-nowrap flex-shrink-0">—</code>
         </div>
         <pre id="v2CheckDiagCodeBlock" class="v2-check-diag-pre" tabindex="0">Hazırlanıyor...</pre>
         <p class="text-[10.5px] leading-snug text-[var(--v2-ink-muted)]">Otomatik çözülemeyen durumlarda raporu kopyalayıp doğrudan Antigravity sohbetine yapıştır; hata kodu, kaynak ve özet tek seferde anlaşılır.</p>
@@ -15841,11 +15860,14 @@ Return ONLY the 3 complete English paragraphs.`;
 
     function ensureSystemCheckState() {
       if (!state.systemCheck || typeof state.systemCheck !== 'object') {
-        state.systemCheck = { lastRunTs: 0, overall: 'pending', summary: '', checks: [], errorLog: [], netEvents: [] };
+        state.systemCheck = { lastRunTs: 0, overall: 'pending', summary: '', checks: [], errorLog: [], netEvents: [], anomalyAckTs: 0, securityAckTs: 0, dismissedWarnings: {} };
       }
       if (!Array.isArray(state.systemCheck.checks)) state.systemCheck.checks = [];
       if (!Array.isArray(state.systemCheck.errorLog)) state.systemCheck.errorLog = [];
       if (!Array.isArray(state.systemCheck.netEvents)) state.systemCheck.netEvents = [];
+      if (!Number.isFinite(Number(state.systemCheck.anomalyAckTs))) state.systemCheck.anomalyAckTs = 0;
+      if (!Number.isFinite(Number(state.systemCheck.securityAckTs))) state.systemCheck.securityAckTs = 0;
+      if (!state.systemCheck.dismissedWarnings || typeof state.systemCheck.dismissedWarnings !== 'object') state.systemCheck.dismissedWarnings = {};
       return state.systemCheck;
     }
 
@@ -16116,8 +16138,13 @@ Return ONLY the 3 complete English paragraphs.`;
 
     function analyzeUsageAnomalies(dayAgo) {
       const u = ensureUsageState();
-      const ev24 = (u.recentEvents || []).filter(e => e && e.ts >= dayAgo);
-      const spend24 = ev24.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      const sc = ensureSystemCheckState();
+      const ackTs = Number(sc.anomalyAckTs) || 0;
+      const winStart = Math.max(dayAgo, ackTs);
+
+      const ev24All = (u.recentEvents || []).filter(e => e && e.ts >= dayAgo);
+      const ev24 = ev24All.filter(e => e.ts > winStart || ackTs === 0);
+      const spend24 = ev24All.reduce((a, b) => a + (Number(b.cost) || 0), 0);
       const budget = Math.max(0.5, Number(u.budgetUsd) || 5);
       const remPct = Math.round((Math.max(0, budget - (Number(u.spentUsd) || 0)) / budget) * 100);
 
@@ -16130,7 +16157,7 @@ Return ONLY the 3 complete English paragraphs.`;
       const nightSafe = nightAll.filter(e => SAFE_BG_USAGE_ORIGINS.has(e.origin));
       const nightNonSafe = nightAll.filter(e => !SAFE_BG_USAGE_ORIGINS.has(e.origin));
 
-      // Sliding 10-minute spike detector (non-safe background only)
+      // Sliding 10-minute spike detector (non-safe background only, after last clear)
       const sortedTs = nonSafe24.map(e => Number(e.ts) || 0).sort((a, b) => a - b);
       let maxBurst10m = 0;
       let left = 0;
@@ -16140,13 +16167,15 @@ Return ONLY the 3 complete English paragraphs.`;
         if (win > maxBurst10m) maxBurst10m = win;
       }
 
-      const sc = ensureSystemCheckState();
-      const net24 = (sc.netEvents || []).filter(e => e && e.ts >= dayAgo);
+      const secStart = Math.max(dayAgo, Number(sc.securityAckTs) || 0);
+      const net24 = (sc.netEvents || []).filter(e => e && e.ts >= secStart);
       const spam429 = net24.filter(e => e.status === 429).length;
       const authErrs = net24.filter(e => e.status === 401 || e.status === 403).length;
 
       return {
         ev24,
+        ev24All,
+        ackTs,
         safeBg24,
         nonSafe24,
         nightAll,
@@ -16246,11 +16275,80 @@ Return ONLY the 3 complete English paragraphs.`;
       return lines.join('\n');
     }
 
+    function recomputeSystemCheckSummary(sc) {
+      const checks = Array.isArray(sc.checks) ? sc.checks : [];
+      const okCnt = checks.filter(c => c.status === 'ok').length;
+      const warnCnt = checks.filter(c => c.status === 'warn').length;
+      const errCnt = checks.filter(c => c.status === 'error').length;
+      sc.overall = errCnt > 0 ? 'error' : (warnCnt > 0 ? 'warn' : 'ok');
+      sc.summary = errCnt > 0
+        ? `Sistem Check: ${okCnt}/${checks.length} OK • ${errCnt} sorun, ${warnCnt} uyarı`
+        : (warnCnt > 0
+          ? `Sistem Check: ${okCnt}/${checks.length} OK • ${warnCnt} uyarı`
+          : `Sistem Check: Tüm kontroller sağlıklı (${okCnt}/${checks.length} OK)`);
+    }
+
+    function canClearSystemCheckWarning(check) {
+      if (!check || check.status === 'ok') return false;
+      if (check.status === 'warn') return true;
+      // Allow clearing patched/reviewed JS error log even if status was error
+      if (check.id === 'bugs') return true;
+      return false;
+    }
+
+    function clearSystemCheckWarning(checkId) {
+      const sc = ensureSystemCheckState();
+      const idx = sc.checks.findIndex(c => c.id === checkId);
+      const chk = idx >= 0 ? sc.checks[idx] : null;
+      const now = Date.now();
+      let msg = 'Uyarı temizlendi.';
+
+      if (checkId === 'anomaly') {
+        sc.anomalyAckTs = now;
+        msg = 'Kullanım uyarısı temizlendi. Yeni bir yoğunluk olursa tekrar uyarır.';
+        if (chk) {
+          chk.status = 'ok';
+          chk.detail = 'Temizlendi • Önceki yoğunluk uyarısı onaylandı. Yeni bir anomali olursa tekrar uyarır.';
+        }
+      } else if (checkId === 'bugs') {
+        sc.errorLog = [];
+        msg = 'Hata kaydı temizlendi, yeni hatalar izleniyor.';
+        if (chk) {
+          chk.status = 'ok';
+          chk.detail = 'Temizlendi • Son 24 saatte yakalanan JS/uygulama hatası yok.';
+        }
+      } else if (checkId === 'security') {
+        sc.securityAckTs = now;
+        msg = 'Güvenlik uyarısı onaylandı ve temizlendi.';
+        if (chk) {
+          chk.status = 'ok';
+          chk.detail = 'Temizlendi • Önceki 401/403/429 kaydı onaylandı. Yeni bir olay olursa tekrar uyarır.';
+        }
+      } else if (chk) {
+        sc.dismissedWarnings[checkId] = String(chk.detail || '');
+        chk.status = 'ok';
+        chk.detail = `Onaylandı • ${chk.detail}`;
+      }
+
+      recomputeSystemCheckSummary(sc);
+      saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
+      renderSystemCheckUI();
+      if (typeof buildTickerItems === 'function') buildTickerItems();
+      if (typeof updateDailyBadge === 'function') updateDailyBadge();
+      if (typeof showToast === 'function') showToast(msg, 'success');
+    }
+
     function bindSystemCheckDiagOnce() {
       if (_checkDiagBound) return;
       _checkDiagBound = true;
 
       document.getElementById('settingsCheckResultsList')?.addEventListener('click', e => {
+        const clearBtn = e.target.closest('[data-check-clear]');
+        if (clearBtn) {
+          e.preventDefault();
+          clearSystemCheckWarning(clearBtn.dataset.checkClear);
+          return;
+        }
         const btn = e.target.closest('[data-check-diagnose]');
         if (!btn) return;
         e.preventDefault();
@@ -16570,6 +16668,17 @@ Return ONLY the 3 complete English paragraphs.`;
         explain = 'Otomatik düzeltilemediyse aşağıdaki raporu kopyalayıp Antigravity sohbetine yapıştır.';
       }
 
+      if (canClearSystemCheckWarning(chk) && !actions.some(a => /Temizle/i.test(a.label))) {
+        actions.push({
+          label: 'Uyarıyı Temizle',
+          primary: cardCls === 'is-ok' || chk.status === 'warn',
+          onClick: () => {
+            clearSystemCheckWarning(checkId);
+            dlg.close();
+          }
+        });
+      }
+
       const report = buildAntigravityDiagnosticReport({
         code,
         checkId,
@@ -16618,6 +16727,9 @@ Return ONLY the 3 complete English paragraphs.`;
           listEl.innerHTML = sc.checks.map(c => {
             const cls = c.status === 'ok' ? 'is-ok' : (c.status === 'warn' ? 'is-warn' : 'is-error');
             const badge = c.status === 'ok' ? 'OK' : (c.status === 'warn' ? 'UYARI' : 'SORUN');
+            const clearBtn = canClearSystemCheckWarning(c)
+              ? `<button type="button" class="v2-check-clear-btn" data-check-clear="${escapeHtml(c.id)}">Temizle</button>`
+              : '';
             const diagBtn = c.status !== 'ok'
               ? `<button type="button" class="v2-check-diagnose-btn ${cls}" data-check-diagnose="${escapeHtml(c.id)}">Kontrol Et</button>`
               : '';
@@ -16630,7 +16742,7 @@ Return ONLY the 3 complete English paragraphs.`;
                     <span class="text-[10px] font-extrabold opacity-75 flex-shrink-0">${badge}</span>
                   </div>
                   <div class="text-[11px] text-[var(--v2-ink-muted)] leading-snug mt-0.5 break-words">${escapeHtml(c.detail)}</div>
-                  ${diagBtn ? `<div class="mt-2 flex items-center justify-end">${diagBtn}</div>` : ''}
+                  ${(clearBtn || diagBtn) ? `<div class="mt-2 flex items-center justify-end gap-1.5 flex-wrap">${clearBtn}${diagBtn}</div>` : ''}
                 </div>
               </div>`;
           }).join('');
@@ -16753,7 +16865,8 @@ Return ONLY the 3 complete English paragraphs.`;
         });
 
         // 5. Güvenlik & Spam aktivitesi
-        const recentNet = (sc.netEvents || []).filter(e => e && e.ts >= dayAgo);
+        const secStart = Math.max(dayAgo, Number(sc.securityAckTs) || 0);
+        const recentNet = (sc.netEvents || []).filter(e => e && e.ts >= secStart);
         const spam429 = recentNet.filter(e => e.status === 429).length;
         const authErrs = recentNet.filter(e => e.status === 401 || e.status === 403).length;
         const allUrls = [
@@ -16950,26 +17063,26 @@ Return ONLY the 3 complete English paragraphs.`;
           detail: `LS: ${formatStorageBytesTr(stRep.totalBytes)} / ~5 MB (%${stRep.pct}) • IDB önbellek: ${formatStorageBytesTr(stRep.idbCacheBytes)}${stTop}`
         });
 
-        const okCnt = checks.filter(c => c.status === 'ok').length;
-        const warnCnt = checks.filter(c => c.status === 'warn').length;
-        const errCnt = checks.filter(c => c.status === 'error').length;
-        const overall = errCnt > 0 ? 'error' : (warnCnt > 0 ? 'warn' : 'ok');
-        const summary = errCnt > 0
-          ? `Sistem Check: ${okCnt}/${checks.length} OK • ${errCnt} sorun, ${warnCnt} uyarı`
-          : (warnCnt > 0
-            ? `Sistem Check: ${okCnt}/${checks.length} OK • ${warnCnt} uyarı`
-            : `Sistem Check: Tüm kontroller sağlıklı (${okCnt}/${checks.length} OK)`);
-
+        // Apply previously dismissed non-actionable warnings if their detail has not changed
+        const dismissedMap = sc.dismissedWarnings && typeof sc.dismissedWarnings === 'object' ? sc.dismissedWarnings : {};
+        for (const c of checks) {
+          if (c.status === 'warn' && dismissedMap[c.id] && dismissedMap[c.id] === String(c.detail || '')) {
+            c.status = 'ok';
+            c.detail = `Onaylandı • ${c.detail}`;
+          } else if (c.status === 'ok' && dismissedMap[c.id]) {
+            delete dismissedMap[c.id];
+          }
+        }
+        sc.dismissedWarnings = dismissedMap;
         sc.lastRunTs = now;
-        sc.overall = overall;
-        sc.summary = summary;
         sc.checks = checks;
+        recomputeSystemCheckSummary(sc);
         saveJSON(STORAGE_KEYS.SYSTEM_CHECK, sc);
 
         renderSystemCheckUI();
         if (typeof buildTickerItems === 'function') buildTickerItems();
         if (typeof updateDailyBadge === 'function') updateDailyBadge();
-        if (opts.manual) showToast(summary, overall === 'error' ? 'error' : (overall === 'warn' ? 'info' : 'success'));
+        if (opts.manual) showToast(sc.summary, sc.overall === 'error' ? 'error' : (sc.overall === 'warn' ? 'info' : 'success'));
         return sc;
       } finally {
         state._systemCheckRunning = false;
