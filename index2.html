@@ -8629,7 +8629,7 @@
           <span id="v2ShortsCounter" class="tabular-nums flex-shrink-0">1/1</span>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <button id="v2ShortsDeleteTopicBtn" type="button" class="v2-shorts-glass-btn is-danger" title="Bu konuyu ve Shorts'larını sil" aria-label="Bu konuyu ve Shortslarını sil">
+          <button id="v2ShortsDeleteTopicBtn" type="button" class="v2-shorts-glass-btn is-danger" title="Bu konunun sadece Shorts'larını sil" aria-label="Bu konunun sadece Shortslarını sil">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
           </button>
           <button id="v2ShortsSaveBtn" type="button" class="v2-shorts-glass-btn" title="Library → Video'ya kaydet" aria-label="Library Video sekmesine kaydet">
@@ -8648,11 +8648,11 @@
         </div>
       </div>
 
-      <!-- Inline Topic & Shorts Delete Confirmation -->
-      <div id="v2ShortsDeleteConfirmBar" class="v2-shorts-confirm-bar hidden" role="alertdialog" aria-label="Konu silme onayı">
+      <!-- Inline Shorts-Only Delete Confirmation -->
+      <div id="v2ShortsDeleteConfirmBar" class="v2-shorts-confirm-bar hidden" role="alertdialog" aria-label="Shorts silme onayı">
         <div class="min-w-0 text-[12px] font-bold leading-snug">
-          <span id="v2ShortsDeleteConfirmText">#Konu ve haberleri silinsin mi?</span>
-          <span class="block text-[10.5px] font-medium text-white/70">Tekrar eklemek istersen konu olarak ekleyebilirsin.</span>
+          <span id="v2ShortsDeleteConfirmText">#Konu Shorts'ları silinsin mi?</span>
+          <span class="block text-[10.5px] font-medium text-white/70">Haberler korunur. Geri getirmek için konuyu silip tekrar ekleyebilirsin.</span>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
           <button id="v2ShortsDeleteCancelBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11.5px] font-bold">İptal</button>
@@ -12537,10 +12537,7 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
       const fetchNow = Date.now();
       pruneExpiredFeedAndNews({ skipRender: true, now: fetchNow });
       const todayKey = getTodayDateKey();
-      const topics = (state.topics || []).filter(t => t && (typeof isFeedTopicDisabled !== 'function' || !isFeedTopicDisabled(t)));
-      if (!topics.length) {
-        return { added: 0, total: (state.newsCache?.items || []).length };
-      }
+      const topics = (state.topics || []).filter(Boolean);
       const topicsKey = topics.join('|');
       const appendMore = Boolean(force && opts.appendMore && state.newsCache?.topicsKey === topicsKey && state.newsCache?.items?.length);
       const cacheFresh24h = Boolean(
@@ -13690,63 +13687,28 @@ Context: "${cleanBody}"`;
       const targetKey = String(topicKey || getShortsTopicKey(topicDisplay || '')).toLowerCase();
       if (!targetKey) return;
       const dispNorm = String(topicDisplay || targetKey).trim();
-      const dispLow = dispNorm.toLowerCase().replace(/^[@#]+/, '');
 
-      // 1. Remove matching entries from state.topics
-      state.topics = (state.topics || []).filter(t => {
-        const tKey = getShortsTopicKey(t);
-        const tNorm = normalizeTopicEntry(t);
-        const tDispLow = (tNorm?.display || t || '').toLowerCase().replace(/^[@#]+/, '');
-        return tKey !== targetKey && tDispLow !== dispLow;
-      });
-      saveJSON(STORAGE_KEYS.TOPICS, state.topics);
-
-      // 2. Persist muted/deleted key so news, videos & Shorts won't regenerate until re-added
+      // 1. Persist muted/disabled key for SHORTS ONLY so news & long videos stay untouched
       if (!Array.isArray(state.v2DisabledFeedTopics)) state.v2DisabledFeedTopics = [];
       if (!state.v2DisabledFeedTopics.includes(targetKey)) {
         state.v2DisabledFeedTopics.push(targetKey);
         saveDisabledFeedTopics();
       }
 
-      // 3. Drop cached Shorts bucket
+      // 2. Drop ONLY cached Shorts bucket for this topic
       if (state.v2FeedShortsCache?.byTopic && state.v2FeedShortsCache.byTopic[targetKey]) {
         delete state.v2FeedShortsCache.byTopic[targetKey];
         saveShortsCacheSafe();
       }
 
-      // 4. Remove matching cached News & Videos
-      if (state.newsCache && Array.isArray(state.newsCache.items)) {
-        state.newsCache.items = state.newsCache.items.filter(n => {
-          const nt = String(n?.topic || '').toLowerCase().replace(/^[@#]+/, '');
-          const nKey = getShortsTopicKey(n?.topic || '');
-          return nKey !== targetKey && (!dispLow || nt !== dispLow);
-        });
-        state.newsCache.topicsKey = (state.topics || []).filter(Boolean).join('|');
-        saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
-      }
-      if (state.v2FeedVideoCache && Array.isArray(state.v2FeedVideoCache.items)) {
-        state.v2FeedVideoCache.items = state.v2FeedVideoCache.items.filter(v => {
-          const vt = String(v?.matchedTopic || '').toLowerCase().replace(/^[@#]+/, '');
-          const vKey = getShortsTopicKey(v?.matchedTopic || '');
-          return vKey !== targetKey && (!dispLow || vt !== dispLow);
-        });
-        saveJSON(STORAGE_KEYS.FEED_VIDEO_CACHE, state.v2FeedVideoCache);
-      }
-
-      // 5. Reset filter if it was targeting this deleted topic
-      const fLow = String(state.v2FeedTopicFilter || 'all').toLowerCase().replace(/^[@#]+/, '');
-      if (fLow === dispLow || getShortsTopicKey(state.v2FeedTopicFilter || '') === targetKey) {
-        state.v2FeedTopicFilter = 'all';
-      }
-
-      // 6. Close Shorts modal if open for this topic & re-render Feed
+      // 3. Close Shorts modal & refresh only Shorts rail / Feed UI
       document.getElementById('v2ShortsDeleteConfirmBar')?.classList.add('hidden');
       if (state.v2ShortsViewer?.open) closeShortsViewer();
-      if (typeof renderTopicsChips === 'function') renderTopicsChips();
+      if (typeof refreshShortsRailInPlace === 'function') refreshShortsRailInPlace();
       if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
         renderDailyFeedPage({ force: true });
       }
-      showToast(`${dispNorm || 'Konu'} ve Shorts'ları silindi. İstersen tekrar konu olarak ekleyebilirsin.`, 'info');
+      showToast(`${dispNorm || 'Konu'} Shorts'ları silindi (haberler korundu). Geri getirmek için konuyu silip tekrar ekleyebilirsin.`, 'info');
     }
 
     function getActiveShortsTopics(focusTopic = '') {
@@ -14624,7 +14586,7 @@ Context: "${cleanBody}"`;
         const txt = document.getElementById('v2ShortsDeleteConfirmText');
         if (!bar || !st?.topicKey) return;
         const disp = st.topicDisplay || `#${st.topicKey}`;
-        if (txt) txt.textContent = `${disp} ve haberleri silinsin mi?`;
+        if (txt) txt.textContent = `${disp} Shorts'ları silinsin mi?`;
         bar.classList.toggle('hidden');
       });
       document.getElementById('v2ShortsDeleteCancelBtn')?.addEventListener('click', () => {
@@ -19735,12 +19697,15 @@ Return ONLY a JSON array (no markdown):
           e.stopPropagation();
           const idx = Number(btn.dataset.feedUnfollow);
           const removed = state.topics[idx];
-          if (typeof deleteFeedTopicAndShorts === 'function' && removed) {
-            deleteFeedTopicAndShorts(getShortsTopicKey(removed), normalizeTopicEntry(removed)?.display || removed);
-            return;
-          }
           state.topics.splice(idx, 1);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
+          if (removed) {
+            const rKey = getShortsTopicKey(removed);
+            if (state.v2FeedShortsCache?.byTopic && state.v2FeedShortsCache.byTopic[rKey]) {
+              delete state.v2FeedShortsCache.byTopic[rKey];
+              saveShortsCacheSafe();
+            }
+          }
           if (state.v2FeedTopicFilter.toLowerCase() === (removed || '').toLowerCase()) state.v2FeedTopicFilter = 'all';
           renderDailyFeedPage();
           showToast(`${removed} çıkarıldı`, 'info');
@@ -33600,36 +33565,74 @@ self.addEventListener('fetch', event => {
           el.getAttribute?.('contenteditable') === 'true'
         )
       );
+      const isVisibleEditableTarget = el => Boolean(
+        el &&
+        isEditableFocusTarget(el) &&
+        el.isConnected &&
+        el.getClientRects &&
+        el.getClientRects().length > 0 &&
+        !el.closest('.hidden')
+      );
       let mobileBaseVh = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+      let kbReleaseTimer = null;
+      const clearIosKbLock = () => {
+        const rootEl = document.documentElement;
+        rootEl.style.removeProperty('--app-vh');
+        rootEl.style.removeProperty('--app-vv-top');
+        rootEl.classList.remove('ios-kb-open', 'ios-kb-writing', 'ios-kb-mini-tutor', 'ios-kb-full-tutor');
+        if (window.innerWidth < 768 && (window.scrollY !== 0 || window.scrollX !== 0)) {
+          window.scrollTo(0, 0);
+        }
+      };
+      window.resetNovmaViewportLock = () => {
+        clearTimeout(kbReleaseTimer);
+        kbReleaseTimer = null;
+        if (isEditableFocusTarget(document.activeElement) && !isVisibleEditableTarget(document.activeElement)) {
+          try { document.activeElement.blur(); } catch {}
+        }
+        mobileBaseVh = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+        clearIosKbLock();
+        repinVisibleChatContainers();
+      };
       const syncMobileVisualViewport = () => {
         const rootEl = document.documentElement;
-        const clearKbClasses = () => {
-          rootEl.classList.remove('ios-kb-open', 'ios-kb-writing', 'ios-kb-mini-tutor', 'ios-kb-full-tutor');
-        };
         if (window.innerWidth >= 768 || !window.visualViewport) {
-          rootEl.style.removeProperty('--app-vh');
-          rootEl.style.removeProperty('--app-vv-top');
-          clearKbClasses();
+          clearIosKbLock();
           return;
         }
         const vv = window.visualViewport;
         const h = Math.max(240, Math.round(vv.height));
         const activeEl = document.activeElement;
         const activeId = activeEl?.id || '';
-        const focusedEditable = isEditableFocusTarget(activeEl);
+        const focusedEditable = isVisibleEditableTarget(activeEl);
         if (!focusedEditable && Math.max(window.innerHeight || 0, h) > mobileBaseVh) {
           mobileBaseVh = Math.max(window.innerHeight || 0, h);
         }
         const baseline = Math.max(mobileBaseVh, window.innerHeight || 0);
         const shrinkPx = baseline - vv.height;
         const vvTop = Math.max(0, Math.round(vv.offsetTop || 0));
-        const kbOpen = shrinkPx > 72 || focusedEditable;
+
+        // IMPORTANT: Only lock pages to --app-vh while an editable input is genuinely focused & visible!
+        // Prevents stale iOS visualViewport heights after keyboard dismiss, tab switch, or app resume
+        // from clipping any page in half (white void at bottom).
+        const kbOpen = focusedEditable;
         if (kbOpen) {
-          rootEl.style.setProperty('--app-vh', `${h}px`);
-          rootEl.style.setProperty('--app-vv-top', `${vvTop}px`);
+          clearTimeout(kbReleaseTimer);
+          kbReleaseTimer = null;
+          // Guard against bogus tiny heights before iOS settles
+          const safeH = (shrinkPx > 72 && h >= 220 && h <= baseline) ? h : baseline;
+          rootEl.style.setProperty('--app-vh', `${safeH}px`);
+          rootEl.style.setProperty('--app-vv-top', `${shrinkPx > 72 ? vvTop : 0}px`);
         } else {
-          rootEl.style.removeProperty('--app-vh');
-          rootEl.style.removeProperty('--app-vv-top');
+          clearIosKbLock();
+          // Also double-check after iOS finishes animating the keyboard away
+          clearTimeout(kbReleaseTimer);
+          kbReleaseTimer = setTimeout(() => {
+            if (!isVisibleEditableTarget(document.activeElement)) {
+              clearIosKbLock();
+              repinVisibleChatContainers();
+            }
+          }, 280);
         }
         rootEl.classList.toggle('ios-kb-open', kbOpen);
         rootEl.classList.toggle('ios-kb-writing', kbOpen && activeId === 'writingDiaryTextarea');
@@ -33664,9 +33667,41 @@ self.addEventListener('fetch', event => {
         window.visualViewport.addEventListener('scroll', syncMobileVisualViewport);
       }
       window.addEventListener('resize', () => {
+        if (!isVisibleEditableTarget(document.activeElement)) {
+          mobileBaseVh = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+        }
         syncMobileVisualViewport();
         repinVisibleChatContainers();
       });
+      window.addEventListener('orientationchange', () => {
+        clearIosKbLock();
+        setTimeout(() => {
+          mobileBaseVh = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+          syncMobileVisualViewport();
+        }, 180);
+        setTimeout(() => {
+          mobileBaseVh = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+          syncMobileVisualViewport();
+        }, 420);
+      });
+      window.addEventListener('pageshow', () => window.resetNovmaViewportLock());
+      window.addEventListener('focus', () => {
+        if (!isVisibleEditableTarget(document.activeElement)) {
+          clearIosKbLock();
+          repinVisibleChatContainers();
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isVisibleEditableTarget(document.activeElement)) {
+          window.resetNovmaViewportLock();
+        }
+      });
+      document.addEventListener('pointerup', e => {
+        if (window.innerWidth >= 768) return;
+        if (document.documentElement.classList.contains('ios-kb-open') && !isEditableFocusTarget(e.target) && !isVisibleEditableTarget(document.activeElement)) {
+          clearIosKbLock();
+        }
+      }, { passive: true });
       window.addEventListener('scroll', () => {
         if (window.innerWidth < 768 && document.documentElement.classList.contains('ios-kb-open')) {
           if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
@@ -33692,6 +33727,12 @@ self.addEventListener('fetch', event => {
           if (window.innerWidth < 768) window.scrollTo(0, 0);
           repinVisibleChatContainers();
         }, 260);
+        setTimeout(() => {
+          if (!isVisibleEditableTarget(document.activeElement)) {
+            clearIosKbLock();
+            repinVisibleChatContainers();
+          }
+        }, 650);
       });
 
       bindPlainContentEditable(msgInput, {
