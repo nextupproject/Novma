@@ -2389,6 +2389,68 @@
       color: #fff;
       box-shadow: 0 4px 14px -2px rgba(91, 78, 245, 0.65);
     }
+    .v2-shorts-glass-btn.is-danger {
+      background: rgba(244, 63, 94, 0.30);
+      border-color: rgba(251, 113, 133, 0.50);
+      color: #ffe4e6;
+    }
+    .v2-shorts-glass-btn.is-danger:hover {
+      background: rgba(244, 63, 94, 0.56);
+    }
+    .v2-shorts-confirm-bar {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top, 12px)) + 52px);
+      left: 12px;
+      right: 12px;
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(18, 16, 28, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+    .v2-feed-top-btn {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right, 16px));
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 46;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: var(--v2-brand-grad, linear-gradient(135deg, #5b4ef5 0%, #7c5cfa 100%));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(91, 78, 245, 0.55), 0 4px 10px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(16px) scale(0.85);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.2s ease;
+    }
+    .v2-feed-top-btn.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .v2-feed-top-btn.has-pod-player {
+      bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+    .v2-feed-top-btn:active {
+      transform: scale(0.92);
+    }
+    html.dark .v2-feed-top-btn {
+      border-color: rgba(196, 181, 253, 0.35);
+      box-shadow: 0 12px 26px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(129, 116, 255, 0.25);
+    }
     .v2-shorts-frame-wrap.is-dragging { transition: none !important; }
     .v2-shorts-frame-wrap.is-snapping { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .v2-shorts-bottom-scrim {
@@ -7974,6 +8036,9 @@
       <button type="button" data-v2-feed-tab="daily" class="v2-feed-tab">Kelimeler &amp; Hedef</button>
     </div>
     <div id="dailyFeedContent" class="flex-1 min-h-0 overflow-y-auto chat-scroll w-full"></div>
+    <button id="v2FeedScrollTopBtn" type="button" class="v2-feed-top-btn" title="En başa dön" aria-label="Akışın en başına dön">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
   </div>
 
   <!-- FULL-PAGE VIEW: NEWS & READING + IN-APP ARTICLE READER -->
@@ -8564,6 +8629,9 @@
           <span id="v2ShortsCounter" class="tabular-nums flex-shrink-0">1/1</span>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="v2ShortsDeleteTopicBtn" type="button" class="v2-shorts-glass-btn is-danger" title="Bu konuyu ve Shorts'larını sil" aria-label="Bu konuyu ve Shortslarını sil">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          </button>
           <button id="v2ShortsSaveBtn" type="button" class="v2-shorts-glass-btn" title="Library → Video'ya kaydet" aria-label="Library Video sekmesine kaydet">
             <svg id="v2ShortsSaveIco" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
           </button>
@@ -8577,6 +8645,18 @@
           <button id="closeV2ShortsModalBtn" type="button" class="v2-shorts-glass-btn" title="Kapat" aria-label="Shorts oynatıcıyı kapat">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
+        </div>
+      </div>
+
+      <!-- Inline Topic & Shorts Delete Confirmation -->
+      <div id="v2ShortsDeleteConfirmBar" class="v2-shorts-confirm-bar hidden" role="alertdialog" aria-label="Konu silme onayı">
+        <div class="min-w-0 text-[12px] font-bold leading-snug">
+          <span id="v2ShortsDeleteConfirmText">#Konu ve haberleri silinsin mi?</span>
+          <span class="block text-[10.5px] font-medium text-white/70">Tekrar eklemek istersen konu olarak ekleyebilirsin.</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="v2ShortsDeleteCancelBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11.5px] font-bold">İptal</button>
+          <button id="v2ShortsDeleteYesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11.5px] font-extrabold">Sil</button>
         </div>
       </div>
 
@@ -12457,7 +12537,10 @@ Return 10 to 16 BRAND-NEW substantive full items published strictly between ${cu
       const fetchNow = Date.now();
       pruneExpiredFeedAndNews({ skipRender: true, now: fetchNow });
       const todayKey = getTodayDateKey();
-      const topics = (state.topics || []).filter(Boolean);
+      const topics = (state.topics || []).filter(t => t && (typeof isFeedTopicDisabled !== 'function' || !isFeedTopicDisabled(t)));
+      if (!topics.length) {
+        return { added: 0, total: (state.newsCache?.items || []).length };
+      }
       const topicsKey = topics.join('|');
       const appendMore = Boolean(force && opts.appendMore && state.newsCache?.topicsKey === topicsKey && state.newsCache?.items?.length);
       const cacheFresh24h = Boolean(
@@ -13568,6 +13651,104 @@ Context: "${cleanBody}"`;
       }).join(',');
     }
 
+    const V2_DISABLED_TOPICS_KEY = 'novma_v2_disabled_topics_v1';
+    state.v2DisabledFeedTopics = (() => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(V2_DISABLED_TOPICS_KEY) || '[]');
+        return Array.isArray(arr) ? arr.map(x => String(x || '').toLowerCase()).filter(Boolean) : [];
+      } catch {
+        return [];
+      }
+    })();
+
+    function saveDisabledFeedTopics() {
+      try {
+        localStorage.setItem(V2_DISABLED_TOPICS_KEY, JSON.stringify(state.v2DisabledFeedTopics || []));
+      } catch {}
+    }
+
+    function isFeedTopicDisabled(rawTopic) {
+      if (!rawTopic) return false;
+      const key = getShortsTopicKey(rawTopic);
+      const norm = normalizeTopicEntry(rawTopic);
+      const dispKey = norm ? getShortsTopicKey(norm.display) : '';
+      const set = state.v2DisabledFeedTopics || [];
+      return set.includes(key) || (dispKey && set.includes(dispKey));
+    }
+
+    function unblockFeedTopic(rawTopic) {
+      if (!rawTopic) return;
+      const key = getShortsTopicKey(rawTopic);
+      const norm = normalizeTopicEntry(rawTopic);
+      const dispKey = norm ? getShortsTopicKey(norm.display) : '';
+      const prevLen = (state.v2DisabledFeedTopics || []).length;
+      state.v2DisabledFeedTopics = (state.v2DisabledFeedTopics || []).filter(k => k !== key && k !== dispKey);
+      if (state.v2DisabledFeedTopics.length !== prevLen) saveDisabledFeedTopics();
+    }
+
+    function deleteFeedTopicAndShorts(topicKey, topicDisplay = '') {
+      const targetKey = String(topicKey || getShortsTopicKey(topicDisplay || '')).toLowerCase();
+      if (!targetKey) return;
+      const dispNorm = String(topicDisplay || targetKey).trim();
+      const dispLow = dispNorm.toLowerCase().replace(/^[@#]+/, '');
+
+      // 1. Remove matching entries from state.topics
+      state.topics = (state.topics || []).filter(t => {
+        const tKey = getShortsTopicKey(t);
+        const tNorm = normalizeTopicEntry(t);
+        const tDispLow = (tNorm?.display || t || '').toLowerCase().replace(/^[@#]+/, '');
+        return tKey !== targetKey && tDispLow !== dispLow;
+      });
+      saveJSON(STORAGE_KEYS.TOPICS, state.topics);
+
+      // 2. Persist muted/deleted key so news, videos & Shorts won't regenerate until re-added
+      if (!Array.isArray(state.v2DisabledFeedTopics)) state.v2DisabledFeedTopics = [];
+      if (!state.v2DisabledFeedTopics.includes(targetKey)) {
+        state.v2DisabledFeedTopics.push(targetKey);
+        saveDisabledFeedTopics();
+      }
+
+      // 3. Drop cached Shorts bucket
+      if (state.v2FeedShortsCache?.byTopic && state.v2FeedShortsCache.byTopic[targetKey]) {
+        delete state.v2FeedShortsCache.byTopic[targetKey];
+        saveShortsCacheSafe();
+      }
+
+      // 4. Remove matching cached News & Videos
+      if (state.newsCache && Array.isArray(state.newsCache.items)) {
+        state.newsCache.items = state.newsCache.items.filter(n => {
+          const nt = String(n?.topic || '').toLowerCase().replace(/^[@#]+/, '');
+          const nKey = getShortsTopicKey(n?.topic || '');
+          return nKey !== targetKey && (!dispLow || nt !== dispLow);
+        });
+        state.newsCache.topicsKey = (state.topics || []).filter(Boolean).join('|');
+        saveJSON(STORAGE_KEYS.NEWS_CACHE, state.newsCache);
+      }
+      if (state.v2FeedVideoCache && Array.isArray(state.v2FeedVideoCache.items)) {
+        state.v2FeedVideoCache.items = state.v2FeedVideoCache.items.filter(v => {
+          const vt = String(v?.matchedTopic || '').toLowerCase().replace(/^[@#]+/, '');
+          const vKey = getShortsTopicKey(v?.matchedTopic || '');
+          return vKey !== targetKey && (!dispLow || vt !== dispLow);
+        });
+        saveJSON(STORAGE_KEYS.FEED_VIDEO_CACHE, state.v2FeedVideoCache);
+      }
+
+      // 5. Reset filter if it was targeting this deleted topic
+      const fLow = String(state.v2FeedTopicFilter || 'all').toLowerCase().replace(/^[@#]+/, '');
+      if (fLow === dispLow || getShortsTopicKey(state.v2FeedTopicFilter || '') === targetKey) {
+        state.v2FeedTopicFilter = 'all';
+      }
+
+      // 6. Close Shorts modal if open for this topic & re-render Feed
+      document.getElementById('v2ShortsDeleteConfirmBar')?.classList.add('hidden');
+      if (state.v2ShortsViewer?.open) closeShortsViewer();
+      if (typeof renderTopicsChips === 'function') renderTopicsChips();
+      if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
+        renderDailyFeedPage({ force: true });
+      }
+      showToast(`${dispNorm || 'Konu'} ve Shorts'ları silindi. İstersen tekrar konu olarak ekleyebilirsin.`, 'info');
+    }
+
     function getActiveShortsTopics(focusTopic = '') {
       const raw = [];
       if (focusTopic && focusTopic.toLowerCase() !== 'all') raw.push(focusTopic);
@@ -13575,6 +13756,7 @@ Context: "${cleanBody}"`;
       const seen = new Set();
       const result = [];
       for (const t of raw) {
+        if (isFeedTopicDisabled(t)) continue;
         const norm = normalizeTopicEntry(t);
         if (!norm) continue;
         const key = getShortsTopicKey(t);
@@ -13582,7 +13764,7 @@ Context: "${cleanBody}"`;
         seen.add(key);
         result.push({ key, display: norm.display, rawTopic: t, norm });
       }
-      if (!result.length) {
+      if (!result.length && !(state.v2DisabledFeedTopics || []).length) {
         ['AI', 'Design'].forEach(t => {
           const norm = normalizeTopicEntry(t);
           result.push({ key: getShortsTopicKey(t), display: norm.display, rawTopic: t, norm });
@@ -14008,7 +14190,7 @@ Context: "${cleanBody}"`;
               <span>${isGlobalLoading ? 'Yükleniyor...' : '↻ Yenile'}</span>
             </button>
           </div>
-          <div class="v2-shorts-rail" role="list" aria-label="Konu Shorts halkaları">${circlesHtml}</div>
+          <div class="v2-shorts-rail" role="list" aria-label="Konu Shorts halkaları">${circlesHtml || `<span class="text-[12px] font-medium px-1 py-2" style="color:var(--v2-ink-muted)">Shorts konusu yok. Yeni konu ekleyince burada görünür.</span>`}</div>
         </section>`;
     }
 
@@ -14405,6 +14587,7 @@ Context: "${cleanBody}"`;
         frameWrap.innerHTML = '';
         frameWrap.style.transform = '';
       }
+      document.getElementById('v2ShortsDeleteConfirmBar')?.classList.add('hidden');
       if (modal) modal.classList.add('hidden');
       state.v2ShortsViewer.open = false;
       refreshShortsRailInPlace();
@@ -14435,6 +14618,23 @@ Context: "${cleanBody}"`;
 
       document.getElementById('closeV2ShortsModalBtn')?.addEventListener('click', closeShortsViewer);
       document.getElementById('v2ShortsMuteBtn')?.addEventListener('click', toggleShortsViewerMute);
+      document.getElementById('v2ShortsDeleteTopicBtn')?.addEventListener('click', () => {
+        const st = state.v2ShortsViewer;
+        const bar = document.getElementById('v2ShortsDeleteConfirmBar');
+        const txt = document.getElementById('v2ShortsDeleteConfirmText');
+        if (!bar || !st?.topicKey) return;
+        const disp = st.topicDisplay || `#${st.topicKey}`;
+        if (txt) txt.textContent = `${disp} ve haberleri silinsin mi?`;
+        bar.classList.toggle('hidden');
+      });
+      document.getElementById('v2ShortsDeleteCancelBtn')?.addEventListener('click', () => {
+        document.getElementById('v2ShortsDeleteConfirmBar')?.classList.add('hidden');
+      });
+      document.getElementById('v2ShortsDeleteYesBtn')?.addEventListener('click', () => {
+        const st = state.v2ShortsViewer;
+        if (!st?.topicKey) return;
+        deleteFeedTopicAndShorts(st.topicKey, st.topicDisplay || st.topicKey);
+      });
       document.getElementById('v2ShortsSaveBtn')?.addEventListener('click', () => {
         const cur = state.v2ShortsViewer?.list?.[state.v2ShortsViewer.index];
         if (!cur || !isValidYoutubeId(cur.videoId)) return;
@@ -19485,6 +19685,10 @@ Return ONLY a JSON array (no markdown):
         const norm = normalizeTopicEntry(val);
         const displayVal = norm ? norm.display : val;
         const storedVal = (norm?.isYtChannel && norm.ytChannelId && !norm.ytHandle) ? norm.ytChannelUrl : displayVal;
+        if (typeof unblockFeedTopic === 'function') {
+          unblockFeedTopic(storedVal);
+          unblockFeedTopic(displayVal);
+        }
         if (!state.topics.some(t => t.toLowerCase() === storedVal.toLowerCase() || (normalizeTopicEntry(t)?.display || '').toLowerCase() === displayVal.toLowerCase())) {
           state.topics.push(storedVal);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
@@ -19531,6 +19735,10 @@ Return ONLY a JSON array (no markdown):
           e.stopPropagation();
           const idx = Number(btn.dataset.feedUnfollow);
           const removed = state.topics[idx];
+          if (typeof deleteFeedTopicAndShorts === 'function' && removed) {
+            deleteFeedTopicAndShorts(getShortsTopicKey(removed), normalizeTopicEntry(removed)?.display || removed);
+            return;
+          }
           state.topics.splice(idx, 1);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
           if (state.v2FeedTopicFilter.toLowerCase() === (removed || '').toLowerCase()) state.v2FeedTopicFilter = 'all';
@@ -32945,6 +33153,10 @@ self.addEventListener('fetch', event => {
         const info = normalizeTopicEntry(inp.value);
         if (!info) return;
         const val = info.isDomain ? info.clean : info.display;
+        if (typeof unblockFeedTopic === 'function') {
+          unblockFeedTopic(val);
+          unblockFeedTopic(info.display);
+        }
         if (!state.topics.some(t => t.toLowerCase() === val.toLowerCase())) {
           state.topics.push(val);
           saveJSON(STORAGE_KEYS.TOPICS, state.topics);
@@ -32975,6 +33187,7 @@ self.addEventListener('fetch', event => {
         renderDailyFeedPage();
       });
       document.getElementById('closeDailyFeedPageBtn').addEventListener('click', () => {
+        document.getElementById('v2FeedScrollTopBtn')?.classList.remove('is-visible');
         if (state.v2PlayingInlineVideoId) {
           if (typeof exitAnyVideoFullscreen === 'function') exitAnyVideoFullscreen();
           state.v2PlayingInlineVideoId = null;
@@ -32982,6 +33195,22 @@ self.addEventListener('fetch', event => {
         }
         document.getElementById('dailyFeedFullPage').classList.add('hidden');
       });
+      const feedScrollEl = document.getElementById('dailyFeedContent');
+      const feedTopBtn = document.getElementById('v2FeedScrollTopBtn');
+      if (feedScrollEl && feedTopBtn && !feedScrollEl.dataset.v2TopBound) {
+        feedScrollEl.dataset.v2TopBound = '1';
+        const syncFeedTopBtn = () => {
+          const show = (feedScrollEl.scrollTop || 0) > 280;
+          feedTopBtn.classList.toggle('is-visible', show);
+          const podPlayer = document.getElementById('v2PodMiniPlayer');
+          feedTopBtn.classList.toggle('has-pod-player', Boolean(podPlayer && !podPlayer.classList.contains('hidden')));
+        };
+        feedScrollEl.addEventListener('scroll', syncFeedTopBtn, { passive: true });
+        feedTopBtn.addEventListener('click', () => {
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          feedScrollEl.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        });
+      }
 
       // Tutor Full Page & Chips
       document.getElementById('openTutorAvatarBtn').addEventListener('click', () => openTutorFullPage(''));
