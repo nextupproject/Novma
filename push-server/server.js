@@ -120,9 +120,18 @@ function getLocalParts(date, timeZone) {
   }
   const map = {};
   for (const p of fmt.formatToParts(date)) map[p.type] = p.value;
+  let weekday = '';
+  try {
+    weekday = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(date);
+  } catch {
+    weekday = '';
+  }
   return {
     dateKey: `${map.year}-${map.month}-${map.day}`,
     hhmm: `${map.hour}:${map.minute}`,
+    day: Number(map.day || 0),
+    monthKey: `${map.year}-${map.month}`,
+    weekday,
     tz
   };
 }
@@ -184,6 +193,9 @@ function defaultPrefs() {
     dailyWordsTime: '09:30',
     dailyGoals: true,
     dailyGoalsTime: '20:00',
+    questEvents: true,
+    weeklySummary: true,
+    monthlySummary: true,
     systemCheck: true,
     dailyProactive: false,
     pushSound: true,
@@ -204,6 +216,9 @@ function sanitizePrefs(raw) {
     dailyWordsTime: hhmmOr(raw.dailyWordsTime, d.dailyWordsTime),
     dailyGoals: raw.dailyGoals !== false,
     dailyGoalsTime: hhmmOr(raw.dailyGoalsTime, d.dailyGoalsTime),
+    questEvents: raw.questEvents !== false,
+    weeklySummary: raw.weeklySummary !== false,
+    monthlySummary: raw.monthlySummary !== false,
     systemCheck: raw.systemCheck !== false,
     dailyProactive: Boolean(raw.dailyProactive),
     pushSound: raw.pushSound !== false,
@@ -265,7 +280,7 @@ async function dispatchDueNotifications() {
   const prefs = sanitizePrefs(data.prefs);
   const now = new Date();
   const nowMs = now.getTime();
-  const { dateKey: todayKey, hhmm: nowHHMM } = getLocalParts(now, prefs.timezone);
+  const { dateKey: todayKey, hhmm: nowHHMM, day: todayDay, monthKey, weekday } = getLocalParts(now, prefs.timezone);
   const nowMin = hhmmToMinutes(nowHHMM);
 
   const sentSnap = await DOC_SENT.get();
@@ -273,7 +288,7 @@ async function dispatchDueNotifications() {
     ? { ...sentSnap.data().map }
     : {};
   let sentDirty = false;
-  const cutoff = nowMs - 7 * 86400000;
+  const cutoff = nowMs - 35 * 86400000;
   for (const k of Object.keys(sentMap)) {
     if (Number(sentMap[k]) < cutoff) {
       delete sentMap[k];
@@ -429,7 +444,48 @@ async function dispatchDueNotifications() {
     }
   }
 
-  // 7. AI Friend practice nudge (only if user hasn't opened app for > 18h)
+  // 7. Weekly summary push (Monday >= 09:00 or Sunday >= 19:00)
+  if (prefs.weeklySummary && digest.weeklySummary) {
+    const isWeeklyWindow = (weekday === 'Sun' && nowMin >= 19 * 60) || (weekday === 'Mon' && nowMin >= 9 * 60);
+    if (isWeeklyWindow) {
+      const weekStamp = digest.weeklyKey || todayKey.slice(0, 10);
+      const key = `weekly:${weekStamp}`;
+      if (!sentMap[key]) {
+        sentMap[key] = nowMs;
+        sentDirty = true;
+        queue.push({
+          title: '📊 Haftalık özetin hazır!',
+          body: String(digest.weeklySummary).slice(0, 140),
+          kind: 'weekly',
+          tab: 'weekly',
+          eventId: '',
+          tag: key,
+          silent
+        });
+      }
+    }
+  }
+
+  // 8. Monthly summary push (1st of month >= 09:00)
+  if (prefs.monthlySummary && digest.monthlySummary && todayDay === 1 && nowMin >= 9 * 60) {
+    const mStamp = digest.monthlyKey || monthKey;
+    const key = `monthly:${mStamp}`;
+    if (!sentMap[key]) {
+      sentMap[key] = nowMs;
+      sentDirty = true;
+      queue.push({
+        title: '🏆 Aylık özetin hazır!',
+        body: String(digest.monthlySummary).slice(0, 140),
+        kind: 'monthly',
+        tab: 'monthly',
+        eventId: '',
+        tag: key,
+        silent
+      });
+    }
+  }
+
+  // 9. AI Friend practice nudge (only if user hasn't opened app for > 18h)
   if (prefs.dailyProactive && nowMin >= 18 * 60 + 30) {
     const lastOpenMs = Number(data.updatedAt || 0);
     if (lastOpenMs > 0 && nowMs - lastOpenMs > 18 * 3600000) {
@@ -572,6 +628,10 @@ const server = http.createServer(async (req, res) => {
           feedSummary: String(rawDigest.feedSummary || '').slice(0, 220),
           wordsSummary: String(rawDigest.wordsSummary || '').slice(0, 220),
           goalsSummary: String(rawDigest.goalsSummary || '').slice(0, 220),
+          weeklyKey: String(rawDigest.weeklyKey || '').slice(0, 20),
+          weeklySummary: String(rawDigest.weeklySummary || '').slice(0, 240),
+          monthlyKey: String(rawDigest.monthlyKey || '').slice(0, 20),
+          monthlySummary: String(rawDigest.monthlySummary || '').slice(0, 240),
           systemCheckLevel: String(rawDigest.systemCheckLevel || '').slice(0, 20),
           systemCheckSummary: String(rawDigest.systemCheckSummary || '').slice(0, 220)
         };
@@ -581,6 +641,52 @@ const server = http.createServer(async (req, res) => {
           out.deviceToken = await getOrIssueDeviceToken();
         }
         return sendJson(req, res, 200, out);
+      }
+
+      if (req.method === 'POST' && url.pathname === '/api/notify') {
+        const body = await readJsonBody(req);
+        const st = await DOC_STATE.get();
+        const prefs = st.exists ? sanitizePrefs(st.data()?.prefs) : defaultPrefs();
+        const allowedKinds = new Set(['quests', 'daily', 'weekly', 'monthly', 'calendar', 'task', 'feed', 'chats', 'check']);
+        const kind = allowedKinds.has(String(body.kind || '')) ? String(body.kind) : 'quests';
+        if ((kind === 'quests' || kind === 'daily') && !prefs.questEvents) {
+          return sendJson(req, res, 200, { ok: true, skipped: true, reason: 'questEvents disabled' });
+        }
+        if (kind === 'weekly' && !prefs.weeklySummary) {
+          return sendJson(req, res, 200, { ok: true, skipped: true, reason: 'weeklySummary disabled' });
+        }
+        if (kind === 'monthly' && !prefs.monthlySummary) {
+          return sendJson(req, res, 200, { ok: true, skipped: true, reason: 'monthlySummary disabled' });
+        }
+        const title = String(body.title || 'Novma').trim().slice(0, 100);
+        const text = String(body.body || '').trim().slice(0, 240);
+        const tag = String(body.tag || '').trim().slice(0, 120);
+        if (!title) {
+          return sendJson(req, res, 400, { ok: false, error: 'Başlık gerekli' });
+        }
+        if (tag) {
+          const sentSnap = await DOC_SENT.get();
+          const sentMap = (sentSnap.exists && sentSnap.data()?.map && typeof sentSnap.data().map === 'object')
+            ? { ...sentSnap.data().map }
+            : {};
+          const nowMs = Date.now();
+          if (sentMap[tag] && nowMs - Number(sentMap[tag]) < 20 * 3600000) {
+            return sendJson(req, res, 200, { ok: true, deduped: true, sent: 0 });
+          }
+          sentMap[tag] = nowMs;
+          await DOC_SENT.set({ map: sentMap, updatedAt: nowMs });
+        }
+        const r = await sendToAllSubs({
+          title,
+          body: text,
+          kind,
+          tab: String(body.tab || '').slice(0, 24),
+          eventId: String(body.eventId || '').slice(0, 120),
+          tag: tag || `novma-${kind}-${Date.now()}`,
+          silent: !prefs.pushSound,
+          vibrate: kind === 'quests' || kind === 'weekly' || kind === 'monthly' ? [90, 50, 120] : undefined
+        });
+        return sendJson(req, res, 200, { ok: true, ...r });
       }
 
       if (req.method === 'POST' && url.pathname === '/api/test') {

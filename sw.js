@@ -1,4 +1,4 @@
-const CACHE_NAME = 'novma-pwa-v16';
+const CACHE_NAME = 'novma-pwa-v17';
 const APP_SHELL = [
   './',
   './index2.html',
@@ -43,9 +43,15 @@ self.addEventListener('push', event => {
     silent: Boolean(payload.silent),
     data: {
       kind,
-      eventId: payload.eventId || ''
+      eventId: payload.eventId || '',
+      tab: payload.tab || ''
     }
   };
+  if (Array.isArray(payload.vibrate) && payload.vibrate.length && !options.silent) {
+    options.vibrate = payload.vibrate;
+  } else if (!options.silent && (kind === 'quests' || kind === 'weekly' || kind === 'monthly')) {
+    options.vibrate = [90, 50, 120];
+  }
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
@@ -54,13 +60,14 @@ self.addEventListener('notificationclick', event => {
   const data = event.notification?.data || {};
   const kind = data.kind || 'calendar';
   const eventId = data.eventId || '';
-  const targetUrl = `./index2.html?open=${encodeURIComponent(kind)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ''}`;
+  const tab = data.tab || '';
+  const targetUrl = `./index2.html?open=${encodeURIComponent(kind)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ''}${tab ? `&tab=${encodeURIComponent(tab)}` : ''}`;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
       for (const client of clientList) {
         if ('focus' in client) {
-          client.postMessage({ type: 'NOVMA_OPEN_TARGET', kind, eventId });
+          client.postMessage({ type: 'NOVMA_OPEN_TARGET', kind, eventId, tab });
           return client.focus();
         }
       }

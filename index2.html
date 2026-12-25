@@ -6196,12 +6196,978 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* =========================================================================
+       NOVMA 3D GAMIFIED DAILY QUESTS, WEEKLY & MONTHLY SUMMARIES
+       ========================================================================= */
+    @property --v2q-ring-val {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0;
+    }
+
+    dialog#v2QuestModal {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+      width: min(94vw, 480px);
+      max-width: min(94vw, 480px);
+      max-height: min(90dvh, 760px);
+      padding: 0;
+      margin: auto;
+      border: 0;
+      border-radius: 30px;
+      background: transparent;
+      color: var(--v2-ink, #0f172a);
+      overflow: visible;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.32s;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog#v2QuestModal {
+        transform: perspective(1100px) translateY(24px) rotateX(6deg) scale(0.92);
+      }
+      dialog#v2QuestModal[open]:where(:not([data-closing])) {
+        transform: perspective(1100px) translateY(0) rotateX(0deg) scale(1);
+        @starting-style {
+          transform: perspective(1100px) translateY(26px) rotateX(7deg) scale(0.9);
+        }
+      }
+    }
+    dialog#v2QuestModal[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    dialog#v2QuestModal:modal {
+      overscroll-behavior: contain;
+    }
+    dialog#v2QuestModal::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(11, 10, 22, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: 0.28s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+    dialog#v2QuestModal[open]:where(:not([data-closing]))::backdrop {
+      background: rgba(11, 10, 22, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      @starting-style {
+        background: rgba(11, 10, 22, 0);
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+      }
+    }
+
+    .v2q-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      max-height: min(90dvh, 760px);
+      border-radius: 30px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f8f7ff 0%, #eef2ff 52%, #f8fafc 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 0 #c7c4f3,
+        0 28px 60px -12px rgba(32, 24, 96, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+    html.dark .v2q-shell {
+      background: linear-gradient(180deg, #1f1b34 0%, #171428 55%, #12101f 100%);
+      border: 2px solid rgba(139, 128, 255, 0.28);
+      box-shadow:
+        0 10px 0 #0d0a1a,
+        0 28px 68px -10px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .v2q-shell.is-all-done {
+      box-shadow:
+        0 10px 0 #059669,
+        0 28px 68px -10px rgba(16, 185, 129, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    html.dark .v2q-shell.is-all-done {
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow:
+        0 10px 0 #064e3b,
+        0 28px 68px -10px rgba(16, 185, 129, 0.35),
+        inset 0 1px 0 rgba(167, 243, 208, 0.2);
+    }
+
+    .v2q-confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .v2q-topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 10px;
+    }
+    .v2q-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);
+      box-shadow:
+        0 5px 0 #b45309,
+        0 10px 18px -6px rgba(245, 158, 11, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      transform: translateY(-2px);
+    }
+    .v2q-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--v2-ink, #0f172a);
+    }
+    .v2q-subtitle {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--v2-ink-muted, #64748b);
+      margin-top: 2px;
+    }
+    .v2q-3d-iconbtn {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid rgba(91, 78, 245, 0.14);
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 0 #d8dcf0, 0 6px 14px -6px rgba(15, 23, 42, 0.18);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+    html.dark .v2q-3d-iconbtn {
+      background: #2b2645;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      box-shadow: 0 4px 0 #141126, 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+    }
+    .v2q-3d-iconbtn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d8dcf0;
+    }
+    html.dark .v2q-3d-iconbtn:active {
+      box-shadow: 0 1px 0 #141126;
+    }
+    .v2q-3d-iconbtn.is-muted {
+      opacity: 0.65;
+    }
+
+    /* 3D Segmented Tabs */
+    .v2q-tabs {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin: 2px 16px 12px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(91, 78, 245, 0.08);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .v2q-tabs {
+      background: rgba(0, 0, 0, 0.32);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+    .v2q-tab {
+      position: relative;
+      border: 0;
+      border-radius: 14px;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--v2-ink-muted, #64748b);
+      background: transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .v2q-tab.is-active {
+      color: #ffffff;
+      background: linear-gradient(180deg, #7466ff 0%, #5b4ef5 100%);
+      box-shadow:
+        0 4px 0 #3f32b8,
+        0 6px 14px -4px rgba(91, 78, 245, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      transform: translateY(-1px);
+    }
+    .v2q-tab:not(.is-active):hover {
+      color: var(--v2-ink, #0f172a);
+      background: rgba(255, 255, 255, 0.45);
+    }
+    html.dark .v2q-tab:not(.is-active):hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .v2q-scroll {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 16px 18px;
+      overscroll-behavior: contain;
+    }
+    .v2q-scroll::-webkit-scrollbar { width: 5px; }
+    .v2q-scroll::-webkit-scrollbar-thumb {
+      background: rgba(91, 78, 245, 0.22);
+      border-radius: 99px;
+    }
+
+    /* 3D Hero Stage */
+    .v2q-hero {
+      position: relative;
+      padding: 16px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #5b4ef5 0%, #6d5ff8 48%, #4338ca 100%);
+      color: #ffffff;
+      box-shadow:
+        0 7px 0 #31279b,
+        0 18px 34px -10px rgba(79, 70, 229, 0.5),
+        inset 0 2px 0 rgba(255, 255, 255, 0.32);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .v2q-hero.is-done {
+      background: linear-gradient(135deg, #10b981 0%, #059669 55%, #047857 100%);
+      box-shadow:
+        0 7px 0 #065f46,
+        0 18px 34px -10px rgba(16, 185, 129, 0.5),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+    .v2q-hero.is-weekly {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #4338ca 100%);
+      box-shadow:
+        0 7px 0 #1e3a8a,
+        0 18px 34px -10px rgba(37, 99, 235, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+    .v2q-hero.is-monthly {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
+      box-shadow:
+        0 7px 0 #7c2d12,
+        0 18px 34px -10px rgba(234, 88, 12, 0.45),
+        inset 0 2px 0 rgba(255, 255, 255, 0.38);
+    }
+    .v2q-hero::before {
+      content: '';
+      position: absolute;
+      inset: -40% -20% auto -20%;
+      height: 120%;
+      background: radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.28) 0%, transparent 58%);
+      pointer-events: none;
+    }
+    .v2q-hero-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Native Semantic Progress Ring */
+    .v2q-ring-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 78px;
+      height: 78px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+    }
+    progress.v2q-ring {
+      --size: 78px;
+      --thickness: 10px;
+      --track-color: rgba(255, 255, 255, 0.22);
+      --fill-color: #fde047;
+      appearance: none;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--fill-color) calc(var(--v2q-ring-val, 0) * 1%),
+        var(--track-color) 0
+      );
+      border: var(--thickness) solid transparent;
+      background-clip: border-area;
+      background-origin: border-box;
+      transition: --v2q-ring-val 0s ease-out;
+    }
+    progress.v2q-ring[value="100"] {
+      --fill-color: #6ee7b7;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      progress.v2q-ring {
+        transition-duration: 0.6s;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+    @supports not (background-clip: border-area) {
+      progress.v2q-ring {
+        border: 0;
+        mask-image: radial-gradient(
+          transparent calc(50% - var(--thickness)),
+          black calc(50% - var(--thickness) + 0.6px)
+        );
+        -webkit-mask-image: radial-gradient(
+          transparent calc(50% - var(--thickness)),
+          black calc(50% - var(--thickness) + 0.6px)
+        );
+      }
+    }
+    progress.v2q-ring::-webkit-progress-bar,
+    progress.v2q-ring::-webkit-progress-value { display: none; background: none; }
+    progress.v2q-ring::-moz-progress-bar { display: none; background: none; }
+
+    .v2q-ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+    }
+    .v2q-ring-num {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+    }
+    .v2q-ring-sub {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .v2q-hero-stats {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .v2q-chip3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dynamic Animated Progress Bar (<progress>) */
+    .v2q-master-bar-wrap {
+      position: relative;
+      margin-top: 14px;
+    }
+    .v2q-master-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      opacity: 0.95;
+      font-variant-numeric: tabular-nums;
+    }
+    progress.v2q-bar {
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      border: 0 solid;
+      border-radius: 999px;
+      overflow: clip;
+      display: block;
+      background: rgba(0, 0, 0, 0.24);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.22);
+      --v2q-bar-fill: linear-gradient(90deg, #fde047 0%, #fbbf24 55%, #34d399 100%);
+    }
+    progress.v2q-bar.is-done {
+      --v2q-bar-fill: linear-gradient(90deg, #a7f3d0 0%, #34d399 55%, #fef08a 100%);
+    }
+    progress.v2q-bar::-webkit-progress-bar {
+      background: transparent;
+    }
+    progress.v2q-bar::-webkit-progress-value {
+      border-radius: 999px;
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.26) 0px, rgba(255, 255, 255, 0.26) 8px, transparent 8px, transparent 16px),
+        var(--v2q-bar-fill);
+      background-size: 32px 32px, 100% 100%;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      transition: inline-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: v2qStripeMove 1.4s linear infinite;
+    }
+    progress.v2q-bar::-moz-progress-bar {
+      border-radius: 999px;
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.26) 0px, rgba(255, 255, 255, 0.26) 8px, transparent 8px, transparent 16px),
+        var(--v2q-bar-fill);
+      background-size: 32px 32px, 100% 100%;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      transition: inline-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: v2qStripeMove 1.4s linear infinite;
+    }
+    @keyframes v2qStripeMove {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 32px 0, 0 0; }
+    }
+
+    /* 7-day streak dots */
+    .v2q-week-dots {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .v2q-wdot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .v2q-wdot-orb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .v2q-wdot.is-partial .v2q-wdot-orb {
+      background: rgba(253, 224, 71, 0.32);
+      border-color: #fde047;
+    }
+    .v2q-wdot.is-full .v2q-wdot-orb {
+      background: #34d399;
+      border-color: #a7f3d0;
+      color: #064e3b;
+      box-shadow: 0 3px 0 #047857;
+    }
+    .v2q-wdot.is-today .v2q-wdot-lbl {
+      opacity: 1;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* 3D Quest Cards */
+    .v2q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .v2q-card {
+      --q-accent: #5b4ef5;
+      --q-lip: #d8dcf0;
+      --q-soft: rgba(91, 78, 245, 0.1);
+      position: relative;
+      border-radius: 20px;
+      padding: 12px 13px;
+      background: #ffffff;
+      border: 1.5px solid rgba(15, 23, 42, 0.06);
+      box-shadow:
+        0 5px 0 var(--q-lip),
+        0 12px 22px -12px rgba(15, 23, 42, 0.2),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.2s ease;
+    }
+    html.dark .v2q-card {
+      --q-lip: #100e1d;
+      background: #221e38;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 5px 0 var(--q-lip),
+        0 12px 24px -10px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .v2q-card.is-done {
+      --q-accent: #10b981;
+      --q-lip: #a7f3d0;
+      --q-fill: linear-gradient(90deg, #10b981 0%, #34d399 100%) !important;
+      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 65%);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+    .v2q-card.is-done progress.v2q-mini-bar::-webkit-progress-value {
+      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+    }
+    .v2q-card.is-done progress.v2q-mini-bar::-moz-progress-bar {
+      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+    }
+    html.dark .v2q-card.is-done {
+      --q-lip: #064e3b;
+      background: linear-gradient(135deg, #0d2b24 0%, #1c1e31 70%);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .v2q-card.is-just-completed {
+      animation: v2qCardCelebrate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes v2qCardCelebrate {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.035) translateY(-4px); }
+      65% { transform: scale(0.99); }
+      100% { transform: scale(1); }
+    }
+
+    .v2q-card-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .v2q-medal {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+      color: #fff;
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.2),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transform: translateZ(14px);
+    }
+    .v2q-card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--v2-ink, #0f172a);
+      line-height: 1.25;
+    }
+    .v2q-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--v2-ink-muted, #64748b);
+    }
+    .v2q-xp-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+    }
+    html.dark .v2q-xp-pill {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+    }
+    .v2q-card.is-done .v2q-xp-pill {
+      background: rgba(16, 185, 129, 0.16);
+      color: #047857;
+    }
+    html.dark .v2q-card.is-done .v2q-xp-pill {
+      color: #6ee7b7;
+    }
+
+    .v2q-mini-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    progress.v2q-mini-bar {
+      appearance: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 10px;
+      border: 0 solid;
+      border-radius: 999px;
+      overflow: clip;
+      background: rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    html.dark progress.v2q-mini-bar {
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    progress.v2q-mini-bar::-webkit-progress-bar { background: transparent; }
+    progress.v2q-mini-bar::-webkit-progress-value {
+      border-radius: 999px;
+      background: var(--q-fill, linear-gradient(90deg, #5b4ef5, #818cf8));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: inline-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    progress.v2q-mini-bar::-moz-progress-bar {
+      border-radius: 999px;
+      background: var(--q-fill, linear-gradient(90deg, #5b4ef5, #818cf8));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: inline-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .v2q-mini-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--v2-ink-soft, #334155);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .v2q-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .v2q-go-btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(180deg, #6f62ff 0%, #5b4ef5 100%);
+      box-shadow: 0 4px 0 #3f32b8, inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .v2q-go-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #3f32b8;
+    }
+    .v2q-go-btn.is-done {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      box-shadow: 0 4px 0 #047857, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .v2q-go-btn.is-done:active {
+      box-shadow: 0 1px 0 #047857;
+    }
+    .v2q-plus-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(91, 78, 245, 0.18);
+      background: var(--v2-surface-soft, #f1f5f9);
+      color: var(--v2-brand-ink, #473ad4);
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(91, 78, 245, 0.14);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    html.dark .v2q-plus-btn {
+      background: #2f2950;
+      color: #c4b5fd;
+      border-color: rgba(196, 181, 253, 0.2);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .v2q-plus-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(91, 78, 245, 0.14);
+    }
+
+    /* Footer primary 3D button */
+    .v2q-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 16px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+    }
+    html.dark .v2q-footer {
+      border-top-color: rgba(255, 255, 255, 0.07);
+      background: rgba(18, 16, 31, 0.72);
+    }
+    .v2q-primary-btn {
+      flex: 1;
+      min-height: 44px;
+      border: 0;
+      border-radius: 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(180deg, #6f62ff 0%, #5b4ef5 100%);
+      box-shadow: 0 5px 0 #3a2db0, 0 10px 20px -8px rgba(91, 78, 245, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .v2q-primary-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #3a2db0;
+    }
+    .v2q-primary-btn.is-done {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 10px 20px -8px rgba(16, 185, 129, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+    }
+    .v2q-primary-btn.is-done:active {
+      box-shadow: 0 1px 0 #065f46;
+    }
+
+    /* Summary grid & chart (Weekly / Monthly) */
+    .v2q-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .v2q-stat-tile {
+      border-radius: 18px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1.5px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 0 #d8dcf0, inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+    }
+    html.dark .v2q-stat-tile {
+      background: #221e38;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 0 #100e1d, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .v2q-stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--v2-ink, #0f172a);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+    .v2q-stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--v2-ink-muted, #64748b);
+      margin-top: 2px;
+    }
+    .v2q-chart-card {
+      border-radius: 20px;
+      padding: 13px;
+      background: #ffffff;
+      border: 1.5px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 0 #d8dcf0;
+      margin-bottom: 12px;
+    }
+    html.dark .v2q-chart-card {
+      background: #221e38;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 0 #100e1d;
+    }
+    .v2q-bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 7px;
+      align-items: end;
+      height: 82px;
+      margin-top: 10px;
+    }
+    .v2q-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .v2q-bar-pill {
+      width: 100%;
+      min-height: 8px;
+      border-radius: 999px;
+      background: rgba(91, 78, 245, 0.14);
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+    }
+    html.dark .v2q-bar-pill {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .v2q-bar-fill {
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #818cf8 0%, #5b4ef5 100%);
+      transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .v2q-bar-fill.is-full {
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+    }
+    .v2q-heatmap {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .v2q-hcell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--v2-ink-muted, #64748b);
+      background: rgba(91, 78, 245, 0.08);
+    }
+    html.dark .v2q-hcell {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .v2q-hcell.lvl-1 { background: rgba(129, 140, 248, 0.32); color: #312e81; }
+    .v2q-hcell.lvl-2 { background: rgba(91, 78, 245, 0.55); color: #fff; }
+    .v2q-hcell.lvl-3 { background: linear-gradient(135deg, #34d399, #059669); color: #fff; box-shadow: 0 2px 0 #047857; }
+    html.dark .v2q-hcell.lvl-1 { color: #e0e7ff; }
+    .v2q-hcell.is-today { outline: 2px solid #f59e0b; outline-offset: 1px; }
+
+    /* Floating 3D Achievement Toast (popover="manual") */
+    #v2QuestToast {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+      position: fixed;
+      inset: max(12px, env(safe-area-inset-top, 12px)) 12px auto 12px;
+      margin: 0 auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      width: min(92vw, 410px);
+      max-width: min(92vw, 410px);
+      z-index: 90;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.28s;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+    #v2QuestToast:is(:popover-open, .is-open) {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      @starting-style {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.94);
+      }
+    }
+    @supports not selector(:popover-open) {
+      #v2QuestToast:not(.is-open) { display: none; }
+    }
+    .v2q-toast-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 20px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 6px 0 #064e3b,
+        0 18px 34px -8px rgba(6, 78, 59, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+    }
+    .v2q-toast-card.is-summary {
+      background: linear-gradient(135deg, #5b4ef5 0%, #7c3aed 65%, #4338ca 100%);
+      box-shadow:
+        0 6px 0 #2e1065,
+        0 18px 34px -8px rgba(67, 56, 202, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    /* Compact 3D Quest Launcher Card inside Daily Goals tab */
+    .v2q-inline-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #5b4ef5 0%, #6d5ff8 55%, #4338ca 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #31279b, 0 12px 24px -10px rgba(79, 70, 229, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
+      margin-bottom: 12px;
+    }
+    .v2q-inline-banner.is-done {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 12px 24px -10px rgba(16, 185, 129, 0.45);
+    }
+    .v2q-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(91, 78, 245, 0.14);
+      color: var(--v2-brand-ink, #473ad4);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .v2q-live-pill.is-done {
+      background: rgba(16, 185, 129, 0.18);
+      color: #047857;
+    }
+    html.dark .v2q-live-pill.is-done {
+      color: #6ee7b7;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
+      dialog#v2QuestModal, #v2QuestToast { transition-duration: 0.1s !important; transform: none !important; }
+      progress.v2q-bar::-webkit-progress-value,
+      progress.v2q-bar::-moz-progress-bar { animation: none !important; }
       button:active:not(:disabled), .v2-story-item:hover .v2-story-ring { transform: none !important; }
     }
   </style>
@@ -7121,6 +8087,7 @@
       </button>
       <div class="v2-games-badge flex-shrink-0" aria-hidden="true">🎮</div>
       <h2 id="v2GamesModalTitle" class="font-extrabold text-[15.5px] tracking-tight text-[var(--v2-ink)] truncate flex-1 min-w-0">NOVMA Games</h2>
+      <span id="v2GamesQuestPill" class="v2q-live-pill" title="Günlük oyun hedefi">🎮 0/10 dk</span>
       <button id="reloadV2GamesBtn" type="button" class="v2-icon-btn" title="Yenile" aria-label="Oyunları yenile">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
       </button>
@@ -7132,6 +8099,42 @@
       <iframe id="v2GamesIframe" title="NOVMA Flashcards & Games" class="absolute inset-0 w-full h-full block border-0" allow="autoplay; clipboard-write" loading="lazy"></iframe>
     </div>
   </div>
+
+  <!-- DIALOG: 3D GAMIFIED DAILY QUESTS, WEEKLY & MONTHLY SUMMARIES -->
+  <dialog id="v2QuestModal" closedby="any" aria-labelledby="v2QuestModalTitle">
+    <div id="v2QuestShell" class="v2q-shell">
+      <canvas id="v2QuestConfetti" class="v2q-confetti-canvas" aria-hidden="true"></canvas>
+      <div class="v2q-topbar">
+        <div id="v2QuestCrest" class="v2q-crest" aria-hidden="true">🏆</div>
+        <div class="min-w-0 flex-1">
+          <h1 id="v2QuestModalTitle" class="v2q-title">Günlük Görevler</h1>
+          <div id="v2QuestModalSub" class="v2q-subtitle">Seviye 1 • 0 XP • Bugün başlayalım</div>
+        </div>
+        <button id="v2QuestMuteBtn" type="button" class="v2q-3d-iconbtn" title="Görev ses efektleri" aria-label="Ses efektlerini aç veya kapat" aria-pressed="false">
+          <span id="v2QuestMuteIcon" aria-hidden="true">🔊</span>
+        </button>
+        <button id="v2QuestCloseBtn" type="button" class="v2q-3d-iconbtn" title="Kapat" aria-label="Görev ekranını kapat" autofocus>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="v2q-tabs" aria-label="Görev ve özet görünümü">
+        <button type="button" data-v2q-tab="daily" class="v2q-tab is-active" aria-pressed="true">🎯 Bugün</button>
+        <button type="button" data-v2q-tab="weekly" class="v2q-tab" aria-pressed="false">📊 Haftalık</button>
+        <button type="button" data-v2q-tab="monthly" class="v2q-tab" aria-pressed="false">🗓️ Aylık</button>
+      </nav>
+
+      <div id="v2QuestBody" class="v2q-scroll"></div>
+
+      <div class="v2q-footer">
+        <button id="v2QuestPrimaryBtn" type="button" class="v2q-primary-btn">Hadi Başlayalım!</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- FLOATING 3D ACHIEVEMENT / SUMMARY TOAST (popover="manual") -->
+  <div id="v2QuestToast" popover="manual" role="region" aria-label="Görev bildirimleri"></div>
+  <div id="v2QuestLive" role="status" aria-live="polite" class="sr-only"></div>
 
   <!-- MODAL: FULL-SCREEN CALENDAR & TASKS (Google Calendar & Google Tasks in Novma design) -->
   <div id="v2CalendarModal" class="hidden fixed inset-0 z-[60] v2-cal-page flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="v2CalendarModalTitle">
@@ -7850,6 +8853,18 @@
               <input id="settingsPushDailyGoalsTime" type="time" value="20:00" aria-label="Günlük hedefler bildirim saati" class="v2-notif-time">
             </div>
             <label class="v2-set-switch">
+              <span>🏆 Görev tamamlama &amp; kutlama push bildirimi</span>
+              <input id="settingsPushQuestEventsCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <label class="v2-set-switch">
+              <span>📊 Haftalık özet bildirimi &amp; push</span>
+              <input id="settingsPushWeeklyCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <label class="v2-set-switch">
+              <span>🗓️ Aylık özet bildirimi &amp; push</span>
+              <input id="settingsPushMonthlyCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
+            </label>
+            <label class="v2-set-switch">
               <span>🛡️ Sistem Check uyarı &amp; hata özeti</span>
               <input id="settingsPushSystemCheckCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
             </label>
@@ -7857,7 +8872,10 @@
               <span class="leading-snug">💬 AI arkadaşlar hikaye, haber &amp; fikir için kendileri yazsın</span>
               <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
             </label>
-            <button id="testProactiveNowBtn" type="button" class="w-full min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Uygulama İçi Mesaj Test Et</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="openQuestBoardFromSettingsBtn" type="button" class="min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12px]">🎮 Görev Ekranı</button>
+              <button id="testProactiveNowBtn" type="button" class="min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Mesaj Test Et</button>
+            </div>
           </div>
         </details>
 
@@ -8693,6 +9711,7 @@
       CALENDAR_NOTIFIED: 'novma_v2_cal_notified_v1',
       PUSH_CONFIG: 'novma_v2_push_config_v1',
       NOTES_DATA: 'novma_v2_notes_v1',
+      QUEST_STATE: 'novma_v2_quests_v1',
       CHAT_SFX_MUTED: 'novma_chat_sfx_muted_v1',
       THEME: 'novma_theme_v9'
     };
@@ -9218,7 +10237,8 @@
       STORAGE_KEYS.DRIVE_BACKUP,
       STORAGE_KEYS.LIBRARY,
       STORAGE_KEYS.CALENDAR_DATA,
-      STORAGE_KEYS.NOTES_DATA
+      STORAGE_KEYS.NOTES_DATA,
+      STORAGE_KEYS.QUEST_STATE
     ]);
 
     const DISPOSABLE_CACHE_KEYS = [
@@ -10530,8 +11550,14 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
     function bumpStat(field, amount = 1) {
       ensureWeeklyStats();
       state.stats[field] = (state.stats[field] || 0) + amount;
-      if (field === 'wordsAdded') state.stats.todayWords = (state.stats.todayWords || 0) + amount;
-      if (field === 'writingsDone') state.stats.todayWritings = (state.stats.todayWritings || 0) + amount;
+      if (field === 'wordsAdded') {
+        state.stats.todayWords = (state.stats.todayWords || 0) + amount;
+        if (typeof recordQuestWordAdded === 'function') recordQuestWordAdded(amount);
+      }
+      if (field === 'writingsDone') {
+        state.stats.todayWritings = (state.stats.todayWritings || 0) + amount;
+        if (typeof recordQuestWritingDone === 'function') recordQuestWritingDone();
+      }
       if (field === 'newsRead') state.stats.todayNewsRead = (state.stats.todayNewsRead || 0) + amount;
       saveJSON(STORAGE_KEYS.STATS, state.stats);
       buildTickerItems();
@@ -10594,7 +11620,23 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
         } catch {}
       }
 
-      // 3. Yapmam gerekenler (günlük hedefler)
+      // 3. Yapmam gerekenler (3D günlük görevler & özetler)
+      if (typeof getTodayQuestSnapshot === 'function') {
+        try {
+          const qs = getTodayQuestSnapshot();
+          items.push({
+            kind: 'quests',
+            tab: 'daily',
+            emoji: qs.allDone ? '🎉' : '🎮',
+            text: qs.allDone
+              ? `Tebrikler! 6/6 günlük görevin tamamlandı (+${qs.day.xpAwarded || 0} XP)`
+              : `Günlük görevler: ${qs.doneCount}/${qs.totalCount} tamamlandı (%${qs.overallPct})`,
+            sub: qs.allDone
+              ? `Harika gidiyorsun • 3D özeti açmak için dokun`
+              : `Seviye ${qs.level} • 3D görev ekranını açmak için dokun`
+          });
+        } catch {}
+      }
       const missingGoals = typeof getMissingDailyGoals === 'function' ? getMissingDailyGoals() : [];
       if (missingGoals.length > 0) {
         missingGoals.forEach(g => {
@@ -10608,14 +11650,20 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
         });
       } else {
         items.push({
-          kind: 'stat',
+          kind: 'quests',
+          tab: 'daily',
           emoji: '🎯',
           text: 'Bugünkü tüm günlük hedeflerini tamamladın!',
-          sub: 'Harika gidiyorsun • Uygulama özeti',
-          navTarget: 'library',
-          libSub: 'words'
+          sub: 'Harika gidiyorsun • 3D özet ekranı'
         });
       }
+      items.push({
+        kind: 'quests',
+        tab: 'weekly',
+        emoji: '📊',
+        text: 'Haftalık & Aylık gelişim özetin hazır',
+        sub: 'Grafik ve ısı haritasını açmak için dokun'
+      });
 
       // 4. Bugün yaptıklarım (özet)
       const doneParts = [];
@@ -13731,6 +14779,7 @@ Context: "${cleanBody}"`;
       audioEl.addEventListener('ended', () => {
         state.v2Podcast.playing = false;
         syncPodcastMiniPlayerUI();
+        if (typeof recordQuestPodcastFinished === 'function') recordQuestPodcastFinished();
       });
 
       document.getElementById('v2PodMiniPlayBtn')?.addEventListener('click', () => {
@@ -14225,6 +15274,9 @@ Context: "${cleanBody}"`;
 
     async function openInAppArticleReader(article) {
       bumpStat('newsRead', 1);
+      if (typeof recordQuestArticleRead === 'function') {
+        recordQuestArticleRead(article?.url || article?.id || article?.title || '');
+      }
       stopNewsArticleAudio();
       const cleanTitle = decodeHtmlEntities(article.title || '');
       const cleanSummary = decodeHtmlEntities(article.summary || '');
@@ -14560,6 +15612,7 @@ Return ONLY the 3 complete English paragraphs.`;
       [STORAGE_KEYS.TUTOR_HISTORY]: 'Tutor geçmişi',
       [STORAGE_KEYS.LIBRARY]: 'Kütüphane & kelimeler',
       [STORAGE_KEYS.NOTES_DATA]: 'Notlar',
+      [STORAGE_KEYS.QUEST_STATE]: 'Günlük Görevler & Özetler',
       [STORAGE_KEYS.CALENDAR_DATA]: 'Takvim & görevler',
       [STORAGE_KEYS.FRIENDS]: 'Arkadaşlar',
       [STORAGE_KEYS.GROUPS]: 'Gruplar',
@@ -17900,6 +18953,18 @@ Return ONLY a JSON array (no markdown):
 
     function getMissingDailyGoals() {
       ensureWeeklyStats();
+      if (typeof getTodayQuestSnapshot === 'function') {
+        const snap = getTodayQuestSnapshot();
+        return snap.rows
+          .filter(r => !r.info.done)
+          .map(({ def, info }) => ({
+            id: def.id,
+            icon: def.icon,
+            title: `${def.title} (${info.label})`,
+            desc: def.sub,
+            btn: def.cta
+          }));
+      }
       const goals = [];
       if (!state.stats.todayWords) {
         goals.push({ id: 'words', icon: '📚', title: 'Bugün hiç kelime kaydetmedin', desc: 'Günlük 2 yeni B2–C1 kelimeden birini Library\'ye ekle.', btn: 'Kelime Ekle' });
@@ -18018,6 +19083,7 @@ Return ONLY a JSON array (no markdown):
           state.stats?.todayWords ? 1 : 0,
           state.stats?.todayWritings ? 1 : 0,
           state.stats?.todayNewsRead ? 1 : 0,
+          typeof getTodayQuestSnapshot === 'function' ? `${getTodayQuestSnapshot().doneCount}:${getTodayQuestSnapshot().overallPct}` : '',
           (state.library?.podcasts || []).length,
           state.systemCheck?.lastRunTs || 0,
           state.gcal?.lastSyncTs || 0,
@@ -18290,7 +19356,24 @@ Return ONLY a JSON array (no markdown):
               <button type="button" id="openCheckFromDailyBtn" class="v2-pill-action flex-shrink-0">Detay</button>
             </div>`;
         }
-        // Daily Goals, 2 B2-C1 Words & YouTube Recommendation (clean v2 cards)
+        // Daily Goals — 3D Quest Launcher Banner + 6 goals
+        if (typeof getTodayQuestSnapshot === 'function') {
+          const qs = getTodayQuestSnapshot();
+          const stCount = getActiveStreakCount();
+          html += `
+            <div class="v2q-inline-banner ${qs.allDone ? 'is-done' : ''}">
+              <div style="width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,0.22);flex-shrink:0;" aria-hidden="true">${qs.allDone ? '👑' : '🎮'}</div>
+              <div class="min-w-0 flex-1">
+                <div style="font-size:14px;font-weight:900;line-height:1.2;">${qs.allDone ? '🎉 Tüm görevler tamam!' : `Günlük Görevler: ${qs.doneCount}/${qs.totalCount}`}</div>
+                <div style="font-size:11.5px;opacity:0.9;margin-top:2px;">%${qs.overallPct} • Seviye ${qs.level} • 🔥 ${stCount} gün seri</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <button type="button" data-open-quest-tab="daily" style="border:0;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:800;background:#fff;color:${qs.allDone ? '#047857' : '#4338ca'};cursor:pointer;">3D Ekranı Aç</button>
+                  <button type="button" data-open-quest-tab="weekly" style="border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:800;background:rgba(255,255,255,0.16);color:#fff;cursor:pointer;">Haftalık</button>
+                  <button type="button" data-open-quest-tab="monthly" style="border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:800;background:rgba(255,255,255,0.16);color:#fff;cursor:pointer;">Aylık</button>
+                </div>
+              </div>
+            </div>`;
+        }
         const missingGoals = getMissingDailyGoals();
         if (missingGoals.length) {
           html += `<div class="v2-feed-sec-label">Günlük hedefler</div>`;
@@ -18298,7 +19381,7 @@ Return ONLY a JSON array (no markdown):
             html += `
               <div class="v2-feed-goal-card">
                 <div class="min-w-0">
-                  <div class="font-semibold text-[14.5px]">${escapeHtml(g.title)}</div>
+                  <div class="font-semibold text-[14.5px]">${escapeHtml(g.icon || '🎯')} ${escapeHtml(g.title)}</div>
                   <p class="text-[13px] opacity-75 mt-0.5">${escapeHtml(g.desc)}</p>
                 </div>
                 <button type="button" data-goal-act="${g.id}" class="v2-pill-action flex-shrink-0">${escapeHtml(g.btn)}</button>
@@ -18646,6 +19729,13 @@ Return ONLY a JSON array (no markdown):
         });
       });
 
+      container.querySelectorAll('[data-open-quest-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('dailyFeedFullPage')?.classList.add('hidden');
+          if (typeof openV2QuestModal === 'function') openV2QuestModal(btn.dataset.openQuestTab || 'daily');
+        });
+      });
+
       container.querySelectorAll('[data-goal-act]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.getElementById('dailyFeedFullPage').classList.add('hidden');
@@ -18655,6 +19745,8 @@ Return ONLY a JSON array (no markdown):
             switchSidebarNav('library');
           } else if (act === 'news') {
             openNewsFullPage(0);
+          } else if (typeof launchQuestAction === 'function' && ['words', 'articles', 'podcast', 'games', 'chat', 'call'].includes(act)) {
+            launchQuestAction(act);
           } else if (feed?.words?.[0]) {
             addWordToLibrary(feed.words[0]);
           }
@@ -21221,6 +22313,7 @@ Return ONLY valid JSON:
       if (sentMsgEl) sentMsgEl.style.height = 'auto';
 
       playMinimalChatSound('send');
+      if (typeof recordQuestChatActivity === 'function') recordQuestChatActivity(cleanText);
       saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
       renderMessages({ forceBottom: true });
       renderChatsList();
@@ -24828,6 +25921,7 @@ LIVE PHONE CALL STYLE RULES:
       state.liveCallTimerId = setInterval(() => {
         if (!state.liveCallActive) return;
         state.liveCallSeconds++;
+        if (typeof recordQuestCallSecond === 'function') recordQuestCallSecond(1);
         updateLiveCallStatusTimerUI();
         if (state.liveCallRecording) updateLiveCallControlsUI();
       }, 1000);
@@ -24855,6 +25949,10 @@ LIVE PHONE CALL STYLE RULES:
       stopLiveCallPlayback();
       stopIosMuteBypassKeepAlive();
       setIosAudioSessionMode('playback');
+      if (state._v2QuestPendingCelebration && typeof openV2QuestModal === 'function') {
+        state._v2QuestPendingCelebration = false;
+        setTimeout(() => openV2QuestModal('daily', { celebrate: true }), 260);
+      }
       document.getElementById('liveCallBlackoutOverlay')?.classList.add('hidden');
       document.getElementById('liveCallTopicDrawer')?.classList.add('hidden');
       document.getElementById('liveCallUnavailableView')?.classList.add('hidden');
@@ -25096,6 +26194,9 @@ LIVE PHONE CALL STYLE RULES:
           dailyWordsTime: '09:30',
           dailyGoals: true,
           dailyGoalsTime: '20:00',
+          questEvents: true,
+          weeklySummary: true,
+          monthlySummary: true,
           systemCheck: true,
           dailyProactive: state.notifPrefs?.dailyProactive !== false,
           pushSound: true,
@@ -25232,6 +26333,7 @@ LIVE PHONE CALL STYLE RULES:
           feedSummary,
           wordsSummary,
           goalsSummary,
+          ...(typeof getQuestPushDigestExtra === 'function' ? getQuestPushDigestExtra() : {}),
           systemCheckLevel: sc.overall || '',
           systemCheckSummary: sc.summary || ''
         },
@@ -25373,6 +26475,9 @@ LIVE PHONE CALL STYLE RULES:
       setVal('settingsPushDailyWordsTime', p.dailyWordsTime || '09:30');
       setCb('settingsPushDailyGoalsCb', p.dailyGoals !== false);
       setVal('settingsPushDailyGoalsTime', p.dailyGoalsTime || '20:00');
+      setCb('settingsPushQuestEventsCb', p.questEvents !== false);
+      setCb('settingsPushWeeklyCb', p.weeklySummary !== false);
+      setCb('settingsPushMonthlyCb', p.monthlySummary !== false);
       setCb('settingsPushSystemCheckCb', p.systemCheck !== false);
       setCb('settingsDailyProactiveCb', state.notifPrefs?.dailyProactive !== false);
 
@@ -26990,6 +28095,1342 @@ LIVE PHONE CALL STYLE RULES:
         syncGoogleCalendarAndTasks({ silent: true });
       }
     };
+
+    // =========================================================================
+    // NOVMA v2 3D GAMIFIED DAILY QUESTS, WEEKLY & MONTHLY SUMMARIES
+    // =========================================================================
+    const V2_QUEST_DEFS = [
+      {
+        id: 'words',
+        icon: '📚',
+        title: '2 Yeni Kelime Öğren',
+        sub: 'Library’ye yeni kelime kaydet',
+        target: 2,
+        mode: 'count',
+        unit: 'kelime',
+        xp: 40,
+        cta: 'Kelime Ekle',
+        medalGrad: 'linear-gradient(145deg, #818cf8 0%, #4f46e5 100%)',
+        barFill: 'linear-gradient(90deg, #6366f1 0%, #a5b4fc 100%)'
+      },
+      {
+        id: 'articles',
+        icon: '📰',
+        title: '3 Makale / Haber Oku',
+        sub: 'İngilizce okuma pratiği yap',
+        target: 3,
+        mode: 'count',
+        unit: 'makale',
+        xp: 50,
+        cta: 'Haber Oku',
+        medalGrad: 'linear-gradient(145deg, #38bdf8 0%, #0284c7 100%)',
+        barFill: 'linear-gradient(90deg, #0ea5e9 0%, #7dd3fc 100%)'
+      },
+      {
+        id: 'podcast',
+        icon: '🎧',
+        title: '1 Podcast Dinle',
+        sub: 'En az 1 dk dinleyince tamamlanır',
+        target: 60,
+        mode: 'podcast',
+        unit: 'podcast',
+        xp: 40,
+        cta: 'Podcast Aç',
+        medalGrad: 'linear-gradient(145deg, #c084fc 0%, #9333ea 100%)',
+        barFill: 'linear-gradient(90deg, #a855f7 0%, #e9d5ff 100%)'
+      },
+      {
+        id: 'games',
+        icon: '🎮',
+        title: 'Novma Games Oyna',
+        sub: 'Minimum 10 dk aktif oyun',
+        target: 600,
+        mode: 'time',
+        unit: 'dk',
+        xp: 60,
+        cta: 'Oyna',
+        medalGrad: 'linear-gradient(145deg, #fb923c 0%, #ea580c 100%)',
+        barFill: 'linear-gradient(90deg, #f97316 0%, #fdba74 100%)'
+      },
+      {
+        id: 'chat',
+        icon: '💬',
+        title: 'İngilizce Sohbet (Arkadaşla)',
+        sub: 'Minimum 20 dk sohbet pratiği',
+        target: 1200,
+        mode: 'time',
+        unit: 'dk',
+        xp: 70,
+        cta: 'Sohbet Et',
+        medalGrad: 'linear-gradient(145deg, #34d399 0%, #059669 100%)',
+        barFill: 'linear-gradient(90deg, #10b981 0%, #6ee7b7 100%)'
+      },
+      {
+        id: 'call',
+        icon: '📞',
+        title: 'Telefon Görüşmesi',
+        sub: 'Minimum 2 dk canlı arama',
+        target: 120,
+        mode: 'time',
+        unit: 'dk',
+        xp: 60,
+        cta: 'Ara',
+        medalGrad: 'linear-gradient(145deg, #fb7185 0%, #e11d48 100%)',
+        barFill: 'linear-gradient(90deg, #f43f5e 0%, #fda4af 100%)'
+      }
+    ];
+    const V2_QUEST_ALL_DONE_BONUS_XP = 100;
+    const V2_QUEST_XP_PER_LEVEL = 350;
+
+    function getQuestMonthKey(dateObj = new Date()) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getQuestDateKeyOffset(daysOffset = 0, baseDate = new Date()) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + daysOffset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getQuestIsoWeekKey(dateObj = new Date()) {
+      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function getQuestWeekBounds(refDate = new Date()) {
+      const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const dow = d.getDay() || 7; // Mon=1 .. Sun=7
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (dow - 1));
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      return { start, end };
+    }
+
+    function makeEmptyQuestDay() {
+      return {
+        words: 0,
+        articles: 0,
+        articleIds: [],
+        podcastSec: 0,
+        podcastCount: 0,
+        gamesSec: 0,
+        chatSec: 0,
+        chatMsgs: 0,
+        callSec: 0,
+        writings: 0,
+        completedIds: [],
+        allDone: false,
+        xpAwarded: 0
+      };
+    }
+
+    function defaultV2QuestState() {
+      return {
+        history: {},
+        totalXp: 0,
+        streak: 0,
+        bestStreak: 0,
+        lastAllDoneDate: '',
+        lastDailyPopupDate: '',
+        lastWeeklyPopupKey: '',
+        lastMonthlyPopupKey: '',
+        lastWeeklyPushKey: '',
+        lastMonthlyPushKey: '',
+        sfxMuted: false
+      };
+    }
+
+    function initV2QuestState() {
+      const base = defaultV2QuestState();
+      const loaded = loadJSON(STORAGE_KEYS.QUEST_STATE, null);
+      if (loaded && typeof loaded === 'object') {
+        base.history = (loaded.history && typeof loaded.history === 'object') ? { ...loaded.history } : {};
+        base.totalXp = Math.max(0, Number(loaded.totalXp || 0));
+        base.streak = Math.max(0, Number(loaded.streak || 0));
+        base.bestStreak = Math.max(0, Number(loaded.bestStreak || 0));
+        base.lastAllDoneDate = String(loaded.lastAllDoneDate || '');
+        base.lastDailyPopupDate = String(loaded.lastDailyPopupDate || '');
+        base.lastWeeklyPopupKey = String(loaded.lastWeeklyPopupKey || '');
+        base.lastMonthlyPopupKey = String(loaded.lastMonthlyPopupKey || '');
+        base.lastWeeklyPushKey = String(loaded.lastWeeklyPushKey || '');
+        base.lastMonthlyPushKey = String(loaded.lastMonthlyPushKey || '');
+        base.sfxMuted = Boolean(loaded.sfxMuted);
+      }
+      return base;
+    }
+
+    state.v2Quests = initV2QuestState();
+    state.v2QuestTab = 'daily';
+    state._v2QuestChatActiveUntil = 0;
+    state._v2QuestPendingCelebration = false;
+    state._v2QuestSaveTimer = null;
+    state._v2QuestJustCompletedId = '';
+    state._v2QuestToastTimer = null;
+    state._v2QuestConfettiRaf = 0;
+
+    function pruneQuestHistory() {
+      const hist = state.v2Quests.history || {};
+      const keys = Object.keys(hist).sort();
+      if (keys.length <= 120) return;
+      const drop = keys.length - 120;
+      for (let i = 0; i < drop; i++) delete hist[keys[i]];
+    }
+
+    function saveV2QuestState(immediate = true) {
+      pruneQuestHistory();
+      if (immediate) {
+        clearTimeout(state._v2QuestSaveTimer);
+        state._v2QuestSaveTimer = null;
+        saveJSON(STORAGE_KEYS.QUEST_STATE, state.v2Quests);
+        return;
+      }
+      if (state._v2QuestSaveTimer) return;
+      state._v2QuestSaveTimer = setTimeout(() => {
+        state._v2QuestSaveTimer = null;
+        saveJSON(STORAGE_KEYS.QUEST_STATE, state.v2Quests);
+      }, 4000);
+    }
+
+    function ensureQuestDay(dateKey = getTodayDateKey()) {
+      if (!state.v2Quests.history || typeof state.v2Quests.history !== 'object') {
+        state.v2Quests.history = {};
+      }
+      if (!state.v2Quests.history[dateKey]) {
+        const fresh = makeEmptyQuestDay();
+        // Seed once when creating today's record if user already learned/read earlier today
+        if (dateKey === getTodayDateKey() && state.stats?.todayKey === dateKey) {
+          fresh.words = Math.max(0, Number(state.stats.todayWords || 0));
+          fresh.articles = Math.max(0, Number(state.stats.todayNewsRead || 0));
+          fresh.writings = Math.max(0, Number(state.stats.todayWritings || 0));
+        }
+        state.v2Quests.history[dateKey] = fresh;
+      }
+      const d = state.v2Quests.history[dateKey];
+      if (!Array.isArray(d.articleIds)) d.articleIds = [];
+      if (!Array.isArray(d.completedIds)) d.completedIds = [];
+      return d;
+    }
+
+    function getQuestCurrentValue(def, dayRec) {
+      switch (def.id) {
+        case 'words': return Number(dayRec.words || 0);
+        case 'articles': return Number(dayRec.articles || 0);
+        case 'podcast': return dayRec.podcastCount >= 1 ? def.target : Math.min(def.target, Number(dayRec.podcastSec || 0));
+        case 'games': return Number(dayRec.gamesSec || 0);
+        case 'chat': return Number(dayRec.chatSec || 0);
+        case 'call': return Number(dayRec.callSec || 0);
+        default: return 0;
+      }
+    }
+
+    function getQuestProgressInfo(def, dayRec) {
+      const raw = getQuestCurrentValue(def, dayRec);
+      const done = def.id === 'podcast'
+        ? (dayRec.podcastCount >= 1 || Number(dayRec.podcastSec || 0) >= def.target)
+        : raw >= def.target;
+      const pct = Math.max(0, Math.min(100, Math.round((raw / Math.max(1, def.target)) * 100)));
+      let label = '';
+      if (def.mode === 'count') {
+        label = `${Math.min(raw, def.target)}/${def.target}`;
+      } else if (def.mode === 'podcast') {
+        label = done ? '1/1 ✓' : (raw > 0 ? `${Math.min(raw, def.target)}/${def.target} sn` : '0/1');
+      } else {
+        const curMin = Math.floor(raw / 60);
+        const curSec = Math.floor(raw % 60);
+        const tgtMin = Math.round(def.target / 60);
+        label = def.target <= 180
+          ? `${Math.min(curMin, tgtMin)}:${String(raw >= def.target ? 0 : curSec).padStart(2, '0')} / ${tgtMin}:00`
+          : `${Math.min(curMin, tgtMin)}/${tgtMin} dk`;
+      }
+      return { raw, done, pct, label };
+    }
+
+    function getTodayQuestSnapshot() {
+      const todayKey = getTodayDateKey();
+      const day = ensureQuestDay(todayKey);
+      const rows = V2_QUEST_DEFS.map(def => ({ def, info: getQuestProgressInfo(def, day) }));
+      const doneCount = rows.filter(r => r.info.done).length;
+      const totalCount = V2_QUEST_DEFS.length;
+      const overallPct = Math.round(rows.reduce((sum, r) => sum + r.info.pct, 0) / totalCount);
+      const allDone = doneCount === totalCount;
+      const totalXp = Number(state.v2Quests.totalXp || 0);
+      const level = Math.floor(totalXp / V2_QUEST_XP_PER_LEVEL) + 1;
+      const xpInLevel = totalXp % V2_QUEST_XP_PER_LEVEL;
+      return { todayKey, day, rows, doneCount, totalCount, overallPct, allDone, totalXp, level, xpInLevel };
+    }
+
+    function getActiveStreakCount() {
+      const q = state.v2Quests;
+      if (!q.lastAllDoneDate) return 0;
+      const todayKey = getTodayDateKey();
+      const yestKey = getQuestDateKeyOffset(-1);
+      if (q.lastAllDoneDate === todayKey || q.lastAllDoneDate === yestKey) {
+        return Number(q.streak || 0);
+      }
+      return 0;
+    }
+
+    // ---- Web Audio Game SFX Synthesizer ----
+    function playQuestSfx(kind = 'button') {
+      if (state.chatSfxMuted || state.v2Quests?.sfxMuted) return;
+      try {
+        ensureIosPlaybackAudioSession(false);
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime;
+        const tone = (freq, startOffset, dur, vol = 0.08, type = 'triangle', endFreq = null) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + dur);
+          gain.gain.setValueAtTime(0.0001, now + startOffset);
+          gain.gain.linearRampToValueAtTime(vol, now + startOffset + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.02);
+        };
+
+        if (kind === 'button') {
+          tone(520, 0, 0.065, 0.055, 'sine', 680);
+        } else if (kind === 'tick') {
+          tone(660, 0, 0.06, 0.045, 'triangle', 880);
+        } else if (kind === 'open') {
+          tone(392.0, 0.00, 0.14, 0.055, 'sine');
+          tone(523.25, 0.06, 0.16, 0.06, 'triangle');
+          tone(659.25, 0.12, 0.22, 0.065, 'triangle');
+        } else if (kind === 'complete') {
+          tone(523.25, 0.00, 0.14, 0.08, 'triangle');
+          tone(659.25, 0.08, 0.16, 0.085, 'triangle');
+          tone(783.99, 0.16, 0.20, 0.09, 'triangle');
+          tone(1046.5, 0.24, 0.34, 0.09, 'sine');
+        } else if (kind === 'allDone') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((n, i) => tone(n, i * 0.085, 0.42, 0.09, i % 2 === 0 ? 'triangle' : 'sine'));
+          tone(1046.5, 0.46, 0.65, 0.075, 'sine');
+          tone(1567.98, 0.48, 0.65, 0.055, 'sine');
+        } else if (kind === 'summary') {
+          tone(392.0, 0.0, 0.28, 0.055, 'sine');
+          tone(493.88, 0.08, 0.32, 0.055, 'sine');
+          tone(587.33, 0.16, 0.38, 0.06, 'triangle');
+          tone(783.99, 0.25, 0.45, 0.05, 'sine');
+        }
+      } catch {}
+    }
+
+    function triggerQuestHaptic(pattern = [25]) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch {}
+    }
+
+    // ---- Confetti Canvas Burst ----
+    function launchQuestConfetti(intensity = 55) {
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('v2QuestConfetti');
+      const shell = document.getElementById('v2QuestShell');
+      if (!canvas || !shell) return;
+      const rect = shell.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ['#fbbf24', '#34d399', '#60a5fa', '#a78bfa', '#fb7185', '#f97316', '#fde047'];
+      const particles = Array.from({ length: intensity }, () => {
+        const angle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.45;
+        const speed = 4 + Math.random() * 6.5;
+        return {
+          x: rect.width * (0.25 + Math.random() * 0.5),
+          y: rect.height * 0.22,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        };
+      });
+
+      cancelAnimationFrame(state._v2QuestConfettiRaf);
+      let frame = 0;
+      const step = () => {
+        frame++;
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        let alive = 0;
+        for (const p of particles) {
+          p.vy += 0.22;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (frame > 42) p.alpha -= 0.025;
+          if (p.alpha <= 0 || p.y > rect.height + 24) continue;
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (alive > 0 && frame < 130) {
+          state._v2QuestConfettiRaf = requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, rect.width, rect.height);
+        }
+      };
+      state._v2QuestConfettiRaf = requestAnimationFrame(step);
+    }
+
+    // ---- Polite Screen Reader Announcer ----
+    function announceQuestLive(msg) {
+      const el = document.getElementById('v2QuestLive');
+      if (!el) return;
+      el.textContent = '';
+      setTimeout(() => { el.textContent = String(msg || ''); }, 30);
+    }
+
+    // ---- Top-Layer Achievement Toast (popover="manual") ----
+    function hideQuestToastBanner() {
+      const el = document.getElementById('v2QuestToast');
+      if (!el) return;
+      clearTimeout(state._v2QuestToastTimer);
+      try {
+        if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) {
+          el.hidePopover();
+        }
+      } catch {}
+      el.classList.remove('is-open');
+    }
+
+    function showQuestToastBanner({ emoji = '🏆', title = '', body = '', isSummary = false, tab = 'daily', duration = 5200 } = {}) {
+      const dlg = document.getElementById('v2QuestModal');
+      if (dlg?.open) return; // Don't layer transient toast over an open modal dialog
+      const el = document.getElementById('v2QuestToast');
+      if (!el) return;
+      el.innerHTML = `
+        <div class="v2q-toast-card ${isSummary ? 'is-summary' : ''}" role="button" tabindex="0">
+          <div style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,0.22);flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4);" aria-hidden="true">${escapeHtml(emoji)}</div>
+          <div class="min-w-0 flex-1">
+            <div style="font-size:13px;font-weight:900;line-height:1.2;">${escapeHtml(title)}</div>
+            <div style="font-size:11.5px;font-weight:600;opacity:0.92;margin-top:2px;line-height:1.25;">${escapeHtml(body)}</div>
+          </div>
+          <button type="button" data-v2q-toast-close aria-label="Kapat" style="width:28px;height:28px;border-radius:10px;border:0;background:rgba(255,255,255,0.2);color:#fff;font-weight:900;cursor:pointer;flex-shrink:0;">×</button>
+        </div>`;
+      const card = el.querySelector('.v2q-toast-card');
+      const closeBtn = el.querySelector('[data-v2q-toast-close]');
+      closeBtn?.addEventListener('click', e => {
+        e.stopPropagation();
+        hideQuestToastBanner();
+      });
+      card?.addEventListener('click', () => {
+        hideQuestToastBanner();
+        openV2QuestModal(tab);
+      });
+      card?.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          hideQuestToastBanner();
+          openV2QuestModal(tab);
+        }
+      });
+
+      try {
+        if (typeof el.showPopover === 'function') {
+          if (el.matches(':popover-open')) el.hidePopover();
+          el.showPopover();
+        }
+      } catch {}
+      el.classList.add('is-open');
+      announceQuestLive(`${title}. ${body}`);
+      clearTimeout(state._v2QuestToastTimer);
+      state._v2QuestToastTimer = setTimeout(() => {
+        // Keep visible while keyboard focus is inside the toast
+        if (el.contains(document.activeElement)) return;
+        hideQuestToastBanner();
+      }, duration);
+    }
+
+    // ---- Phone Web Push + Local Notification Dispatch ----
+    async function sendQuestPushNotification({ title, body, kind = 'quests', tab = 'daily', tag = '' } = {}) {
+      const p = state.pushConfig?.prefs || {};
+      if ((kind === 'quests' || kind === 'daily') && p.questEvents === false) return false;
+      if (kind === 'weekly' && p.weeklySummary === false) return false;
+      if (kind === 'monthly' && p.monthlySummary === false) return false;
+
+      let sentViaServer = false;
+      const baseUrl = typeof getNovmaPushBaseUrl === 'function' ? getNovmaPushBaseUrl() : '';
+      if (baseUrl && (state.pushConfig?.subscribed || state.pushConfig?.deviceToken)) {
+        try {
+          const headers = await getNovmaPushAuthHeaders(false);
+          const res = await fetch(`${baseUrl}/api/notify`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ title, body, kind, tab, tag })
+          });
+          if (res.ok) {
+            const d = await res.json().catch(() => ({}));
+            if (d.sent > 0 || d.deduped || d.skipped) sentViaServer = true;
+          }
+        } catch {}
+      }
+
+      // Local fallback via Service Worker when remote push isn't delivered
+      if (!sentViaServer && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const opts = {
+            body: body || '',
+            icon: './icon-192.png?v=4',
+            badge: './icon-192.png?v=4',
+            tag: tag || `novma-${kind}-${Date.now()}`,
+            silent: p.pushSound === false,
+            vibrate: p.pushSound === false ? undefined : [90, 50, 120],
+            data: { kind, tab, eventId: '' }
+          };
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready.catch(() => null);
+            if (reg && typeof reg.showNotification === 'function') {
+              await reg.showNotification(title, opts);
+              return true;
+            }
+          }
+          new Notification(title, opts);
+          return true;
+        } catch {}
+      }
+      return sentViaServer;
+    }
+
+    // ---- Evaluate Completions, XP, Streak & Celebrations ----
+    function evaluateQuestCompletions(opts = {}) {
+      const todayKey = getTodayDateKey();
+      const day = ensureQuestDay(todayKey);
+      const newlyDone = [];
+
+      for (const def of V2_QUEST_DEFS) {
+        const info = getQuestProgressInfo(def, day);
+        if (info.done && !day.completedIds.includes(def.id)) {
+          day.completedIds.push(def.id);
+          day.xpAwarded = Number(day.xpAwarded || 0) + def.xp;
+          state.v2Quests.totalXp = Number(state.v2Quests.totalXp || 0) + def.xp;
+          newlyDone.push(def);
+        }
+      }
+
+      const justFinishedAll = (day.completedIds.length === V2_QUEST_DEFS.length) && !day.allDone;
+      if (justFinishedAll) {
+        day.allDone = true;
+        day.xpAwarded = Number(day.xpAwarded || 0) + V2_QUEST_ALL_DONE_BONUS_XP;
+        state.v2Quests.totalXp = Number(state.v2Quests.totalXp || 0) + V2_QUEST_ALL_DONE_BONUS_XP;
+        const yestKey = getQuestDateKeyOffset(-1);
+        if (state.v2Quests.lastAllDoneDate === yestKey) {
+          state.v2Quests.streak = Number(state.v2Quests.streak || 0) + 1;
+        } else if (state.v2Quests.lastAllDoneDate !== todayKey) {
+          state.v2Quests.streak = 1;
+        }
+        state.v2Quests.lastAllDoneDate = todayKey;
+        if (state.v2Quests.streak > Number(state.v2Quests.bestStreak || 0)) {
+          state.v2Quests.bestStreak = state.v2Quests.streak;
+        }
+      }
+
+      if (newlyDone.length > 0 || justFinishedAll) {
+        saveV2QuestState(true);
+        if (typeof buildTickerItems === 'function') buildTickerItems();
+        if (typeof updateDailyBadge === 'function') updateDailyBadge();
+        if (typeof scheduleNovmaPushSync === 'function') scheduleNovmaPushSync(1000);
+        if (!document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')) {
+          if (typeof renderDailyFeedPage === 'function') renderDailyFeedPage({ force: true });
+        }
+
+        if (justFinishedAll && !opts.silent) {
+          playQuestSfx('allDone');
+          triggerQuestHaptic([40, 60, 40, 60, 120]);
+          const sumTitle = '🎉 Tebrikler! Bugünkü tüm hedeflerini tamamladın!';
+          const sumBody = `6/6 görev tamamlandı • +${day.xpAwarded} XP • 🔥 ${state.v2Quests.streak} günlük seri`;
+          sendQuestPushNotification({
+            title: sumTitle,
+            body: sumBody,
+            kind: 'quests',
+            tab: 'daily',
+            tag: `quest-all-${todayKey}`
+          });
+          if (state.liveCallActive) {
+            state._v2QuestPendingCelebration = true;
+          } else {
+            openV2QuestModal('daily', { celebrate: true });
+          }
+        } else if (newlyDone.length > 0 && !opts.silent) {
+          const last = newlyDone[newlyDone.length - 1];
+          state._v2QuestJustCompletedId = last.id;
+          playQuestSfx('complete');
+          triggerQuestHaptic([35, 45, 70]);
+          const doneCnt = day.completedIds.length;
+          const title = `${last.icon} Görev Tamamlandı!`;
+          const body = `${last.title} (+${last.xp} XP) • Bugün ${doneCnt}/${V2_QUEST_DEFS.length}`;
+          showQuestToastBanner({ emoji: last.icon, title, body, tab: 'daily' });
+          sendQuestPushNotification({
+            title,
+            body,
+            kind: 'quests',
+            tab: 'daily',
+            tag: `quest-${last.id}-${todayKey}`
+          });
+          const dlg = document.getElementById('v2QuestModal');
+          if (dlg?.open) {
+            renderV2QuestModal();
+            launchQuestConfetti(42);
+          }
+          setTimeout(() => { state._v2QuestJustCompletedId = ''; }, 900);
+        }
+      }
+      updateV2GamesQuestPill();
+    }
+
+    function updateV2GamesQuestPill() {
+      const pill = document.getElementById('v2GamesQuestPill');
+      if (!pill) return;
+      const day = ensureQuestDay();
+      const sec = Number(day.gamesSec || 0);
+      const mins = Math.floor(sec / 60);
+      const done = sec >= 600;
+      pill.textContent = done ? `🎮 ${Math.max(10, mins)}/10 dk ✓` : `🎮 ${mins}/10 dk`;
+      pill.classList.toggle('is-done', done);
+    }
+
+    // ---- Activity Recording Hooks (called across Novma) ----
+    function recordQuestWordAdded(amount = 1) {
+      const day = ensureQuestDay();
+      day.words = Math.max(0, Number(day.words || 0) + Math.max(1, Number(amount || 1)));
+      saveV2QuestState(true);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+    }
+
+    function recordQuestArticleRead(articleKey = '') {
+      const day = ensureQuestDay();
+      const norm = String(articleKey || '').trim().toLowerCase().slice(0, 160);
+      if (norm) {
+        if (day.articleIds.includes(norm)) {
+          return false; // Already counted this exact article today
+        }
+        day.articleIds.push(norm);
+        if (day.articleIds.length > 40) day.articleIds = day.articleIds.slice(-40);
+      }
+      day.articles = Math.max(0, Number(day.articles || 0) + 1);
+      saveV2QuestState(true);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+      return true;
+    }
+
+    function recordQuestPodcastSecond(sec = 1) {
+      const day = ensureQuestDay();
+      day.podcastSec = Number(day.podcastSec || 0) + sec;
+      if (day.podcastSec >= 60 && day.podcastCount < 1) day.podcastCount = 1;
+      saveV2QuestState(false);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+    }
+
+    function recordQuestPodcastFinished() {
+      const day = ensureQuestDay();
+      day.podcastCount = Math.max(1, Number(day.podcastCount || 0) + 1);
+      day.podcastSec = Math.max(60, Number(day.podcastSec || 0));
+      saveV2QuestState(true);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+    }
+
+    function recordQuestGamesSecond(sec = 1) {
+      const day = ensureQuestDay();
+      day.gamesSec = Number(day.gamesSec || 0) + sec;
+      saveV2QuestState(false);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+    }
+
+    function recordQuestChatActivity(msgText = '') {
+      const day = ensureQuestDay();
+      day.chatMsgs = Number(day.chatMsgs || 0) + 1;
+      // Grant a 90-second active conversation window on each sent message
+      state._v2QuestChatActiveUntil = Date.now() + 90 * 1000;
+      if (msgText && msgText.length >= 2) {
+        day.chatSec = Number(day.chatSec || 0) + 15;
+      }
+      saveV2QuestState(false);
+      evaluateQuestCompletions();
+    }
+
+    function recordQuestChatSecond(sec = 1) {
+      const day = ensureQuestDay();
+      day.chatSec = Number(day.chatSec || 0) + sec;
+      saveV2QuestState(false);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+    }
+
+    function recordQuestCallSecond(sec = 1) {
+      const day = ensureQuestDay();
+      day.callSec = Number(day.callSec || 0) + sec;
+      saveV2QuestState(false);
+      evaluateQuestCompletions();
+      if (document.getElementById('v2QuestModal')?.open && state.v2QuestTab === 'daily') renderV2QuestModal();
+    }
+
+    function recordQuestWritingDone() {
+      const day = ensureQuestDay();
+      day.writings = Number(day.writings || 0) + 1;
+      saveV2QuestState(false);
+    }
+
+    function manualLogQuest(id) {
+      const day = ensureQuestDay();
+      if (id === 'words') {
+        bumpStat('wordsAdded', 1);
+      } else if (id === 'articles') {
+        day.articles = Number(day.articles || 0) + 1;
+        bumpStat('newsRead', 1);
+      } else if (id === 'podcast') {
+        day.podcastCount = Math.max(1, Number(day.podcastCount || 0) + 1);
+        day.podcastSec = Math.max(60, Number(day.podcastSec || 0));
+      } else if (id === 'games') {
+        day.gamesSec = Number(day.gamesSec || 0) + 300; // +5 dk
+      } else if (id === 'chat') {
+        day.chatSec = Number(day.chatSec || 0) + 300; // +5 dk
+      } else if (id === 'call') {
+        day.callSec = Number(day.callSec || 0) + 60; // +1 dk
+      }
+      playQuestSfx('tick');
+      triggerQuestHaptic([18]);
+      saveV2QuestState(true);
+      evaluateQuestCompletions();
+      renderV2QuestModal();
+    }
+
+    // ---- Weekly & Monthly Summary Builders ----
+    function aggregateQuestPeriod(dateKeys = []) {
+      const agg = {
+        daysCount: dateKeys.length,
+        activeDays: 0,
+        perfectDays: 0,
+        words: 0,
+        articles: 0,
+        podcasts: 0,
+        gamesMin: 0,
+        chatMin: 0,
+        chatMsgs: 0,
+        callMin: 0,
+        writings: 0,
+        xp: 0,
+        goalsCompleted: 0,
+        goalsTotal: dateKeys.length * V2_QUEST_DEFS.length,
+        dailySeries: []
+      };
+      const hist = state.v2Quests.history || {};
+      for (const dk of dateKeys) {
+        const rec = hist[dk] || null;
+        const doneCnt = rec
+          ? V2_QUEST_DEFS.filter(def => getQuestProgressInfo(def, rec).done).length
+          : 0;
+        const hasActivity = Boolean(rec && (rec.words || rec.articles || rec.podcastSec || rec.gamesSec || rec.chatSec || rec.callSec || rec.writings));
+        if (hasActivity) agg.activeDays++;
+        if (doneCnt === V2_QUEST_DEFS.length) agg.perfectDays++;
+        if (rec) {
+          agg.words += Number(rec.words || 0);
+          agg.articles += Number(rec.articles || 0);
+          agg.podcasts += Number(rec.podcastCount || (rec.podcastSec >= 60 ? 1 : 0));
+          agg.gamesMin += Math.round(Number(rec.gamesSec || 0) / 60);
+          agg.chatMin += Math.round(Number(rec.chatSec || 0) / 60);
+          agg.chatMsgs += Number(rec.chatMsgs || 0);
+          agg.callMin += Math.round(Number(rec.callSec || 0) / 60);
+          agg.writings += Number(rec.writings || 0);
+          agg.xp += Number(rec.xpAwarded || 0);
+        }
+        agg.goalsCompleted += doneCnt;
+        agg.dailySeries.push({ dateKey: dk, doneCnt, pct: Math.round((doneCnt / V2_QUEST_DEFS.length) * 100) });
+      }
+      agg.ratePct = agg.goalsTotal > 0 ? Math.round((agg.goalsCompleted / agg.goalsTotal) * 100) : 0;
+      return agg;
+    }
+
+    function getWeeklySummaryData(previousWeek = false) {
+      const ref = new Date();
+      if (previousWeek) ref.setDate(ref.getDate() - 7);
+      const { start } = getQuestWeekBounds(ref);
+      const keys = [];
+      for (let i = 0; i < 7; i++) {
+        keys.push(getQuestDateKeyOffset(i, start));
+      }
+      const weekKey = getQuestIsoWeekKey(start);
+      const fmt = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' });
+      const endDate = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      return {
+        weekKey,
+        label: previousWeek ? 'Geçen Hafta Özeti' : 'Bu Hafta Özeti',
+        rangeLabel: `${fmt.format(start)} – ${fmt.format(endDate)}`,
+        ...aggregateQuestPeriod(keys)
+      };
+    }
+
+    function getMonthlySummaryData(previousMonth = false) {
+      const now = new Date();
+      const target = previousMonth
+        ? new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        : new Date(now.getFullYear(), now.getMonth(), 1);
+      const year = target.getFullYear();
+      const monthIdx = target.getMonth();
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const keys = [];
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        keys.push(`${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`);
+      }
+      const monthKey = getQuestMonthKey(target);
+      const mLabel = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(target);
+      return {
+        monthKey,
+        label: previousMonth ? 'Geçen Ay Özeti' : 'Aylık Özet',
+        rangeLabel: mLabel.charAt(0).toUpperCase() + mLabel.slice(1),
+        firstWeekdayOffset: (new Date(year, monthIdx, 1).getDay() + 6) % 7, // Mon=0
+        ...aggregateQuestPeriod(keys)
+      };
+    }
+
+    function buildSummaryPushLine(agg) {
+      const parts = [];
+      if (agg.words) parts.push(`${agg.words} kelime`);
+      if (agg.articles) parts.push(`${agg.articles} makale`);
+      if (agg.podcasts) parts.push(`${agg.podcasts} podcast`);
+      if (agg.gamesMin) parts.push(`${agg.gamesMin} dk oyun`);
+      if (agg.chatMin) parts.push(`${agg.chatMin} dk sohbet`);
+      if (agg.callMin) parts.push(`${agg.callMin} dk arama`);
+      if (!parts.length) return `Henüz kayıt yok — bu dönem harika bir başlangıç yap!`;
+      return `${parts.slice(0, 4).join(', ')} • %${agg.ratePct} tamamlama • +${agg.xp} XP`;
+    }
+
+    function getQuestPushDigestExtra() {
+      const wk = getWeeklySummaryData(false);
+      const mo = getMonthlySummaryData(false);
+      return {
+        weeklyKey: wk.weekKey,
+        weeklySummary: buildSummaryPushLine(wk),
+        monthlyKey: mo.monthKey,
+        monthlySummary: buildSummaryPushLine(mo)
+      };
+    }
+
+    // ---- Navigation Action for Each Quest ----
+    function launchQuestAction(id) {
+      playQuestSfx('button');
+      closeV2QuestModal();
+      setTimeout(() => {
+        if (id === 'words') {
+          state.v2FeedTab = 'daily';
+          document.getElementById('dailyFeedFullPage')?.classList.remove('hidden');
+          if (typeof renderDailyFeedPage === 'function') renderDailyFeedPage({ force: true });
+          if (typeof ensureDailyFeed === 'function') ensureDailyFeed(false);
+        } else if (id === 'articles') {
+          if (typeof openNewsFullPage === 'function') openNewsFullPage(0);
+        } else if (id === 'podcast') {
+          state.activeLibSub = 'podcasts';
+          if (typeof switchSidebarNav === 'function') switchSidebarNav('library');
+        } else if (id === 'games') {
+          if (typeof openV2GamesModal === 'function') openV2GamesModal();
+        } else if (id === 'chat') {
+          if (typeof switchSidebarNav === 'function') switchSidebarNav('chats');
+          if (window.innerWidth < 768 && typeof openChat === 'function') {
+            openChat(state.activeChatId || state.friends?.[0]?.id || 'alex');
+          }
+        } else if (id === 'call') {
+          if (typeof switchSidebarNav === 'function') switchSidebarNav('chats');
+          if (typeof startLiveCall === 'function') {
+            startLiveCall(state.activeChatId || state.friends?.[0]?.id || 'alex');
+          } else {
+            document.getElementById('headerLiveCallBtn')?.click();
+          }
+        }
+      }, 120);
+    }
+
+    // ---- 3D Card Interactive Tilt (pointer-friendly, reduced-motion safe) ----
+    function bindQuest3DTilt(container) {
+      if (!container || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      if (!window.matchMedia?.('(hover: hover)').matches) return;
+      container.querySelectorAll('.v2q-card').forEach(card => {
+        card.addEventListener('pointermove', e => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+          const py = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+          card.style.transform = `perspective(700px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // ---- Render 3D Quest Modal ----
+    function renderV2QuestModal() {
+      const body = document.getElementById('v2QuestBody');
+      const shell = document.getElementById('v2QuestShell');
+      const crest = document.getElementById('v2QuestCrest');
+      const titleEl = document.getElementById('v2QuestModalTitle');
+      const subEl = document.getElementById('v2QuestModalSub');
+      const primaryBtn = document.getElementById('v2QuestPrimaryBtn');
+      const muteBtn = document.getElementById('v2QuestMuteBtn');
+      const muteIcon = document.getElementById('v2QuestMuteIcon');
+      if (!body || !shell) return;
+
+      const snap = getTodayQuestSnapshot();
+      const streak = getActiveStreakCount();
+      const tab = state.v2QuestTab || 'daily';
+      const muted = Boolean(state.chatSfxMuted || state.v2Quests.sfxMuted);
+
+      if (muteBtn) {
+        muteBtn.classList.toggle('is-muted', muted);
+        muteBtn.setAttribute('aria-pressed', String(muted));
+      }
+      if (muteIcon) muteIcon.textContent = muted ? '🔇' : '🔊';
+
+      document.querySelectorAll('[data-v2q-tab]').forEach(btn => {
+        const active = btn.dataset.v2qTab === tab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      shell.classList.toggle('is-all-done', tab === 'daily' && snap.allDone);
+
+      if (tab === 'daily') {
+        if (crest) crest.textContent = snap.allDone ? '👑' : '🏆';
+        if (titleEl) titleEl.textContent = snap.allDone ? 'Tebrikler! Görevler Bitti' : 'Günlük Görevler';
+        if (subEl) subEl.textContent = `Seviye ${snap.level} • ${snap.totalXp} XP • ${snap.xpInLevel}/${V2_QUEST_XP_PER_LEVEL} XP sonraki seviye`;
+        if (primaryBtn) {
+          primaryBtn.classList.toggle('is-done', snap.allDone);
+          primaryBtn.textContent = snap.allDone ? '🎉 Harika Gidiyorsun! Devam Et' : '🎯 Görevlere Başla';
+        }
+
+        const dayLabels = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+        const dotsHtml = Array.from({ length: 7 }, (_, idx) => {
+          const offset = idx - 6;
+          const dk = getQuestDateKeyOffset(offset);
+          const dt = new Date();
+          dt.setDate(dt.getDate() + offset);
+          const rec = state.v2Quests.history?.[dk];
+          const cnt = rec ? V2_QUEST_DEFS.filter(def => getQuestProgressInfo(def, rec).done).length : 0;
+          const cls = cnt >= V2_QUEST_DEFS.length ? 'is-full' : (cnt > 0 ? 'is-partial' : '');
+          const isToday = offset === 0 ? 'is-today' : '';
+          return `
+            <div class="v2q-wdot ${cls} ${isToday}">
+              <span class="v2q-wdot-orb">${cnt >= V2_QUEST_DEFS.length ? '✓' : (cnt > 0 ? cnt : '·')}</span>
+              <span class="v2q-wdot-lbl">${dayLabels[dt.getDay()]}</span>
+            </div>`;
+        }).join('');
+
+        const heroMsg = snap.allDone
+          ? 'Bugünkü tüm hedeflerini tamamladın! Yarın yeni seri için hazır ol.'
+          : (snap.doneCount === 0
+              ? 'Bugünün 6 oyunsu görevi seni bekliyor. Her görev XP kazandırır!'
+              : `${snap.totalCount - snap.doneCount} görev kaldı — ritmi bozma!`);
+
+        body.innerHTML = `
+          <section class="v2q-hero ${snap.allDone ? 'is-done' : ''}">
+            <div class="v2q-hero-top">
+              <div class="v2q-ring-wrap">
+                <progress class="v2q-ring" value="${snap.overallPct}" max="100" aria-label="Günlük ilerleme" aria-valuetext="${snap.doneCount} / ${snap.totalCount} görev, yüzde ${snap.overallPct}" style="--v2q-ring-val:${snap.overallPct}"></progress>
+                <div class="v2q-ring-label" aria-hidden="true">
+                  <span class="v2q-ring-num">${snap.doneCount}/${snap.totalCount}</span>
+                  <span class="v2q-ring-sub">${snap.overallPct}%</span>
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div style="font-size:15.5px;font-weight:900;line-height:1.2;letter-spacing:-0.02em;">${snap.allDone ? '🎉 Bugün Kusursuz!' : 'Günlük İlerleme'}</div>
+                <div style="font-size:12px;opacity:0.9;margin-top:3px;line-height:1.3;">${escapeHtml(heroMsg)}</div>
+                <div class="v2q-hero-stats">
+                  <span class="v2q-chip3d">🔥 ${streak} Gün Seri</span>
+                  <span class="v2q-chip3d">⚡ +${snap.day.xpAwarded || 0} XP</span>
+                </div>
+              </div>
+            </div>
+            <div class="v2q-master-bar-wrap">
+              <div class="v2q-master-bar-meta">
+                <span>Görev Enerjisi</span>
+                <span>%${snap.overallPct}</span>
+              </div>
+              <progress class="v2q-bar ${snap.allDone ? 'is-done' : ''}" value="${snap.overallPct}" max="100" aria-label="Toplam günlük görev enerjisi"></progress>
+            </div>
+            <div class="v2q-week-dots" aria-label="Son 7 günün özeti">${dotsHtml}</div>
+          </section>
+
+          <div class="v2q-list">
+            ${snap.rows.map(({ def, info }) => {
+              const justCls = state._v2QuestJustCompletedId === def.id ? 'is-just-completed' : '';
+              return `
+                <article class="v2q-card ${info.done ? 'is-done' : ''} ${justCls}" style="--q-fill:${def.barFill};">
+                  <div class="v2q-card-row">
+                    <div class="v2q-medal" style="background:${info.done ? 'linear-gradient(145deg,#34d399,#059669)' : def.medalGrad};" aria-hidden="true">${info.done ? '✓' : def.icon}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="v2q-card-title">${escapeHtml(def.title)}</div>
+                      <div class="v2q-card-meta">
+                        <span>${escapeHtml(def.sub)}</span>
+                        <span class="v2q-xp-pill">${info.done ? '✓ ' : '+'}${def.xp} XP</span>
+                      </div>
+                    </div>
+                    <div class="v2q-actions">
+                      ${info.done ? '' : `<button type="button" class="v2q-plus-btn" data-v2q-plus="${def.id}" title="Dışarıda yaptıysan elle ekle" aria-label="${escapeHtml(def.title)} için elle ilerleme ekle">+</button>`}
+                      <button type="button" class="v2q-go-btn ${info.done ? 'is-done' : ''}" data-v2q-go="${def.id}">${info.done ? 'Tamam' : escapeHtml(def.cta)}</button>
+                    </div>
+                  </div>
+                  <div class="v2q-mini-bar-row">
+                    <progress class="v2q-mini-bar" value="${info.pct}" max="100" aria-label="${escapeHtml(def.title)} ilerleme"></progress>
+                    <span class="v2q-mini-count">${escapeHtml(info.label)}</span>
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>`;
+
+        bindQuest3DTilt(body);
+        body.querySelectorAll('[data-v2q-go]').forEach(btn => {
+          btn.addEventListener('click', () => launchQuestAction(btn.dataset.v2qGo));
+        });
+        body.querySelectorAll('[data-v2q-plus]').forEach(btn => {
+          btn.addEventListener('click', () => manualLogQuest(btn.dataset.v2qPlus));
+        });
+      } else if (tab === 'weekly') {
+        const wk = getWeeklySummaryData(false);
+        const prevWk = getWeeklySummaryData(true);
+        const showData = (wk.activeDays === 0 && prevWk.activeDays > 0) ? prevWk : wk;
+        if (crest) crest.textContent = '📊';
+        if (titleEl) titleEl.textContent = 'Haftalık Özetin';
+        if (subEl) subEl.textContent = `${showData.rangeLabel} • ${showData.activeDays}/7 aktif gün`;
+        if (primaryBtn) {
+          primaryBtn.classList.remove('is-done');
+          primaryBtn.textContent = '🎯 Bugünkü Görevlere Dön';
+        }
+        const dayNames = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+        body.innerHTML = `
+          <section class="v2q-hero is-weekly">
+            <div class="v2q-hero-top">
+              <div class="v2q-ring-wrap">
+                <progress class="v2q-ring" value="${showData.ratePct}" max="100" aria-label="Haftalık tamamlama oranı" style="--v2q-ring-val:${showData.ratePct}"></progress>
+                <div class="v2q-ring-label" aria-hidden="true">
+                  <span class="v2q-ring-num">%${showData.ratePct}</span>
+                  <span class="v2q-ring-sub">BAŞARI</span>
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div style="font-size:15.5px;font-weight:900;">${escapeHtml(showData.label)}</div>
+                <div style="font-size:12px;opacity:0.92;margin-top:3px;">${escapeHtml(showData.rangeLabel)} • ${showData.goalsCompleted}/${showData.goalsTotal} görev</div>
+                <div class="v2q-hero-stats">
+                  <span class="v2q-chip3d">⭐ ${showData.perfectDays} Tam Gün</span>
+                  <span class="v2q-chip3d">⚡ +${showData.xp} XP</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="v2q-chart-card">
+            <div style="font-size:12px;font-weight:800;color:var(--v2-ink);">Günlük Görev Grafiği</div>
+            <div class="v2q-bars">
+              ${showData.dailySeries.map((pt, i) => `
+                <div class="v2q-bar-col">
+                  <div class="v2q-bar-pill" title="${pt.dateKey}: ${pt.doneCnt}/${V2_QUEST_DEFS.length}">
+                    <div class="v2q-bar-fill ${pt.doneCnt >= V2_QUEST_DEFS.length ? 'is-full' : ''}" style="height:${Math.max(8, pt.pct)}%;"></div>
+                  </div>
+                  <span style="font-size:10px;font-weight:800;color:var(--v2-ink-muted);">${dayNames[i]}</span>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="v2q-stat-grid">
+            <div class="v2q-stat-tile"><div style="font-size:18px;">📚</div><div class="v2q-stat-val">${showData.words}</div><div class="v2q-stat-lbl">Yeni Kelime</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">📰</div><div class="v2q-stat-val">${showData.articles}</div><div class="v2q-stat-lbl">Makale / Haber</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">🎧</div><div class="v2q-stat-val">${showData.podcasts}</div><div class="v2q-stat-lbl">Podcast</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">🎮</div><div class="v2q-stat-val">${showData.gamesMin} dk</div><div class="v2q-stat-lbl">Novma Games</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">💬</div><div class="v2q-stat-val">${showData.chatMin} dk</div><div class="v2q-stat-lbl">Sohbet (${showData.chatMsgs} msj)</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">📞</div><div class="v2q-stat-val">${showData.callMin} dk</div><div class="v2q-stat-lbl">Telefon Görüşmesi</div></div>
+          </div>`;
+      } else {
+        const mo = getMonthlySummaryData(false);
+        const prevMo = getMonthlySummaryData(true);
+        const showData = (mo.activeDays === 0 && prevMo.activeDays > 0) ? prevMo : mo;
+        const todayKey = getTodayDateKey();
+        if (crest) crest.textContent = '🗓️';
+        if (titleEl) titleEl.textContent = 'Aylık Özetin';
+        if (subEl) subEl.textContent = `${showData.rangeLabel} • ${showData.activeDays}/${showData.daysCount} aktif gün`;
+        if (primaryBtn) {
+          primaryBtn.classList.remove('is-done');
+          primaryBtn.textContent = '🎯 Bugünkü Görevlere Dön';
+        }
+        const blanks = Array.from({ length: showData.firstWeekdayOffset || 0 }, () => `<div></div>`).join('');
+        const cells = showData.dailySeries.map((pt, idx) => {
+          const lvl = pt.doneCnt >= V2_QUEST_DEFS.length ? 'lvl-3' : (pt.doneCnt >= 3 ? 'lvl-2' : (pt.doneCnt >= 1 ? 'lvl-1' : ''));
+          const isTd = pt.dateKey === todayKey ? 'is-today' : '';
+          return `<div class="v2q-hcell ${lvl} ${isTd}" title="${pt.dateKey}: ${pt.doneCnt}/${V2_QUEST_DEFS.length}">${idx + 1}</div>`;
+        }).join('');
+        body.innerHTML = `
+          <section class="v2q-hero is-monthly">
+            <div class="v2q-hero-top">
+              <div class="v2q-ring-wrap">
+                <progress class="v2q-ring" value="${showData.ratePct}" max="100" aria-label="Aylık tamamlama oranı" style="--v2q-ring-val:${showData.ratePct}"></progress>
+                <div class="v2q-ring-label" aria-hidden="true">
+                  <span class="v2q-ring-num">%${showData.ratePct}</span>
+                  <span class="v2q-ring-sub">AYLIK</span>
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div style="font-size:15.5px;font-weight:900;">${escapeHtml(showData.rangeLabel)}</div>
+                <div style="font-size:12px;opacity:0.92;margin-top:3px;">${showData.activeDays} aktif gün • ${showData.perfectDays} kusursuz gün</div>
+                <div class="v2q-hero-stats">
+                  <span class="v2q-chip3d">🏆 En İyi Seri: ${state.v2Quests.bestStreak || 0}</span>
+                  <span class="v2q-chip3d">⚡ +${showData.xp} XP</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="v2q-chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:800;color:var(--v2-ink);">Aylık Isı Haritası</span>
+              <span style="font-size:10px;font-weight:700;color:var(--v2-ink-muted);">Yeşil = 6/6</span>
+            </div>
+            <div class="v2q-heatmap">${blanks}${cells}</div>
+          </div>
+
+          <div class="v2q-stat-grid">
+            <div class="v2q-stat-tile"><div style="font-size:18px;">📚</div><div class="v2q-stat-val">${showData.words}</div><div class="v2q-stat-lbl">Kelime</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">📰</div><div class="v2q-stat-val">${showData.articles}</div><div class="v2q-stat-lbl">Makale / Haber</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">🎧</div><div class="v2q-stat-val">${showData.podcasts}</div><div class="v2q-stat-lbl">Podcast</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">🎮</div><div class="v2q-stat-val">${showData.gamesMin} dk</div><div class="v2q-stat-lbl">Novma Games</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">💬</div><div class="v2q-stat-val">${showData.chatMin} dk</div><div class="v2q-stat-lbl">İngilizce Sohbet</div></div>
+            <div class="v2q-stat-tile"><div style="font-size:18px;">📞</div><div class="v2q-stat-val">${showData.callMin} dk</div><div class="v2q-stat-lbl">Telefon Görüşmesi</div></div>
+          </div>`;
+      }
+    }
+
+    // ---- Native <dialog> Open / Exit-Animated Close Helpers ----
+    let _v2qCanDisplayTransition;
+    function v2qSupportsTopLayerExit() {
+      if (_v2qCanDisplayTransition === undefined) {
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+          _v2qCanDisplayTransition = false;
+        } else {
+          const probe = document.createElement('div');
+          probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+          document.body.appendChild(probe);
+          getComputedStyle(probe).display;
+          probe.style.display = 'none';
+          _v2qCanDisplayTransition = getComputedStyle(probe).display === 'block';
+          probe.remove();
+        }
+      }
+      return Boolean(window.CSS?.supports?.('overlay', 'auto') && _v2qCanDisplayTransition);
+    }
+
+    async function closeV2QuestModal() {
+      const dlg = document.getElementById('v2QuestModal');
+      if (!dlg || !dlg.open) return;
+      if (!v2qSupportsTopLayerExit()) {
+        dlg.setAttribute('data-closing', '');
+        const anims = dlg.getAnimations({ subtree: true });
+        if (anims.length > 0) {
+          await Promise.race([
+            Promise.allSettled(anims.map(a => a.finished)),
+            new Promise(r => setTimeout(r, 420))
+          ]);
+        }
+        if (!dlg.hasAttribute('data-closing')) return;
+        dlg.removeAttribute('data-closing');
+      }
+      try { dlg.close(); } catch {}
+    }
+
+    function openV2QuestModal(tab = 'daily', opts = {}) {
+      const dlg = document.getElementById('v2QuestModal');
+      if (!dlg) return;
+      hideQuestToastBanner();
+      state.v2QuestTab = (tab === 'weekly' || tab === 'monthly') ? tab : 'daily';
+      renderV2QuestModal();
+      dlg.removeAttribute('data-closing');
+      if (!dlg.open) {
+        try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
+      }
+      if (opts.celebrate) {
+        playQuestSfx('allDone');
+        setTimeout(() => launchQuestConfetti(85), 140);
+      } else if (tab === 'weekly' || tab === 'monthly') {
+        playQuestSfx('summary');
+      } else if (!opts.silent) {
+        playQuestSfx('open');
+      }
+    }
+
+    // ---- Once-Per-Day / Once-Per-Week / Once-Per-Month Auto Triggers ----
+    function maybeShowScheduledQuestModals() {
+      const todayKey = getTodayDateKey();
+      const weekKey = getQuestIsoWeekKey();
+      const monthKey = getQuestMonthKey();
+      const q = state.v2Quests;
+
+      // Don't interrupt an active call or open modal
+      if (state.liveCallActive) return;
+
+      // 1. Once-per-month summary check (only if previous month had activity)
+      if (q.lastMonthlyPopupKey !== monthKey) {
+        const prevMo = getMonthlySummaryData(true);
+        q.lastMonthlyPopupKey = monthKey;
+        if (prevMo.activeDays > 0) {
+          const line = buildSummaryPushLine(prevMo);
+          saveV2QuestState(true);
+          if (q.lastMonthlyPushKey !== prevMo.monthKey) {
+            q.lastMonthlyPushKey = prevMo.monthKey;
+            saveV2QuestState(true);
+            sendQuestPushNotification({
+              title: '🗓️ Aylık özetin hazır!',
+              body: `${prevMo.rangeLabel}: ${line}`,
+              kind: 'monthly',
+              tab: 'monthly',
+              tag: `monthly-popup-${prevMo.monthKey}`
+            });
+          }
+          openV2QuestModal('monthly');
+          return;
+        }
+        saveV2QuestState(true);
+      }
+
+      // 2. Once-per-week summary check (only if previous week had activity)
+      if (q.lastWeeklyPopupKey !== weekKey) {
+        const prevWk = getWeeklySummaryData(true);
+        q.lastWeeklyPopupKey = weekKey;
+        if (prevWk.activeDays > 0) {
+          const line = buildSummaryPushLine(prevWk);
+          saveV2QuestState(true);
+          if (q.lastWeeklyPushKey !== prevWk.weekKey) {
+            q.lastWeeklyPushKey = prevWk.weekKey;
+            saveV2QuestState(true);
+            sendQuestPushNotification({
+              title: '📊 Haftalık özetin hazır!',
+              body: `${prevWk.rangeLabel}: ${line}`,
+              kind: 'weekly',
+              tab: 'weekly',
+              tag: `weekly-popup-${prevWk.weekKey}`
+            });
+          }
+          openV2QuestModal('weekly');
+          return;
+        }
+        saveV2QuestState(true);
+      }
+
+      // 3. Once-per-day 3D Daily Quest Board popup on app open
+      if (q.lastDailyPopupDate !== todayKey) {
+        q.lastDailyPopupDate = todayKey;
+        saveV2QuestState(true);
+        openV2QuestModal('daily');
+      }
+    }
+
+    function initV2QuestSystem() {
+      const dlg = document.getElementById('v2QuestModal');
+      if (dlg && !dlg.dataset.v2qBound) {
+        dlg.dataset.v2qBound = '1';
+        dlg.addEventListener('cancel', e => {
+          e.preventDefault();
+          closeV2QuestModal();
+        });
+        // Light-dismiss fallback for Safari (<dialog closedby="any">)
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          let pressedOutside = false;
+          const isOutside = e => {
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          dlg.addEventListener('pointerdown', e => { pressedOutside = isOutside(e); });
+          dlg.addEventListener('pointerup', e => { if (pressedOutside && isOutside(e)) closeV2QuestModal(); });
+        }
+      }
+
+      document.getElementById('v2QuestCloseBtn')?.addEventListener('click', () => {
+        playQuestSfx('button');
+        closeV2QuestModal();
+      });
+      document.getElementById('v2QuestMuteBtn')?.addEventListener('click', () => {
+        state.v2Quests.sfxMuted = !state.v2Quests.sfxMuted;
+        saveV2QuestState(true);
+        renderV2QuestModal();
+        if (!state.v2Quests.sfxMuted) playQuestSfx('button');
+      });
+      document.getElementById('v2QuestPrimaryBtn')?.addEventListener('click', () => {
+        playQuestSfx('button');
+        if (state.v2QuestTab !== 'daily') {
+          state.v2QuestTab = 'daily';
+          renderV2QuestModal();
+          return;
+        }
+        const snap = getTodayQuestSnapshot();
+        const firstPending = snap.rows.find(r => !r.info.done);
+        if (firstPending) launchQuestAction(firstPending.def.id);
+        else closeV2QuestModal();
+      });
+      document.querySelectorAll('[data-v2q-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playQuestSfx(btn.dataset.v2qTab === 'daily' ? 'button' : 'summary');
+          state.v2QuestTab = btn.dataset.v2qTab;
+          renderV2QuestModal();
+        });
+      });
+      document.getElementById('openQuestBoardFromSettingsBtn')?.addEventListener('click', () => {
+        document.getElementById('settingsModal')?.classList.add('hidden');
+        openV2QuestModal('daily');
+      });
+
+      // Unified 1-second foreground activity tracker (Games, Podcast, Active Friend Chat)
+      if (!state._v2QuestTimerId) {
+        state._v2QuestTimerId = setInterval(() => {
+          if (document.hidden) return;
+          const gamesOpen = !document.getElementById('v2GamesModal')?.classList.contains('hidden');
+          if (gamesOpen) {
+            recordQuestGamesSecond(1);
+          }
+          const podEl = document.getElementById('novmaPodcastAudio');
+          if (podEl && !podEl.paused && !podEl.ended && podEl.currentTime > 0) {
+            recordQuestPodcastSecond(1);
+          }
+          const questOpen = document.getElementById('v2QuestModal')?.open;
+          const otherBlockingOpen = !document.getElementById('settingsModal')?.classList.contains('hidden')
+            || !document.getElementById('dailyFeedFullPage')?.classList.contains('hidden')
+            || !document.getElementById('newsFullPage')?.classList.contains('hidden');
+          if (
+            state.activeNav === 'chats' &&
+            !gamesOpen &&
+            !questOpen &&
+            !otherBlockingOpen &&
+            !state.liveCallActive &&
+            Date.now() <= (state._v2QuestChatActiveUntil || 0)
+          ) {
+            recordQuestChatSecond(1);
+          }
+        }, 1000);
+      }
+
+      updateV2GamesQuestPill();
+      evaluateQuestCompletions({ silent: true });
+      setTimeout(() => maybeShowScheduledQuestModals(), 1450);
+    }
 
     // =========================================================================
     // NOVMA v2 NOTES & GOOGLE NOTEBOOK HUB (Local-first + notebook.googleapis.com)
@@ -29967,12 +32408,16 @@ self.addEventListener('fetch', event => {
           if (typeof openV2CalendarModal === 'function') openV2CalendarModal('tasks');
         } else if (item.kind === 'notes') {
           if (typeof openV2NotesModal === 'function') openV2NotesModal('notes');
+        } else if (item.kind === 'quests') {
+          if (typeof openV2QuestModal === 'function') openV2QuestModal(item.tab || 'daily');
         } else if (item.kind === 'goal') {
           if (item.goalId === 'news') {
             state.v2FeedTab = 'stream';
             if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
             document.getElementById('dailyFeedFullPage')?.classList.remove('hidden');
             if (typeof renderDailyFeedPage === 'function') renderDailyFeedPage();
+          } else if (typeof launchQuestAction === 'function' && ['words', 'articles', 'podcast', 'games', 'chat', 'call'].includes(item.goalId)) {
+            launchQuestAction(item.goalId);
           } else {
             state.activeLibSub = item.goalId === 'writing' ? 'writing' : 'words';
             switchSidebarNav('library');
@@ -31311,6 +33756,9 @@ self.addEventListener('fetch', event => {
           dailyWordsTime: document.getElementById('settingsPushDailyWordsTime')?.value || '09:30',
           dailyGoals: Boolean(document.getElementById('settingsPushDailyGoalsCb')?.checked),
           dailyGoalsTime: document.getElementById('settingsPushDailyGoalsTime')?.value || '20:00',
+          questEvents: Boolean(document.getElementById('settingsPushQuestEventsCb')?.checked),
+          weeklySummary: Boolean(document.getElementById('settingsPushWeeklyCb')?.checked),
+          monthlySummary: Boolean(document.getElementById('settingsPushMonthlyCb')?.checked),
           systemCheck: Boolean(document.getElementById('settingsPushSystemCheckCb')?.checked),
           dailyProactive: Boolean(document.getElementById('settingsDailyProactiveCb')?.checked),
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul'
@@ -31340,6 +33788,9 @@ self.addEventListener('fetch', event => {
         'settingsPushDailyWordsTime',
         'settingsPushDailyGoalsCb',
         'settingsPushDailyGoalsTime',
+        'settingsPushQuestEventsCb',
+        'settingsPushWeeklyCb',
+        'settingsPushMonthlyCb',
         'settingsPushSystemCheckCb',
         'settingsDailyProactiveCb'
       ].forEach(id => {
@@ -31634,6 +34085,7 @@ self.addEventListener('fetch', event => {
       const v2GamesIframe = document.getElementById('v2GamesIframe');
       const closeV2GamesModal = () => {
         v2GamesModal?.classList.add('hidden');
+        if (typeof saveV2QuestState === 'function') saveV2QuestState(true);
         if (v2GamesIframe) {
           v2GamesIframe.setAttribute('src', 'about:blank');
         }
@@ -31645,6 +34097,7 @@ self.addEventListener('fetch', event => {
           v2GamesIframe.setAttribute('src', V2_GAMES_URL);
         }
         v2GamesModal.classList.remove('hidden');
+        if (typeof updateV2GamesQuestPill === 'function') updateV2GamesQuestPill();
       };
       document.getElementById('closeV2GamesModalBtn')?.addEventListener('click', closeV2GamesModal);
       document.getElementById('reloadV2GamesBtn')?.addEventListener('click', () => {
@@ -32095,16 +34548,23 @@ self.addEventListener('fetch', event => {
         });
       }
 
-      const routeNovmaNotifTarget = (kind, eventId = '') => {
+      const routeNovmaNotifTarget = (kind, eventId = '', tab = '') => {
         if (kind === 'calendar') {
           if (typeof openV2CalendarModal === 'function') openV2CalendarModal('calendar', eventId || '');
         } else if (kind === 'task' || kind === 'tasks') {
           if (typeof openV2CalendarModal === 'function') openV2CalendarModal('tasks');
+        } else if (kind === 'quests') {
+          if (typeof openV2QuestModal === 'function') openV2QuestModal(tab || 'daily');
+        } else if (kind === 'weekly') {
+          if (typeof openV2QuestModal === 'function') openV2QuestModal('weekly');
+        } else if (kind === 'monthly') {
+          if (typeof openV2QuestModal === 'function') openV2QuestModal('monthly');
         } else if (kind === 'feed') {
           if (typeof switchSidebarNav === 'function') switchSidebarNav('feed');
           if (typeof openDailyFeedPage === 'function') openDailyFeedPage('feed');
         } else if (kind === 'daily') {
-          if (typeof openDailyFeedPage === 'function') openDailyFeedPage('daily');
+          if (typeof openV2QuestModal === 'function') openV2QuestModal('daily');
+          else if (typeof openDailyFeedPage === 'function') openDailyFeedPage('daily');
         } else if (kind === 'check') {
           state._openSettingsToCheck = true;
           document.getElementById('openSettingsBtn')?.click();
@@ -32120,7 +34580,7 @@ self.addEventListener('fetch', event => {
           const msg = ev?.data;
           if (!msg) return;
           if (msg.type === 'NOVMA_OPEN_TARGET') {
-            routeNovmaNotifTarget(msg.kind, msg.eventId || '');
+            routeNovmaNotifTarget(msg.kind, msg.eventId || '', msg.tab || '');
           } else if (msg.type === 'NOVMA_OPEN_CAL') {
             routeNovmaNotifTarget(msg.tab === 'tasks' ? 'tasks' : 'calendar', msg.eventId || '');
           }
@@ -32136,6 +34596,7 @@ self.addEventListener('fetch', event => {
       }
       pruneExpiredFeedAndNews({ skipRender: true });
       buildTickerItems();
+      if (typeof initV2QuestSystem === 'function') initV2QuestSystem();
 
       // Open target screen directly when launched from a Web Push notification
       try {
@@ -32143,7 +34604,8 @@ self.addEventListener('fetch', event => {
         const openParam = params.get('open');
         if (openParam) {
           const eventIdParam = params.get('eventId') || '';
-          setTimeout(() => routeNovmaNotifTarget(openParam, eventIdParam), 300);
+          const tabParam = params.get('tab') || '';
+          setTimeout(() => routeNovmaNotifTarget(openParam, eventIdParam, tabParam), 300);
           history.replaceState(null, '', location.pathname + location.hash);
         }
       } catch {}
