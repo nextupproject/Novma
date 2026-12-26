@@ -10910,6 +10910,8 @@
       friendOnlineOverrides: loadJSON(STORAGE_KEYS.FRIEND_ONLINE_OVERRIDES, {}),
       pendingOfflineReplies: {},
       replyingOfflineFriendIds: {},
+      _pendingDirectReplies: {},
+      _handledReplyMsgIds: {},
       chatIdleFollowUpTimers: {},
       spontaneousInFlight: false,
       _lastPresenceSignature: '',
@@ -11322,17 +11324,20 @@
         if (!msgs.length) continue;
         const lastMsg = msgs[msgs.length - 1];
         if (lastMsg.sender !== 'user' || lastMsg.status === 'read') continue;
+        if (lastMsg.id && state._handledReplyMsgIds?.[lastMsg.id]) continue;
         if (detectFarewellSignOff(lastMsg.text)) continue;
 
         const st = getFriendOnlineStatus(f);
         const queued = state.pendingOfflineReplies[f.id];
         const wakeDue = Boolean(queued && now >= queued.wakeAt);
+        // Never hijack a brand-new message sent while the friend is online (direct reply handles it)
+        const isFreshDirectMsg = !queued && Boolean(lastMsg.ts && (now - lastMsg.ts) < 8000);
+        if (isFreshDirectMsg && st.online) continue;
 
         if (st.online || wakeDue) {
           // Bring friend online cleanly for this conversation window
           setFriendOnlineOverride(f.id, true, 8 * 60 * 1000, 'reply');
           delete state.pendingOfflineReplies[f.id];
-          state.replyingOfflineFriendIds[f.id] = true;
 
           // Update visible online dots immediately before reading & replying
           renderChatsList();
@@ -11340,10 +11345,7 @@
           refreshActiveChatHeaderPresence();
 
           runSingleFriendReply(f.id, lastMsg, null, null, { fromOfflineQueue: true })
-            .catch(() => {})
-            .finally(() => {
-              delete state.replyingOfflineFriendIds[f.id];
-            });
+            .catch(() => {});
         } else if (!queued) {
           // Persisted unread message from an earlier session -> schedule a realistic wake check
           const delayMs = (st.hour >= 1 && st.hour < 7)
@@ -23468,14 +23470,35 @@ Return ONLY valid JSON:
         return;
       }
 
-      await sleep(550);
-      // Mark ALL waiting unread ('sent') user messages in this chat as 'read' (double blue tick ✓✓)
-      (state.messages[friendId] || []).forEach(m => {
-        if (m.sender === 'user' && m.status !== 'read') m.status = 'read';
-      });
-      userMsg.status = 'read';
-      saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
-      if (state.activeChatId === friendId) renderMessages();
+      delete state.pendingOfflineReplies[friendId];
+      if (!state._handledReplyMsgIds) state._handledReplyMsgIds = {};
+      if (!state._pendingDirectReplies) state._pendingDirectReplies = {};
+
+      const targetMsgId = userMsg?.id || '';
+      if (targetMsgId && options.fromOfflineQueue && state._handledReplyMsgIds[targetMsgId]) {
+        return;
+      }
+
+      // Single-flight lock per friend: prevents offline queue / rapid sends from firing 2 parallel replies (4 bubbles + duplicate reactions)
+      if (state.replyingOfflineFriendIds[friendId]) {
+        if (!options.fromOfflineQueue && targetMsgId) {
+          state._pendingDirectReplies[friendId] = { userMsg, imageDataUrl, imageMime, options };
+        }
+        return;
+      }
+
+      state.replyingOfflineFriendIds[friendId] = true;
+      if (targetMsgId) state._handledReplyMsgIds[targetMsgId] = true;
+
+      try {
+        await sleep(550);
+        // Mark ALL waiting unread ('sent') user messages in this chat as 'read' (double blue tick ✓✓)
+        (state.messages[friendId] || []).forEach(m => {
+          if (m.sender === 'user' && m.status !== 'read') m.status = 'read';
+        });
+        userMsg.status = 'read';
+        saveJSON(STORAGE_KEYS.MESSAGES, state.messages);
+        if (state.activeChatId === friendId) renderMessages();
 
       const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       const history = (state.messages[friendId] || []).slice(-18);
@@ -23607,7 +23630,9 @@ Omit [TIP] when the message is already fine.
         const em = reactMatch[1].trim();
         if (em) {
           if (!Array.isArray(userMsg.reactions)) userMsg.reactions = [];
-          userMsg.reactions.push({ emoji: em, actor: friendId });
+          if (!userMsg.reactions.some(r => r.actor === friendId)) {
+            userMsg.reactions.push({ emoji: em, actor: friendId });
+          }
         }
         replyText = replyText.replace(/\[REACT\][\s\S]*?\[\/REACT\]/i, '').trim();
       }
@@ -23723,9 +23748,18 @@ Omit [TIP] when the message is already fine.
         refreshActiveChatHeaderPresence();
       }
 
-      extractAndSaveFriendMemory(friendId, state.messages[friendId] || []);
-      if (!userMsg.isFarewell && !aiSignedOff && !isChatRecentlySignedOff(friendId)) {
-        scheduleChatIdleFollowUp(friendId);
+        extractAndSaveFriendMemory(friendId, state.messages[friendId] || []);
+        if (!state._pendingDirectReplies?.[friendId] && !userMsg.isFarewell && !aiSignedOff && !isChatRecentlySignedOff(friendId)) {
+          scheduleChatIdleFollowUp(friendId);
+        }
+      } finally {
+        delete state.replyingOfflineFriendIds[friendId];
+        const queuedNext = state._pendingDirectReplies?.[friendId];
+        if (queuedNext) {
+          delete state._pendingDirectReplies[friendId];
+          runSingleFriendReply(friendId, queuedNext.userMsg, queuedNext.imageDataUrl, queuedNext.imageMime, queuedNext.options)
+            .catch(() => {});
+        }
       }
     }
 
