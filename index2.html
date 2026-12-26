@@ -3865,12 +3865,12 @@
       background-color: var(--v2-surface);
       border: 1px solid var(--v2-line);
       border-radius: 22px 22px 22px 8px;
-      padding: 14px 16px;
+      padding: 15px 16px 10px;
       box-shadow: var(--v2-shadow-xs);
       font-family: var(--v2-font);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .v2-gemini-enter {
       animation: v2MsgIn 0.18s ease-out both;
@@ -3994,19 +3994,132 @@
       margin: 8px 0;
       cursor: zoom-in;
     }
+    .v2-gemini-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 2px;
+      margin-bottom: -4px;
+      margin-right: -4px;
+    }
     .v2-gemini-copy-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      background-color: var(--v2-surface-soft);
-      color: var(--v2-ink-soft);
-      border: 1px solid var(--v2-line);
+      justify-content: center;
+      background: transparent;
+      color: var(--v2-ink-subtle);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
     }
-    .v2-gemini-copy-btn:hover { color: var(--v2-ink); border-color: rgba(91, 78, 245, 0.35); }
+    .v2-gemini-copy-btn:hover {
+      background-color: var(--v2-surface-soft);
+      color: var(--v2-ink);
+      border-color: var(--v2-line);
+    }
+    .v2-gemini-copy-btn:active { transform: scale(0.92); }
+    .v2-gemini-copy-btn.is-copied {
+      color: #10b981;
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Clean readable Markdown layout for Gemini & Tutor replies */
+    .v2-md-p {
+      margin: 0 0 10px;
+      line-height: 1.62;
+    }
+    .v2-md-p:last-child { margin-bottom: 0; }
+    .v2-md-h {
+      margin: 20px 0 8px;
+      font-size: 17.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--v2-ink);
+    }
+    .v2-md-h-sm {
+      margin: 16px 0 7px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+      color: var(--v2-ink);
+    }
+    .v2-md-h:first-child,
+    .v2-md-h-sm:first-child { margin-top: 2px; }
+    .v2-md-list {
+      margin: 6px 0 12px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      list-style: disc;
+    }
+    .v2-md-list.is-ordered {
+      list-style: decimal;
+      padding-left: 20px;
+    }
+    .v2-md-list > li {
+      line-height: 1.58;
+      padding-left: 2px;
+    }
+    .v2-md-list > li::marker {
+      color: var(--v2-brand);
+      font-weight: 700;
+    }
+    .v2-md-list:last-child { margin-bottom: 0; }
+    .v2-md-quote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--v2-brand);
+      border-radius: 0 10px 10px 0;
+      background: var(--v2-surface-soft);
+      color: var(--v2-ink-soft);
+      font-size: 14.5px;
+      line-height: 1.56;
+    }
+    .v2-md-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 1.5px 5.5px;
+      border-radius: 6px;
+      background: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      color: var(--v2-brand-ink);
+    }
+    .v2-md-pre {
+      margin: 10px 0 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--v2-surface-soft);
+      border: 1px solid var(--v2-line);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--v2-ink);
+    }
+    .v2-md-hr {
+      border: 0;
+      border-top: 1px solid var(--v2-line);
+      margin: 14px 0;
+    }
+    .v2-md-link {
+      color: var(--v2-brand-ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .v2-md-strong {
+      font-weight: 700;
+      color: var(--v2-brand-ink);
+    }
+    .v2-md-em {
+      font-style: italic;
+      color: var(--v2-ink-soft);
+    }
     .v2-gemini-settings-cta {
       display: inline-flex;
       align-items: center;
@@ -6113,16 +6226,26 @@
     html.novma-app-scaled .text-base { font-size: calc(16px * var(--novma-app-scale, 1)) !important; }
 
     /* === Settings PIN Lock, App-Wide Usage Breakdown & Daily Check === */
+    .v2-pin-sheet {
+      width: min(100%, 380px);
+      background-color: var(--v2-surface) !important;
+      color: var(--v2-ink) !important;
+      border: 1px solid var(--v2-line) !important;
+      border-radius: 28px !important;
+      box-shadow: var(--v2-shadow-popover) !important;
+      animation: v2PopIn 0.2s var(--v2-ease);
+      margin: auto;
+    }
     .v2-pin-dots {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin: 12px 0 18px;
+      gap: 16px;
+      margin: 14px 0 18px;
     }
     .v2-pin-dot {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 9999px;
       border: 2px solid var(--v2-line-strong);
       background: transparent;
@@ -6131,7 +6254,7 @@
     .v2-pin-dot.is-filled {
       background: var(--v2-brand);
       border-color: var(--v2-brand);
-      transform: scale(1.12);
+      transform: scale(1.14);
     }
     .v2-pin-dot.is-error {
       background: var(--v2-danger);
@@ -6140,27 +6263,32 @@
     .v2-pin-pad {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      max-width: 270px;
+      gap: 12px;
+      width: 100%;
+      max-width: 324px;
       margin: 0 auto;
     }
     .v2-pin-key {
-      height: 54px;
-      border-radius: 16px;
+      min-height: 62px;
+      height: clamp(62px, 16vw, 72px);
+      border-radius: 20px;
       background: var(--v2-surface-soft);
       border: 1px solid var(--v2-line);
       color: var(--v2-ink);
       font-family: var(--v2-font);
-      font-size: 20px;
+      font-size: 24px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.14s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
-    .v2-pin-key:active { transform: scale(0.94); background: var(--v2-brand-soft); }
-    .v2-pin-key.is-muted { font-size: 13px; font-weight: 700; color: var(--v2-ink-muted); }
+    .v2-pin-key:hover { border-color: var(--v2-line-strong); }
+    .v2-pin-key:active { transform: scale(0.94); background: var(--v2-brand-soft); border-color: var(--v2-brand); }
+    .v2-pin-key.is-muted { font-size: 15px; font-weight: 700; color: var(--v2-ink-muted); }
     @keyframes v2PinShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-8px); }
@@ -6367,7 +6495,7 @@
     }
 
     /* =========================================================================
-       NOVMA 3D GAMIFIED DAILY QUESTS, WEEKLY & MONTHLY SUMMARIES
+       NOVMA MODERN DAILY GOALS, SUMMARIES & COMPLETION AVATAR
        ========================================================================= */
     @property --v2q-ring-val {
       syntax: '<number>';
@@ -6376,31 +6504,31 @@
     }
 
     dialog#v2QuestModal {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
-      width: min(94vw, 480px);
-      max-width: min(94vw, 480px);
-      max-height: min(90dvh, 760px);
+      font-family: var(--v2-font, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+      width: min(94vw, 456px);
+      max-width: min(94vw, 456px);
+      max-height: min(88dvh, 720px);
       padding: 0;
       margin: auto;
       border: 0;
-      border-radius: 30px;
+      border-radius: 26px;
       background: transparent;
       color: var(--v2-ink, #0f172a);
       overflow: visible;
       opacity: 0;
       transition-property: opacity, transform, display, overlay;
-      transition-duration: 0.32s;
+      transition-duration: 0.24s;
       transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
       transition-behavior: allow-discrete;
     }
     @media (prefers-reduced-motion: no-preference) {
       dialog#v2QuestModal {
-        transform: perspective(1100px) translateY(24px) rotateX(6deg) scale(0.92);
+        transform: translateY(14px) scale(0.97);
       }
       dialog#v2QuestModal[open]:where(:not([data-closing])) {
-        transform: perspective(1100px) translateY(0) rotateX(0deg) scale(1);
+        transform: translateY(0) scale(1);
         @starting-style {
-          transform: perspective(1100px) translateY(26px) rotateX(7deg) scale(0.9);
+          transform: translateY(18px) scale(0.96);
         }
       }
     }
@@ -6416,20 +6544,20 @@
     dialog#v2QuestModal::backdrop {
       overflow: hidden;
       overscroll-behavior: contain;
-      background: rgba(11, 10, 22, 0);
+      background: rgba(17, 15, 24, 0);
       backdrop-filter: blur(0px);
       -webkit-backdrop-filter: blur(0px);
       transition-property: background-color, backdrop-filter, display, overlay;
-      transition-duration: 0.28s;
+      transition-duration: 0.22s;
       transition-timing-function: ease-out;
       transition-behavior: allow-discrete;
     }
     dialog#v2QuestModal[open]:where(:not([data-closing]))::backdrop {
-      background: rgba(11, 10, 22, 0.62);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(17, 15, 24, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       @starting-style {
-        background: rgba(11, 10, 22, 0);
+        background: rgba(17, 15, 24, 0);
         backdrop-filter: blur(0px);
         -webkit-backdrop-filter: blur(0px);
       }
@@ -6439,242 +6567,170 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      max-height: min(90dvh, 760px);
-      border-radius: 30px;
+      max-height: min(88dvh, 720px);
+      border-radius: 26px;
       overflow: hidden;
-      background: linear-gradient(180deg, #f8f7ff 0%, #eef2ff 52%, #f8fafc 100%);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 10px 0 #c7c4f3,
-        0 28px 60px -12px rgba(32, 24, 96, 0.42),
-        inset 0 2px 0 rgba(255, 255, 255, 0.95);
-    }
-    html.dark .v2q-shell {
-      background: linear-gradient(180deg, #1f1b34 0%, #171428 55%, #12101f 100%);
-      border: 2px solid rgba(139, 128, 255, 0.28);
-      box-shadow:
-        0 10px 0 #0d0a1a,
-        0 28px 68px -10px rgba(0, 0, 0, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: var(--v2-surface, #ffffff);
+      border: 1px solid var(--v2-line-strong, rgba(15, 23, 42, 0.12));
+      box-shadow: var(--v2-shadow-popover, 0 24px 60px -14px rgba(15, 23, 42, 0.28));
     }
     .v2q-shell.is-all-done {
-      box-shadow:
-        0 10px 0 #059669,
-        0 28px 68px -10px rgba(16, 185, 129, 0.45),
-        inset 0 2px 0 rgba(255, 255, 255, 0.85);
-    }
-    html.dark .v2q-shell.is-all-done {
-      border-color: rgba(52, 211, 153, 0.45);
-      box-shadow:
-        0 10px 0 #064e3b,
-        0 28px 68px -10px rgba(16, 185, 129, 0.35),
-        inset 0 1px 0 rgba(167, 243, 208, 0.2);
-    }
-
-    .v2q-confetti-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 30;
+      border-color: rgba(16, 185, 129, 0.36);
     }
 
     .v2q-topbar {
-      position: relative;
-      z-index: 2;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 16px 16px 10px;
+      gap: 11px;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
     }
     .v2q-crest {
-      width: 44px;
-      height: 44px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      flex-shrink: 0;
-      background: linear-gradient(145deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);
-      box-shadow:
-        0 5px 0 #b45309,
-        0 10px 18px -6px rgba(245, 158, 11, 0.55),
-        inset 0 2px 0 rgba(255, 255, 255, 0.65);
-      transform: translateY(-2px);
-    }
-    .v2q-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-      color: var(--v2-ink, #0f172a);
-    }
-    .v2q-subtitle {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--v2-ink-muted, #64748b);
-      margin-top: 2px;
-    }
-    .v2q-3d-iconbtn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 13px;
       display: grid;
       place-items: center;
-      border: 1.5px solid rgba(91, 78, 245, 0.14);
-      background: #ffffff;
-      color: #334155;
+      flex-shrink: 0;
+      background: var(--v2-brand-soft, rgba(91, 78, 245, 0.1));
+      color: var(--v2-brand-ink, #473ad4);
+    }
+    .v2q-crest.is-done {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+    }
+    html.dark .v2q-crest.is-done {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+    }
+    .v2q-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--v2-ink, #0f172a);
+    }
+    .v2q-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--v2-ink-muted, #64748b);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .v2q-3d-iconbtn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      background: var(--v2-surface-soft, #f1f5f9);
+      color: var(--v2-ink-soft, #334155);
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 0 #d8dcf0, 0 6px 14px -6px rgba(15, 23, 42, 0.18);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
-    html.dark .v2q-3d-iconbtn {
-      background: #2b2645;
-      border-color: rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-      box-shadow: 0 4px 0 #141126, 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+    .v2q-3d-iconbtn:hover {
+      background: var(--v2-surface-pill, #e2e8f0);
+      color: var(--v2-ink, #0f172a);
     }
     .v2q-3d-iconbtn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #d8dcf0;
-    }
-    html.dark .v2q-3d-iconbtn:active {
-      box-shadow: 0 1px 0 #141126;
+      transform: scale(0.95);
     }
     .v2q-3d-iconbtn.is-muted {
-      opacity: 0.65;
+      opacity: 0.58;
     }
 
-    /* 3D Segmented Tabs */
+    /* Clean Segmented Tabs */
     .v2q-tabs {
-      position: relative;
-      z-index: 2;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin: 2px 16px 12px;
-      padding: 5px;
-      border-radius: 18px;
-      background: rgba(91, 78, 245, 0.08);
-      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
-    }
-    html.dark .v2q-tabs {
-      background: rgba(0, 0, 0, 0.32);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+      gap: 4px;
+      margin: 12px 16px 10px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--v2-surface-soft, #f1f5f9);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.06));
     }
     .v2q-tab {
-      position: relative;
       border: 0;
-      border-radius: 14px;
-      padding: 9px 6px;
+      border-radius: 10px;
+      padding: 8px 6px;
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--v2-ink-muted, #64748b);
       background: transparent;
       cursor: pointer;
-      transition: transform 0.14s ease, color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
     .v2q-tab.is-active {
-      color: #ffffff;
-      background: linear-gradient(180deg, #7466ff 0%, #5b4ef5 100%);
-      box-shadow:
-        0 4px 0 #3f32b8,
-        0 6px 14px -4px rgba(91, 78, 245, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.42);
-      transform: translateY(-1px);
+      color: var(--v2-ink, #0f172a);
+      background: var(--v2-surface, #ffffff);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--v2-line, rgba(15, 23, 42, 0.06));
+    }
+    html.dark .v2q-tab.is-active {
+      background: var(--v2-surface-pill, #282536);
+      color: #f8fafc;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     .v2q-tab:not(.is-active):hover {
       color: var(--v2-ink, #0f172a);
-      background: rgba(255, 255, 255, 0.45);
-    }
-    html.dark .v2q-tab:not(.is-active):hover {
-      background: rgba(255, 255, 255, 0.07);
     }
 
     .v2q-scroll {
       position: relative;
-      z-index: 2;
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
-      padding: 2px 16px 18px;
+      padding: 2px 16px 16px;
       overscroll-behavior: contain;
     }
-    .v2q-scroll::-webkit-scrollbar { width: 5px; }
+    .v2q-scroll::-webkit-scrollbar { width: 4px; }
     .v2q-scroll::-webkit-scrollbar-thumb {
-      background: rgba(91, 78, 245, 0.22);
+      background: var(--v2-line-strong, rgba(15, 23, 42, 0.16));
       border-radius: 99px;
     }
 
-    /* 3D Hero Stage */
+    /* Modern Minimal Overview Card */
     .v2q-hero {
       position: relative;
-      padding: 16px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, #5b4ef5 0%, #6d5ff8 48%, #4338ca 100%);
-      color: #ffffff;
-      box-shadow:
-        0 7px 0 #31279b,
-        0 18px 34px -10px rgba(79, 70, 229, 0.5),
-        inset 0 2px 0 rgba(255, 255, 255, 0.32);
-      overflow: hidden;
-      margin-bottom: 14px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: var(--v2-surface-soft, #f8fafc);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      color: var(--v2-ink, #0f172a);
+      margin-bottom: 12px;
     }
     .v2q-hero.is-done {
-      background: linear-gradient(135deg, #10b981 0%, #059669 55%, #047857 100%);
-      box-shadow:
-        0 7px 0 #065f46,
-        0 18px 34px -10px rgba(16, 185, 129, 0.5),
-        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.25);
     }
-    .v2q-hero.is-weekly {
-      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #4338ca 100%);
-      box-shadow:
-        0 7px 0 #1e3a8a,
-        0 18px 34px -10px rgba(37, 99, 235, 0.45),
-        inset 0 2px 0 rgba(255, 255, 255, 0.35);
-    }
-    .v2q-hero.is-monthly {
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
-      box-shadow:
-        0 7px 0 #7c2d12,
-        0 18px 34px -10px rgba(234, 88, 12, 0.45),
-        inset 0 2px 0 rgba(255, 255, 255, 0.38);
-    }
-    .v2q-hero::before {
-      content: '';
-      position: absolute;
-      inset: -40% -20% auto -20%;
-      height: 120%;
-      background: radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.28) 0%, transparent 58%);
-      pointer-events: none;
+    html.dark .v2q-hero.is-done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.26);
     }
     .v2q-hero-top {
-      position: relative;
       display: flex;
       align-items: center;
       gap: 14px;
     }
 
-    /* Native Semantic Progress Ring */
+    /* Clean Thin Progress Ring */
     .v2q-ring-wrap {
       position: relative;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      width: 78px;
-      height: 78px;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+      width: 66px;
+      height: 66px;
     }
     progress.v2q-ring {
-      --size: 78px;
-      --thickness: 10px;
-      --track-color: rgba(255, 255, 255, 0.22);
-      --fill-color: #fde047;
+      --size: 66px;
+      --thickness: 6px;
+      --track-color: var(--v2-line-strong, rgba(15, 23, 42, 0.1));
+      --fill-color: var(--v2-brand, #5b4ef5);
       appearance: none;
       width: var(--size);
       height: var(--size);
@@ -6689,11 +6745,11 @@
       transition: --v2q-ring-val 0s ease-out;
     }
     progress.v2q-ring[value="100"] {
-      --fill-color: #6ee7b7;
+      --fill-color: #10b981;
     }
     @media (prefers-reduced-motion: no-preference) {
       progress.v2q-ring {
-        transition-duration: 0.6s;
+        transition-duration: 0.55s;
         transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
       }
     }
@@ -6726,111 +6782,96 @@
       pointer-events: none;
     }
     .v2q-ring-num {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      color: var(--v2-ink, #0f172a);
     }
     .v2q-ring-sub {
       font-size: 9.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      opacity: 0.85;
+      font-weight: 600;
+      color: var(--v2-ink-muted, #64748b);
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
     .v2q-hero-stats {
-      position: relative;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 9px;
+      margin-top: 8px;
     }
     .v2q-chip3d {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 3px 8.5px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 800;
-      color: #ffffff;
+      font-weight: 600;
+      color: var(--v2-ink-soft, #334155);
       white-space: nowrap;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+      background: var(--v2-surface, #ffffff);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
       font-variant-numeric: tabular-nums;
     }
+    .v2q-hero.is-done .v2q-chip3d {
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.22);
+    }
+    html.dark .v2q-hero.is-done .v2q-chip3d {
+      color: #6ee7b7;
+    }
 
-    /* Dynamic Animated Progress Bar (<progress>) */
+    /* Clean Linear Progress Bar */
     .v2q-master-bar-wrap {
-      position: relative;
-      margin-top: 14px;
+      margin-top: 13px;
     }
     .v2q-master-bar-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 11px;
-      font-weight: 800;
-      margin-bottom: 6px;
-      opacity: 0.95;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--v2-ink-muted, #64748b);
       font-variant-numeric: tabular-nums;
     }
     progress.v2q-bar {
       appearance: none;
       width: 100%;
-      height: 16px;
+      height: 7px;
       border: 0 solid;
       border-radius: 999px;
       overflow: clip;
       display: block;
-      background: rgba(0, 0, 0, 0.24);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.22);
-      --v2q-bar-fill: linear-gradient(90deg, #fde047 0%, #fbbf24 55%, #34d399 100%);
+      background: var(--v2-line-strong, rgba(15, 23, 42, 0.1));
+      --v2q-bar-fill: var(--v2-brand-grad, linear-gradient(90deg, #5b4ef5, #7c5cfa));
     }
     progress.v2q-bar.is-done {
-      --v2q-bar-fill: linear-gradient(90deg, #a7f3d0 0%, #34d399 55%, #fef08a 100%);
+      --v2q-bar-fill: linear-gradient(90deg, #10b981, #34d399);
     }
-    progress.v2q-bar::-webkit-progress-bar {
-      background: transparent;
-    }
+    progress.v2q-bar::-webkit-progress-bar { background: transparent; }
     progress.v2q-bar::-webkit-progress-value {
       border-radius: 999px;
-      background-image:
-        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.26) 0px, rgba(255, 255, 255, 0.26) 8px, transparent 8px, transparent 16px),
-        var(--v2q-bar-fill);
-      background-size: 32px 32px, 100% 100%;
-      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
-      transition: inline-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: v2qStripeMove 1.4s linear infinite;
+      background: var(--v2q-bar-fill);
+      transition: inline-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
     progress.v2q-bar::-moz-progress-bar {
       border-radius: 999px;
-      background-image:
-        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.26) 0px, rgba(255, 255, 255, 0.26) 8px, transparent 8px, transparent 16px),
-        var(--v2q-bar-fill);
-      background-size: 32px 32px, 100% 100%;
-      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
-      transition: inline-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: v2qStripeMove 1.4s linear infinite;
-    }
-    @keyframes v2qStripeMove {
-      from { background-position: 0 0, 0 0; }
-      to { background-position: 32px 0, 0 0; }
+      background: var(--v2q-bar-fill);
+      transition: inline-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* 7-day streak dots */
+    /* Clean 7-day dots */
     .v2q-week-dots {
-      position: relative;
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
+      gap: 4px;
       margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 11px;
+      border-top: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
     }
     .v2q-wdot {
       display: flex;
@@ -6838,8 +6879,8 @@
       align-items: center;
       gap: 4px;
       font-size: 10px;
-      font-weight: 700;
-      opacity: 0.85;
+      font-weight: 600;
+      color: var(--v2-ink-muted, #64748b);
     }
     .v2q-wdot-orb {
       width: 24px;
@@ -6847,84 +6888,62 @@
       border-radius: 999px;
       display: grid;
       place-items: center;
-      font-size: 11px;
-      font-weight: 900;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--v2-ink-subtle, #94a3b8);
+      background: var(--v2-surface, #ffffff);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
     }
     .v2q-wdot.is-partial .v2q-wdot-orb {
-      background: rgba(253, 224, 71, 0.32);
-      border-color: #fde047;
+      background: var(--v2-brand-soft, rgba(91, 78, 245, 0.12));
+      border-color: rgba(91, 78, 245, 0.32);
+      color: var(--v2-brand-ink, #473ad4);
     }
     .v2q-wdot.is-full .v2q-wdot-orb {
-      background: #34d399;
-      border-color: #a7f3d0;
-      color: #064e3b;
-      box-shadow: 0 3px 0 #047857;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #059669;
     }
+    html.dark .v2q-wdot.is-full .v2q-wdot-orb { color: #6ee7b7; }
     .v2q-wdot.is-today .v2q-wdot-lbl {
-      opacity: 1;
-      text-decoration: underline;
-      text-underline-offset: 2px;
+      color: var(--v2-ink, #0f172a);
+      font-weight: 700;
+    }
+    .v2q-wdot.is-today .v2q-wdot-orb {
+      box-shadow: 0 0 0 2px var(--v2-brand-soft-strong, rgba(91, 78, 245, 0.25));
     }
 
-    /* 3D Quest Cards */
+    /* Clean Modern Goal Cards */
     .v2q-list {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 8px;
     }
     .v2q-card {
-      --q-accent: #5b4ef5;
-      --q-lip: #d8dcf0;
-      --q-soft: rgba(91, 78, 245, 0.1);
       position: relative;
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 12px 13px;
-      background: #ffffff;
-      border: 1.5px solid rgba(15, 23, 42, 0.06);
-      box-shadow:
-        0 5px 0 var(--q-lip),
-        0 12px 22px -12px rgba(15, 23, 42, 0.2),
-        inset 0 2px 0 rgba(255, 255, 255, 0.95);
-      transform-style: preserve-3d;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.2s ease;
+      background: var(--v2-surface, #ffffff);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      transition: background-color 0.15s ease, border-color 0.18s ease, transform 0.14s ease;
     }
-    html.dark .v2q-card {
-      --q-lip: #100e1d;
-      background: #221e38;
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow:
-        0 5px 0 var(--q-lip),
-        0 12px 24px -10px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    .v2q-card:hover {
+      border-color: var(--v2-line-strong, rgba(15, 23, 42, 0.16));
+      background: var(--v2-surface-soft, #f8fafc);
+    }
+    html.dark .v2q-card:hover {
+      background: var(--v2-surface-soft, #22202d);
     }
     .v2q-card.is-done {
-      --q-accent: #10b981;
-      --q-lip: #a7f3d0;
-      --q-fill: linear-gradient(90deg, #10b981 0%, #34d399 100%) !important;
-      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 65%);
-      border-color: rgba(16, 185, 129, 0.32);
-    }
-    .v2q-card.is-done progress.v2q-mini-bar::-webkit-progress-value {
-      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
-    }
-    .v2q-card.is-done progress.v2q-mini-bar::-moz-progress-bar {
-      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
-    }
-    html.dark .v2q-card.is-done {
-      --q-lip: #064e3b;
-      background: linear-gradient(135deg, #0d2b24 0%, #1c1e31 70%);
-      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.055);
+      border-color: rgba(16, 185, 129, 0.24);
     }
     .v2q-card.is-just-completed {
-      animation: v2qCardCelebrate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: v2qCardPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes v2qCardCelebrate {
+    @keyframes v2qCardPop {
       0% { transform: scale(1); }
-      30% { transform: scale(1.035) translateY(-4px); }
-      65% { transform: scale(0.99); }
+      40% { transform: scale(1.018); border-color: rgba(16, 185, 129, 0.55); }
       100% { transform: scale(1); }
     }
 
@@ -6934,25 +6953,33 @@
       gap: 11px;
     }
     .v2q-medal {
-      width: 44px;
-      height: 44px;
-      border-radius: 15px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      font-size: 21px;
       flex-shrink: 0;
-      color: #fff;
-      box-shadow:
-        0 4px 0 rgba(0, 0, 0, 0.2),
-        inset 0 2px 0 rgba(255, 255, 255, 0.45);
-      transform: translateZ(14px);
+      background: var(--v2-brand-soft, rgba(91, 78, 245, 0.1));
+      color: var(--v2-brand-ink, #473ad4);
     }
+    .v2q-medal svg {
+      width: 18px;
+      height: 18px;
+    }
+    .v2q-card.is-done .v2q-medal {
+      background: rgba(16, 185, 129, 0.16);
+      color: #059669;
+    }
+    html.dark .v2q-card.is-done .v2q-medal { color: #6ee7b7; }
     .v2q-card-title {
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--v2-ink, #0f172a);
       line-height: 1.25;
+    }
+    .v2q-card.is-done .v2q-card-title {
+      color: var(--v2-ink-soft, #334155);
     }
     .v2q-card-meta {
       display: flex;
@@ -6960,8 +6987,8 @@
       gap: 6px;
       flex-wrap: wrap;
       margin-top: 2px;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--v2-ink-muted, #64748b);
     }
     .v2q-xp-pill {
@@ -6970,21 +6997,15 @@
       padding: 1px 6px;
       border-radius: 999px;
       font-size: 10px;
-      font-weight: 800;
-      background: rgba(245, 158, 11, 0.16);
-      color: #b45309;
-    }
-    html.dark .v2q-xp-pill {
-      background: rgba(251, 191, 36, 0.18);
-      color: #fcd34d;
+      font-weight: 600;
+      background: var(--v2-surface-soft, #f1f5f9);
+      color: var(--v2-ink-muted, #64748b);
     }
     .v2q-card.is-done .v2q-xp-pill {
-      background: rgba(16, 185, 129, 0.16);
+      background: rgba(16, 185, 129, 0.14);
       color: #047857;
     }
-    html.dark .v2q-card.is-done .v2q-xp-pill {
-      color: #6ee7b7;
-    }
+    html.dark .v2q-card.is-done .v2q-xp-pill { color: #6ee7b7; }
 
     .v2q-mini-bar-row {
       display: flex;
@@ -6996,34 +7017,29 @@
       appearance: none;
       flex: 1 1 auto;
       min-width: 0;
-      height: 10px;
+      height: 5px;
       border: 0 solid;
       border-radius: 999px;
       overflow: clip;
-      background: rgba(15, 23, 42, 0.08);
-      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.12);
-    }
-    html.dark progress.v2q-mini-bar {
-      background: rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+      background: var(--v2-line, rgba(15, 23, 42, 0.08));
     }
     progress.v2q-mini-bar::-webkit-progress-bar { background: transparent; }
     progress.v2q-mini-bar::-webkit-progress-value {
       border-radius: 999px;
-      background: var(--q-fill, linear-gradient(90deg, #5b4ef5, #818cf8));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: inline-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--v2-brand, #5b4ef5);
+      transition: inline-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     progress.v2q-mini-bar::-moz-progress-bar {
       border-radius: 999px;
-      background: var(--q-fill, linear-gradient(90deg, #5b4ef5, #818cf8));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: inline-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--v2-brand, #5b4ef5);
+      transition: inline-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .v2q-card.is-done progress.v2q-mini-bar::-webkit-progress-value { background: #10b981; }
+    .v2q-card.is-done progress.v2q-mini-bar::-moz-progress-bar { background: #10b981; }
     .v2q-mini-count {
       font-size: 11px;
-      font-weight: 800;
-      color: var(--v2-ink-soft, #334155);
+      font-weight: 600;
+      color: var(--v2-ink-muted, #64748b);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       flex-shrink: 0;
@@ -7036,149 +7052,116 @@
       flex-shrink: 0;
     }
     .v2q-go-btn {
-      border: 0;
-      border-radius: 13px;
-      padding: 7px 12px;
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      border-radius: 10px;
+      padding: 6px 11px;
       font-size: 11.5px;
-      font-weight: 800;
+      font-weight: 600;
       color: #ffffff;
-      background: linear-gradient(180deg, #6f62ff 0%, #5b4ef5 100%);
-      box-shadow: 0 4px 0 #3f32b8, inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      background: var(--v2-brand, #5b4ef5);
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transition: background-color 0.14s ease, transform 0.1s ease;
     }
-    .v2q-go-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #3f32b8;
-    }
+    .v2q-go-btn:hover { background: var(--v2-brand-hover, #493de0); }
+    .v2q-go-btn:active { transform: scale(0.96); }
     .v2q-go-btn.is-done {
-      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-      box-shadow: 0 4px 0 #047857, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: #047857;
     }
-    .v2q-go-btn.is-done:active {
-      box-shadow: 0 1px 0 #047857;
-    }
+    html.dark .v2q-go-btn.is-done { color: #6ee7b7; }
     .v2q-plus-btn {
       width: 30px;
       height: 30px;
       border-radius: 10px;
-      border: 1.5px solid rgba(91, 78, 245, 0.18);
+      border: 1px solid var(--v2-line-strong, rgba(15, 23, 42, 0.14));
       background: var(--v2-surface-soft, #f1f5f9);
-      color: var(--v2-brand-ink, #473ad4);
-      font-size: 14px;
-      font-weight: 900;
+      color: var(--v2-ink-soft, #334155);
+      font-size: 15px;
+      font-weight: 600;
       line-height: 1;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 3px 0 rgba(91, 78, 245, 0.14);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
     }
-    html.dark .v2q-plus-btn {
-      background: #2f2950;
-      color: #c4b5fd;
-      border-color: rgba(196, 181, 253, 0.2);
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    .v2q-plus-btn:hover {
+      background: var(--v2-brand-soft, rgba(91, 78, 245, 0.12));
+      color: var(--v2-brand-ink, #473ad4);
     }
-    .v2q-plus-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 rgba(91, 78, 245, 0.14);
-    }
+    .v2q-plus-btn:active { transform: scale(0.94); }
 
-    /* Footer primary 3D button */
+    /* Footer */
     .v2q-footer {
-      position: relative;
-      z-index: 2;
       display: flex;
       gap: 8px;
-      padding: 10px 16px 16px;
-      border-top: 1px solid rgba(15, 23, 42, 0.06);
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(8px);
-    }
-    html.dark .v2q-footer {
-      border-top-color: rgba(255, 255, 255, 0.07);
-      background: rgba(18, 16, 31, 0.72);
+      padding: 12px 16px 15px;
+      border-top: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      background: var(--v2-surface, #ffffff);
     }
     .v2q-primary-btn {
       flex: 1;
       min-height: 44px;
       border: 0;
-      border-radius: 16px;
+      border-radius: 14px;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 600;
       color: #ffffff;
-      background: linear-gradient(180deg, #6f62ff 0%, #5b4ef5 100%);
-      box-shadow: 0 5px 0 #3a2db0, 0 10px 20px -8px rgba(91, 78, 245, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+      background: var(--v2-brand, #5b4ef5);
       cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transition: background-color 0.14s ease, transform 0.1s ease;
     }
-    .v2q-primary-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #3a2db0;
-    }
+    .v2q-primary-btn:hover { background: var(--v2-brand-hover, #493de0); }
+    .v2q-primary-btn:active { transform: scale(0.985); }
     .v2q-primary-btn.is-done {
-      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
-      box-shadow: 0 5px 0 #065f46, 0 10px 20px -8px rgba(16, 185, 129, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+      background: #10b981;
     }
-    .v2q-primary-btn.is-done:active {
-      box-shadow: 0 1px 0 #065f46;
+    .v2q-primary-btn.is-done:hover {
+      background: #059669;
     }
 
     /* Summary grid & chart (Weekly / Monthly) */
     .v2q-stat-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
     .v2q-stat-tile {
-      border-radius: 18px;
-      padding: 12px;
-      background: #ffffff;
-      border: 1.5px solid rgba(15, 23, 42, 0.06);
-      box-shadow: 0 4px 0 #d8dcf0, inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
-    }
-    html.dark .v2q-stat-tile {
-      background: #221e38;
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 0 #100e1d, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: var(--v2-surface-soft, #f8fafc);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
     }
     .v2q-stat-val {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.025em;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--v2-ink, #0f172a);
       font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-      margin-top: 4px;
+      line-height: 1.15;
+      margin-top: 2px;
     }
     .v2q-stat-lbl {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 500;
       color: var(--v2-ink-muted, #64748b);
       margin-top: 2px;
     }
     .v2q-chart-card {
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 13px;
-      background: #ffffff;
-      border: 1.5px solid rgba(15, 23, 42, 0.06);
-      box-shadow: 0 4px 0 #d8dcf0;
-      margin-bottom: 12px;
-    }
-    html.dark .v2q-chart-card {
-      background: #221e38;
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 0 #100e1d;
+      background: var(--v2-surface-soft, #f8fafc);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      margin-bottom: 10px;
     }
     .v2q-bars {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
       align-items: end;
-      height: 82px;
+      height: 78px;
       margin-top: 10px;
     }
     .v2q-bar-col {
@@ -7191,26 +7174,23 @@
     }
     .v2q-bar-pill {
       width: 100%;
-      min-height: 8px;
+      min-height: 6px;
       border-radius: 999px;
-      background: rgba(91, 78, 245, 0.14);
+      background: var(--v2-line, rgba(15, 23, 42, 0.08));
       position: relative;
       overflow: hidden;
       flex: 1;
       display: flex;
       align-items: flex-end;
     }
-    html.dark .v2q-bar-pill {
-      background: rgba(255, 255, 255, 0.08);
-    }
     .v2q-bar-fill {
       width: 100%;
       border-radius: 999px;
-      background: linear-gradient(180deg, #818cf8 0%, #5b4ef5 100%);
-      transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--v2-brand, #5b4ef5);
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .v2q-bar-fill.is-full {
-      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+      background: #10b981;
     }
     .v2q-heatmap {
       display: grid;
@@ -7224,36 +7204,35 @@
       display: grid;
       place-items: center;
       font-size: 9.5px;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--v2-ink-muted, #64748b);
-      background: rgba(91, 78, 245, 0.08);
+      background: var(--v2-surface, #ffffff);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.06));
     }
-    html.dark .v2q-hcell {
-      background: rgba(255, 255, 255, 0.07);
-    }
-    .v2q-hcell.lvl-1 { background: rgba(129, 140, 248, 0.32); color: #312e81; }
-    .v2q-hcell.lvl-2 { background: rgba(91, 78, 245, 0.55); color: #fff; }
-    .v2q-hcell.lvl-3 { background: linear-gradient(135deg, #34d399, #059669); color: #fff; box-shadow: 0 2px 0 #047857; }
-    html.dark .v2q-hcell.lvl-1 { color: #e0e7ff; }
-    .v2q-hcell.is-today { outline: 2px solid #f59e0b; outline-offset: 1px; }
+    .v2q-hcell.lvl-1 { background: var(--v2-brand-soft, rgba(91, 78, 245, 0.16)); color: var(--v2-brand-ink, #473ad4); border-color: transparent; }
+    .v2q-hcell.lvl-2 { background: rgba(91, 78, 245, 0.55); color: #fff; border-color: transparent; }
+    .v2q-hcell.lvl-3 { background: #10b981; color: #fff; border-color: transparent; }
+    .v2q-hcell.is-today { outline: 2px solid var(--v2-brand, #5b4ef5); outline-offset: 1px; }
 
-    /* Floating 3D Achievement Toast (popover="manual") */
+    /* Bottom-Right Companion Avatar Completion Popup (popover="manual") */
     #v2QuestToast {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+      font-family: var(--v2-font, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
       position: fixed;
-      inset: max(12px, env(safe-area-inset-top, 12px)) 12px auto 12px;
-      margin: 0 auto;
+      inset: auto max(14px, env(safe-area-inset-right, 14px)) max(84px, calc(env(safe-area-inset-bottom, 0px) + 74px)) auto;
+      margin: 0;
       padding: 0;
       border: 0;
       background: transparent;
-      width: min(92vw, 410px);
-      max-width: min(92vw, 410px);
-      z-index: 90;
+      width: auto;
+      max-width: min(calc(100vw - 28px), 360px);
+      overflow: visible;
+      z-index: 95;
       pointer-events: auto;
       opacity: 0;
-      transform: translateY(-20px) scale(0.95);
+      transform: translateY(24px) scale(0.9);
+      transform-origin: bottom right;
       transition-property: opacity, transform, display, overlay;
-      transition-duration: 0.28s;
+      transition-duration: 0.34s;
       transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
       transition-behavior: allow-discrete;
     }
@@ -7262,50 +7241,174 @@
       transform: translateY(0) scale(1);
       @starting-style {
         opacity: 0;
-        transform: translateY(-22px) scale(0.94);
+        transform: translateY(28px) scale(0.88);
       }
     }
     @supports not selector(:popover-open) {
       #v2QuestToast:not(.is-open) { display: none; }
     }
-    .v2q-toast-card {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 11px 13px;
-      border-radius: 20px;
-      color: #ffffff;
-      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      box-shadow:
-        0 6px 0 #064e3b,
-        0 18px 34px -8px rgba(6, 78, 59, 0.55),
-        inset 0 2px 0 rgba(255, 255, 255, 0.38);
-      cursor: pointer;
+
+    /* Inline bottom-right avatar bubble inside the open Goals dialog */
+    .v2q-dialog-avatar-slot {
+      position: absolute;
+      right: 12px;
+      bottom: 68px;
+      z-index: 25;
+      max-width: calc(100% - 24px);
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(18px) scale(0.92);
+      transform-origin: bottom right;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .v2q-toast-card.is-summary {
-      background: linear-gradient(135deg, #5b4ef5 0%, #7c3aed 65%, #4338ca 100%);
-      box-shadow:
-        0 6px 0 #2e1065,
-        0 18px 34px -8px rgba(67, 56, 202, 0.55),
-        inset 0 2px 0 rgba(255, 255, 255, 0.38);
+    .v2q-dialog-avatar-slot.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
-    /* Compact 3D Quest Launcher Card inside Daily Goals tab */
+    .v2q-avatar-pop {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .v2q-speech-bubble {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 255px;
+      padding: 11px 12px 11px 13px;
+      border-radius: 18px 18px 4px 18px;
+      background: var(--v2-surface, #ffffff);
+      color: var(--v2-ink, #0f172a);
+      border: 1px solid var(--v2-line-strong, rgba(15, 23, 42, 0.12));
+      box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .v2q-speech-bubble {
+      background: #232030;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.65);
+    }
+    .v2q-speech-bubble.is-done-all {
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+    .v2q-speech-bubble::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      bottom: 14px;
+      width: 11px;
+      height: 11px;
+      background: inherit;
+      border-right: 1px solid var(--v2-line-strong, rgba(15, 23, 42, 0.12));
+      border-top: 1px solid var(--v2-line-strong, rgba(15, 23, 42, 0.12));
+      transform: rotate(45deg);
+    }
+    html.dark .v2q-speech-bubble::after {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .v2q-speech-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--v2-ink, #0f172a);
+    }
+    .v2q-speech-body {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--v2-ink-muted, #64748b);
+      margin-top: 2px;
+    }
+    .v2q-speech-close {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--v2-ink-subtle, #94a3b8);
+      font-size: 15px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: -2px -4px 0 0;
+    }
+    .v2q-speech-close:hover {
+      background: var(--v2-surface-soft, #f1f5f9);
+      color: var(--v2-ink, #0f172a);
+    }
+    .v2q-avatar-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--v2-brand-grad, linear-gradient(135deg, #5b4ef5, #7c5cfa));
+      border: 2.5px solid var(--v2-surface, #ffffff);
+      box-shadow: 0 10px 26px -6px rgba(91, 78, 245, 0.52);
+      overflow: hidden;
+      animation: v2qAvatarBob 1.9s ease-in-out infinite;
+    }
+    .v2q-avatar-badge.is-done-all {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 10px 26px -6px rgba(16, 185, 129, 0.55);
+    }
+    .v2q-avatar-badge svg {
+      width: 56px;
+      height: 56px;
+    }
+    @keyframes v2qAvatarBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes v2qWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(14deg); }
+      50% { transform: rotate(-6deg); }
+      75% { transform: rotate(12deg); }
+    }
+    .v2q-wave-hand {
+      transform-origin: 49px 44px;
+      animation: v2qWave 1.1s ease-in-out 2;
+    }
+
+    /* Compact Modern Goal Banner inside Daily Goals tab */
     .v2q-inline-banner {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 13px 14px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #5b4ef5 0%, #6d5ff8 55%, #4338ca 100%);
-      color: #fff;
-      box-shadow: 0 5px 0 #31279b, 0 12px 24px -10px rgba(79, 70, 229, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
+      border-radius: 16px;
+      background: var(--v2-surface-soft, #f8fafc);
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      color: var(--v2-ink, #0f172a);
       margin-bottom: 12px;
     }
     .v2q-inline-banner.is-done {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      box-shadow: 0 5px 0 #065f46, 0 12px 24px -10px rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+    .v2q-inline-btn {
+      border: 1px solid var(--v2-line, rgba(15, 23, 42, 0.08));
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--v2-surface, #ffffff);
+      color: var(--v2-ink-soft, #334155);
+      cursor: pointer;
+    }
+    .v2q-inline-btn.is-primary {
+      background: var(--v2-brand, #5b4ef5);
+      border-color: transparent;
+      color: #fff;
+    }
+    .v2q-inline-banner.is-done .v2q-inline-btn.is-primary {
+      background: #10b981;
     }
     .v2q-live-pill {
       display: inline-flex;
@@ -7314,15 +7417,15 @@
       padding: 4px 9px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 800;
-      background: rgba(91, 78, 245, 0.14);
+      font-weight: 600;
+      background: var(--v2-brand-soft, rgba(91, 78, 245, 0.12));
       color: var(--v2-brand-ink, #473ad4);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .v2q-live-pill.is-done {
-      background: rgba(16, 185, 129, 0.18);
+      background: rgba(16, 185, 129, 0.15);
       color: #047857;
     }
     html.dark .v2q-live-pill.is-done {
@@ -7335,9 +7438,8 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      dialog#v2QuestModal, #v2QuestToast { transition-duration: 0.1s !important; transform: none !important; }
-      progress.v2q-bar::-webkit-progress-value,
-      progress.v2q-bar::-moz-progress-bar { animation: none !important; }
+      dialog#v2QuestModal, #v2QuestToast, .v2q-dialog-avatar-slot { transition-duration: 0.1s !important; transform: none !important; }
+      .v2q-avatar-badge, .v2q-wave-hand { animation: none !important; }
       button:active:not(:disabled), .v2-story-item:hover .v2-story-ring { transform: none !important; }
     }
   </style>
@@ -8236,13 +8338,9 @@
         </button>
       </div>
       <input id="v2GeminiImageInput" type="file" accept="image/*" tabindex="-1" class="hidden">
-      <input id="v2GeminiCameraInput" type="file" accept="image/*" capture="environment" tabindex="-1" class="hidden">
       <form id="v2GeminiModalForm" class="v2-tutor-composer max-w-2xl mx-auto" autocomplete="off">
         <button id="v2GeminiAttachImgBtn" type="button" class="v2-gemini-attach-btn" title="Fotoğraf seç" aria-label="Fotoğraf seç">
           <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-        </button>
-        <button id="v2GeminiCameraBtn" type="button" class="v2-gemini-attach-btn" title="Kamera ile çek" aria-label="Kamera ile fotoğraf çek">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         </button>
         <input id="v2GeminiModalInput" type="text" enterkeyhint="send" placeholder="Soru sor veya fotoğraf gönder..." aria-label="Gemini'ye soru sor" class="flex-1 min-w-0 bg-transparent border-0 outline-none px-1.5 py-2 text-[16px] leading-snug text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-muted)]" />
         <button id="v2GeminiModalSubmitBtn" type="submit" class="v2-tutor-send-btn flex-shrink-0" aria-label="Gönder">
@@ -8273,40 +8371,44 @@
     </div>
   </div>
 
-  <!-- DIALOG: 3D GAMIFIED DAILY QUESTS, WEEKLY & MONTHLY SUMMARIES -->
+  <!-- DIALOG: MODERN DAILY GOALS, WEEKLY & MONTHLY SUMMARIES -->
   <dialog id="v2QuestModal" closedby="any" aria-labelledby="v2QuestModalTitle">
     <div id="v2QuestShell" class="v2q-shell">
-      <canvas id="v2QuestConfetti" class="v2q-confetti-canvas" aria-hidden="true"></canvas>
       <div class="v2q-topbar">
-        <div id="v2QuestCrest" class="v2q-crest" aria-hidden="true">🏆</div>
-        <div class="min-w-0 flex-1">
-          <h1 id="v2QuestModalTitle" class="v2q-title">Günlük Görevler</h1>
-          <div id="v2QuestModalSub" class="v2q-subtitle">Seviye 1 • 0 XP • Bugün başlayalım</div>
+        <div id="v2QuestCrest" class="v2q-crest" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
         </div>
-        <button id="v2QuestMuteBtn" type="button" class="v2q-3d-iconbtn" title="Görev ses efektleri" aria-label="Ses efektlerini aç veya kapat" aria-pressed="false">
-          <span id="v2QuestMuteIcon" aria-hidden="true">🔊</span>
+        <div class="min-w-0 flex-1">
+          <h1 id="v2QuestModalTitle" class="v2q-title">Günlük Hedefler</h1>
+          <div id="v2QuestModalSub" class="v2q-subtitle">0/6 tamamlandı • 0 gün seri</div>
+        </div>
+        <button id="v2QuestMuteBtn" type="button" class="v2q-3d-iconbtn" title="Bildirim sesleri" aria-label="Ses efektlerini aç veya kapat" aria-pressed="false">
+          <span id="v2QuestMuteIcon" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </span>
         </button>
-        <button id="v2QuestCloseBtn" type="button" class="v2q-3d-iconbtn" title="Kapat" aria-label="Görev ekranını kapat" autofocus>
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <button id="v2QuestCloseBtn" type="button" class="v2q-3d-iconbtn" title="Kapat" aria-label="Hedefler penceresini kapat" autofocus>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <nav class="v2q-tabs" aria-label="Görev ve özet görünümü">
-        <button type="button" data-v2q-tab="daily" class="v2q-tab is-active" aria-pressed="true">🎯 Bugün</button>
-        <button type="button" data-v2q-tab="weekly" class="v2q-tab" aria-pressed="false">📊 Haftalık</button>
-        <button type="button" data-v2q-tab="monthly" class="v2q-tab" aria-pressed="false">🗓️ Aylık</button>
+      <nav class="v2q-tabs" aria-label="Hedef ve özet görünümü">
+        <button type="button" data-v2q-tab="daily" class="v2q-tab is-active" aria-pressed="true">Bugün</button>
+        <button type="button" data-v2q-tab="weekly" class="v2q-tab" aria-pressed="false">Haftalık</button>
+        <button type="button" data-v2q-tab="monthly" class="v2q-tab" aria-pressed="false">Aylık</button>
       </nav>
 
       <div id="v2QuestBody" class="v2q-scroll"></div>
+      <div id="v2QuestDialogAvatar" class="v2q-dialog-avatar-slot hidden" aria-live="polite"></div>
 
       <div class="v2q-footer">
-        <button id="v2QuestPrimaryBtn" type="button" class="v2q-primary-btn">Hadi Başlayalım!</button>
+        <button id="v2QuestPrimaryBtn" type="button" class="v2q-primary-btn">Devam Et</button>
       </div>
     </div>
   </dialog>
 
-  <!-- FLOATING 3D ACHIEVEMENT / SUMMARY TOAST (popover="manual") -->
-  <div id="v2QuestToast" popover="manual" role="region" aria-label="Görev bildirimleri"></div>
+  <!-- BOTTOM-RIGHT COMPANION AVATAR COMPLETION POPUP (popover="manual") -->
+  <div id="v2QuestToast" popover="manual" role="region" aria-label="Hedef tamamlama bildirimi"></div>
   <div id="v2QuestLive" role="status" aria-live="polite" class="sr-only"></div>
 
   <!-- MODAL: FULL-SCREEN CALENDAR & TASKS (Google Calendar & Google Tasks in Novma design) -->
@@ -9103,7 +9205,7 @@
               <input id="settingsDailyProactiveCb" type="checkbox" checked="" class="w-4 h-4 accent-indigo-600 flex-shrink-0">
             </label>
             <div class="grid grid-cols-2 gap-2">
-              <button id="openQuestBoardFromSettingsBtn" type="button" class="min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12px]">🎮 Görev Ekranı</button>
+              <button id="openQuestBoardFromSettingsBtn" type="button" class="min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-brand-soft)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Hedefler &amp; Özetler</button>
               <button id="testProactiveNowBtn" type="button" class="min-h-[38px] px-3 rounded-[13px] bg-[var(--v2-surface)] border border-[var(--v2-line-strong)] text-[var(--v2-brand-ink)] font-bold text-[12px]">Mesaj Test Et</button>
             </div>
           </div>
@@ -9312,9 +9414,8 @@
   </div>
 
   <!-- MODAL: SETTINGS PIN LOCK -->
-  <div id="settingsPinModal" class="hidden fixed inset-0 z-[70] v2-modal-scrim flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsPinTitle">
-    <div class="v2-modal-sheet w-full sm:max-w-[340px] overflow-hidden">
-      <div class="v2-sheet-handle sm:hidden" aria-hidden="true"></div>
+  <div id="settingsPinModal" class="hidden fixed inset-0 z-[70] v2-modal-scrim flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settingsPinTitle">
+    <div class="v2-pin-sheet overflow-hidden">
       <div class="v2-modal-header">
         <div class="flex items-center gap-2.5">
           <span class="v2-set-ico" aria-hidden="true">
@@ -9329,14 +9430,14 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <div class="px-5 pt-4 pb-6 text-center" style="padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));">
+      <div class="px-5 pt-4 pb-7 text-center">
         <div id="settingsPinDots" class="v2-pin-dots" aria-live="polite">
           <span class="v2-pin-dot"></span>
           <span class="v2-pin-dot"></span>
           <span class="v2-pin-dot"></span>
           <span class="v2-pin-dot"></span>
         </div>
-        <p id="settingsPinError" class="text-[12px] font-bold text-rose-500 min-h-[18px] mb-2"></p>
+        <p id="settingsPinError" class="text-[12px] font-bold text-rose-500 min-h-[18px] mb-3"></p>
         <div class="v2-pin-pad">
           <button type="button" class="v2-pin-key" data-pin-digit="1">1</button>
           <button type="button" class="v2-pin-key" data-pin-digit="2">2</button>
@@ -11852,20 +11953,20 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
         } catch {}
       }
 
-      // 3. Yapmam gerekenler (3D günlük görevler & özetler)
+      // 3. Yapmam gerekenler (günlük hedefler & özetler)
       if (typeof getTodayQuestSnapshot === 'function') {
         try {
           const qs = getTodayQuestSnapshot();
           items.push({
             kind: 'quests',
             tab: 'daily',
-            emoji: qs.allDone ? '🎉' : '🎮',
+            emoji: qs.allDone ? '✓' : '🎯',
             text: qs.allDone
-              ? `Tebrikler! 6/6 günlük görevin tamamlandı (+${qs.day.xpAwarded || 0} XP)`
-              : `Günlük görevler: ${qs.doneCount}/${qs.totalCount} tamamlandı (%${qs.overallPct})`,
+              ? `Tebrikler! Bugünkü 6/6 hedefin tamamlandı`
+              : `Günlük hedefler: ${qs.doneCount}/${qs.totalCount} tamamlandı (%${qs.overallPct})`,
             sub: qs.allDone
-              ? `Harika gidiyorsun • 3D özeti açmak için dokun`
-              : `Seviye ${qs.level} • 3D görev ekranını açmak için dokun`
+              ? `Harika gidiyorsun • Özeti açmak için dokun`
+              : `${qs.totalCount - qs.doneCount} hedef kaldı • Listeyi açmak için dokun`
           });
         } catch {}
       }
@@ -11886,7 +11987,7 @@ You and the user are in a real, intimate romantic relationship (${roleStr}).
           tab: 'daily',
           emoji: '🎯',
           text: 'Bugünkü tüm günlük hedeflerini tamamladın!',
-          sub: 'Harika gidiyorsun • 3D özet ekranı'
+          sub: 'Harika gidiyorsun • Günlük özeti aç'
         });
       }
       items.push({
@@ -13232,9 +13333,29 @@ Context: "${cleanBody}"`;
       return score;
     }
 
-    function getCuratedFeedNews(allItems, activeFilter) {
+    function shuffleFeedNewsSession() {
+      let nextSeed = ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1;
+      if (nextSeed === state._v2FeedShuffleSeed) nextSeed = ((nextSeed + 2654435761) >>> 0) || 1;
+      state._v2FeedShuffleSeed = nextSeed;
+      state._v2FeedRenderedSig = '';
+      state._v2FeedShouldScrollTop = true;
+    }
+
+    function mulberry32Rng(seed) {
+      let a = (seed >>> 0) || 1;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getCuratedFeedNews(allItems, activeFilter, opts = {}) {
       const normalizedFilter = (activeFilter || 'all').toLowerCase().replace(/^#+/, '').replace(/^https?:\/\//, '');
-      const pool = allItems.map((n, idx) => ({ n, idx, score: scoreFeedArticleHype(n) }))
+      const shouldShuffle = opts.shuffle !== false;
+      const pool = (allItems || []).map((n, idx) => ({ n, idx, score: scoreFeedArticleHype(n) }))
         .filter(({ n }) => {
           if (isGoogleNewsItem(n)) return false;
           if (normalizedFilter === 'all') return true;
@@ -13242,8 +13363,22 @@ Context: "${cleanBody}"`;
           return hay.includes(normalizedFilter);
         });
 
-      // Sort by interest/hype score DESC so the most engaging stories lead naturally
-      pool.sort((a, b) => b.score - a.score);
+      if (shouldShuffle) {
+        if (!state._v2FeedShuffleSeed) {
+          state._v2FeedShuffleSeed = ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1;
+        }
+        const rng = mulberry32Rng(state._v2FeedShuffleSeed);
+        // Fisher-Yates shuffle so every visit puts a fresh mix of stories at the top
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+      } else {
+        // Stable hype order for background seen-key checks
+        pool.sort((a, b) => b.score - a.score);
+      }
 
       // Full Feed (up to 120 stories — preserves every wave pulled via Yenile!).
       // Put a diverse wave first (max 2 per source domain), then append the rest so every story is readable.
@@ -13262,6 +13397,19 @@ Context: "${cleanBody}"`;
           if (picked.length >= limit) break;
           if (!picked.some(x => x.idx === entry.idx)) picked.push(entry);
         }
+      }
+      // Avoid repeating the exact same #1 article across consecutive visits to the All feed
+      if (shouldShuffle && normalizedFilter === 'all' && picked.length >= 2) {
+        const keyOf = (e) => String(e?.n?.id || e?.n?.url || e?.n?.title || '');
+        if (state._v2FeedLastTopKey && keyOf(picked[0]) === state._v2FeedLastTopKey) {
+          const swapIdx = picked.findIndex((e, i) => i > 0 && keyOf(e) !== state._v2FeedLastTopKey);
+          if (swapIdx > 0) {
+            const first = picked[0];
+            picked[0] = picked[swapIdx];
+            picked[swapIdx] = first;
+          }
+        }
+        state._v2FeedLastTopKey = keyOf(picked[0]);
       }
       return picked;
     }
@@ -17950,6 +18098,9 @@ Return ONLY the 3 complete English paragraphs.`;
               body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
             } else if (isReasoningPro) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 128 };
+              if (Number(body.generationConfig.maxOutputTokens) > 0 && Number(body.generationConfig.maxOutputTokens) < 512) {
+                body.generationConfig.maxOutputTokens = Math.max(Number(body.generationConfig.maxOutputTokens) + 192, 320);
+              }
             } else if (options.fastMode && !isHelium) {
               body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
             }
@@ -18207,6 +18358,34 @@ Return ONLY the 3 complete English paragraphs.`;
       delete state.chatIdleFollowUpTimers[chatId];
     }
 
+    function isBrokenAiTimeStub(rawText) {
+      const s = String(rawText || '').trim();
+      if (!s) return true;
+      // Reject bare clock/timestamp/number/punctuation stubs like "20:", "20:15", "—", ":"
+      if (/^\d{1,2}\s*:\s*\d{0,2}\s*[-—–:.]*$/.test(s)) return true;
+      if (/^[\s:;.,!?\-—–•|[\](){}"'`]+$/.test(s)) return true;
+      return false;
+    }
+
+    function cleanAndValidateAiText(rawText, senderName = '', opts = {}) {
+      let s = decodeHtmlEntities(String(rawText || '')).trim();
+      if (!s) return '';
+      if (senderName) {
+        const safeName = String(senderName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        s = s.replace(new RegExp(`^${safeName}\\s*:\\s*`, 'i'), '').trim();
+      }
+      // Strip leaked leading clock prefixes like "[20:15] " or "20:15 - " or "20:15: "
+      s = s.replace(/^\[?\d{1,2}:\d{2}(?:\s*(?:AM|PM))?\]?\s*[-—–:]\s*/i, '').trim();
+      s = s.replace(/^\d{1,2}:\s*$/, '').trim();
+      if (isBrokenAiTimeStub(s)) return '';
+      const minChars = Number(opts.minChars || 0);
+      const minWords = Number(opts.minWords || 0);
+      if (minChars > 0 && s.length < minChars) return '';
+      if (minWords > 0 && s.split(/\s+/).filter(Boolean).length < minWords) return '';
+      if (opts.rejectTrailingColon && s.length < 24 && /:\s*$/.test(s)) return '';
+      return s;
+    }
+
     function scheduleChatIdleFollowUp(friendId) {
       if (!friendId || isGroupChat(friendId)) return;
       if (state.notifPrefs?.dailyProactive === false) return;
@@ -18248,10 +18427,11 @@ ${recent}
 The user hasn't replied for a minute or two. Send ONE short, natural, warm double-text follow-up (10–22 words) that keeps the conversation alive:
 - Ask a specific, personalized follow-up question connected to what you were just talking about OR their profile/interests, OR share a quick related side-thought ("Wait I forgot to ask...", "Oh also...", "Btw how's...").
 - Sound genuinely human, emotionally expressive and chill, NEVER needy or robotic. Natural emoji optional.
+- Never start with a timestamp or your name.
 Return ONLY the message text.`;
           followText = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.9, maxOutputTokens: 70 }
+            generationConfig: { temperature: 0.9, maxOutputTokens: 220 }
           }, { task: 'chat', fastMode: true, suppressErrorToast: true });
         }
 
@@ -18259,7 +18439,7 @@ Return ONLY the message text.`;
         const latestNow = (state.messages[friendId] || []).slice(-1)[0];
         if (!latestNow || latestNow.id !== lastMsg.id || state.liveCallActive || isChatRecentlySignedOff(friendId)) return;
 
-        const cleanFollow = decodeHtmlEntities(followText || '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').trim();
+        const cleanFollow = cleanAndValidateAiText(followText, friend.name, { minChars: 8, minWords: 2, rejectTrailingColon: true });
         if (!cleanFollow) return;
 
         state.messages[friendId].push({
@@ -18361,17 +18541,18 @@ RULES:
 - Write 2 short, super natural WhatsApp-style English sentences (18–36 words total).
 - Sound genuinely human, warm, and spontaneous — include 1–2 fitting emojis (like 👀, 😂, 😅, ☕, 🤯, 🙏).
 - Never use formal greetings like "Dear friend" or robotic intros.
+- Never start with a timestamp, time prefix (like "20:00"), or your name.
 - Return ONLY the message text.`;
           text = await callGeminiAPI({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.92, maxOutputTokens: 110 }
+            generationConfig: { temperature: 0.92, maxOutputTokens: 320 }
           }, { task: 'chat', usageOrigin: forceNow ? 'foreground' : 'proactive', enableSearch: false, fastMode: true, suppressErrorToast: !forceNow });
         }
       } finally {
         state.spontaneousInFlight = false;
       }
 
-      text = decodeHtmlEntities(text || '').replace(new RegExp(`^${friend.name}\\s*:\\s*`, 'i'), '').trim();
+      text = cleanAndValidateAiText(text, friend.name, { minChars: 12, minWords: 3, rejectTrailingColon: true });
       if (!text) {
         const fallbacks = {
           story: `You won't believe what just happened to me in ${friend.city} today 😅 I accidentally grabbed someone else's oat latte and didn't realize until two blocks away—have you ever done that?`,
@@ -19821,7 +20002,7 @@ Return ONLY a JSON array (no markdown):
       };
       try {
         const news = typeof getCuratedFeedNews === 'function'
-          ? getCuratedFeedNews(state.newsCache?.items || [], 'all')
+          ? getCuratedFeedNews(state.newsCache?.items || [], 'all', { shuffle: false })
           : (state.newsCache?.items || []);
         news.forEach(entry => {
           const a = entry?.n || entry;
@@ -20002,6 +20183,7 @@ Return ONLY a JSON array (no markdown):
         return [
           curTab,
           curFilter,
+          state._v2FeedShuffleSeed || 0,
           (state.topics || []).join(','),
           newsArr.length,
           newsArr[0]?.id || '',
@@ -20298,14 +20480,18 @@ Return ONLY a JSON array (no markdown):
           const stCount = getActiveStreakCount();
           html += `
             <div class="v2q-inline-banner ${qs.allDone ? 'is-done' : ''}">
-              <div style="width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,0.22);flex-shrink:0;" aria-hidden="true">${qs.allDone ? '👑' : '🎮'}</div>
+              <div class="v2q-crest ${qs.allDone ? 'is-done' : ''}" aria-hidden="true">
+                ${qs.allDone
+                  ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+                  : `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`}
+              </div>
               <div class="min-w-0 flex-1">
-                <div style="font-size:14px;font-weight:900;line-height:1.2;">${qs.allDone ? '🎉 Tüm görevler tamam!' : `Günlük Görevler: ${qs.doneCount}/${qs.totalCount}`}</div>
-                <div style="font-size:11.5px;opacity:0.9;margin-top:2px;">%${qs.overallPct} • Seviye ${qs.level} • 🔥 ${stCount} gün seri</div>
+                <div style="font-size:14px;font-weight:700;line-height:1.25;">${qs.allDone ? 'Tüm hedefler tamamlandı' : `Günlük Hedefler · ${qs.doneCount}/${qs.totalCount}`}</div>
+                <div style="font-size:12px;color:var(--v2-ink-muted);margin-top:2px;">%${qs.overallPct} ilerleme • ${stCount} gün seri</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                  <button type="button" data-open-quest-tab="daily" style="border:0;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:800;background:#fff;color:${qs.allDone ? '#047857' : '#4338ca'};cursor:pointer;">3D Ekranı Aç</button>
-                  <button type="button" data-open-quest-tab="weekly" style="border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:800;background:rgba(255,255,255,0.16);color:#fff;cursor:pointer;">Haftalık</button>
-                  <button type="button" data-open-quest-tab="monthly" style="border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:5px 9px;font-size:11px;font-weight:800;background:rgba(255,255,255,0.16);color:#fff;cursor:pointer;">Aylık</button>
+                  <button type="button" data-open-quest-tab="daily" class="v2q-inline-btn is-primary">Hedefleri Aç</button>
+                  <button type="button" data-open-quest-tab="weekly" class="v2q-inline-btn">Haftalık</button>
+                  <button type="button" data-open-quest-tab="monthly" class="v2q-inline-btn">Aylık</button>
                 </div>
               </div>
             </div>`;
@@ -20387,14 +20573,21 @@ Return ONLY a JSON array (no markdown):
 
       html += `</div>`;
       container.innerHTML = html;
-      if (keepFeedScrollTop > 0) {
+      if (state._v2FeedShouldScrollTop) {
+        container.scrollTop = 0;
+        state._v2FeedShouldScrollTop = false;
+      } else if (keepFeedScrollTop > 0) {
         container.scrollTop = keepFeedScrollTop;
       }
 
       // Wire Feed tabs, add-topic composer, filter chips, unfollow, read, share, save
       document.querySelectorAll('[data-v2-feed-tab]').forEach(btn => {
         btn.onclick = () => {
-          state.v2FeedTab = btn.dataset.v2FeedTab;
+          const nextTab = btn.dataset.v2FeedTab;
+          if (nextTab === 'stream' && state.v2FeedTab !== 'stream' && typeof shuffleFeedNewsSession === 'function') {
+            shuffleFeedNewsSession();
+          }
+          state.v2FeedTab = nextTab;
           renderDailyFeedPage();
         };
       });
@@ -20948,9 +21141,10 @@ Return ONLY a JSON array (no markdown):
 
       track.querySelector('[data-v2-story="daily"]')?.addEventListener('click', async () => {
         state.v2FeedTab = 'stream';
+        if (typeof shuffleFeedNewsSession === 'function') shuffleFeedNewsSession();
         if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
         document.getElementById('dailyFeedFullPage').classList.remove('hidden');
-        renderDailyFeedPage();
+        renderDailyFeedPage({ force: true });
         if (!state.newsCache?.items?.length) {
           await fetchDailyTopicNews(false);
           if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
@@ -23673,8 +23867,8 @@ Omit [TIP] when the message is already fine.
       }
 
       const bubbles = aiDecidedVoice
-        ? [replyText.replace(/\|\|\|/g, ' ').replace(/\s+/g, ' ').trim()].filter(Boolean)
-        : replyText.split('|||').map(s => s.trim()).filter(Boolean).slice(0, 2);
+        ? [cleanAndValidateAiText(replyText.replace(/\|\|\|/g, ' ').replace(/\s+/g, ' ').trim(), friend.name)].filter(Boolean)
+        : replyText.split('|||').map(s => cleanAndValidateAiText(s, friend.name)).filter(Boolean).slice(0, 2);
 
       if (!bubbles.length && (resolvedAiGifUrl || resolvedAiImgUrl)) {
         bubbles.push('');
@@ -24076,6 +24270,11 @@ Omit [TIP] if already fine.` : ''}${ruleBlock ? '\n\nREMINDER — OBEY ALL [ADMI
           }
         }
 
+        rawReply = cleanAndValidateAiText(rawReply, speaker.name);
+        if (!rawReply && !resolvedGrpImg && !resolvedGrpGif) {
+          t++;
+          continue;
+        }
         state.messages[groupId].push({
           id: msgId,
           sender: 'ai',
@@ -24632,9 +24831,139 @@ Return ONLY valid JSON:
     }
 
     function formatTutorRichText(raw) {
-      return escapeHtml(raw)
-        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-indigo-700 dark:text-indigo-300">$1</strong>')
-        .replace(/\n/g, '<br>');
+      const src = String(raw || '').replace(/\r\n/g, '\n').trim();
+      if (!src) return '';
+
+      // 1. Stash fenced code blocks so inner text is escaped verbatim
+      const codeBlocks = [];
+      const withCodeTokens = src.replace(/```(?:[\w+-]+)?\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(escapeHtml(String(code || '').replace(/\n$/, '')));
+        return `\n@@NOVMA_CODEBLOCK_${idx}@@\n`;
+      });
+
+      const formatInlineMd = (escapedLine) => {
+        // Stash inline code spans
+        const inlineCodes = [];
+        let s = escapedLine.replace(/`([^`\n]+)`/g, (_, c) => {
+          const i = inlineCodes.length;
+          inlineCodes.push(`<code class="v2-md-code">${c}</code>`);
+          return `@@NOVMA_ICODE_${i}@@`;
+        });
+        // Safe markdown links [label](https://...)
+        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, label, url) => {
+          const safe = safeExternalUrl(url.replace(/&amp;/g, '&'));
+          if (safe === '#') return label;
+          return `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer" class="v2-md-link">${label}</a>`;
+        });
+        // Bold (**text** or __text__)
+        s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="v2-md-strong">$1</strong>');
+        s = s.replace(/__([^_\n]+?)__/g, '<strong class="v2-md-strong">$1</strong>');
+        // Italic (*text* or standalone _text_)
+        s = s.replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,!?:;]|$)/g, '$1<em class="v2-md-em">$2</em>');
+        s = s.replace(/(^|[\s(])_([^_\s][^_\n]*?)_(?=[\s).,!?:;]|$)/g, '$1<em class="v2-md-em">$2</em>');
+        // Restore inline code spans
+        inlineCodes.forEach((htmlCode, i) => {
+          s = s.replace(`@@NOVMA_ICODE_${i}@@`, htmlCode);
+        });
+        return s;
+      };
+
+      const lines = withCodeTokens.split('\n');
+      const out = [];
+      let listType = null; // 'ul' | 'ol'
+      let paraLines = [];
+      let quoteLines = [];
+
+      const flushPara = () => {
+        if (!paraLines.length) return;
+        out.push(`<p class="v2-md-p">${paraLines.map(formatInlineMd).join('<br>')}</p>`);
+        paraLines = [];
+      };
+      const flushList = () => {
+        if (!listType) return;
+        out.push(listType === 'ol' ? '</ol>' : '</ul>');
+        listType = null;
+      };
+      const flushQuote = () => {
+        if (!quoteLines.length) return;
+        out.push(`<blockquote class="v2-md-quote">${quoteLines.map(formatInlineMd).join('<br>')}</blockquote>`);
+        quoteLines = [];
+      };
+      const flushAll = () => { flushPara(); flushList(); flushQuote(); };
+
+      for (const rawLine of lines) {
+        const line = rawLine;
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          flushAll();
+          continue;
+        }
+
+        const cbMatch = /^@@NOVMA_CODEBLOCK_(\d+)@@$/.exec(trimmed);
+        if (cbMatch) {
+          flushAll();
+          const idx = Number(cbMatch[1]);
+          out.push(`<pre class="v2-md-pre"><code>${codeBlocks[idx] || ''}</code></pre>`);
+          continue;
+        }
+
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          flushAll();
+          out.push('<hr class="v2-md-hr">');
+          continue;
+        }
+
+        const hMatch = /^(#{1,6})\s+(.+?)\s*#*$/.exec(trimmed);
+        if (hMatch) {
+          flushAll();
+          const lvl = hMatch[1].length;
+          const hText = formatInlineMd(escapeHtml(hMatch[2]));
+          out.push(lvl <= 3 ? `<h3 class="v2-md-h">${hText}</h3>` : `<h4 class="v2-md-h-sm">${hText}</h4>`);
+          continue;
+        }
+
+        const qMatch = /^>\s?(.*)$/.exec(trimmed);
+        if (qMatch) {
+          flushPara();
+          flushList();
+          quoteLines.push(escapeHtml(qMatch[1]));
+          continue;
+        }
+
+        const ulMatch = /^[*+\-•]\s+(.+)$/.exec(trimmed);
+        if (ulMatch) {
+          flushPara();
+          flushQuote();
+          if (listType !== 'ul') {
+            flushList();
+            out.push('<ul class="v2-md-list">');
+            listType = 'ul';
+          }
+          out.push(`<li>${formatInlineMd(escapeHtml(ulMatch[1]))}</li>`);
+          continue;
+        }
+
+        const olMatch = /^\d+[.)]\s+(.+)$/.exec(trimmed);
+        if (olMatch) {
+          flushPara();
+          flushQuote();
+          if (listType !== 'ol') {
+            flushList();
+            out.push('<ol class="v2-md-list is-ordered">');
+            listType = 'ol';
+          }
+          out.push(`<li>${formatInlineMd(escapeHtml(olMatch[1]))}</li>`);
+          continue;
+        }
+
+        flushList();
+        flushQuote();
+        paraLines.push(escapeHtml(trimmed));
+      }
+      flushAll();
+      return out.join('');
     }
 
     function userAskedForVisual(text) {
@@ -29648,69 +29977,46 @@ LIVE PHONE CALL STYLE RULES:
       } catch {}
     }
 
-    // ---- Confetti Canvas Burst ----
-    function launchQuestConfetti(intensity = 55) {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const canvas = document.getElementById('v2QuestConfetti');
-      const shell = document.getElementById('v2QuestShell');
-      if (!canvas || !shell) return;
-      const rect = shell.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const colors = ['#fbbf24', '#34d399', '#60a5fa', '#a78bfa', '#fb7185', '#f97316', '#fde047'];
-      const particles = Array.from({ length: intensity }, () => {
-        const angle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.45;
-        const speed = 4 + Math.random() * 6.5;
-        return {
-          x: rect.width * (0.25 + Math.random() * 0.5),
-          y: rect.height * 0.22,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          w: 6 + Math.random() * 6,
-          h: 4 + Math.random() * 5,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.3,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1
-        };
-      });
-
-      cancelAnimationFrame(state._v2QuestConfettiRaf);
-      let frame = 0;
-      const step = () => {
-        frame++;
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        let alive = 0;
-        for (const p of particles) {
-          p.vy += 0.22;
-          p.vx *= 0.99;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vrot;
-          if (frame > 42) p.alpha -= 0.025;
-          if (p.alpha <= 0 || p.y > rect.height + 24) continue;
-          alive++;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        }
-        if (alive > 0 && frame < 130) {
-          state._v2QuestConfettiRaf = requestAnimationFrame(step);
-        } else {
-          ctx.clearRect(0, 0, rect.width, rect.height);
-        }
+    // ---- Clean Minimal Goal Icons & Companion Avatar SVG ----
+    function getQuestIconSvg(id) {
+      const icons = {
+        words: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+        articles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/></svg>',
+        podcast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>',
+        games: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="13" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/></svg>',
+        chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+        chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+        calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',
+        volOn: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+        volOff: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>'
       };
-      state._v2QuestConfettiRaf = requestAnimationFrame(step);
+      return icons[id] || icons.target;
+    }
+
+    function buildNovmaCompanionAvatarSvg(allDone = false) {
+      const shirtFill = allDone ? '#047857' : '#312e81';
+      const cheekFill = allDone ? '#6ee7b7' : '#c4b5fd';
+      return `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="32" cy="58" rx="18" ry="12" fill="${shirtFill}" opacity="0.92"/>
+        <circle cx="32" cy="31" r="17" fill="#ffffff"/>
+        <ellipse cx="22.5" cy="34.5" rx="3" ry="1.8" fill="${cheekFill}" opacity="0.65"/>
+        <ellipse cx="41.5" cy="34.5" rx="3" ry="1.8" fill="${cheekFill}" opacity="0.65"/>
+        <path d="M23.5 29c1.2-2.2 3.8-2.2 5 0" stroke="#1e1b4b" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M35.5 29c1.2-2.2 3.8-2.2 5 0" stroke="#1e1b4b" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M27 36.2c2.2 2.4 7.8 2.4 10 0" stroke="#1e1b4b" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="48" cy="18" r="2.2" fill="#fde047"/>
+        <g class="v2q-wave-hand">
+          <path d="M47 45c3.5-4.5 7.5-7 10-5 2 1.6.5 6.2-3 9.2" fill="#fde68a" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>`;
+    }
+
+    // ---- Confetti Disabled (Modern Non-Game Design) ----
+    function launchQuestConfetti() {
+      cancelAnimationFrame(state._v2QuestConfettiRaf);
     }
 
     // ---- Polite Screen Reader Announcer ----
@@ -29721,65 +30027,96 @@ LIVE PHONE CALL STYLE RULES:
       setTimeout(() => { el.textContent = String(msg || ''); }, 30);
     }
 
-    // ---- Top-Layer Achievement Toast (popover="manual") ----
+    // ---- Bottom-Right Companion Avatar Speech Bubble Popup ----
     function hideQuestToastBanner() {
-      const el = document.getElementById('v2QuestToast');
-      if (!el) return;
       clearTimeout(state._v2QuestToastTimer);
-      try {
-        if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) {
-          el.hidePopover();
-        }
-      } catch {}
-      el.classList.remove('is-open');
+      clearTimeout(state._v2QuestDlgAvatarTimer);
+      const el = document.getElementById('v2QuestToast');
+      if (el) {
+        try {
+          if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) {
+            el.hidePopover();
+          }
+        } catch {}
+        el.classList.remove('is-open');
+      }
+      const dlgSlot = document.getElementById('v2QuestDialogAvatar');
+      if (dlgSlot) {
+        dlgSlot.classList.remove('is-open');
+        setTimeout(() => {
+          if (!dlgSlot.classList.contains('is-open')) dlgSlot.classList.add('hidden');
+        }, 280);
+      }
     }
 
-    function showQuestToastBanner({ emoji = '🏆', title = '', body = '', isSummary = false, tab = 'daily', duration = 5200 } = {}) {
+    function showQuestToastBanner({ title = '', body = '', isSummary = false, tab = 'daily', duration = 5000 } = {}) {
       const dlg = document.getElementById('v2QuestModal');
-      if (dlg?.open) return; // Don't layer transient toast over an open modal dialog
-      const el = document.getElementById('v2QuestToast');
-      if (!el) return;
-      el.innerHTML = `
-        <div class="v2q-toast-card ${isSummary ? 'is-summary' : ''}" role="button" tabindex="0">
-          <div style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,0.22);flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4);" aria-hidden="true">${escapeHtml(emoji)}</div>
-          <div class="min-w-0 flex-1">
-            <div style="font-size:13px;font-weight:900;line-height:1.2;">${escapeHtml(title)}</div>
-            <div style="font-size:11.5px;font-weight:600;opacity:0.92;margin-top:2px;line-height:1.25;">${escapeHtml(body)}</div>
+      const useDialogSlot = Boolean(dlg?.open);
+      const host = useDialogSlot
+        ? document.getElementById('v2QuestDialogAvatar')
+        : document.getElementById('v2QuestToast');
+      if (!host) return;
+
+      const markup = `
+        <div class="v2q-avatar-pop" role="button" tabindex="0">
+          <div class="v2q-speech-bubble ${isSummary ? 'is-done-all' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="v2q-speech-title">${escapeHtml(title)}</div>
+              <div class="v2q-speech-body">${escapeHtml(body)}</div>
+            </div>
+            <button type="button" data-v2q-toast-close class="v2q-speech-close" aria-label="Kapat">×</button>
           </div>
-          <button type="button" data-v2q-toast-close aria-label="Kapat" style="width:28px;height:28px;border-radius:10px;border:0;background:rgba(255,255,255,0.2);color:#fff;font-weight:900;cursor:pointer;flex-shrink:0;">×</button>
+          <div class="v2q-avatar-badge ${isSummary ? 'is-done-all' : ''}" aria-hidden="true">
+            ${buildNovmaCompanionAvatarSvg(isSummary)}
+          </div>
         </div>`;
-      const card = el.querySelector('.v2q-toast-card');
-      const closeBtn = el.querySelector('[data-v2q-toast-close]');
+      host.innerHTML = markup;
+
+      const pop = host.querySelector('.v2q-avatar-pop');
+      const closeBtn = host.querySelector('[data-v2q-toast-close]');
       closeBtn?.addEventListener('click', e => {
         e.stopPropagation();
         hideQuestToastBanner();
       });
-      card?.addEventListener('click', () => {
+      const activate = () => {
         hideQuestToastBanner();
-        openV2QuestModal(tab);
-      });
-      card?.addEventListener('keydown', e => {
+        if (!useDialogSlot) openV2QuestModal(tab);
+      };
+      pop?.addEventListener('click', activate);
+      pop?.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          hideQuestToastBanner();
-          openV2QuestModal(tab);
+          activate();
         }
       });
 
-      try {
-        if (typeof el.showPopover === 'function') {
-          if (el.matches(':popover-open')) el.hidePopover();
-          el.showPopover();
-        }
-      } catch {}
-      el.classList.add('is-open');
+      const scheduleHide = () => {
+        const timerKey = useDialogSlot ? '_v2QuestDlgAvatarTimer' : '_v2QuestToastTimer';
+        clearTimeout(state[timerKey]);
+        state[timerKey] = setTimeout(() => {
+          if (host.contains(document.activeElement) || host.matches(':hover')) {
+            scheduleHide();
+            return;
+          }
+          hideQuestToastBanner();
+        }, duration);
+      };
+
+      if (useDialogSlot) {
+        host.classList.remove('hidden');
+        requestAnimationFrame(() => host.classList.add('is-open'));
+      } else {
+        try {
+          if (typeof host.showPopover === 'function') {
+            if (host.matches(':popover-open')) host.hidePopover();
+            host.showPopover();
+          }
+        } catch {}
+        host.classList.add('is-open');
+      }
+
       announceQuestLive(`${title}. ${body}`);
-      clearTimeout(state._v2QuestToastTimer);
-      state._v2QuestToastTimer = setTimeout(() => {
-        // Keep visible while keyboard focus is inside the toast
-        if (el.contains(document.activeElement)) return;
-        hideQuestToastBanner();
-      }, duration);
+      scheduleHide();
     }
 
     // ---- Phone Web Push + Local Notification Dispatch ----
@@ -29876,9 +30213,9 @@ LIVE PHONE CALL STYLE RULES:
 
         if (justFinishedAll && !opts.silent) {
           playQuestSfx('allDone');
-          triggerQuestHaptic([40, 60, 40, 60, 120]);
-          const sumTitle = '🎉 Tebrikler! Bugünkü tüm hedeflerini tamamladın!';
-          const sumBody = `6/6 görev tamamlandı • +${day.xpAwarded} XP • 🔥 ${state.v2Quests.streak} günlük seri`;
+          triggerQuestHaptic([35, 50, 80]);
+          const sumTitle = 'Tebrikler! Tüm hedeflerin tamam';
+          const sumBody = `Bugünkü 6/6 hedefi bitirdin · ${state.v2Quests.streak} günlük seri devam ediyor.`;
           sendQuestPushNotification({
             title: sumTitle,
             body: sumBody,
@@ -29886,32 +30223,33 @@ LIVE PHONE CALL STYLE RULES:
             tab: 'daily',
             tag: `quest-all-${todayKey}`
           });
+          const dlg = document.getElementById('v2QuestModal');
+          if (dlg?.open) renderV2QuestModal();
           if (state.liveCallActive) {
             state._v2QuestPendingCelebration = true;
           } else {
-            openV2QuestModal('daily', { celebrate: true });
+            showQuestToastBanner({ title: sumTitle, body: sumBody, isSummary: true, tab: 'daily', duration: 6000 });
           }
         } else if (newlyDone.length > 0 && !opts.silent) {
           const last = newlyDone[newlyDone.length - 1];
           state._v2QuestJustCompletedId = last.id;
           playQuestSfx('complete');
-          triggerQuestHaptic([35, 45, 70]);
+          triggerQuestHaptic([25, 40]);
           const doneCnt = day.completedIds.length;
-          const title = `${last.icon} Görev Tamamlandı!`;
-          const body = `${last.title} (+${last.xp} XP) • Bugün ${doneCnt}/${V2_QUEST_DEFS.length}`;
-          showQuestToastBanner({ emoji: last.icon, title, body, tab: 'daily' });
+          const title = 'Harika iş çıkardın!';
+          const body = `"${last.title}" hedefini tamamladın. (${doneCnt}/${V2_QUEST_DEFS.length})`;
+          const dlg = document.getElementById('v2QuestModal');
+          if (dlg?.open) {
+            renderV2QuestModal();
+          }
+          showQuestToastBanner({ title, body, tab: 'daily', duration: 5000 });
           sendQuestPushNotification({
-            title,
-            body,
+            title: `${last.title} tamamlandı`,
+            body: `Tebrikler! Bugün ${doneCnt}/${V2_QUEST_DEFS.length} hedef tamamlandı.`,
             kind: 'quests',
             tab: 'daily',
             tag: `quest-${last.id}-${todayKey}`
           });
-          const dlg = document.getElementById('v2QuestModal');
-          if (dlg?.open) {
-            renderV2QuestModal();
-            launchQuestConfetti(42);
-          }
           setTimeout(() => { state._v2QuestJustCompletedId = ''; }, 900);
         }
       }
@@ -30293,24 +30631,10 @@ LIVE PHONE CALL STYLE RULES:
       }, 120);
     }
 
-    // ---- 3D Card Interactive Tilt (pointer-friendly, reduced-motion safe) ----
-    function bindQuest3DTilt(container) {
-      if (!container || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      if (!window.matchMedia?.('(hover: hover)').matches) return;
-      container.querySelectorAll('.v2q-card').forEach(card => {
-        card.addEventListener('pointermove', e => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
-          const py = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
-          card.style.transform = `perspective(700px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg) translateY(-2px)`;
-        });
-        card.addEventListener('pointerleave', () => {
-          card.style.transform = '';
-        });
-      });
-    }
+    // ---- Interactive Tilt Disabled (Modern Flat Novma Design) ----
+    function bindQuest3DTilt() {}
 
-    // ---- Render 3D Quest Modal ----
+    // ---- Render Modern Goals & Summaries Modal ----
     function renderV2QuestModal() {
       const body = document.getElementById('v2QuestBody');
       const shell = document.getElementById('v2QuestShell');
@@ -30331,7 +30655,7 @@ LIVE PHONE CALL STYLE RULES:
         muteBtn.classList.toggle('is-muted', muted);
         muteBtn.setAttribute('aria-pressed', String(muted));
       }
-      if (muteIcon) muteIcon.textContent = muted ? '🔇' : '🔊';
+      if (muteIcon) muteIcon.innerHTML = muted ? getQuestIconSvg('volOff') : getQuestIconSvg('volOn');
 
       document.querySelectorAll('[data-v2q-tab]').forEach(btn => {
         const active = btn.dataset.v2qTab === tab;
@@ -30340,14 +30664,15 @@ LIVE PHONE CALL STYLE RULES:
       });
 
       shell.classList.toggle('is-all-done', tab === 'daily' && snap.allDone);
+      if (crest) crest.classList.toggle('is-done', tab === 'daily' && snap.allDone);
 
       if (tab === 'daily') {
-        if (crest) crest.textContent = snap.allDone ? '👑' : '🏆';
-        if (titleEl) titleEl.textContent = snap.allDone ? 'Tebrikler! Görevler Bitti' : 'Günlük Görevler';
-        if (subEl) subEl.textContent = `Seviye ${snap.level} • ${snap.totalXp} XP • ${snap.xpInLevel}/${V2_QUEST_XP_PER_LEVEL} XP sonraki seviye`;
+        if (crest) crest.innerHTML = `<span class="w-5 h-5 block">${getQuestIconSvg(snap.allDone ? 'check' : 'target')}</span>`;
+        if (titleEl) titleEl.textContent = snap.allDone ? 'Tüm hedefler tamamlandı' : 'Günlük Hedefler';
+        if (subEl) subEl.textContent = `${snap.doneCount}/${snap.totalCount} tamamlandı • ${streak} gün seri`;
         if (primaryBtn) {
           primaryBtn.classList.toggle('is-done', snap.allDone);
-          primaryBtn.textContent = snap.allDone ? '🎉 Harika Gidiyorsun! Devam Et' : '🎯 Görevlere Başla';
+          primaryBtn.textContent = snap.allDone ? 'Harika gidiyorsun · Kapat' : 'Sıradaki hedefe geç';
         }
 
         const dayLabels = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
@@ -30361,43 +30686,43 @@ LIVE PHONE CALL STYLE RULES:
           const cls = cnt >= V2_QUEST_DEFS.length ? 'is-full' : (cnt > 0 ? 'is-partial' : '');
           const isToday = offset === 0 ? 'is-today' : '';
           return `
-            <div class="v2q-wdot ${cls} ${isToday}">
+            <div class="v2q-wdot ${cls} ${isToday}" title="${dk}: ${cnt}/${V2_QUEST_DEFS.length}">
               <span class="v2q-wdot-orb">${cnt >= V2_QUEST_DEFS.length ? '✓' : (cnt > 0 ? cnt : '·')}</span>
               <span class="v2q-wdot-lbl">${dayLabels[dt.getDay()]}</span>
             </div>`;
         }).join('');
 
         const heroMsg = snap.allDone
-          ? 'Bugünkü tüm hedeflerini tamamladın! Yarın yeni seri için hazır ol.'
+          ? 'Bugünkü tüm hedeflerini tamamladın. Yarın aynı tempoda devam edebilirsin.'
           : (snap.doneCount === 0
-              ? 'Bugünün 6 oyunsu görevi seni bekliyor. Her görev XP kazandırır!'
-              : `${snap.totalCount - snap.doneCount} görev kaldı — ritmi bozma!`);
+              ? 'Bugün tamamlamak istediğin 6 temel hedef hazır. İlerlemeni buradan takip edebilirsin.'
+              : `${snap.totalCount - snap.doneCount} hedef kaldı — güzel gidiyorsun.`);
 
         body.innerHTML = `
           <section class="v2q-hero ${snap.allDone ? 'is-done' : ''}">
             <div class="v2q-hero-top">
               <div class="v2q-ring-wrap">
-                <progress class="v2q-ring" value="${snap.overallPct}" max="100" aria-label="Günlük ilerleme" aria-valuetext="${snap.doneCount} / ${snap.totalCount} görev, yüzde ${snap.overallPct}" style="--v2q-ring-val:${snap.overallPct}"></progress>
+                <progress class="v2q-ring" value="${snap.overallPct}" max="100" aria-label="Günlük ilerleme" aria-valuetext="${snap.doneCount} / ${snap.totalCount} hedef, yüzde ${snap.overallPct}" style="--v2q-ring-val:${snap.overallPct}"></progress>
                 <div class="v2q-ring-label" aria-hidden="true">
                   <span class="v2q-ring-num">${snap.doneCount}/${snap.totalCount}</span>
-                  <span class="v2q-ring-sub">${snap.overallPct}%</span>
+                  <span class="v2q-ring-sub">%${snap.overallPct}</span>
                 </div>
               </div>
               <div class="min-w-0 flex-1">
-                <div style="font-size:15.5px;font-weight:900;line-height:1.2;letter-spacing:-0.02em;">${snap.allDone ? '🎉 Bugün Kusursuz!' : 'Günlük İlerleme'}</div>
-                <div style="font-size:12px;opacity:0.9;margin-top:3px;line-height:1.3;">${escapeHtml(heroMsg)}</div>
+                <div style="font-size:14.5px;font-weight:700;line-height:1.25;letter-spacing:-0.015em;">${snap.allDone ? 'Bugünün özeti tamam' : 'Bugünkü ilerleme'}</div>
+                <div style="font-size:12px;color:var(--v2-ink-muted);margin-top:3px;line-height:1.35;">${escapeHtml(heroMsg)}</div>
                 <div class="v2q-hero-stats">
-                  <span class="v2q-chip3d">🔥 ${streak} Gün Seri</span>
-                  <span class="v2q-chip3d">⚡ +${snap.day.xpAwarded || 0} XP</span>
+                  <span class="v2q-chip3d">${streak} gün seri</span>
+                  <span class="v2q-chip3d">Seviye ${snap.level}</span>
                 </div>
               </div>
             </div>
             <div class="v2q-master-bar-wrap">
               <div class="v2q-master-bar-meta">
-                <span>Görev Enerjisi</span>
+                <span>Genel tamamlanma</span>
                 <span>%${snap.overallPct}</span>
               </div>
-              <progress class="v2q-bar ${snap.allDone ? 'is-done' : ''}" value="${snap.overallPct}" max="100" aria-label="Toplam günlük görev enerjisi"></progress>
+              <progress class="v2q-bar ${snap.allDone ? 'is-done' : ''}" value="${snap.overallPct}" max="100" aria-label="Toplam günlük ilerleme"></progress>
             </div>
             <div class="v2q-week-dots" aria-label="Son 7 günün özeti">${dotsHtml}</div>
           </section>
@@ -30406,14 +30731,14 @@ LIVE PHONE CALL STYLE RULES:
             ${snap.rows.map(({ def, info }) => {
               const justCls = state._v2QuestJustCompletedId === def.id ? 'is-just-completed' : '';
               return `
-                <article class="v2q-card ${info.done ? 'is-done' : ''} ${justCls}" style="--q-fill:${def.barFill};">
+                <article class="v2q-card ${info.done ? 'is-done' : ''} ${justCls}">
                   <div class="v2q-card-row">
-                    <div class="v2q-medal" style="background:${info.done ? 'linear-gradient(145deg,#34d399,#059669)' : def.medalGrad};" aria-hidden="true">${info.done ? '✓' : def.icon}</div>
+                    <div class="v2q-medal" aria-hidden="true">${getQuestIconSvg(info.done ? 'check' : def.id)}</div>
                     <div class="min-w-0 flex-1">
                       <div class="v2q-card-title">${escapeHtml(def.title)}</div>
                       <div class="v2q-card-meta">
                         <span>${escapeHtml(def.sub)}</span>
-                        <span class="v2q-xp-pill">${info.done ? '✓ ' : '+'}${def.xp} XP</span>
+                        ${info.done ? '<span class="v2q-xp-pill">Tamamlandı</span>' : ''}
                       </div>
                     </div>
                     <div class="v2q-actions">
@@ -30429,7 +30754,6 @@ LIVE PHONE CALL STYLE RULES:
             }).join('')}
           </div>`;
 
-        bindQuest3DTilt(body);
         body.querySelectorAll('[data-v2q-go]').forEach(btn => {
           btn.addEventListener('click', () => launchQuestAction(btn.dataset.v2qGo));
         });
@@ -30440,35 +30764,34 @@ LIVE PHONE CALL STYLE RULES:
         const wk = getWeeklySummaryData(false);
         const prevWk = getWeeklySummaryData(true);
         const showData = (wk.activeDays === 0 && prevWk.activeDays > 0) ? prevWk : wk;
-        if (crest) crest.textContent = '📊';
-        if (titleEl) titleEl.textContent = 'Haftalık Özetin';
+        if (crest) crest.innerHTML = `<span class="w-5 h-5 block">${getQuestIconSvg('chart')}</span>`;
+        if (titleEl) titleEl.textContent = 'Haftalık Özet';
         if (subEl) subEl.textContent = `${showData.rangeLabel} • ${showData.activeDays}/7 aktif gün`;
         if (primaryBtn) {
           primaryBtn.classList.remove('is-done');
-          primaryBtn.textContent = '🎯 Bugünkü Görevlere Dön';
+          primaryBtn.textContent = 'Bugünkü hedeflere dön';
         }
         const dayNames = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
         body.innerHTML = `
-          <section class="v2q-hero is-weekly">
+          <section class="v2q-hero">
             <div class="v2q-hero-top">
               <div class="v2q-ring-wrap">
                 <progress class="v2q-ring" value="${showData.ratePct}" max="100" aria-label="Haftalık tamamlama oranı" style="--v2q-ring-val:${showData.ratePct}"></progress>
                 <div class="v2q-ring-label" aria-hidden="true">
                   <span class="v2q-ring-num">%${showData.ratePct}</span>
-                  <span class="v2q-ring-sub">BAŞARI</span>
+                  <span class="v2q-ring-sub">Oran</span>
                 </div>
               </div>
               <div class="min-w-0 flex-1">
-                <div style="font-size:15.5px;font-weight:900;">${escapeHtml(showData.label)}</div>
-                <div style="font-size:12px;opacity:0.92;margin-top:3px;">${escapeHtml(showData.rangeLabel)} • ${showData.goalsCompleted}/${showData.goalsTotal} görev</div>
+                <div style="font-size:14.5px;font-weight:700;">${escapeHtml(showData.label)}</div>
+                <div style="font-size:12px;color:var(--v2-ink-muted);margin-top:3px;">${escapeHtml(showData.rangeLabel)} • ${showData.goalsCompleted}/${showData.goalsTotal} hedef</div>
                 <div class="v2q-hero-stats">
-                  <span class="v2q-chip3d">⭐ ${showData.perfectDays} Tam Gün</span>
-                  <span class="v2q-chip3d">⚡ +${showData.xp} XP</span>
+                  <span class="v2q-chip3d">${showData.perfectDays} tam gün</span>
                   ${(() => {
                     const sc = getQuestSummarySchedule();
                     const lbl = sc.weeklyTargetDate
-                      ? `📅 ${formatShortOffDateTr(sc.weeklyTargetDate)} • ${sc.weeklyTargetTime} (OFF)`
-                      : '📅 Pzt 09:00 (OFF bulunamadı)';
+                      ? `Özet: ${formatShortOffDateTr(sc.weeklyTargetDate)} ${sc.weeklyTargetTime}`
+                      : 'Özet: Pzt 09:00';
                     return `<span class="v2q-chip3d">${escapeHtml(lbl)}</span>`;
                   })()}
                 </div>
@@ -30477,37 +30800,37 @@ LIVE PHONE CALL STYLE RULES:
           </section>
 
           <div class="v2q-chart-card">
-            <div style="font-size:12px;font-weight:800;color:var(--v2-ink);">Günlük Görev Grafiği</div>
+            <div style="font-size:12px;font-weight:600;color:var(--v2-ink);">Günlük tamamlanma grafiği</div>
             <div class="v2q-bars">
               ${showData.dailySeries.map((pt, i) => `
                 <div class="v2q-bar-col">
                   <div class="v2q-bar-pill" title="${pt.dateKey}: ${pt.doneCnt}/${V2_QUEST_DEFS.length}">
-                    <div class="v2q-bar-fill ${pt.doneCnt >= V2_QUEST_DEFS.length ? 'is-full' : ''}" style="height:${Math.max(8, pt.pct)}%;"></div>
+                    <div class="v2q-bar-fill ${pt.doneCnt >= V2_QUEST_DEFS.length ? 'is-full' : ''}" style="height:${Math.max(6, pt.pct)}%;"></div>
                   </div>
-                  <span style="font-size:10px;font-weight:800;color:var(--v2-ink-muted);">${dayNames[i]}</span>
+                  <span style="font-size:10px;font-weight:600;color:var(--v2-ink-muted);">${dayNames[i]}</span>
                 </div>`).join('')}
             </div>
           </div>
 
           <div class="v2q-stat-grid">
-            <div class="v2q-stat-tile"><div style="font-size:18px;">📚</div><div class="v2q-stat-val">${showData.words}</div><div class="v2q-stat-lbl">Yeni Kelime</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">📰</div><div class="v2q-stat-val">${showData.articles}</div><div class="v2q-stat-lbl">Makale / Haber</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">🎧</div><div class="v2q-stat-val">${showData.podcasts}</div><div class="v2q-stat-lbl">Podcast</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">🎮</div><div class="v2q-stat-val">${showData.gamesMin} dk</div><div class="v2q-stat-lbl">Novma Games</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">💬</div><div class="v2q-stat-val">${showData.chatMin} dk</div><div class="v2q-stat-lbl">Sohbet (${showData.chatMsgs} msj)</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">📞</div><div class="v2q-stat-val">${showData.callMin} dk</div><div class="v2q-stat-lbl">Telefon Görüşmesi</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.words}</div><div class="v2q-stat-lbl">Yeni kelime</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.articles}</div><div class="v2q-stat-lbl">Makale / haber</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.podcasts}</div><div class="v2q-stat-lbl">Podcast</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.gamesMin} dk</div><div class="v2q-stat-lbl">Novma Games</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.chatMin} dk</div><div class="v2q-stat-lbl">Sohbet (${showData.chatMsgs} mesaj)</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.callMin} dk</div><div class="v2q-stat-lbl">Telefon görüşmesi</div></div>
           </div>`;
       } else {
         const mo = getMonthlySummaryData(false);
         const prevMo = getMonthlySummaryData(true);
         const showData = (mo.activeDays === 0 && prevMo.activeDays > 0) ? prevMo : mo;
         const todayKey = getTodayDateKey();
-        if (crest) crest.textContent = '🗓️';
-        if (titleEl) titleEl.textContent = 'Aylık Özetin';
+        if (crest) crest.innerHTML = `<span class="w-5 h-5 block">${getQuestIconSvg('calendar')}</span>`;
+        if (titleEl) titleEl.textContent = 'Aylık Özet';
         if (subEl) subEl.textContent = `${showData.rangeLabel} • ${showData.activeDays}/${showData.daysCount} aktif gün`;
         if (primaryBtn) {
           primaryBtn.classList.remove('is-done');
-          primaryBtn.textContent = '🎯 Bugünkü Görevlere Dön';
+          primaryBtn.textContent = 'Bugünkü hedeflere dön';
         }
         const blanks = Array.from({ length: showData.firstWeekdayOffset || 0 }, () => `<div></div>`).join('');
         const cells = showData.dailySeries.map((pt, idx) => {
@@ -30516,26 +30839,25 @@ LIVE PHONE CALL STYLE RULES:
           return `<div class="v2q-hcell ${lvl} ${isTd}" title="${pt.dateKey}: ${pt.doneCnt}/${V2_QUEST_DEFS.length}">${idx + 1}</div>`;
         }).join('');
         body.innerHTML = `
-          <section class="v2q-hero is-monthly">
+          <section class="v2q-hero">
             <div class="v2q-hero-top">
               <div class="v2q-ring-wrap">
                 <progress class="v2q-ring" value="${showData.ratePct}" max="100" aria-label="Aylık tamamlama oranı" style="--v2q-ring-val:${showData.ratePct}"></progress>
                 <div class="v2q-ring-label" aria-hidden="true">
                   <span class="v2q-ring-num">%${showData.ratePct}</span>
-                  <span class="v2q-ring-sub">AYLIK</span>
+                  <span class="v2q-ring-sub">Aylık</span>
                 </div>
               </div>
               <div class="min-w-0 flex-1">
-                <div style="font-size:15.5px;font-weight:900;">${escapeHtml(showData.rangeLabel)}</div>
-                <div style="font-size:12px;opacity:0.92;margin-top:3px;">${showData.activeDays} aktif gün • ${showData.perfectDays} kusursuz gün</div>
+                <div style="font-size:14.5px;font-weight:700;">${escapeHtml(showData.rangeLabel)}</div>
+                <div style="font-size:12px;color:var(--v2-ink-muted);margin-top:3px;">${showData.activeDays} aktif gün • ${showData.perfectDays} tam gün</div>
                 <div class="v2q-hero-stats">
-                  <span class="v2q-chip3d">🏆 En İyi Seri: ${state.v2Quests.bestStreak || 0}</span>
-                  <span class="v2q-chip3d">⚡ +${showData.xp} XP</span>
+                  <span class="v2q-chip3d">En iyi seri: ${state.v2Quests.bestStreak || 0}</span>
                   ${(() => {
                     const sc = getQuestSummarySchedule();
                     const lbl = sc.monthlyTargetDate
-                      ? `📅 ${formatShortOffDateTr(sc.monthlyTargetDate)} • ${sc.monthlyTargetTime} (Son hafta OFF)`
-                      : '📅 Ayın 1’i 09:00 (OFF bulunamadı)';
+                      ? `Özet: ${formatShortOffDateTr(sc.monthlyTargetDate)} ${sc.monthlyTargetTime}`
+                      : 'Özet: Ayın 1’i 09:00';
                     return `<span class="v2q-chip3d">${escapeHtml(lbl)}</span>`;
                   })()}
                 </div>
@@ -30545,19 +30867,19 @@ LIVE PHONE CALL STYLE RULES:
 
           <div class="v2q-chart-card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:12px;font-weight:800;color:var(--v2-ink);">Aylık Isı Haritası</span>
-              <span style="font-size:10px;font-weight:700;color:var(--v2-ink-muted);">Yeşil = 6/6</span>
+              <span style="font-size:12px;font-weight:600;color:var(--v2-ink);">Aylık aktivite haritası</span>
+              <span style="font-size:11px;font-weight:500;color:var(--v2-ink-muted);">Yeşil = 6/6</span>
             </div>
             <div class="v2q-heatmap">${blanks}${cells}</div>
           </div>
 
           <div class="v2q-stat-grid">
-            <div class="v2q-stat-tile"><div style="font-size:18px;">📚</div><div class="v2q-stat-val">${showData.words}</div><div class="v2q-stat-lbl">Kelime</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">📰</div><div class="v2q-stat-val">${showData.articles}</div><div class="v2q-stat-lbl">Makale / Haber</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">🎧</div><div class="v2q-stat-val">${showData.podcasts}</div><div class="v2q-stat-lbl">Podcast</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">🎮</div><div class="v2q-stat-val">${showData.gamesMin} dk</div><div class="v2q-stat-lbl">Novma Games</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">💬</div><div class="v2q-stat-val">${showData.chatMin} dk</div><div class="v2q-stat-lbl">İngilizce Sohbet</div></div>
-            <div class="v2q-stat-tile"><div style="font-size:18px;">📞</div><div class="v2q-stat-val">${showData.callMin} dk</div><div class="v2q-stat-lbl">Telefon Görüşmesi</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.words}</div><div class="v2q-stat-lbl">Kelime</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.articles}</div><div class="v2q-stat-lbl">Makale / haber</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.podcasts}</div><div class="v2q-stat-lbl">Podcast</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.gamesMin} dk</div><div class="v2q-stat-lbl">Novma Games</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.chatMin} dk</div><div class="v2q-stat-lbl">İngilizce sohbet</div></div>
+            <div class="v2q-stat-tile"><div class="v2q-stat-val">${showData.callMin} dk</div><div class="v2q-stat-lbl">Telefon görüşmesi</div></div>
           </div>`;
       }
     }
@@ -33820,9 +34142,10 @@ self.addEventListener('fetch', event => {
         } else if (item.kind === 'goal') {
           if (item.goalId === 'news') {
             state.v2FeedTab = 'stream';
+            if (typeof shuffleFeedNewsSession === 'function') shuffleFeedNewsSession();
             if (typeof markV2FeedSeen === 'function') markV2FeedSeen();
             document.getElementById('dailyFeedFullPage')?.classList.remove('hidden');
-            if (typeof renderDailyFeedPage === 'function') renderDailyFeedPage();
+            if (typeof renderDailyFeedPage === 'function') renderDailyFeedPage({ force: true });
           } else if (typeof launchQuestAction === 'function' && ['words', 'articles', 'podcast', 'games', 'chat', 'call'].includes(item.goalId)) {
             launchQuestAction(item.goalId);
           } else {
@@ -35666,7 +35989,6 @@ self.addEventListener('fetch', event => {
       const v2GeminiPendingImgBar = document.getElementById('v2GeminiPendingImgBar');
       const v2GeminiPendingImgThumb = document.getElementById('v2GeminiPendingImgThumb');
       const v2GeminiImageInput = document.getElementById('v2GeminiImageInput');
-      const v2GeminiCameraInput = document.getElementById('v2GeminiCameraInput');
       const clearV2GeminiPendingImg = () => {
         state._v2GeminiPendingImg = null;
         if (v2GeminiPendingImgThumb) v2GeminiPendingImgThumb.src = '';
@@ -35785,10 +36107,9 @@ self.addEventListener('fetch', event => {
                   ${sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="v2-gemini-source-chip"><span class="truncate max-w-[200px]">${escapeHtml(s.title || s.uri.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</span><span aria-hidden="true">↗</span></a>`).join('')}
                 </div>` : ''}
               ${!msg.isError ? `
-                <div class="flex items-center gap-2 pt-0.5">
-                  <button type="button" data-gemini-copy="${idx}" class="v2-gemini-copy-btn">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                    <span>Kopyala</span>
+                <div class="v2-gemini-copy-row">
+                  <button type="button" data-gemini-copy="${idx}" class="v2-gemini-copy-btn" title="Kopyala" aria-label="Yanıtı kopyala">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                   </button>
                 </div>` : ''}
             </div>`;
@@ -35804,10 +36125,17 @@ self.addEventListener('fetch', event => {
           btn.addEventListener('click', async () => {
             const item = state.v2GeminiHistory[Number(btn.dataset.geminiCopy)];
             if (!item?.text) return;
-            try {
-              await navigator.clipboard.writeText(item.text);
+            const ok = await copyTextToClipboard(item.text);
+            if (ok) {
+              const orig = btn.innerHTML;
+              btn.classList.add('is-copied');
+              btn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
               showToast('Yanıt kopyalandı', 'success');
-            } catch {
+              setTimeout(() => {
+                btn.classList.remove('is-copied');
+                btn.innerHTML = orig;
+              }, 1600);
+            } else {
               showToast('Kopyalanamadı', 'error');
             }
           });
@@ -35933,13 +36261,8 @@ self.addEventListener('fetch', event => {
         });
       };
       document.getElementById('v2GeminiAttachImgBtn')?.addEventListener('click', () => v2GeminiImageInput?.click());
-      document.getElementById('v2GeminiCameraBtn')?.addEventListener('click', () => v2GeminiCameraInput?.click());
       document.getElementById('v2GeminiRemoveImgBtn')?.addEventListener('click', clearV2GeminiPendingImg);
       v2GeminiImageInput?.addEventListener('change', e => {
-        handleV2GeminiFileSelect(e.target.files?.[0]);
-        e.target.value = '';
-      });
-      v2GeminiCameraInput?.addEventListener('change', e => {
         handleV2GeminiFileSelect(e.target.files?.[0]);
         e.target.value = '';
       });
